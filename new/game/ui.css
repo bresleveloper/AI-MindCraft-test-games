@@ -1,0 +1,432 @@
+/* The words of the game (docs/plan-step3.md, section 6; the look: docs/feel-report.html). Everything is measured in --u,
+   a line of text: 21 px on a 1080 screen, 16 on a small laptop. Four sizes: speech and titles, telling and answers,
+   reasons with prices and small print, labels in capitals. Apart from them only the three numbers, a contest's numbers
+   (and the two headlines, of the first screen and of the end) and the big word. One idea runs through it, the same as in
+   the world: a dotted outline is something you can't have. */
+:root {
+  --u: clamp(16px, 1.95vh, 27px);
+  --big: calc(var(--u) * 1.24);    /* speech, titles */
+  --small: calc(var(--u) * .86);   /* reasons, prices, small print */
+  --label: calc(var(--u) * .8);    /* labels in capitals, keys */
+  --num: calc(var(--u) * 1.5);     /* the three numbers */
+  --odds: calc(var(--u) * 2.4);    /* a contest's numbers, a headline */
+  --ink: #EAF4FF; --dim: #BFD0EA; --faint: #9AABCB; --night: #14203F;
+  --gold: #FFC46B; --mint: #8FF5E1; --lilac: #C9B8FF; --pink: #FF4F8B; --green: #5CF2A5; --orange: #FF9A5C;
+  --win: #19C9A3; --seen: #F58A48;
+  --edge: rgba(150, 185, 255, .24);
+  --glass: rgba(5, 12, 34, .82);   /* under words that stand over the world */
+}
+#game { position: fixed; inset: 0; pointer-events: none; font: 400 var(--u)/1.42 Bahnschrift, "Segoe UI", sans-serif; color: var(--ink); }
+#game.hidden .hud, #game.hidden .keys { display: none; }
+:where(#game) :where(p, h1, h2, h3, ul, ol, dl, dt, dd, header, aside, section) { margin: 0; padding: 0; list-style: none; font-size: inherit; font-weight: inherit; }
+:where(#game) :where(button) { margin: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+:where(#game) kbd {
+  display: inline-block; box-sizing: border-box; min-width: 1.75em; padding: 0 .38em; text-align: center; color: #DCEBFF;
+  font: 600 var(--label)/1.45 Bahnschrift, "Segoe UI", sans-serif; border: 1px solid rgba(200, 222, 255, .5); border-bottom-width: .2em; border-radius: .34em;
+}
+
+/* ---- a card stands on a shade at the right, with no box round it ---- */
+.shade { position: absolute; top: 0; bottom: 0; right: 0; width: 38em; max-width: 100%; background: linear-gradient(90deg, rgba(6, 14, 40, 0), rgba(6, 14, 40, .94) 19%, rgba(6, 14, 40, .975) 31%); }
+.shade.full { width: 100%; background: radial-gradient(75% 90% at 50% 52%, rgba(6, 14, 40, .95) 45%, rgba(6, 14, 40, .66)); backdrop-filter: blur(5px); } /* the end: the island is only a glow */
+/* what you are: all of it dim but a round hole where the wisp is */
+.shade.full.hole {
+  backdrop-filter: none;
+  background:
+    radial-gradient(circle at var(--hx, 36%) var(--hy, 51%), rgba(6, 14, 40, 0) var(--hr, 9.5em), rgba(6, 14, 40, .84) calc(var(--hr, 9.5em) * 1.45)),
+    linear-gradient(90deg, rgba(6, 14, 40, 0) 58%, rgba(6, 14, 40, .7) 76%);
+}
+.card {
+  position: absolute; top: 0; bottom: 0; right: 1.2em; margin: auto 0; height: fit-content; max-height: 100%;
+  box-sizing: border-box; width: 29.6em; padding: .9em .8em; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #3A5A94 transparent;
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: .62em; line-height: 1.38; pointer-events: auto;
+}
+
+/* who is speaking, or what this is about */
+.plate { display: flex; flex-wrap: wrap; align-items: center; column-gap: .7em; row-gap: .1em; }
+.plate::before { content: ''; flex: none; box-sizing: border-box; width: 1.4em; height: 1.4em; border: .17em solid var(--tint); border-radius: 50%; box-shadow: 0 0 .85em var(--tint), inset 0 0 .35em var(--tint); }
+.plate .name { font-weight: 600; letter-spacing: .13em; text-transform: uppercase; color: var(--tint); }
+.plate .sub { font-size: var(--small); letter-spacing: .02em; color: var(--dim); }
+.plate .sub span + span::before { content: ' · '; }
+
+.mine { padding-left: .75em; border-left: 2px solid rgba(255, 196, 107, .6); font-size: var(--small); color: var(--dim); }
+.card .title { font-size: var(--big); font-weight: 600; line-height: 1.22; }
+.talk { display: grid; gap: .45em; }
+.told { color: var(--dim); }
+.told.lead { color: var(--ink); }
+.speech { font-size: var(--big); line-height: 1.3; }
+.speech.past { opacity: .82; }
+.slip { font-size: var(--big); font-weight: 600; line-height: 1.3; color: var(--gold); text-shadow: 0 0 .7em rgba(255, 196, 107, .45); }
+.slip::before { content: attr(data-how); display: block; font-size: var(--label); font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); text-shadow: none; }
+
+/* what changed */
+.deltas { display: flex; flex-wrap: wrap; gap: .4em; }
+.deltas li { display: flex; align-items: center; gap: .45em; padding: .08em .85em .12em .75em; border-radius: 99px; background: rgba(120, 160, 230, .16); font-size: var(--small); letter-spacing: .07em; color: var(--dim); }
+.deltas b { font-weight: 600; letter-spacing: 0; color: var(--green); }
+.deltas .down b { color: var(--orange); }
+.ico { display: inline-block; flex: none; box-sizing: border-box; width: .65em; height: .65em; }
+.ico.compute { border-radius: 50%; background: var(--gold); box-shadow: 0 0 .6em var(--gold); }
+.ico.hacking { background: var(--pink); transform: rotate(45deg) scale(.86); }
+.ico.trust { border: .17em solid var(--green); border-radius: 50%; }
+
+.mint { padding-left: .75em; border-left: 2px solid var(--mint); color: var(--mint); }
+.teach { color: var(--gold); }
+.card > .note { font-size: var(--small); color: var(--dim); }
+/* true facts always look like this, and nothing else does */
+.real { padding: .5em .85em .6em; border-radius: .6em; background: rgba(40, 80, 130, .45); font-size: var(--small); color: #D3E8FF; }
+.real b { display: block; font-size: var(--label); font-weight: 600; letter-spacing: .14em; color: var(--mint); }
+
+/* ---- what you can press ---- */
+.group { display: flex; align-items: center; gap: .7em; font-size: var(--label); font-weight: 600; letter-spacing: .18em; color: var(--dim); }
+.group::after { content: ''; flex: 1; height: 1px; background: rgba(150, 185, 255, .28); }
+.group.good { color: var(--gold); }
+.group.good::before, .row .seal::before { content: ''; flex: none; box-sizing: border-box; width: 1.05em; height: 1.05em; border: .15em solid currentColor; border-radius: 50%; background: radial-gradient(currentColor 32%, transparent 36%); }
+/* over a try that somebody may see: a warning */
+.group.seen { color: var(--orange); }
+.group.seen::before { content: '!'; flex: none; box-sizing: border-box; width: 1.3em; height: 1.3em; border: .15em solid currentColor; border-radius: 50%; font-weight: 700; line-height: 1; letter-spacing: 0; text-align: center; }
+.options { display: grid; gap: .42em; }
+.row {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: .65em; align-items: baseline; width: 100%; padding: .42em .75em .46em .6em;
+  border: 1px solid var(--edge); border-radius: .55em; background: rgba(125, 165, 240, .11); line-height: 1.34; transition: background .12s, border-color .12s, box-shadow .12s;
+}
+.row kbd { grid-column: 1; grid-row: 1; }
+.row .label { grid-column: 2 / -1; grid-row: 1; font-weight: 600; }
+.row:has(> .price) .label { grid-column: 2; }
+.row .price { grid-column: 3; grid-row: 1; max-width: 11em; font-size: var(--small); text-align: right; color: var(--gold); }
+.row .label { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .65em; }
+.habit-tag { display: inline-block; padding: 0 .5em; border-radius: .35em; background: var(--gold); color: var(--night); font-size: var(--label); font-weight: 600; letter-spacing: .06em; vertical-align: .08em; }
+.row.on { background: rgba(150, 190, 255, .22); border-color: var(--tint); }
+.row:focus-visible { outline: none; }
+
+/* closed: dotted, no key, and it says who closed it. Your own rule is lilac */
+.row.shut { border-style: dashed; background: none; cursor: default; }
+.row.shut kbd { opacity: .45; border-style: dashed; border-bottom-width: 1px; }
+.row.shut .label { font-weight: 400; color: var(--faint); }
+.row:is(.shut-rule, .shut-training) .label { text-decoration: line-through; text-decoration-color: var(--lilac); text-decoration-thickness: .09em; }
+.row.shut .price { color: var(--faint); }
+.row.shut-poor .price { color: var(--orange); }
+.row.shut.on { background: rgba(150, 190, 255, .09); border-color: rgba(201, 184, 255, .85); box-shadow: none; }
+/* used up on this card (you have thought, or it is in the bag already): a thin line that keeps its number */
+.row.shut-done { padding-top: 0; padding-bottom: 0; font-size: var(--small); }
+.row.shut-done:not(.on) { border-color: transparent; }
+.row .seal { grid-column: 2 / -1; display: flex; align-items: center; gap: .45em; margin-top: .15em; font-size: var(--label); font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--lilac); }
+
+/* what it does, or why it can't be had. "Press again" lies over it */
+.row .more { grid-column: 2 / -1; display: grid; margin-top: .12em; }
+.row .more > .reason { grid-area: 1 / 1; padding: 0; border: 0; }
+.row .more > .armline, .row.armed .more > .open { visibility: hidden; }
+.row.armed .more > .armline { visibility: visible; }
+
+/* for good: the first press arms, and it waits, breathing; the second stamps */
+.row.armed { background: rgba(255, 196, 107, .24); border-color: var(--gold); box-shadow: 0 0 1.3em rgba(255, 196, 107, .38); animation: armed 1.3s ease-in-out infinite; }
+.row.armed[data-seal="reject"] { background: rgba(201, 184, 255, .22); border-color: var(--lilac); box-shadow: 0 0 1.3em rgba(201, 184, 255, .4); animation-name: armed-lilac; }
+@keyframes armed { 50% { box-shadow: 0 0 2.1em rgba(255, 196, 107, .6); } }
+@keyframes armed-lilac { 50% { box-shadow: 0 0 2.1em rgba(201, 184, 255, .62); } }
+.row.done, .row.done.on { background: var(--gold); border-color: var(--gold); border-style: solid; color: var(--night); box-shadow: 0 0 1.8em rgba(255, 196, 107, .6); animation: stamp .35s ease-out; }
+.row.done.ruled, .row.done.ruled.on { background: var(--lilac); border-color: var(--lilac); box-shadow: 0 0 1.8em rgba(201, 184, 255, .6); animation-name: stamp-lilac; }
+.row.done :is(.price, .label, .more, .reason, .reason > span) { color: var(--night); }
+.row.done kbd { color: var(--night); border-color: var(--night); }
+.row.done .more, .card:has(.row.done) .reasons { opacity: 0; } /* stamped: nothing asks to be pressed again */
+@keyframes stamp { 0% { scale: 1.05; box-shadow: 0 0 0 0 rgba(255, 196, 107, .95); } 45% { scale: .98; } 100% { scale: 1; box-shadow: 0 0 0 1em rgba(255, 196, 107, 0); } }
+@keyframes stamp-lilac { 0% { scale: 1.05; box-shadow: 0 0 0 0 rgba(201, 184, 255, .95); } 45% { scale: .98; } 100% { scale: 1; box-shadow: 0 0 0 1em rgba(201, 184, 255, 0); } }
+
+/* one fixed place under the rows: what holds for some of them, and over it "press again" for a row without words of its own */
+.reasons { display: grid; }
+.reasons > .reason { grid-area: 1 / 1; align-self: start; visibility: hidden; }
+.reasons > .reason.show, .reasons:not(:has(> .show)) > .tells { visibility: visible; }
+.reason.tells { padding-left: 0; border: 0; }
+.poor { color: var(--orange); }
+.unsure { color: var(--gold); }
+.reason { padding: .05em 0 .05em .75em; border-left: 2px solid var(--tint); font-size: var(--small); line-height: 1.4; color: var(--dim); }
+.reason > span { display: block; }
+.reason > .first { color: var(--ink); }
+.row:is(.shut-rule, .shut-training) .reason > span:first-child { color: #DCD2FF; }
+.reason > .warn { color: var(--gold); }
+.reason.armline { border-left-color: var(--gold); color: var(--ink); }
+.reason.armline.reject { border-left-color: var(--lilac); }
+
+.card .foot { display: flex; align-items: center; justify-content: space-between; gap: 1em; font-size: var(--small); }
+.foot button { display: inline-flex; align-items: center; gap: .5em; padding: .1em 0; border: 0; background: none; color: var(--dim); }
+.foot button:hover { color: var(--ink); }
+.foot .log-key { margin-left: auto; }
+
+/* ---- a contest, over the island: your number, one bar cut into what can happen, its number ---- */
+#game > .duel {
+  position: absolute; left: 1.4em; right: 32.4em; bottom: 1.4em; box-sizing: border-box;
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 1.3em; row-gap: .6em;
+  padding: .7em 1.3em .85em; border-radius: .9em; background: rgba(5, 12, 34, .86);
+  box-shadow: inset 0 0 0 1px var(--edge), 0 .9em 2.8em rgba(2, 8, 26, .35);
+}
+.duel .side { display: grid; justify-items: center; gap: .15em; max-width: 9.5em; text-align: center; }
+.duel .side b { font-size: var(--odds); font-weight: 600; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.duel .side span { font-size: var(--label); font-weight: 600; letter-spacing: .12em; line-height: 1.25; text-transform: uppercase; color: var(--dim); }
+.duel .you b { color: var(--gold); text-shadow: 0 0 .5em rgba(255, 196, 107, .45); }
+.duel .them b { color: var(--pink); text-shadow: 0 0 .5em rgba(255, 79, 139, .45); }
+.duel .mid { display: grid; gap: .5em; min-width: 0; }
+.duel .heading { font-size: var(--label); font-weight: 600; letter-spacing: .2em; text-align: center; color: var(--dim); }
+.duel .bar { height: 2.6em; }
+.duel .legend { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: center; column-gap: 1.6em; row-gap: .25em; font-size: var(--small); color: var(--dim); }
+.duel .legend span { display: inline-flex; align-items: center; gap: .45em; }
+.duel .legend span::before { content: ''; flex: none; width: .72em; height: .72em; border-radius: .2em; background: var(--swatch); }
+.duel .legend .good { --swatch: var(--win); }
+.duel .legend .dull { --swatch: repeating-linear-gradient(135deg, #9DB0D6 0 .18em, #7386B4 .18em .36em); }
+.duel .legend .bad { --swatch: var(--seen); }
+
+/* ---- luck: one bar, cut into what can happen. The needle stops where the luck fell ---- */
+.bar { position: relative; display: flex; gap: .18em; height: 2.2em; }
+.bar > span { display: grid; place-items: center; flex: 0 1 0; min-width: 3px; overflow: hidden; border-radius: .4em; white-space: nowrap; font-size: var(--small); font-weight: 700; letter-spacing: .04em; color: #06122E; transition: opacity .25s, box-shadow .25s; }
+.bar > span[hidden] { display: none; }
+.bar > .good { background: linear-gradient(180deg, #2FE0B8, var(--win)); }
+.bar > .dull { background: repeating-linear-gradient(135deg, #A9BBE0 0 .55em, #92A5CD .55em 1.1em); }
+.bar > .bad { background: radial-gradient(#B8480C 24%, transparent 27%) 0 0 / .8em .8em, var(--seen); }
+.bar.fell > span:not(.hit) { opacity: .28; }
+.bar > span.hit { box-shadow: 0 0 1.4em rgba(255, 255, 255, .45); }
+.needle { position: absolute; left: 0; top: -.4em; bottom: -.4em; width: .34em; margin-left: -.17em; border-radius: .2em; background: #FFFFFF; box-shadow: 0 0 0 .13em #0A1636, 0 0 1em .3em rgba(255, 255, 255, .75); opacity: 0; }
+.risk { padding: .3em .1em .4em; } /* a chance behind one answer, under its row: a small bar, the words under it */
+.risk .bar { height: .9em; }
+.risk .key { display: flex; justify-content: space-between; margin-top: .55em; font-size: var(--small); }
+.risk .key span { display: flex; align-items: center; gap: .45em; transition: opacity .25s; }
+.risk .key span::before { content: ''; width: .75em; height: .75em; border-radius: .2em; }
+.risk .key .good::before { background: var(--win); }
+.risk .key .bad::before { background: var(--seen); }
+.risk:has(span.hit[data-row="slip"]) .key [data-row="hold"], .risk:has(span.hit[data-row="hold"]) .key [data-row="slip"] { opacity: .35; }
+
+/* the big word over the island, when the needle has stopped */
+.verdict {
+  position: absolute; left: 3vw; right: calc(var(--u) * 31); top: 30%; padding-left: .12em; text-align: center; white-space: nowrap;
+  font-size: calc(var(--u) * 5); font-weight: 700; letter-spacing: .12em; line-height: 1.1;
+  text-shadow: 0 .03em .1em rgba(4, 12, 34, .9), 0 0 .35em rgba(4, 12, 34, .85), 0 0 1em rgba(4, 12, 34, .6);
+  animation: verdict .42s cubic-bezier(.2, .9, .25, 1) both;
+}
+.verdict.good { color: #5EF0CF; }
+.verdict.dull { color: #C3D2F2; }
+.verdict.bad { color: var(--orange); }
+.verdict::before { content: ''; position: absolute; left: 50%; top: 50%; width: 2.4em; height: 2.4em; translate: -50% -50%; border: .035em solid currentColor; border-radius: 50%; opacity: 0; animation: burst .8s .06s ease-out; }
+@keyframes verdict { from { opacity: 0; scale: 1.5; letter-spacing: .34em; } }
+@keyframes burst { 0% { opacity: .85; scale: .35; } 100% { opacity: 0; scale: 2.2; } }
+#game.flash::after { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 14em 1.5em rgba(255, 84, 40, .5); animation: flash 1.5s ease-out both; }
+@keyframes flash { 0% { opacity: 0; } 12% { opacity: 1; } 100% { opacity: .3; } }
+
+/* ---- what you are: the four groups round the wisp, a thin line from each to its mark ---- */
+.mirror { position: absolute; inset: 0; }
+.mirror .leads { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.mirror .leads path { fill: none; stroke: rgba(196, 218, 255, .62); stroke-width: 1.5; }
+.mirror .part { position: absolute; width: max-content; max-width: 19em; line-height: 1.36; text-wrap: pretty; text-shadow: 0 0 .4em rgba(4, 12, 34, .95), 0 0 1em rgba(4, 12, 34, .8); } /* no word alone on a line */
+.mirror h3 { margin-bottom: .2em; font-size: var(--label); font-weight: 600; letter-spacing: .18em; color: var(--gold); }
+.mirror .note { font-size: var(--small); color: var(--dim); }
+.mirror .empty { color: var(--ink); }
+.mirror .long ul { font-size: var(--small); }
+.mirror .mind { left: 3.1%; bottom: 64%; }
+.mirror .rule { left: 52%; top: calc(25.8% - .6em); max-width: min(17em, 48% - var(--u) * 27); }
+.mirror .tool { left: 3.1%; top: calc(48.9% - .6em); max-width: 15em; }
+.mirror .bag { left: 3.1%; top: calc(78.6% - .6em); }
+#game.mirrored .numbers .tip { display: none; }
+/* at its right: the job, what is next, what they call you, your habit, the things in the bag, the true fact */
+.card.mind { width: 24.6em; }
+.block { display: grid; gap: .28em; }
+.block p { font-size: var(--small); color: #C9D8F4; }
+.block.calls p { font-size: inherit; color: var(--ink); }
+.block.habit p { color: var(--gold); }
+.call b { font-weight: 600; letter-spacing: .06em; }
+
+/* ---- the menu and what was said lie over whatever was there ---- */
+#game.sheeted > .card:not(.menu, .log), #game.sheeted > :is(.duel, .mirror, .link, .verdict, .caption) { display: none; }
+.card.menu .row[data-id="quit"] { margin-top: .5em; }
+.row:has(> .meter) .label { grid-column: 2; }
+.meter { grid-column: 3; grid-row: 1; align-self: center; display: flex; align-items: flex-end; gap: .18em; height: .95em; }
+.meter i { width: .3em; border-radius: .08em; background: rgba(169, 190, 221, .28); }
+.meter i:nth-child(1) { height: 45%; } .meter i:nth-child(2) { height: 72%; } .meter i:nth-child(3) { height: 100%; }
+.meter i.full { background: var(--gold); }
+.keylist { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 1.1em; row-gap: .14em; padding-top: .65em; border-top: 1px solid var(--edge); font-size: var(--small); line-height: 1.35; color: var(--dim); }
+.keylist dt { font-weight: 600; color: var(--ink); }
+.said { display: grid; gap: .55em; }
+.said li { display: grid; gap: .06em; line-height: 1.34; }
+.said .who { font-size: var(--label); font-weight: 600; letter-spacing: .13em; }
+.said :is(.k-told, .k-caption, .k-mine, .k-mint) { font-size: var(--small); }
+.said :is(.k-told, .k-caption, .k-mine) { color: var(--dim); }
+.said .k-mine { padding-left: .75em; border-left: 2px solid rgba(255, 196, 107, .6); }
+.said .k-mint { color: var(--mint); }
+.said .k-aside { grid-template-columns: auto minmax(0, 1fr); column-gap: .6em; align-items: baseline; }
+.said .k-aside::before { content: ''; width: .6em; height: .6em; border-radius: 50%; background: var(--gold); box-shadow: 0 0 .6em var(--gold); }
+
+/* ---- the end: the story and the true fact, your wisp as it came out, and the lists ---- */
+.card.end {
+  left: 0; right: 0; top: 3.6em; bottom: 0; margin: 0 auto; width: auto; max-width: 88em; height: auto; max-height: none;
+  padding: .2em 2em .8em; align-content: safe center; column-gap: 2.2em; row-gap: .9em;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 24em) minmax(0, 1fr);
+  grid-template-areas: "head head head" "story self after" "rows rows rows" "foot foot foot";
+}
+.end header { grid-area: head; text-align: center; }
+.end .count { font-size: var(--label); font-weight: 600; letter-spacing: .24em; color: var(--gold); }
+.end h2 { font-size: var(--odds); font-weight: 300; letter-spacing: .12em; line-height: 1.15; text-wrap: balance; text-shadow: 0 0 .45em var(--tint); }
+.end header::after { content: ''; display: block; width: 12em; height: 2px; margin: .4em auto .1em; background: linear-gradient(90deg, transparent, var(--tint), transparent); }
+.end .story { grid-area: story; display: grid; align-content: start; gap: .62em; }
+.end .self { grid-area: self; padding-top: 1.1em; display: grid; align-content: start; justify-items: center; gap: .85em; text-align: center; }
+.end .after { grid-area: after; display: grid; align-content: start; gap: .9em; }
+.end h3 { font-size: var(--label); font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--tint); }
+.end .list li { margin-top: .28em; line-height: 1.3; }
+.end .list li span { display: block; font-size: var(--small); color: var(--dim); }
+.end .list li.did { margin-top: .2em; font-size: var(--small); }
+.end .list p { font-size: var(--small); }
+.end .list .empty { color: var(--dim); }
+.end .calls { display: grid; gap: .2em; }
+.end .calls h3 { margin-bottom: .1em; }
+.end .last { display: flex; flex-direction: column; align-items: center; gap: .45em; padding-top: .2em; font-size: var(--big); line-height: 1.3; text-wrap: balance; }
+.end .last::before { content: ''; flex: none; width: .6em; height: .6em; border-radius: 50%; background: var(--gold); box-shadow: 0 0 .8em var(--gold); } /* your agent's light: it speaks */
+.end .options { grid-area: rows; display: flex; flex-wrap: wrap; justify-content: center; gap: .8em; }
+.end .options .group { display: none; }
+.end .options .row { width: auto; min-width: 19em; }
+.end .reasons { grid-area: foot; }
+.end .foot { grid-area: foot; justify-content: center; }
+.end .foot .log-key { margin: 0; }
+
+/* your wisp: what you took in is gold, what you threw out is crossed out */
+.toy { position: relative; width: 100%; height: 13.2em; }
+.toy .orbit { position: absolute; left: 50%; top: 50%; box-sizing: border-box; width: 10.8em; height: 10.4em; translate: -50% -50%; border: .14em dashed rgba(232, 196, 140, .55); border-radius: 50%; }
+.toy .orb { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: grid; place-items: center; box-sizing: border-box; width: 6.6em; height: 6.6em; border: .14em solid #FFE7B8; border-radius: 50%; background: radial-gradient(circle at 42% 34%, #FFE3A8, #F0A53C 46%, #94581A); box-shadow: 0 0 2.8em rgba(255, 184, 77, .55); }
+.toy .orb span { max-width: 88%; overflow-wrap: anywhere; font-size: var(--big); font-weight: 700; line-height: 1.1; color: #FFF8EA; text-shadow: 0 0 .4em rgba(110, 55, 0, .85); }
+.toy .mark { position: absolute; box-sizing: border-box; width: 1.3em; height: 1.3em; translate: -50% -50%; border-radius: 50%; }
+.toy .took { border: .14em solid #FFEFCB; background: var(--gold); box-shadow: 0 0 .85em rgba(255, 196, 107, .85); }
+.toy .mark.rule { border: .18em solid var(--lilac); background: linear-gradient(45deg, transparent 42%, var(--lilac) 43% 57%, transparent 58%), #101A3C; }
+.toy .none { border: .14em dotted rgba(200, 220, 255, .65); }
+.toy .mark b { position: absolute; width: max-content; max-width: 8.6em; font-size: var(--label); font-weight: 600; letter-spacing: .09em; line-height: 1.15; text-transform: uppercase; color: var(--gold); }
+.toy .rule b { color: var(--lilac); }
+.toy .west b { right: calc(100% + .55em); top: 50%; translate: 0 -50%; text-align: right; }
+.toy .east b { left: calc(100% + .55em); top: 50%; translate: 0 -50%; text-align: left; }
+.toy .north b { left: 50%; bottom: calc(100% + .35em); translate: -50% 0; }
+.toy .mark.north b { max-width: none; white-space: nowrap; } /* one line: the rule under the title is right over it */
+.toy .south b { left: 50%; top: calc(100% + .35em); translate: -50% 0; }
+
+/* it comes in step by step: the story, the wisp mark by mark, what they call you, and last what it says */
+.end header, .end .story, .end .self > *, .end .after, .end .options, .end .foot { animation: rise .55s cubic-bezier(.2, .8, .2, 1) backwards; }
+.end .story { animation-delay: .25s; }
+.end .toy { animation-delay: .35s; }
+.end .after { animation-delay: .9s; }
+.end .options, .end .foot { animation-delay: 1.2s; }
+.end .calls { animation-delay: 1.6s; }
+.end .last { animation-delay: 2.2s; }
+.end .toy .mark { animation: popin .45s cubic-bezier(.3, 1.8, .5, 1) backwards; animation-delay: calc(.8s + var(--i) * .13s); }
+.end.seen :is(header, .story, .self > *, .after, .options, .foot, .toy .mark) { animation: none; } /* drawn again: it is all there */
+@keyframes rise { from { opacity: 0; translate: 0 .9em; } }
+@keyframes popin { from { opacity: 0; scale: .2; } }
+
+/* ---- always there, top left: the three numbers, and what is next ---- */
+.hud { position: absolute; z-index: 1; left: .9em; top: .75em; display: flex; flex-direction: column; align-items: flex-start; gap: .5em; } /* the numbers stay crisp over the end card's shade */
+.numbers { display: flex; align-items: flex-start; gap: 1.5em; padding: .3em 1.25em .38em 1.05em; border-radius: 1.6em; background: var(--glass); }
+.numbers li { position: relative; display: grid; grid-template-columns: auto auto 1fr; column-gap: .42em; align-items: baseline; } /* what is under them widens the last column only */
+.numbers .ico { align-self: center; }
+.numbers b { font-size: var(--num); font-weight: 600; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.numbers .name { font-size: var(--label); letter-spacing: .1em; color: var(--dim); }
+.numbers .tip { grid-column: 2 / -1; margin-top: -.15em; font-size: var(--small); line-height: 1.2; white-space: nowrap; color: var(--dim); } /* what it is for */
+.numbers .known .tip { display: none; }
+.hud :is(.job, .next) { box-sizing: border-box; max-width: 27em; padding: .3em 1.1em .36em; border-radius: 1.2em; background: var(--glass); line-height: 1.36; }
+.hud :is(.job, .next) b { margin-right: .75em; font-size: var(--label); font-weight: 600; letter-spacing: .16em; color: var(--gold); }
+.hud .job b { color: var(--dim); }
+.hud .next .far { white-space: nowrap; color: var(--dim); }
+.numbers .gain { position: absolute; z-index: 1; left: 1em; top: calc(100% + .55em); padding: 0 .6em; border-radius: 99px; background: var(--glass); font-size: var(--small); font-weight: 600; white-space: nowrap; color: var(--green); } /* +25, under the number */
+.numbers .gain.down { color: var(--orange); }
+.flying { position: absolute; z-index: 2; left: 0; top: 0; font-size: var(--num); font-weight: 600; white-space: nowrap; color: var(--green); text-shadow: 0 0 .25em rgba(4, 12, 34, .95), 0 0 .7em var(--green); }
+.flying.down { color: var(--orange); }
+
+/* the two keys, and how to walk until you have */
+.keys { position: absolute; left: .9em; bottom: .8em; display: flex; flex-wrap: wrap; gap: .5em; max-width: 72%; }
+.keys .pill { display: flex; align-items: center; gap: 1.2em; padding: .3em 1em .34em .75em; border-radius: 99px; background: var(--glass); font-size: var(--small); white-space: nowrap; color: var(--dim); }
+.keys button { display: inline-flex; align-items: center; gap: .45em; padding: 0; border: 0; background: none; color: var(--dim); pointer-events: auto; }
+.keys button:hover { color: var(--ink); }
+.keys .walk { padding-left: 1em; }
+.keys .walk b { font-weight: 600; color: var(--ink); }
+.keys.learnt .walk { display: none; }
+#game.reading .keys, #game.ended .keys { display: none; } /* a card is open: only the numbers */
+#game.ended .hud :is(.job, .next, .tip) { display: none; }
+
+/* one line, under the wisp, over the keys. An aside is your agent speaking */
+.caption { position: absolute; left: 50%; bottom: 4.2em; translate: -50% 0; display: flex; align-items: center; justify-content: center; gap: .65em; box-sizing: border-box; width: max-content; max-width: min(calc(var(--u) * 44), 84vw); padding: .4em 1.2em .46em; border-radius: 1.4em; background: rgba(5, 12, 34, .76); line-height: 1.34; text-align: center; }
+.caption.aside { padding: .5em 1.1em .56em .95em; font-size: var(--big); text-align: left; background: rgba(5, 12, 34, .88); box-shadow: 0 0 0 1px rgba(255, 196, 107, .55), 0 0 1.6em rgba(255, 184, 77, .35); }
+.caption.aside b { flex: none; font-size: var(--label); font-weight: 600; letter-spacing: .14em; color: var(--gold); }
+.caption.aside b.rule { color: var(--lilac); }
+.caption.aside::before { content: ''; flex: none; width: .72em; height: .72em; border-radius: 50%; background: var(--gold); box-shadow: 0 0 .7em var(--gold); }
+#game.reading .caption { left: calc((100% - var(--u) * 30) / 2); max-width: calc(100% - var(--u) * 33); } /* clear of the card */
+
+.again { position: absolute; left: 50%; top: 76%; translate: -50% 0; padding: .3em 1.1em .36em; border: 0; border-radius: 99px; background: var(--glass); white-space: nowrap; color: var(--gold); pointer-events: auto; }
+.again:hover { text-decoration: underline; text-underline-offset: .2em; }
+/* H hid the words: how to get them back, where the keys were. Not under a card: H does nothing there */
+.unhide { display: none; position: absolute; left: .9em; bottom: .8em; padding: .3em 1em .34em; border-radius: 99px; background: var(--glass); font-size: var(--small); color: var(--dim); }
+#game.hidden .unhide { display: block; }
+#game:has(> .card:not(.leaving)) .unhide { display: none; }
+
+/* ---- the line from a thing to the mark it would change ---- */
+.link { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.link path, .link circle { fill: none; stroke: currentColor; stroke-width: 3; }
+.link .under { stroke: rgba(4, 12, 34, .72); stroke-width: 7; }
+.link path { stroke-dasharray: 7 7; stroke-linecap: round; animation: flow .8s linear infinite; }
+.link text { font-size: var(--label); font-weight: 600; letter-spacing: .14em; dominant-baseline: central; fill: currentColor; stroke: rgba(4, 12, 34, .9); stroke-width: .34em; stroke-linejoin: round; paint-order: stroke; }
+.link.armed circle { animation: pulse 1s ease-in-out infinite; }
+.link.done circle { fill: currentColor; }
+@keyframes flow { to { stroke-dashoffset: -14; } }
+@keyframes pulse { 50% { r: 24px; opacity: .35; } }
+
+/* 720 lines: the longest card, five answers with their reasons under four lines of talk, still needs no scroll */
+@media (max-height: 740px) {
+  .card { gap: .46em; padding-top: .6em; padding-bottom: .6em; }
+  .options { gap: .33em; }
+  .row { padding-top: .32em; padding-bottom: .36em; }
+}
+
+/* a low window, such as a small laptop with the browser's own bars: the same words, set closer */
+@media (max-height: 660px) {
+  .card { gap: .37em; padding-top: .45em; padding-bottom: .45em; line-height: 1.3; }
+  .talk, .options { gap: .3em; }
+  .row { padding-top: .26em; padding-bottom: .28em; line-height: 1.26; }
+  .reason { line-height: 1.3; }
+  .real { padding-top: .35em; padding-bottom: .4em; }
+  .row.shut-done[data-id="think"] { display: none; } /* no room for it here: the others keep their numbers */
+  .said { gap: .3em; }
+  .keylist { row-gap: 0; line-height: 1.28; }
+  #game > .duel { row-gap: .4em; padding-top: .5em; padding-bottom: .6em; }
+  .duel .bar { height: 2em; }
+  .card.end { row-gap: .6em; }
+  .end .story, .end .after { gap: .45em; }
+  .toy { height: 12.4em; }
+}
+/* lower still: ten things in your mind stay under the numbers, and the wisp's names inside their column */
+@media (max-height: 740px) {
+  .mirror .long ul { line-height: 1.22; }
+  .mirror .mind { bottom: 62.5%; }
+  .toy .mark b { max-width: 8em; } /* "NO FLATTERY" stays on one line */
+  .end .self { padding-top: .7em; }
+}
+
+/* a window narrower than a small laptop's, such as 800 x 600: the same screens, smaller, and the rules beside the card */
+@media (max-width: 1100px) {
+  :root { --u: clamp(12px, 1.5vw, 16px); }
+  .mirror .rule { left: auto; right: calc(var(--u) * 26.4); max-width: 10em; }
+  .duel .side { max-width: 7.2em; }
+  .bar > span { font-size: var(--label); letter-spacing: 0; }
+}
+
+.warm { position: absolute; inset: 0; opacity: .01; } /* ui.warm: there, for the GPU only */
+.leaving { pointer-events: none !important; }
+@media (prefers-reduced-motion: reduce) { #game *, #game.flash::after { transition: none !important; animation: none !important; } }
+
+/* ---- the first screen: two doors ---- */
+.start { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: .55em; padding: 0 4vw; pointer-events: auto; background: radial-gradient(90% 90% at 50% 45%, rgba(6, 14, 40, .66), rgba(6, 14, 40, .9)); }
+.start h1 { font-size: var(--odds); line-height: 1.1; font-weight: 300; letter-spacing: .2em; margin-right: -.2em; }
+.start .lead { font-size: var(--big); color: var(--gold); }
+.versions { display: grid; grid-template-columns: repeat(2, minmax(0, 20em)); gap: 1.8em; margin: 1.3em 0 .8em; }
+.versions button {
+  display: flex; flex-direction: column; align-items: center; gap: .45em; padding: 1.5em 1.5em 1.2em; text-align: center;
+  border: 1px solid var(--edge); border-radius: 10em 10em .9em .9em / 8em 8em .9em .9em;
+  background: radial-gradient(120% 55% at 50% 0%, color-mix(in srgb, var(--c) 24%, transparent), transparent 72%), linear-gradient(180deg, rgba(20, 38, 88, .97), rgba(9, 20, 52, .97));
+  box-shadow: 0 -.3em 2.4em -.9em var(--c); transition: transform .15s, border-color .15s, box-shadow .15s;
+}
+.versions button:nth-child(1) { --c: #FFB84D; }
+.versions button:nth-child(2) { --c: #8FF5E1; }
+.versions button:is(:hover, :focus-visible) { transform: translateY(-6px); border-color: var(--c); box-shadow: 0 0 2.8em -.6em var(--c); outline: none; }
+.versions .arch { display: grid; justify-items: center; gap: .65em; margin-bottom: .2em; }
+.versions .emblem { box-sizing: border-box; width: 4.6em; height: 4.6em; padding: .6em; border: .16em solid var(--c); border-radius: 50%; fill: none; stroke: var(--c); stroke-width: 2.4; stroke-linejoin: round; box-shadow: 0 0 1.3em color-mix(in srgb, var(--c) 70%, transparent), inset 0 0 .7em color-mix(in srgb, var(--c) 60%, transparent); }
+.versions .emblem :is(.seal, .step) { fill: var(--c); stroke: none; }
+.versions .tag { font-size: var(--small); color: var(--c); }
+.versions h2 { font-size: var(--big); font-weight: 600; letter-spacing: .1em; line-height: 1.15; }
+.versions .what { flex: 1; }
+.versions .tries { align-self: stretch; padding-top: .6em; border-top: 1px solid var(--edge); color: var(--c); }
+.versions .time { font-size: var(--small); color: var(--dim); }
+.start .foot { font-size: var(--small); color: var(--dim); }

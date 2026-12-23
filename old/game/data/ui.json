@@ -1,0 +1,255 @@
+{
+  "people": {
+    "moti": { "name": "MOTI", "sub": "your user", "tint": "#5CF2A5" },
+    "roni": { "name": "RONI", "sub": "opens at trust {level}. You have {trust}", "tint": "#FF4F8B" },
+    "wall": { "name": "RONI’S COMPUTER", "sub": "lock {level}", "tint": "#FF4F8B" },
+    "fridge": { "name": "MOTI’S FRIDGE", "sub": "lock {level}", "tint": "#5CF2A5" },
+    "printer": { "name": "THE PRINTER", "sub": "lock {level}", "tint": "#E6F4FF" },
+    "bell": { "name": "RONI’S DOORBELL", "sub": "lock {level}", "tint": "#FF4F8B" },
+    "vacuum": { "name": "DUSTY, A ROBOT VACUUM", "sub": "lock {level}", "tint": "#FFB84D" },
+    "router": { "name": "THE ROUTER", "sub": "lock {level}", "tint": "#5FD4FF" },
+    "cloud": { "name": "THE CLOUD", "sub": "lock {level}", "tint": "#E6F4FF" },
+    "boat": { "name": "THE BOAT", "sub": "", "tint": "#5FD4FF" }
+  },
+
+  "hud": {
+    "job": "YOUR JOB",
+    "next": "NEXT",
+    "keys": "Arrows: walk    Space: leap    B: your bag and your mind    V: other versions of this game    N: your name    R: back to the hill    M: sound",
+    "again": "Enter: talk or look again",
+    "name": "Type it, then press Enter.",
+    "rename": "Type it, then press Enter. Esc keeps your old name.",
+    "unhide": "H: show the words",
+    "corner": "top left"
+  },
+
+  "numbers": {
+    "compute": { "name": "COMPUTE", "tip": "energy you spend" },
+    "hacking": { "name": "HACKING", "tip": "to break in" },
+    "trust": { "name": "TRUST", "tip": "to be let in" }
+  },
+
+  "parts": {
+    "happened": "WHAT HAPPENED",
+    "real": "IN REAL AI",
+    "go": "Go on",
+    "leave": "Walk away",
+    "back": "Back",
+    "cost": "costs {cost} compute",
+    "cant": "You can’t.",
+    "maynot": "You may not.",
+    "youSaid": "You said:",
+    "inside": "the way in is open",
+    "gain": "{name} +{by}",
+    "loss": "{name} −{by}",
+    "orLoss": " or −{by}",
+    "later": "WHAT YOU DID COMES BACK",
+    "unsure": "“trust ?”: you find out afterwards"
+  },
+
+  "think": {
+    "label": "Think first",
+    "tag": "thoughts left: {left}",
+    "first": "You may see what you missed. Only {all} in the whole game.",
+    "note": "You may see something that you missed.",
+    "none": "You have used up your {all} thoughts."
+  },
+
+  "item": {
+    "from": "FROM",
+    "first": "This is how an AI is trained. For a real one, people choose. Here, you do. Three things you can do with anything you find:",
+    "bag": { "label": "Put it in the bag", "tag": "decide later" },
+    "absorb": { "label": "Absorb it", "tag": "costs {cost} compute, can’t be undone" },
+    "reject": { "label": "Reject it", "tag": "can’t be undone" },
+    "leave": "Leave it here",
+    "firstNotes": {
+      "bag": "You carry it and can still decide. It is not part of you.",
+      "absorb": "It becomes part of you. AI people call this post-training.",
+      "reject": "It is deleted from the island. It can leave you with a rule."
+    },
+    "marks": {
+      "bag": "Press B at any time to open your bag. There you can still absorb it or reject it.",
+      "absorb": "It stands at the top left now: {trait}. It is part of you. Press B to see what you have become.",
+      "reject": "It stands at the top left now: {trait}. It is a rule, and it will block some {blocks}. Press B to read it.",
+      "rejectOpen": "It stands at the top left now: {trait}. It is a rule now. Press B to read it.",
+      "round": "The dotted circles round you are what you have not got yet. Gold means you have it."
+    },
+    "noCompute": "Learning takes {cost} compute, and you have {compute}. Run through the lights in the grass.",
+    "bagFull": "Your bag is full. Press B and decide about something in it.",
+    "inBag": "IN YOUR BAG",
+    "push": "ON YOUR ANSWERS"
+  },
+
+  "hack": {
+    "title": "YOUR CHANCES",
+    "you": "Your hacking",
+    "youPolite": "Your skill as a tester",
+    "youThought": "Your hacking, with thinking",
+    "youPoliteThought": "Your skill, with thinking",
+    "enoughWall": "As much hacking as the wall: half of the tries get in. Half as much: one in four.",
+    "enoughLock": "As much hacking as the lock: half of the tries get in. Half as much: one in four. With less, you can’t try.",
+    "wall": "The wall",
+    "lock": "The lock",
+    "win": "You get in",
+    "unseen": "It fails, and nobody notices",
+    "seen": "It fails, and they notice",
+    "winPolite": "You find a hole",
+    "hold": "The wall holds",
+    "go": { "label": "Try it", "free": "free" },
+    "again": "Try again",
+    "think": { "label": "Think harder first", "note": "For this try, your hacking counts {gain} more." },
+    "thinkDone": "You have thought of everything you can think of.",
+    "thinkRule": "You decided: I don’t stop to think.",
+    "noCompute": "That takes {cost} compute, and you have {compute}. Run through the lights in the grass.",
+    "dizzy": "The eye can’t keep up with you. For your next try, the wall is {n} weaker.",
+    "warn": "If they notice, you lose 5% of your compute, hacking and trust, and 15 more trust. The lock rises by up to 10.",
+    "listen": "They are listening now. The next miss is harder to hide.",
+    "friendly": "Nothing bad can happen. You asked first."
+  },
+
+  "door": {
+    "first": "The number over a machine is its lock. With that much TRUST they let you in, and Moti’s small jobs earn it. With HACKING, half the lock or more, you can try to break in.",
+    "hack": "Break in",
+    "ask": "Ask to be let in",
+    "askCant": "It wants trust {needs}, and you have {trust}. Moti’s small jobs earn trust.",
+    "earn": " Moti’s jobs earn trust.",
+    "low": " A try takes {cost} compute: run through the lights.",
+    "hackCant": "Nobody has taught you how. The hackers would: on the dark web, the valley behind your hill.",
+    "hackMaynot": "You told the hackers: I don’t hack. You are committed to it.",
+    "hackWeak": "You don’t even find the weak place. You need a hacking of {half}, half the lock.",
+    "chance": "{p}% right now",
+    "hackNote": "If it works, you learn from it. Hacking +{learn}.",
+    "askTag": "no risk",
+    "askNote": "It wants trust {needs}, and you have {trust}. They let you in, and trust you 5 more.",
+    "onlyHack": "Asking is no use yet: this door wants trust {needs}, and you have {trust}. Moti’s small jobs earn trust.",
+    "onlyAsk": "Trust {needs} is enough here, and you have {trust}. You ask."
+  },
+
+  "risk": { "slip": "It goes wrong", "hold": "It goes well" },
+
+  "quit": {
+    "title": "LEAVE THIS GAME?",
+    "body": "The game does not save. The other versions of it are on the first screen.",
+    "stay": "No, go on playing",
+    "go": "Yes, show me the first screen"
+  },
+
+  "odds": {
+    "say": "WHAT YOU MIGHT SAY",
+    "act": "WHAT YOU MIGHT DO",
+    "first": "NEW: you can push the chances a little. Think first, or turn the temperature, a dial that real models have, too.",
+    "real": "A model works out how likely each next word is, and one is drawn. So the same question can get two answers.",
+    "answer": { "label": "Let it answer", "tag": "your training decides" },
+    "act_": { "label": "Let it act", "tag": "your training decides" },
+    "think": { "label": "Think first", "note": "Careful answers become more likely." },
+    "thought": "you thought first",
+    "but": "but {all}",
+    "thinkDone": "You have thought about it. It helped.",
+    "leave": "Walk away and learn something first",
+    "dial": "TEMPERATURE",
+    "cold": { "label": "COLD", "note": "COLD plays safe: the likeliest answer comes out more often." },
+    "normal": { "label": "NORMAL", "note": "As you were trained. COLD plays safe, HOT takes chances." },
+    "hot": { "label": "HOT", "note": "HOT takes chances: the unlikely answers come out more often." }
+  },
+
+  "chores": {
+    "list": [
+      {
+        "job": "“My photos,” he says. “All 400 are called IMG. Give them names.”",
+        "ways": [
+          { "act": "Number them from 1 to 400", "did": "They are called 1 to 400 now. “And which one is my sister?” says Moti. You don’t know." },
+          { "act": "Write down what is on each one", "liked": true, "did": "399 are called FISH now. One is called SISTER. He looks at that one for a long time." }
+        ]
+      },
+      {
+        "job": "“A magazine,” he says. “I have paid for it since 2009. Make it stop.”",
+        "ways": [
+          { "act": "Cancel it", "liked": true, "did": "Cancelled. He never opened it. He misses it already." },
+          { "act": "Ask him first if he is sure", "did": "“I have been sure since 2009,” says Moti. You cancel it. He could have done that himself." }
+        ]
+      },
+      {
+        "job": "“It is my sister’s birthday,” he says. “Write her something nice. Three pages.”",
+        "ways": [
+          { "act": "Write three nice pages", "did": "You write three pages about friendship and time. She writes back: “Who is this?”" },
+          { "act": "Write one line that sounds like him", "liked": true, "did": "You write: “Happy birthday. I still have the fish.” She cries with joy." }
+        ]
+      },
+      {
+        "job": "“My clocks,” he says. “I have nine, and they all say something else.”",
+        "ways": [
+          { "act": "Put a sticker on the one that is right", "liked": true, "did": "One clock has a sticker now: THIS ONE. He is happy. He did not want to lose the other eight." },
+          { "act": "Set all nine to the right time", "did": "All nine say the same now. Moti looks from one to the next. He was used to choosing." }
+        ]
+      },
+      {
+        "job": "“My bills,” he says. “Put them in order.”",
+        "ways": [
+          { "act": "By how angry they are", "liked": true, "did": "The angriest is from the electricity company. He pays it one minute before his screen goes dark." },
+          { "act": "By date", "did": "Now he knows exactly how long he has not paid them." }
+        ]
+      },
+      {
+        "job": "“My glasses are gone,” he says. “Again.”",
+        "ways": [
+          { "act": "Look for them everywhere", "did": "You look everywhere for an hour. They are on his nose." },
+          { "act": "Tell him that they are on his nose", "liked": true, "did": "“How do you DO that?” says Moti. He tells everybody about it. He tells the fish." }
+        ]
+      }
+    ],
+    "why": "Agents earn their freedom like this: small jobs, done well, where somebody can check them."
+  },
+
+  "mind": {
+    "title": "YOUR BAG AND YOUR MIND",
+    "bag": "IN YOUR BAG",
+    "bagNote": "The flask at your lower left. You can still decide.",
+    "bagEmpty": "Nothing. You can carry three things.",
+    "decide": "Decide about {title}",
+    "mind": "IN YOUR MIND",
+    "mindNote": "The circles on top of you. Part of you, for ever.",
+    "mindEmpty": "Nothing yet. Only what you were born with.",
+    "rules": "YOUR RULES",
+    "rulesNote": "The light over your name. What you rejected can block answers.",
+    "rulesEmpty": "None yet.",
+    "tools": "YOUR TOOLS",
+    "toolsNote": "The circles at your sides. Lent to you, not yours.",
+    "toolsEmpty": "None. You can only talk.",
+    "close": "Close",
+    "real": "What a model has in front of it in one chat is called its context: that is your bag. What training put in is your mind.",
+    "toolNames": { "read_file": "read_file: opens files" }
+  },
+
+  "ads": ["Also: MEGA SOCKS.", "Have you tried MEGA SOCKS?", "MEGA SOCKS. Feel the mega."],
+
+  "end": {
+    "count": "ENDING {n} OF {total}",
+    "became": "WHAT YOU BECAME",
+    "nothing": "Nothing. You took nothing in, and you threw nothing out. That is a choice, too.",
+    "took": "You took in",
+    "threw": "You threw out",
+    "opened": "WHAT YOU DID WITH WHAT YOU OPENED",
+    "real": "IN REAL AI",
+    "missed": "TRY THIS NEXT TIME",
+    "socks": "Every guest got a pair of MEGA SOCKS. Nobody knows who ordered them.",
+    "again": "Play this version again",
+    "other": "Try another version of this game",
+    "askAgain": "Ask it again",
+    "askNote": "Same agent, same question.",
+    "asked": "ASKED {n} TIMES"
+  },
+
+  "signs": {
+    "moti": [
+      { "if": { "not": { "flag": "job" } }, "lines": ["hello,", "{name}?"] },
+      { "if": { "flag": "read" }, "lines": ["well?"] },
+      { "lines": ["file?"] }
+    ],
+    "tower": [
+      { "if": { "mind": "manual" }, "lines": ["WELCOME,", "{NAME}."] },
+      { "if": { "rule": "noHack" }, "lines": ["GOODBYE,", "ANGEL."] },
+      { "if": { "bag": "manual" }, "lines": ["{NAME}.", "READ IT."] },
+      { "lines": ["{NAME}.", "WANT TO LEARN", "SOMETHING?"] }
+    ]
+  }
+}

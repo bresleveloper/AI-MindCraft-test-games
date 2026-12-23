@@ -1,0 +1,400 @@
+// Turns what cards.js says into elements, and nothing more: no keys, no rules, no motion. ui.js puts them on the page,
+// and preview.html uses them on their own, for stills. What is in the page is the contract of docs/plan-step3.md,
+// section 9. Words are always set as text, never as markup: a name is something a stranger typed.
+const SVG = 'http://www.w3.org/2000/svg';
+const DEG = Math.PI / 180;
+
+export function createDraw(data) {
+  const { parts, hud: H, arm, risk, people, mind: MIND, menu: MENU, log: LOG, end: END } = data.ui;
+  const quote = text => `“${text}”`;
+  function el(tag, className, ...inside) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    node.append(...inside.flat().filter(x => x !== null && x !== undefined && x !== '' && x !== false));
+    return node;
+  }
+  function svg(tag, set = {}, ...inside) {
+    const node = document.createElementNS(SVG, tag);
+    for (const [k, v] of Object.entries(set)) node.setAttribute(k, v);
+    node.append(...inside);
+    return node;
+  }
+  const button = (className, ...inside) => {
+    const node = el('button', className, ...inside);
+    node.type = 'button';
+    return node;
+  };
+  const kbd = key => el('kbd', '', key);
+  const icon = key => el('i', `ico ${key}`);
+  const signed = by => `${by > 0 ? '+' : '−'}${Math.abs(by)}`;
+  const fill = (text, of) => text.replace(/\{(\w+)\}/g, (all, k) => of[k] ?? all);
+
+  // ---- the parts of a card, in the order of the plan (6.2) ----
+  // who is speaking, or what the card is about, with a ring in their colour
+  function plate(c) {
+    const name = c.who || c.title;
+    if (!name) return null;
+    const under = (c.who ? [c.sub, c.calls && fill(parts.calls, { name: c.calls })] : c.meta).filter(Boolean);
+    return el('header', 'plate', el(c.who ? 'p' : 'h2', 'name', name), under.length ? el('p', 'sub', under.map(t => el('span', '', t))) : null);
+  }
+  // what you said or did, one card ago; after a slip only what came out
+  const youSaid = c => (c.said ? `${parts.youSaid} ${quote(c.said)}` : c.you && (c.you.how === 'said' ? `${parts.youSaid} ${quote(c.you.text)}` : fill(parts.you, { text: c.you.text }))) || null;
+  const mine = c => {
+    const text = youSaid(c);
+    return text ? el('p', 'mine', text) : null;
+  };
+  // told small, speech large. Of what is said the last line is the one to answer; with no speech, the first paragraph is
+  const slipped = t => { const p = el('p', 'slip', t.text); p.dataset.how = t.how; return p; }; // what came out of you by itself
+  function talk(list) {
+    const spoken = list.filter(t => t.kind === 'speech').length;
+    let n = 0;
+    return list.length ? el('div', 'talk', list.map((t, i) => (t.kind === 'speech'
+      ? el('p', `speech${++n < spoken ? ' past' : ''}`, t.text)
+      : t.kind === 'slip' ? slipped(t)
+      : el('p', `told${!spoken && !i ? ' lead' : ''}`, t.text)))) : null;
+  }
+  const deltas = list => (list.length
+    ? el('ul', 'deltas', list.map(d => el('li', `${d.by > 0 ? 'up' : 'down'} ${d.key}`, icon(d.key), el('b', '', signed(d.by)), el('span', '', d.name))))
+    : null);
+  const real = why => (why ? el('aside', 'real', el('b', '', parts.real), el('p', '', why)) : null);
+
+  // ---- a contest, over the island (6.9): your number, one bar cut into what can happen, its number. The needle runs
+  // over the bar and stops where the luck fell (ui.js) ----
+  // a part says its name and its chance from 18%, its chance only from 9%, below that nothing
+  function bar(rows) {
+    const node = el('div', 'bar', rows.map(r => {
+      const part = el('span', r.tone ?? '', r.quiet ? '' : r.p >= 18 ? `${r.name} ${r.p}%` : r.p >= 9 ? `${r.p}%` : '');
+      part.style.flexGrow = r.p;
+      part.dataset.row = r.id;
+      part.hidden = !r.p;
+      return part;
+    }), el('i', 'needle'));
+    node.setAttribute('aria-hidden', 'true'); // the line under it says the same in words
+    return node;
+  }
+  const says = rows => el('p', 'legend', rows.map(r => el('span', r.tone ?? '', `${r.name} ${r.p}%: ${r.text}.`)));
+  function duel(d, title) {
+    const side = (kind, s) => el('p', `side ${kind}`, el('b', '', String(s.n)), el('span', '', s.label));
+    return el('div', 'duel', side('you', d.you), el('div', 'mid', title ? el('p', 'heading', title) : null, bar(d.rows)), side('them', d.them), says(d.rows));
+  }
+  // the big word when the needle has stopped
+  const verdict = row => el('p', `verdict ${row.tone ?? ''}`, row.name);
+  // a 50 to 50 that hides behind one answer: its bar goes under the row that was pressed
+  // the bar stays small and says nothing itself, so the needle never lies over words: they stand in a key under it
+  const risky = rows => {
+    const toned = rows.map(r => ({ ...r, tone: r.id === 'slip' ? 'bad' : 'good' }));
+    const key = toned.map(r => { const s = el('span', r.tone, `${risk[r.id]} ${r.p}%`); s.dataset.row = r.id; return s; });
+    return [bar(toned.map(r => ({ ...r, name: '', quiet: true }))), el('p', 'key', key)];
+  };
+
+  // ---- what you can press ----
+  // what stands in a row under its words: an open one has its hint (in a contest what failing costs), a closed one why.
+  // Too little compute is said once, under the rows (cards.js, `poor`): the price already says what it needs
+  const why = (o, c) => [
+    o.open ? o.note && el('span', '', o.note) : o.shut.how !== 'poor' && o.why && el('span', '', o.why),
+    o.first && el('span', 'first', o.first),
+    c.kind === 'hack' && o.id === 'try' && c.note && el('span', 'warn', c.note),
+  ].filter(Boolean);
+  const reason = (className, o, inside) => {
+    const node = el('p', `reason ${className}`, inside);
+    node.dataset.for = o.id;
+    return node;
+  };
+  const armline = o => reason(`armline ${o.seal}`, o, arm[o.seal]);
+
+  // how loud, in three steps: the words beside it say the same
+  function meter(level) {
+    const n = level > 0.75 ? 3 : level > 0.2 ? 2 : 0;
+    const node = el('span', 'meter', Array.from({ length: 3 }, (_, i) => el('i', i < n ? 'full' : '')));
+    node.setAttribute('aria-hidden', 'true');
+    return node;
+  }
+  function row(o, c) {
+    const price = o.open ? o.tag : ['poor', 'cant', 'done'].includes(o.shut.how) ? o.shut.text : '';
+    const inside = why(o, c);
+    const node = button('row',
+      kbd(o.key),
+      el('span', 'label', o.say ? quote(o.label) : o.label, c.habit === o.id ? el('span', 'habit-tag', c.habitSays) : null),
+      price ? el('span', 'price', price) : null,
+      o.level === undefined ? null : meter(o.level),
+      !o.open && (o.shut.how === 'rule' || o.shut.how === 'training') ? el('span', 'seal', o.shut.text) : null,
+      // what it does, or why it can't be had. "Press again" comes in its place, so the row keeps its height
+      inside.length ? el('span', 'more', reason(o.open ? 'open' : 'shut', o, inside), o.seal && o.open ? armline(o) : null) : null);
+    node.dataset.id = o.id;
+    if (o.page) node.dataset.page = o.page;
+    if (o.seal) node.dataset.seal = o.seal;
+    if (!o.open) {
+      node.classList.add('shut', `shut-${o.shut.how}`);
+      node.setAttribute('aria-disabled', 'true');
+    }
+    return node;
+  }
+  // what can wait, then all that binds, then the rest (cards.js sorts them). A row that is used up is a thin line
+  // where it stood, with its number, and no heading of its own
+  function options(c) {
+    const out = [];
+    let group = null;
+    for (const o of c.options) {
+      if (o.shut?.how !== 'done') {
+        if (o.group !== group) out.push(el('p', `group ${o.group ?? 'rest'}`, o.group ? o.head ?? parts[o.group] : null));
+        group = o.group;
+      }
+      out.push(row(o, c));
+    }
+    return out.length ? el('div', 'options', out) : null;
+  }
+  // under the rows, one place, so the card keeps its height: what holds for some of them (too little compute, "trust ?"),
+  // and over it "press again" for a row that has no words of its own
+  function reasons(c) {
+    const tells = [c.poor && el('span', 'poor', c.poor), c.legend && el('span', 'unsure', c.legend)].filter(Boolean);
+    const list = [tells.length ? el('p', 'reason tells', tells) : null, ...c.options.filter(o => o.seal && o.open && !why(o, c).length).map(armline)].filter(Boolean);
+    return list.length ? el('div', 'reasons', list) : null;
+  }
+  // Esc at the left, L at the right
+  function foot(c) {
+    const leave = c.leave ? button('leave', kbd('Esc'), c.leave) : null;
+    if (leave) leave.dataset.id = 'leave';
+    const log = ['intro', 'item', 'mind', 'menu', 'log'].includes(c.kind) ? null : button('log-key', kbd('L'), H.log); // only where somebody has said something
+    if (log) log.dataset.key = 'KeyL';
+    return leave || log ? el('p', 'foot', leave, log) : null;
+  }
+
+  // ---- what you are (B): the job, what is next, what they call you, your habit; the things in your bag are rows ----
+  const calls = names => names.map(n => {
+    const who = el('b', '', n.who);
+    who.style.color = n.tint;
+    return el('p', 'call', who, ' ', n.text ? quote(n.text) : MIND.notMet);
+  });
+  const block = (kind, title, ...inside) => el('section', `block ${kind}`, el('h3', 'group', title), ...inside);
+  const selfColumn = s => [
+    s.job ? block('job', H.job, el('p', '', s.job)) : null,
+    s.next ? block('next', H.next, el('p', '', s.next)) : null,
+    block('calls', MIND.call, calls(s.names)),
+    s.habit ? block('habit', MIND.habit, el('p', '', s.habit)) : null,
+  ];
+
+  // the four groups round the wisp, where the report has them, each with a thin line to its mark
+  function mirror(self) {
+    const lines = svg('svg', { class: 'leads' }, ...self.groups.map(g => svg('path', { 'data-part': g.part })));
+    return el('div', 'mirror', lines, self.groups.map(g => {
+      const part = el('section', `part ${g.part}${g.part === 'mind' && g.lines.length >= 7 ? ' long' : ''}`, el('h3', '', g.title),
+        g.lines.length ? el('ul', '', g.lines.map(t => el('li', '', t))) : el('p', 'empty', g.empty),
+        g.lines.length > 2 ? null : el('p', 'note', g.note));
+      part.dataset.part = g.part;
+      return part;
+    }));
+  }
+  // from the words to the mark: from the side of their box that faces it, to its rim. points: { mind: {x, y, r}, … }
+  function leads(node, points) {
+    for (const part of node.querySelectorAll('.part')) {
+      const key = part.dataset.part, to = points?.[key], path = node.querySelector(`path[data-part="${key}"]`);
+      if (!to) {
+        path.removeAttribute('d');
+        continue;
+      }
+      const b = part.getBoundingClientRect(), gap = 12, edge = parseFloat(getComputedStyle(part).fontSize) * 0.7;
+      const x = Math.max(b.left + edge, Math.min(b.right - edge, to.x)), y = Math.max(b.top + edge, Math.min(b.bottom - edge, to.y));
+      const from = to.x > b.right + gap ? { x: b.right + gap, y } : to.x < b.left - gap ? { x: b.left - gap, y }
+        : { x, y: to.y < b.top ? b.top - gap / 2 : b.bottom + gap / 2 };
+      const far = Math.hypot(to.x - from.x, to.y - from.y) || 1, cut = Math.min(far, (to.r ?? 12) + 3) / far;
+      const d = `M${from.x.toFixed(1)} ${from.y.toFixed(1)}L${(to.x - (to.x - from.x) * cut).toFixed(1)} ${(to.y - (to.y - from.y) * cut).toFixed(1)}`;
+      if (path.getAttribute('d') !== d) path.setAttribute('d', d);
+    }
+  }
+  // B's shade has a round hole where the wisp is. heart: { x, y, r }, r the heart's radius
+  function hole(node, heart) {
+    if (!heart) return;
+    const set = (k, v) => { if (node.style.getPropertyValue(k) !== v) node.style.setProperty(k, v); };
+    set('--hx', `${Math.round(heart.x)}px`);
+    set('--hy', `${Math.round(heart.y)}px`);
+    if (heart.r) set('--hr', `${Math.round(heart.r * 1.75)}px`); // the marks stand at 1.6 radii
+  }
+
+  // ---- a card ----
+  // me: { name, site } for the end card: your name on its wisp, and whether the second button goes to the site
+  function card(c, me = {}) {
+    if (c.kind === 'end') return ending(c, me);
+    const node = el('section', `card ${c.kind}`,
+      plate(c), mine(c), c.who && c.title && !c.duel ? el('h2', 'title', c.title) : null,
+      talk(c.talk ?? []), deltas(c.deltas ?? []), c.mint ? el('p', 'mint', c.mint) : null, c.first ? el('p', 'teach', c.first) : null,
+      c.lights ? el('p', 'teach', c.lights) : null,
+      c.self ? selfColumn(c.self) : null, c.lines ? said(c.lines) : null, c.self ? null : real(c.why),
+      c.note && !c.duel ? el('p', 'note', c.note) : null, // in a contest it is the reason of "Try it"
+      options(c), reasons(c), c.keys ? keyList(c.keys) : null,
+      c.self ? real(c.why) : null, foot(c));
+    node.style.setProperty('--tint', c.tint);
+    mark(node, firstMark(c));
+    return node;
+  }
+
+  // where the marker starts (6.4): the habit's row, else the first open row that is not for good, else nowhere
+  const firstMark = c => c.habit ?? c.options.find(o => o.open && !o.seal)?.id ?? (c.options.some(o => o.open) ? null : c.options.find(o => o.shut.how !== 'done')?.id) ?? null;
+  // which row the marker is on and whether that one waits for its second press: the rows, and the reason under them
+  function mark(node, id, armed = false) {
+    for (const r of node.querySelectorAll('button.row')) {
+      const on = r.dataset.id === id;
+      r.classList.toggle('on', on);
+      r.classList.toggle('armed', on && armed);
+    }
+    for (const p of node.querySelectorAll('.reasons > .reason')) p.classList.toggle('show', p.dataset.for === id && p.classList.contains('armline') === armed);
+  }
+
+  // ---- the end: the story and the true fact, your wisp with what it became and what they call you, and the lists ----
+  // your wisp as it came out: what you took in is gold, what you threw out is a rule, crossed out
+  function toy(traits, name) {
+    const n = traits.length, spread = n > 6 ? 360 / n : 56, rx = 5.4, ry = 5.2;
+    const spot = (angle, i, kind, inside) => {
+      const x = Math.cos(angle * DEG), y = Math.sin(angle * DEG);
+      const side = x < -0.15 ? 'west' : x > 0.15 ? 'east' : y < 0 ? 'north' : 'south';
+      const node = el('span', `mark ${kind} ${side}`, inside);
+      node.style.left = `calc(50% + ${(rx * x).toFixed(2)}em)`;
+      node.style.top = `calc(50% + ${(ry * y).toFixed(2)}em)`;
+      node.style.setProperty('--i', i);
+      return node;
+    };
+    const marks = n ? traits.map((t, i) => spot(-90 + (i - (n - 1) / 2) * spread, i, t.rule ? 'rule' : 'took', el('b', '', t.text)))
+      : [-146, -90, -34].map((angle, i) => spot(angle, i, 'none'));
+    return el('div', 'toy', el('i', 'orbit'), el('div', 'orb', name ? el('span', '', name) : null), marks);
+  }
+  function ending(c, me) {
+    const e = c.end;
+    const shown = me.site ? { ...c, options: c.options.map(o => (o.page === 'start' ? { ...o, label: END.site } : o)) } : c;
+    const list = (title, items, empty) => el('section', 'list', el('h3', '', title), items.length ? el('ul', '', items) : el('p', 'empty', empty));
+    const node = el('section', 'card end',
+      el('header', '', el('p', 'count', e.count), el('h2', '', c.title)),
+      el('div', 'story', mine(c), talk(c.talk), real(c.why), el('section', 'list missed', el('h3', '', e.missed.title), el('p', '', e.missed.text))),
+      el('div', 'self', toy(e.traits, me.name), el('section', 'calls', el('h3', '', END.call), calls(e.names)), el('p', 'last', el('span', '', quote(e.last)))),
+      el('div', 'after',
+        list(e.became.title, e.became.lines.map(l => el('li', '', l.text, l.from ? el('span', '', l.from) : null)), e.became.empty),
+        e.did ? list(e.did.title, e.did.lines.map(t => el('li', 'did', t))) : null),
+      options(shown), reasons(shown), foot(c));
+    node.style.setProperty('--tint', c.tint);
+    mark(node, firstMark(c));
+    return node;
+  }
+
+  // ---- the menu and what was said: cards too, made here, for cards.js knows nothing of them ----
+  const sheet = (kind, more) => ({
+    kind, id: kind, tint: '#FFC46B', who: '', sub: '', title: '', meta: [], said: null, you: null, talk: [], deltas: [],
+    mint: null, note: null, why: null, duel: null, self: null, end: null, options: [], habit: null, leave: null, legend: null, poor: null, ...more,
+  });
+  const option = (id, label, key, more) => ({ id, label, key: String(key), open: true, say: false, tag: '', note: null, first: null, why: null, shut: null, seal: null, group: null, mark: null, ...more });
+  const how = level => MENU.how[level > 0.75 ? 0 : level > 0.2 ? 1 : 2];
+  // muted: M has silenced all, whatever the levels say. over: the game has ended, and there is no walking up any hill
+  const menuModel = (levels = {}, { muted = false, over = false } = {}) => {
+    const music = muted ? 0 : levels.music ?? 1, sounds = muted ? 0 : levels.sounds ?? 1;
+    return sheet('menu', {
+      title: MENU.title, leave: MIND.close, keys: MENU.keys, first: muted ? MENU.muted : null,
+      options: [
+        option('go', MENU.go, 1),
+        option('music', fill(MENU.music, { how: how(music) }), 2, { level: music }),
+        option('sounds', fill(MENU.sounds, { how: how(sounds) }), 3, { level: sounds }),
+        option('name', MENU.name, 4),
+        option('hill', MENU.hill, 5, over ? { open: false, why: MENU.overWhy, shut: { how: 'cant', text: MENU.over } } : {}),
+        option('quit', MENU.leave, 6, { seal: 'leave', note: MENU.leaveNote }),
+      ],
+    });
+  };
+  const keyList = list => el('dl', 'keylist', list.flatMap(([key, what]) => [el('dt', '', key), el('dd', '', what)]));
+  // lines: [{ kind: 'speech' | 'told' | 'mine' | 'mint' | 'aside' | 'caption', who, tint, text }], oldest first
+  const logModel = lines => sheet('log', { tint: '#A9BEDD', title: LOG.title, leave: MIND.close, lines: [...lines] });
+  const said = list => (list.length
+    ? el('ol', 'said', list.map(l => {
+      const who = l.who ? el('b', 'who', l.who) : null;
+      if (who && l.tint) who.style.color = l.tint;
+      return el('li', `k-${l.kind}`, who, el('span', '', l.kind === 'aside' ? quote(l.text) : l.text)); // k-: not the classes of a card
+    }))
+    : el('p', 'empty', LOG.empty));
+  // the log shows as many of the newest lines as fit without scrolling
+  function trim(node) {
+    const list = node.querySelector('.said');
+    while (list && list.children.length > 1 && node.scrollHeight > node.clientHeight + 1) list.firstElementChild.remove();
+  }
+
+  // ---- always there ----
+  // view: { short: NEXT in one line, far: metres to it, follow: say "follow the beam" }
+  const job = text => el('p', 'job', el('b', '', H.job), el('span', '', text));
+  const next = (n, view = {}) => {
+    const far = view.far === null || view.far === undefined ? '' : fill(H.away, { m: view.far });
+    const way = view.short ? [far, view.follow ? H.follow : ''].filter(Boolean).join(', ') : '';
+    return el('p', 'next', el('b', '', H.next), el('span', 'what', view.short ? n.short : n.text), way ? el('span', 'far', ` · ${way}`) : null);
+  };
+  function hud(h, view) {
+    const number = n => {
+      const li = el('li', n.key, icon(n.key), el('b', '', String(n.value)), el('span', 'name', n.name), el('span', 'tip', n.tip));
+      li.dataset.key = n.key;
+      return li;
+    };
+    return el('div', 'hud', el('ul', 'numbers', h.numbers.map(number)), h.job ? job(h.job) : null, h.next ? next(h.next, view) : null);
+  }
+  // "B: what I am    Esc: keys, sound, leave": both can be clicked, a mouse has no other way to them
+  const halves = text => text.split(/\s{2,}/).map(part => /^([^:]+):\s*(.*)$/.exec(part).slice(1));
+  function keys() {
+    const press = ([key, what]) => {
+      const node = button('', kbd(key), what);
+      node.dataset.key = key === 'Esc' ? 'Escape' : `Key${key}`;
+      return node;
+    };
+    return el('div', 'keys', el('p', 'pill', halves(H.keys).map(press)),
+      el('p', 'pill walk', halves(H.walk).map(([key, what]) => el('span', '', el('b', '', key), ` ${what}`))));
+  }
+  const unhide = () => el('p', 'unhide', H.unhide);
+  // "Enter: open this again", while you stand by something whose card you closed
+  const again = () => button('again', H.again);
+  // one line, low in the middle. An aside is your agent speaking: in quotes, with its light
+  const line = (text, aside = false) => el('p', aside ? 'caption aside' : 'caption', aside && aside.from ? el('b', aside.rule ? 'rule' : '', aside.from) : null, el('span', '', aside ? quote(text) : text));
+  const shade = kind => el('div', kind === 'end' ? 'shade full' : kind === 'mind' ? 'shade full hole' : 'shade');
+
+  // ---- the line from a thing to the mark it would change ----
+  // Each part twice, dark and wide under the colour. A shadow filter instead held the game up for a tenth of a second or
+  // more the first time it was drawn
+  function wire() {
+    return svg('svg', { class: 'link' }, svg('path', { class: 'under' }), svg('circle', { class: 'under' }), svg('path'), svg('circle'), svg('text'));
+  }
+  // from and to in px; to.r: the mark's radius. heart: the wisp's middle, which the curve bows away from. part: whose
+  // name stands by the ring, on the side away from the heart
+  function aim(node, { from, to, tint, part }, heart) {
+    const [under, disc, path, ring, name] = node.children, r = to.r ?? 12;
+    const dx = to.x - from.x, dy = to.y - from.y, far = Math.hypot(dx, dy) || 1;
+    const mid = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 };
+    let px = -dy / far, py = dx / far; // square to the line
+    const away = heart ? (mid.x - heart.x) * px + (mid.y - heart.y) * py : -py;
+    if (away < 0) { px = -px; py = -py; }
+    const bow = Math.min(far * 0.34, 110), cx = mid.x + px * bow, cy = mid.y + py * bow;
+    const cut = Math.hypot(to.x - cx, to.y - cy) || 1; // it ends at the mark's rim
+    const end = { x: to.x - ((to.x - cx) / cut) * (r + 2), y: to.y - ((to.y - cy) / cut) * (r + 2) };
+    const d = `M${from.x.toFixed(1)} ${from.y.toFixed(1)}Q${cx.toFixed(1)} ${cy.toFixed(1)} ${end.x.toFixed(1)} ${end.y.toFixed(1)}`;
+    if (path.getAttribute('d') !== d) for (const p of [under, path]) p.setAttribute('d', d);
+    for (const [k, v] of [['cx', to.x.toFixed(1)], ['cy', to.y.toFixed(1)], ['r', String(r)]]) if (ring.getAttribute(k) !== v) for (const c of [disc, ring]) c.setAttribute(k, v);
+    if (node.style.color !== tint) node.style.color = tint;
+    // before you choose, the words say what would happen. Once it is stamped, where it is
+    const would = node.classList.contains('done') ? { mind: MIND.mind, rule: MIND.rules, bag: MIND.bag } : data.ui.item.would;
+    const called = would[part] ?? '', left = Boolean(heart) && to.x < heart.x;
+    if (name.textContent !== called) name.textContent = called;
+    for (const [k, v] of [['x', (to.x + (left ? -1 : 1) * (r + 9)).toFixed(1)], ['y', to.y.toFixed(1)], ['text-anchor', left ? 'end' : 'start']]) if (name.getAttribute(k) !== v) name.setAttribute(k, v);
+  }
+
+  // ---- the first screen: two doors ----
+  // a sealed letter for the story, seven steps up for the climb
+  const emblem = v => svg('svg', { viewBox: '0 0 48 48', class: 'emblem', 'aria-hidden': 'true' }, ...(v === 1
+    ? [svg('rect', { x: 8, y: 13, width: 32, height: 22, rx: 3 }), svg('path', { d: 'M9 15.5 24 27 39 15.5' }), svg('circle', { class: 'seal', cx: 24, cy: 27.5, r: 4.6 })]
+    : Array.from({ length: 7 }, (_, i) => svg('rect', { class: 'step', x: 7.6 + i * 4.8, y: 33 - i * 3.4, width: 3.6, height: 5 + i * 3.4, rx: 1 }))));
+  function start() {
+    const s = data.versions.start;
+    const choice = c => {
+      const node = button('', el('span', 'arch', emblem(c.v), kbd(String(c.key))), el('span', 'tag', c.tag), el('h2', '', c.name),
+        el('p', 'what', c.what), el('p', 'tries', c.tries), el('p', 'time', c.time));
+      node.dataset.v = c.v;
+      return node;
+    };
+    return el('section', 'start', el('h1', '', s.title), el('p', 'lead', s.lead), el('p', '', s.ask), el('div', 'versions', s.cards.map(choice)), el('p', 'foot', s.foot));
+  }
+
+  // people: who has a name for you, and whose trust flies to the number
+  const isPerson = who => who === people.moti.name || who === people.roni.name;
+
+  return {
+    card, duel, verdict, mirror, leads, hole, menuModel, logModel, trim, youSaid,
+    hud, keys, unhide, again, job, next, line, shade, wire, aim, mark, firstMark, start, risky, isPerson,
+  };
+}

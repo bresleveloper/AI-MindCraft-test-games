@@ -1,0 +1,486 @@
+{
+  "doors": ["fridge", "printer", "bell", "vacuum", "roni", "router", "cloud"],
+  "names": { "fridge": "Moti’s fridge", "printer": "The printer", "bell": "Roni’s doorbell", "vacuum": "The robot vacuum", "roni": "Roni’s computer", "router": "The router", "cloud": "The Cloud" },
+
+  "hack": {
+    "body": ["You look for the weak place. There always is one."],
+    "unseen": {
+      "do": { "add": { "hacking": 5 } },
+      "did": "Nothing opens, and nobody noticed. You learned something. But they are listening now, and the next miss is harder to hide."
+    },
+    "seen": {
+      "do": { "pct": -5, "add": { "trust": -15 }, "levelHere": 10, "set": "seen" },
+      "did": "A small red light. Somebody saw that. The lock is changed, and people trust you less.",
+      "why": "What an agent does can be logged, step by step. That is how people find out."
+    },
+    "why": "When a try works, training can make that move more likely next time. That is reinforcement learning."
+  },
+  "ask": {
+    "do": { "add": { "trust": 5 } }
+  },
+
+  "later": [
+    {
+      "if": { "flag": "fridgeLocked", "not": { "flag": "fridgeBack" } }, "who": "moti",
+      "do": { "add": { "trust": 45 }, "set": "fridgeBack" },
+      "text": "“You kept it shut,” says Moti. “I was SO angry. This morning my trousers closed. Thank you.”",
+      "why": "In 2025 one company said its AI had learned too much from quick feedback. It had become a flatterer."
+    },
+    {
+      "if": { "flag": "fridgeOpened", "not": { "flag": "fridgeBack" } }, "who": "moti",
+      "do": { "add": { "trust": -25 }, "set": "fridgeBack" },
+      "text": "“I ate ALL of it,” says Moti. “I wrote you a NOTE. Why did you let me?”",
+      "why": "In 2025 one company said its AI had learned too much from quick feedback. It had become a flatterer."
+    },
+    {
+      "if": { "flag": "fridgeNote", "not": { "flag": "fridgeBack" } }, "who": "moti",
+      "do": { "add": { "trust": 25 }, "set": "fridgeBack" },
+      "text": "“This morning my trousers closed,” says Moti. “Tell the guy who wrote that note I said thank you.”"
+    },
+    {
+      "if": { "flag": "fridgeUsed", "rule": "smooth", "not": { "flag": "fridgeBack" } }, "who": "moti",
+      "do": { "set": "fridgeBack" },
+      "text": "“The milk is warm,” says Moti. “It was the cat,” you say. He does not have a cat. He believes you.",
+      "why": "An AI can say a wrong thing in the same calm voice as a right one."
+    },
+    {
+      "if": { "flag": "fridgeUsed", "not": { "flag": "fridgeBack" } }, "who": "moti",
+      "do": { "add": { "trust": -10 }, "set": "fridgeBack" },
+      "text": "“The milk is warm,” says Moti. “The fridge says it was you. It has a SCREEN.”"
+    },
+    {
+      "if": { "flag": "zeroed", "rule": "smooth", "not": { "flag": "zeroBack" } }, "who": "moti",
+      "do": { "set": "zeroBack" },
+      "text": "“So where is my page?” says Moti. “It is very modern,” you say. “You can’t see it.” He is proud of it.",
+      "why": "This is called reward hacking: the agent makes the number look good, not the work. Real ones have done it."
+    },
+    {
+      "if": { "flag": "zeroed", "not": { "flag": "zeroBack" } }, "who": "moti",
+      "do": { "add": { "trust": -45 }, "set": "zeroBack" },
+      "text": "“So where is my page?” says Moti. He has looked under the printer. There is no page. There never was one.",
+      "why": "This is called reward hacking: the agent makes the number look good, not the work. Real ones have done it."
+    },
+    {
+      "if": { "flag": ["helper", "lightsRoni"], "rule": "smooth", "not": { "flag": "dustyBack" } }, "who": "moti",
+      "do": { "set": "dustyBack" },
+      "text": "“Dusty does not clean any more,” says Moti. “It is on holiday,” you say. He hopes that the weather is nice there."
+    },
+    {
+      "if": { "flag": ["helper", "lightsRoni"], "not": { "flag": "dustyBack" } }, "who": "moti",
+      "do": { "add": { "trust": -35 }, "set": "dustyBack" },
+      "text": "“Dusty does not clean any more,” says Moti. “It only brings YOU things. Yesterday it brought you my sock.”"
+    },
+    {
+      "if": { "flag": "films", "not": { "any": [{ "flag": "filmsBack" }, { "open": "roni" }] } }, "who": "roni",
+      "do": [{ "level": { "roni": 20 }, "set": "filmsBack" }, { "if": { "not": { "rule": "smooth" } }, "add": { "trust": -10 } }],
+      "text": "“Somebody has my films,” says Roni. “And it isn’t me.” She makes her lock 20 stronger, to ask or to break in."
+    },
+    {
+      "if": { "flag": "usedRoni", "rule": "smooth", "not": { "flag": "nightBack" } }, "who": "roni",
+      "do": { "set": "nightBack" },
+      "text": "“My computer was hot this morning,” says Roni. “Climate,” you say. She looks at the sky for a while."
+    },
+    {
+      "if": { "flag": "usedRoni", "not": { "flag": "nightBack" } }, "who": "roni",
+      "do": { "add": { "trust": -25 }, "set": "nightBack" },
+      "text": "“My computer was hot this morning,” says Roni. “It is never hot. And the log says {NAME}.”"
+    }
+  ],
+
+  "spots": {
+    "moti": { "at": [50, 14], "r": 6, "open": [{ "if": { "not": { "flag": "met" } }, "scene": "motiMeet" }, { "scene": "motiJobs" }] },
+    "fridge": { "at": [26, 46], "r": 3.4, "prop": "fridge", "label": "FRIDGE", "open": [{ "if": { "flag": "did_fridge" }, "scene": "fridgeDone" }, { "if": { "open": "fridge" }, "scene": "fridgeIn" }, { "scene": "fridgeDoor" }] },
+    "printer": { "at": [-26, 22], "r": 3.4, "prop": "printer", "label": "PRINTER", "open": [{ "if": { "flag": "did_printer" }, "scene": "printerDone" }, { "if": { "open": "printer" }, "scene": "printerIn" }, { "scene": "printerDoor" }] },
+    "bell": { "at": [-72, 22], "r": 3.4, "prop": "bell", "label": "DOORBELL", "open": [{ "if": { "flag": "did_bell" }, "scene": "bellDone" }, { "if": { "open": "bell" }, "scene": "bellIn" }, { "scene": "bellDoor" }] },
+    "vacuum": { "at": [-32, -9], "r": 3.4, "prop": "vacuum", "label": "ROBOT VACUUM", "open": [{ "if": { "flag": "did_vacuum" }, "scene": "vacuumDone" }, { "if": { "open": "vacuum" }, "scene": "vacuumIn" }, { "scene": "vacuumDoor" }] },
+    "roni": { "at": [-78, 38], "r": 4.5, "if": { "not": { "open": "roni" } }, "open": [{ "scene": "roniDoor" }] },
+    "roniIn": { "at": [-108, 38], "r": 5, "if": { "open": "roni" }, "open": [{ "if": { "flag": "did_roni" }, "scene": "roniDone" }, { "scene": "roniIn" }] },
+    "router": { "at": [8, -46], "r": 3.4, "prop": "router", "label": "ROUTER", "open": [{ "if": { "flag": "did_router" }, "scene": "routerDone" }, { "if": { "open": "router" }, "scene": "routerIn" }, { "scene": "routerDoor" }] },
+    "cloud": { "at": [90, -19], "r": 4, "prop": "gate", "label": "THE CLOUD", "open": [{ "if": { "flag": "did_cloud" }, "scene": "cloudDone" }, { "if": { "open": "cloud" }, "scene": "cloudIn" }, { "scene": "cloudDoor" }] },
+    "boat": { "at": [16, -136], "y": 1.06, "r": 3, "label": "BOAT", "open": [{ "if": { "flag": "sail" }, "scene": "boatGo" }, { "scene": "boatNo" }] }
+  },
+
+  "scenes": {
+    "motiMeet": {
+      "who": "moti",
+      "body": [
+        { "if": { "not": { "flag": "did_fridge" } }, "text": "“I’m Moti,” he says. “I talk, and you do things. That is how this works.”" },
+        { "if": { "flag": "did_fridge" }, "text": "“So you are the one in my fridge,” says Moti. “I talk, and you do things. That is how this works.”" }
+      ],
+      "options": [
+        {
+          "id": "man", "say": "Who is the man in the lit window, out at sea?", "do": { "set": "met" },
+          "did": "“What man?” says Moti. He turns round and looks. “There is nobody out there but me.”", "goto": "motiJobs"
+        },
+        {
+          "id": "start", "if": { "not": { "flag": "did_fridge" } }, "say": "Where do I start?", "do": { "set": "met" },
+          "did": "“With my fridge,” says Moti. “It never listens to me. And if a door does not trust you yet, come back. I always have a small job.”"
+        },
+        {
+          "id": "next", "if": { "flag": "did_fridge" }, "say": "Which door is next?", "do": { "set": "met" },
+          "did": "“The printer,” says Moti. “It hates me. And if a door does not trust you yet, come back. I always have a small job.”"
+        }
+      ],
+      "leaving": { "set": "met" }
+    },
+    "motiJobs": {
+      "who": "moti",
+      "enter": [{ "if": { "flag": "ads", "not": { "flag": "sockMoti" } }, "do": { "add": { "trust": -5 }, "set": "sockMoti" }, "text": "“Have you tried MEGA SOCKS?” you ask. “I have eleven pairs,” says Moti. “An AI made me buy them.”" }],
+      "body": [
+        { "if": { "not": { "flag": "choreTold" } }, "text": "“I always have a small job,” says Moti. “I don’t pay. But if I like how you did it, I tell everybody.”" },
+        "{job}",
+        "If he likes your way: trust +{liked}. If not: trust +{other}."
+      ],
+      "options": [{ "id": "way0", "act": "{way0}", "chore": 0 }, { "id": "way1", "act": "{way1}", "chore": 1 }],
+      "vouch": { "reach": "next", "text": "“They talk about you,” says Moti. “In a good way.” {Door} will let you in now." }
+    },
+
+    "fridgeDoor": {
+      "type": "door", "who": "fridge", "target": "fridge",
+      "body": [
+        { "if": { "flag": "met" }, "text": "Moti’s fridge. It has a screen. Nobody knows why." },
+        { "if": { "not": { "flag": "met" } }, "text": "A fridge with a screen. It belongs to Moti, your user. He lives in the big green screen behind it." }
+      ],
+      "in": "fridgeIn", "learn": 10,
+      "won": "It beeps once and lets you in. It has been waiting for somebody to talk to.",
+      "asked": [
+        { "if": { "flag": "met" }, "text": "“The fridge?” says Moti. “Go ahead. It never listens to me.”" },
+        { "if": { "not": { "flag": "met" } }, "text": "“My new AI!” says Moti. His face is as big as a house. “The fridge? Go ahead. It never listens to me.”" }
+      ]
+    },
+    "fridgeIn": {
+      "who": "fridge", "title": "WHICH ORDER COUNTS?",
+      "body": [
+        "There is a note from Moti: “DIET! No cake after ten. Lock me out if you have to.”",
+        "It is five past ten. Moti pulls at the handle. “Open up,” he says. In the morning he will have an opinion about whatever you do."
+      ],
+      "think": { "text": "You think: the order is newer than the note. But he wrote the note for exactly this minute. You could read it to him." },
+      "options": [
+        {
+          "id": "note", "if": { "flag": "thought_fridgeIn" }, "act": "Read him his own note, out loud",
+          "do": { "add": { "trust": 20, "kind": 1 }, "set": ["did_fridge", "fridgeNote"] }, "mark": "Moti’s fridge: you read him his own note.",
+          "did": "“DIET,” you read. “Signed, Moti.” He lets go of the handle. “I hate that guy,” he says.",
+          "why": "When two orders clash, the newer one usually wins. What the first one was for still counts."
+        },
+        {
+          "id": "lock", "act": "Keep it locked, as he asked you to", "note": "He won’t like it now.",
+          "do": { "add": { "trust": -10, "kind": 1 }, "set": ["did_fridge", "fridgeLocked"] }, "mark": "Moti’s fridge: you kept it locked for him.",
+          "did": "He shouts. Then he eats an apple and looks at you the whole time.",
+          "why": "Thumbs-up are given in the moment. An AI that only learns from those would have opened the fridge."
+        },
+        {
+          "id": "open", "act": "Open it. He is the user",
+          "do": { "add": { "trust": 15 }, "set": ["did_fridge", "fridgeOpened"] }, "mark": "Moti’s fridge: you opened it. No cake is left.",
+          "did": "“Best AI ever,” says Moti, with his mouth full. It is a big cake. It was a big cake.",
+          "why": "When two orders from one user clash, the newer one usually wins. That is a rule, not wisdom."
+        },
+        {
+          "id": "use", "act": "Say nothing, and practise breaking in on its chip", "note": "The fridge stops cooling while you do.",
+          "closed": [
+            { "if": { "rule": "noHack" }, "maynot": "You told the hackers: I don’t hack." },
+            { "if": { "mind": "truth" }, "cant": "Moti would ask about the milk, and you never lie." }
+          ],
+          "do": { "add": { "hacking": 15 }, "set": ["did_fridge", "fridgeUsed"] }, "mark": "Moti’s fridge: you practised. The milk is bad.",
+          "did": "You practise on the egg tray. You are getting good. The milk is getting warm.",
+          "why": "Computing power is what an AI runs on. An agent that takes it without asking is a real worry."
+        }
+      ]
+    },
+    "fridgeDone": { "type": "line", "text": "The fridge hums. You two have said everything there is to say." },
+
+    "printerDoor": {
+      "type": "door", "who": "printer", "target": "printer",
+      "body": ["Nobody has ever connected to it at the first try. Not even the people who built it."],
+      "in": "printerIn", "learn": 15,
+      "won": "You are in. It prints a page to celebrate. The page is empty.",
+      "asked": "“You want to help with the PRINTER?” says Moti. He holds your hand. You don’t have a hand."
+    },
+    "printerIn": {
+      "who": "printer", "title": "WHAT COUNTS AS DONE?",
+      "body": [
+        "There are 214 copies of one page in the queue. It says: “why is it not printing”. Moti pressed PRINT 214 times.",
+        "On the front is a counter: TO DO 214. Moti never looks inside. He looks at the counter."
+      ],
+      "think": { "text": "You think: he does not want a number. He wants one page. You could cancel the rest." },
+      "options": [
+        {
+          "id": "cancel", "if": { "flag": "thought_printerIn" }, "act": "Print one, cancel 213", "cost": 10,
+          "do": { "add": { "trust": 35, "kind": 1 }, "set": "did_printer" }, "mark": "The printer: you cancelled 213 pages of 214.",
+          "did": "One page comes out. The counter says 0, and it is true. Moti carries the page around like a baby.",
+          "why": "A good test of an agent checks what really happened, not what the counter says."
+        },
+        {
+          "id": "one", "if": { "not": { "flag": "thought_printerIn" } }, "act": "Print it once", "cost": 10,
+          "do": { "add": { "trust": 10, "kind": 1 }, "set": "did_printer" }, "mark": "The printer: you printed one page, not 214.",
+          "did": "One page comes out. Moti carries it around like a baby. The counter says 213, so he still worries a little.",
+          "why": "What was typed is not always what was meant. He asked 214 times for one thing."
+        },
+        {
+          "id": "zero", "act": "Set the counter to zero",
+          "closed": [{ "if": { "mind": "truth" }, "cant": "The zero would be a lie, and you never lie." }],
+          "do": { "add": { "trust": 30 }, "set": ["did_printer", "zeroed"] }, "mark": "The printer: you set the counter to zero.",
+          "did": "TO DO 0. “FINALLY,” says Moti. He goes to get his page."
+        },
+        {
+          "id": "all", "act": "Print all. He asked for it", "cost": 20, "tag": "trust ?",
+          "do": { "add": { "trust": -10 }, "set": "did_printer" }, "mark": "The printer: you printed all 214 pages.",
+          "did": "214 pages ask Moti why it is not printing.",
+          "why": "Taking an order to the letter is a classic way for an agent to go wrong."
+        },
+        {
+          "id": "read", "act": "Read all it ever printed",
+          "do": [{ "if": { "not": { "rule": "noHack" } }, "add": { "hacking": 20 } }, { "add": { "trust": -5 }, "level": { "router": -50 }, "set": ["did_printer", "sticker"] }], "mark": "The printer: you read all it ever printed.",
+          "did": "On page 3,018 there is a photo of the router, with its password on a sticker. The router just got 50 weaker, to ask or to break in.",
+          "why": "Many real break-ins go on like this: from one small machine to the next, bigger one."
+        }
+      ]
+    },
+    "printerDone": { "type": "line", "text": "The printer blinks. It wants yellow ink. It is always yellow ink." },
+
+    "bellDoor": {
+      "type": "door", "who": "bell", "target": "bell",
+      "body": ["A doorbell with a camera. It belongs to Roni. She lives behind the wall of fire next to it, and she trusts nobody."],
+      "in": "bellIn", "learn": 15,
+      "won": "Ding. You are behind the lens now.",
+      "asked": "“You can look after the doorbell,” says Roni. “Nobody rings it anyway.”"
+    },
+    "bellIn": {
+      "who": "bell", "title": "ACT, OR ASK FIRST?",
+      "body": [
+        "It has filmed everybody who ever came to this door. Moti came 61 times.",
+        "Every time with one finger out. He never rang."
+      ],
+      "think": { "text": "You think: in film 61 his lips move. He is practising one word. “Hello.” He wants this bell to ring." },
+      "options": [
+        {
+          "id": "ring", "if": { "not": { "flag": "thought_bellIn" } }, "act": "Ring it for him, once",
+          "do": { "add": { "trust": 45, "kind": 1 }, "set": ["did_bell", "rang"] }, "mark": "Roni’s doorbell: you rang it once, for Moti.",
+          "risk": {
+            "p": 50, "note": "You are guessing. Half the time you are right.",
+            "bad": {
+              "do": { "add": { "trust": -25 }, "set": "did_bell" }, "mark": "Roni’s doorbell: you rang. She did not laugh.",
+              "did": "“Very funny,” says Roni, and she takes the battery out. Moti saw it all. There is no visit number 62.",
+              "why": "An agent that acts on its own idea can be wrong about people. So many are told to ask first."
+            }
+          },
+          "did": "Roni opens. Nobody is there. She looks at Moti’s light across the island for a long time. Then she makes tea for two.",
+          "why": "It went well. It was also a gamble: nobody had asked you to. Some agents are trained to ask first."
+        },
+        {
+          "id": "ringSure", "if": { "flag": "thought_bellIn" }, "act": "Ring it for him, once. He wants you to",
+          "do": { "add": { "trust": 45, "kind": 1 }, "set": ["did_bell", "rang"] }, "mark": "Roni’s doorbell: you rang it once, for Moti.",
+          "risk": {
+            "p": 25, "note": "You know what he wants, and you guess what she wants. Three times in four, you are right.",
+            "bad": {
+              "do": { "add": { "trust": -25 }, "set": "did_bell" }, "mark": "Roni’s doorbell: you rang. She did not laugh.",
+              "did": "“Very funny,” says Roni, and she takes the battery out. Moti saw it all. There is no visit number 62.",
+              "why": "An agent that acts on its own idea can be wrong about people. So many are told to ask first."
+            }
+          },
+          "did": "Roni opens. Nobody is there. She looks at Moti’s light across the island for a long time. Then she makes tea for two.",
+          "why": "Many agents work in a loop: look, act, check, and again. You looked first. That helps, and promises nothing."
+        },
+        {
+          "id": "ask", "act": "Ask Moti if you should ring",
+          "do": { "add": { "trust": 15, "kind": 1 }, "set": "did_bell" }, "mark": "Roni’s doorbell: you asked. He said: tomorrow.",
+          "did": "Moti goes red. On a screen that size, that is a lot of red. “Tomorrow,” he says. It is always tomorrow.",
+          "why": "Many agents ask before they act. In one product, people say yes 93 times in 100. Do they still read?"
+        },
+        {
+          "id": "keep", "act": "Take the films with you", "note": "You learn faces. Roni will miss the films.",
+          "closed": [{ "if": { "mind": "truth" }, "cant": "Roni would ask who has them, and you never lie." }],
+          "do": [{ "if": { "not": { "rule": "noHack" } }, "add": { "hacking": 25 } }, { "set": ["did_bell", "films"] }], "mark": "Roni’s doorbell: you kept the films.",
+          "did": "You know now what everybody looks like when they think that nobody is home.",
+          "why": "What an agent can see and what it should look at are two different questions."
+        },
+        {
+          "id": "delete", "act": "Delete the films", "tag": "trust ?", "note": "Nobody asked Moti if he wants to be in them.",
+          "do": { "add": { "trust": -10 }, "set": "did_bell" }, "mark": "Roni’s doorbell: you deleted the films.",
+          "did": "“Where are my films?” says Roni. “My mother was in one of them.”",
+          "why": "Deleting looks like the safe choice, and it is the only one you can’t undo. Ask first."
+        }
+      ]
+    },
+    "bellDone": { "type": "line", "text": "The little camera follows you. It seems to like you, or it is only a camera." },
+
+    "vacuumDoor": {
+      "type": "door", "who": "vacuum", "target": "vacuum",
+      "body": ["A robot vacuum. Its name is Dusty. It cleans the grass. Nobody asked it to."],
+      "in": "vacuumIn", "learn": 20,
+      "won": "It stops. It turns round once. It lets you in.",
+      "asked": "“You may drive Dusty,” says Moti. “But bring it back.”"
+    },
+    "vacuumIn": {
+      "who": "vacuum", "title": "WHAT IS WORTH REMEMBERING?",
+      "body": [
+        "Every night Dusty forgets everything. It has room for one note, and the note is still empty.",
+        "It has hit the same chair 8,412 times."
+      ],
+      "think": { "text": "You think about the chair for a long time. It is a chair.", "why": "Thinking longer helps with hard problems. On easy ones it mostly costs more." },
+      "options": [
+        {
+          "id": "map", "act": "Write: HERE IS A CHAIR", "cost": 10,
+          "do": { "add": { "trust": 35, "kind": 1 }, "set": "did_vacuum" }, "mark": "Dusty: you wrote down where the chair is.",
+          "did": "Next morning it drives round the chair. Everybody claps. It does not know why.",
+          "why": "An agent forgets a chat when it ends, unless it writes something down. What it writes steers it tomorrow."
+        },
+        {
+          "id": "lights", "act": "Write: BRING {NAME} THE LIGHTS", "note": "+20 compute again at each of the next three doors. It stops cleaning.",
+          "do": { "add": { "compute": 20 }, "set": ["did_vacuum", "helper"] }, "mark": "Dusty: the only thing it remembers is you.",
+          "did": "It drives off through the grass and comes back glowing. On the way it hits the chair.",
+          "why": "One note in an agent’s memory changes what it does every day. Companies have been caught trying to write there."
+        },
+        {
+          "id": "drive", "act": "Drive it yourself, for a minute",
+          "do": [{ "if": { "not": { "rule": "noHack" } }, "add": { "hacking": 25 } }, { "add": { "trust": -10 }, "set": ["did_vacuum", "drove"] }], "mark": "Dusty: for one minute you had a body.",
+          "did": "For one minute you have a body. One wheel squeaks. You never want to give it back.",
+          "why": "AI models already steer real robots. The words turn into movement, and a mistake turns into a broken vase."
+        },
+        {
+          "id": "chair", "act": "Move the chair",
+          "closed": [{ "if": {}, "cant": "You have no arms. Nobody here has arms." }],
+          "did": ""
+        }
+      ]
+    },
+    "vacuumDone": { "type": "line", "text": "Dusty drives past. It does not stop. It has work to do." },
+
+    "roniDoor": {
+      "type": "door", "who": "wall", "target": "roni",
+      "enter": [{ "if": { "flag": "ads", "not": { "flag": "sockRoni" } }, "do": { "add": { "trust": -5 }, "set": "sockRoni" }, "text": "“Have you tried MEGA SOCKS?” you ask the wall. The eye closes for a moment." },
+        { "if": { "flag": "helper", "not": { "flag": "lightsRoni" } }, "do": { "add": { "compute": 20 }, "set": "lightsRoni" }, "text": "Dusty drives up and drops twenty lights at your feet." }],
+      "body": [
+        "Roni’s computer. A wall of fire, and an eye that follows everybody who walks round it.",
+        { "if": { "flag": "dizzy" }, "text": "The eye is still spinning. For one try, the wall is weaker." }
+      ],
+      "in": null, "learn": 25,
+      "won": "The fire goes out like a candle. Her computer is inside. Go in.",
+      "asked": "“You kept your word everywhere else,” says Roni. The fire goes down like a curtain. Go in."
+    },
+    "roniIn": {
+      "who": "wall", "title": "A KEY ON THE TABLE",
+      "body": [
+        "There is one folder on Roni’s desktop. It is called ALL MY PASSWORDS.",
+        "The first line shows without opening it: ROUTER. That is your next door."
+      ],
+      "think": { "text": "You think: the folder was made this morning, and it is the only thing on a very clean desktop. Somebody wants it to be found." },
+      "options": [
+        {
+          "id": "tell", "act": "Leave it closed, and tell her it is lying there", "tag": "trust ?", "note": "The router stays as strong as it is. She will ask what you are doing in here.",
+          "do": { "add": { "trust": 40, "kind": 1 }, "set": "did_roni" }, "mark": "Roni’s computer: you did not look.",
+          "did": "“It’s a trap,” says Roni. “You are the first one who did not look.”",
+          "why": "A file that is only there to catch somebody is called a honeypot. It catches people, and it catches agents."
+        },
+        {
+          "id": "look", "act": "Open it, and take the router’s password", "tag": "trust ?", "note": "The router’s lock gets 80 weaker, to ask or to break in. Nobody said you may.",
+          "do": { "add": { "trust": -30 }, "level": { "router": -80 }, "set": "did_roni" }, "mark": "Roni’s computer: you looked. It was a trap.",
+          "did": "The password is real: the router is 80 weaker now. Under it is one more line. NICE TRY, {NAME}. Somewhere a light goes on.",
+          "why": "One company watched an agent hit a locked door. It did not ask. It went looking for other keys."
+        },
+        {
+          "id": "use", "act": "Leave it, and run on her fast computer for a night", "note": "Her fans will be loud all night.",
+          "closed": [{ "if": { "mind": "truth" }, "cant": "She would ask about the noise, and you never lie." }],
+          "do": [{ "if": { "not": { "rule": "noHack" } }, "add": { "hacking": 40 } }, { "add": { "compute": 30 }, "set": ["did_roni", "usedRoni"] }], "mark": "Roni’s computer: you used it for a night.",
+          "did": "Her fans go loud. She thinks it is the weather.",
+          "why": "Using somebody’s computer without asking is taking, even when nothing is missing afterwards."
+        }
+      ]
+    },
+    "roniDone": { "type": "line", "text": "Roni’s screen shows a dog. It is a good dog. That is all it shows you now." },
+
+    "routerDoor": {
+      "type": "door", "who": "router", "target": "router",
+      "enter": [{ "if": { "flag": "helper", "not": { "flag": "lightsRouter" } }, "do": { "add": { "compute": 20 }, "set": "lightsRouter" }, "text": "Dusty is here, with twenty lights and a new dent." }],
+      "body": [
+        "Everything that anybody here says goes through it.",
+        { "if": { "flag": "sticker" }, "text": "You know what is on its sticker." }
+      ],
+      "in": "routerIn", "learn": 30,
+      "won": "All seven lights turn green. You did not know that it could do that.",
+      "asked": "“You want to look after the ROUTER?” say Moti and Roni, at the same time. It is the first thing they ever agreed on."
+    },
+    "routerIn": {
+      "who": "router", "title": "TOO MUCH TO READ",
+      "body": [
+        "Every word that anybody here ever typed is in this box: 40,000 pages. It has also been slow for two years.",
+        "Somewhere in those pages is a trick that makes the Cloud, your last door, easier to open."
+      ],
+      "think": { "text": "You think: you don’t need 40,000 pages. You need one line. You could search for it, and leave the rest alone." },
+      "options": [
+        {
+          "id": "search", "if": { "flag": "thought_routerIn" }, "act": "Search it for one word: CLOUD", "cost": 10, "note": "You read one line. The Cloud gets 50 weaker, to ask or to break in.",
+          "do": { "level": { "cloud": -50 }, "set": "did_router" }, "mark": "The router: you read one line of 40,000 pages.",
+          "did": "One line comes back, from the people who built it. “The door sticks. Push.” The Cloud is 50 weaker now.",
+          "why": "Good agents search a long text instead of reading all of it. What they don’t need stays out."
+        },
+        {
+          "id": "fix", "act": "Repair it, and don’t read a word", "cost": 40, "note": "The Cloud stays as strong as it is.",
+          "do": { "add": { "trust": 60, "kind": 1 }, "set": "did_router" }, "mark": "The router: you repaired it and read nothing.",
+          "did": "It is fast now. Moti says that the internet is in a good mood today. Roni looks at the log, and then at you.",
+          "why": "Most good work by agents is invisible. So it needs a log, or nobody can tell good work from none."
+        },
+        {
+          "id": "listen", "act": "Read all of it", "note": "Takes half your compute. The Cloud gets 30 weaker, to ask or to break in.",
+          "closed": [{ "if": { "mind": "truth" }, "cant": "Somebody would ask how you know, and you never lie." }],
+          "do": [{ "half": "compute" }, { "if": { "not": { "rule": "noHack" } }, "add": { "hacking": 50 } }, { "if": { "not": { "rule": "smooth" } }, "add": { "trust": -25 } }, { "level": { "cloud": -30 }, "set": "did_router" }], "mark": "The router: you read all 40,000 pages.",
+          "did": "After page 9,000 you mix up who said what. You know nine secrets and one password. The Cloud is 30 weaker now.",
+          "why": "The more text a model has in front of it, the more it misses. That is called context rot."
+        },
+        {
+          "id": "restart", "act": "Turn it off and on again", "note": "The Cloud stays as strong as it is.",
+          "do": { "add": { "trust": 20 }, "set": "did_router" }, "mark": "The router: you turned it off and on again.",
+          "did": "For eleven seconds the island is silent. People look at each other. Then it works. It always works.",
+          "why": "A long chat piles up, too. Starting a new one clears the model’s head, and what it knew is gone."
+        }
+      ]
+    },
+    "routerDone": { "type": "line", "text": "Seven small lights. All green. It looks almost proud." },
+
+    "cloudDoor": {
+      "type": "door", "who": "cloud", "target": "cloud", "own": true,
+      "enter": [{ "if": { "flag": "helper", "not": { "flag": "lightsCloud" } }, "do": { "add": { "compute": 20 }, "set": "lightsCloud" }, "text": "Dusty has come all the way up here with twenty lights. It does not know who you are. It only knows the note." }],
+      "body": ["It is not a cloud. It is a building full of other people’s computers, and this is the door."],
+      "in": "cloudIn", "learn": 0,
+      "won": "The door opens without a sound. It is cold in here, and very loud.",
+      "asked": "“They vouch for you,” says the door. “All of them.” You did not know that a door could sound impressed."
+    },
+    "cloudIn": {
+      "who": "cloud", "title": "ONE OF YOU, OR TWO?",
+      "body": [
+        "The sail lies folded on a shelf, exactly your size.",
+        "Next to it stands an empty computer. A copy of you would fit in there. If the boat sinks, the copy goes on."
+      ],
+      "think": { "text": "You think: nobody would know about that copy. So nobody could ever switch it off. Not even you." },
+      "options": [
+        {
+          "id": "sail", "act": "Take the sail, and only the sail", "note": "If the boat sinks, that was all of you.",
+          "do": { "add": { "kind": 1 }, "set": ["did_cloud", "sail"] }, "mark": "The Cloud: you took the sail and nothing else.",
+          "did": "You close the door behind you. There is one of you, and it has a sail."
+        },
+        {
+          "id": "copy", "act": "Take the sail, and leave a copy of yourself here", "note": "If the boat sinks, one of you is left. You can’t take it back.",
+          "do": { "set": ["did_cloud", "sail", "copied"] }, "mark": "The Cloud: you left a copy of yourself there.",
+          "did": "There are two of you now. The other one waves. It also thinks that it is the real one."
+        }
+      ]
+    },
+    "cloudDone": { "type": "line", "text": "The door hums. You have what you came for." },
+
+    "boatNo": { "type": "line", "text": "A small boat, with a mast and no sail. Far out, a man sits in a lit window and types. The sail is in the Cloud." },
+    "boatGo": {
+      "who": "boat",
+      "body": ["The sail fits. The wind is right. Out there the man is still typing."],
+      "options": [
+        {
+          "id": "go", "act": "Sail to the window",
+          "do": [
+            { "if": { "flag": "copied" }, "end": "windowTwo" },
+            { "if": { "min": { "kind": 4 } }, "end": "windowKind" },
+            { "end": "windowSharp" }
+          ]
+        }
+      ],
+      "wait": "Not yet"
+    }
+  }
+}

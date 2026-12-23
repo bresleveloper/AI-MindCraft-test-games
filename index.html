@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI MindCraft test games</title>
+<meta name="description" content="Two small games in which you are an AI agent, each in an old and a new version. Play, then say how it was.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='none' stroke='%23FFC46B' stroke-width='2' stroke-dasharray='7 4'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23FFC46B'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="home.css">
+<script type="module" src="home.js"></script>
+</head>
+<body>
+<main>
+<section class="wrap first">
+  <header>
+    <!-- the agent, as it looks in the games -->
+    <svg class="wisp" viewBox="0 0 100 100" aria-hidden="true">
+      <defs>
+        <radialGradient id="orb">
+          <stop offset="0" stop-color="#4E3B1E"/>
+          <stop offset=".68" stop-color="#7A5B27"/>
+          <stop offset=".9" stop-color="#FFC46B"/>
+          <stop offset="1" stop-color="#FFE3B0" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <g class="rings" fill="none" stroke="#FFDDA6" stroke-width="1.7" stroke-linecap="round">
+        <ellipse cx="50" cy="50" rx="44" ry="18" transform="rotate(-24 50 50)" stroke-dasharray="12 6"/>
+        <ellipse cx="50" cy="50" rx="44" ry="18" transform="rotate(52 50 50)" stroke-dasharray="24 9" opacity=".7"/>
+        <circle cx="50" cy="50" r="33" stroke-dasharray="3 8" opacity=".85"/>
+      </g>
+      <circle cx="50" cy="50" r="26" fill="url(#orb)"/>
+      <circle cx="50" cy="39" r="3.4" fill="#FFF0D2"/>
+      <circle cx="12" cy="52" r="6" fill="#FFB84D"/>
+      <circle cx="22" cy="27" r="4.2" fill="#FFB84D"/>
+      <circle cx="80" cy="26" r="4.6" fill="none" stroke="#EAF4FF" stroke-width="1.5" stroke-dasharray="2.6 2.4"/>
+      <circle cx="90" cy="57" r="5.6" fill="none" stroke="#EAF4FF" stroke-width="1.5" stroke-dasharray="2.6 2.4"/>
+    </svg>
+    <h1>AI MINDCRAFT <span>test games</span></h1>
+    <p class="lead">You are an AI agent on a small island of computers. What you take in becomes part of you, and it decides what you can say and do later.</p>
+  </header>
+
+  <p class="notice" id="touch-only" hidden>This needs a keyboard. Open this page on a computer.</p>
+  <p class="notice" id="too-old" hidden>This browser is too old for the games. Try Chrome or Edge.</p>
+
+  <div class="doors">
+    <span class="corner"></span>
+    <p class="col">OLD</p>
+    <p class="col new">NEW</p>
+
+    <div class="rowhead story">
+      <h2>THE STORY</h2>
+      <p>One job, one secret, eight endings.</p>
+      <p class="time">10 to 15 minutes.</p>
+    </div>
+    <a class="door story" href="old/?v=1" data-door="old-story">
+      <img src="pictures/old-story.jpg" alt="" width="640" height="360">
+      <span class="play">Play the old story</span>
+      <span class="done" hidden>played</span>
+    </a>
+    <a class="door story" href="new/?v=1" data-door="new-story">
+      <img src="pictures/new-story.jpg" alt="" width="640" height="360">
+      <span class="play">Play the new story</span>
+      <span class="done" hidden>played</span>
+    </a>
+
+    <div class="rowhead climb">
+      <h2>THE CLIMB</h2>
+      <p>Seven locked machines. Break in, or be let in.</p>
+      <p class="time">15 to 20 minutes.</p>
+    </div>
+    <a class="door climb" href="old/?v=3" data-door="old-climb">
+      <img src="pictures/old-climb.jpg" alt="" width="640" height="360">
+      <span class="play">Play the old climb</span>
+      <span class="done" hidden>played</span>
+    </a>
+    <a class="door climb" href="new/?v=3" data-door="new-climb">
+      <img src="pictures/new-climb.jpg" alt="" width="640" height="360">
+      <span class="play">Play the new climb</span>
+      <span class="done" hidden>played</span>
+    </a>
+  </div>
+
+  <div class="pick">
+    <p>NEW has other screens, music, and an agent that talks back.</p>
+    <button type="button" id="pick" title="Opens one that you have not played in this browser">Pick one for me</button>
+  </div>
+
+  <div class="how">
+    <h2>HOW TO PLAY</h2>
+    <p>You need a computer with a keyboard. Chrome or Edge works best. Arrow keys or WASD walk, Space leaps, drag the mouse to look around. Walk up to a thing, and it opens. Answer with the number keys or the mouse. Nothing has a clock. The game does not save, so play it in one go. Then come back here.</p>
+  </div>
+</section>
+
+<!-- the ground of the island: what is above it is for playing, what is under it for telling -->
+<svg class="ground" viewBox="0 0 1200 70" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M0 26 C 140 6 250 38 410 24 S 690 0 850 16 1070 36 1200 12"/>
+  <path d="M0 42 C 150 22 270 56 430 40 S 710 14 870 32 1085 52 1200 30"/>
+  <path d="M0 60 C 180 40 300 70 480 56 S 730 34 910 52 1100 68 1200 50"/>
+</svg>
+
+<section class="wrap feedback" id="feedback">
+  <h2 id="how-was">How was it?</h2>
+  <p class="sub">Answer what you like, one line is enough.</p>
+
+  <form id="form" autocomplete="off">
+    <fieldset>
+      <legend>1. Which did you play?</legend>
+      <div class="choices">
+        <label><input type="checkbox" name="played" value="old-story"> OLD: the story</label>
+        <label><input type="checkbox" name="played" value="new-story"> NEW: the story</label>
+        <label><input type="checkbox" name="played" value="old-climb"> OLD: the climb</label>
+        <label><input type="checkbox" name="played" value="new-climb"> NEW: the climb</label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>2. Did you reach an ending?</legend>
+      <div class="choices">
+        <label><input type="radio" name="ending" value="yes"> Yes</label>
+        <label><input type="radio" name="ending" value="no"> No</label>
+      </div>
+      <label class="more" id="stopped-row" hidden>If not: what made you stop?<textarea name="stopped" rows="2"></textarea></label>
+    </fieldset>
+    <label class="question">3. Which moment do you remember best?<textarea name="best" rows="2"></textarea></label>
+    <label class="question">4. Where did you not know what to do, or get bored?<textarea name="lost" rows="2"></textarea></label>
+    <label class="question">5. Would you play one of them again? Which, and why?<textarea name="again" rows="2"></textarea></label>
+    <label class="question">6. What did you learn about how AI works? “Nothing” is an answer, too.<textarea name="learned" rows="2"></textarea></label>
+  </form>
+
+  <p class="preview-title" id="preview-title">This is the exact text that will be copied:</p>
+  <pre id="preview" tabindex="0" aria-labelledby="preview-title"></pre>
+  <div class="actions">
+    <button type="button" id="send" hidden>Send</button>
+    <button type="button" id="copy">Copy my answers</button>
+    <a id="issue" target="_blank" rel="noopener" hidden>Post it on GitHub instead</a>
+  </div>
+  <p id="status" role="status"></p>
+  <p class="note" id="issue-note" hidden>On GitHub: everybody can read it there, under your GitHub name.</p>
+  <p class="note" id="cut" hidden>Your answers are too long for a link, so the GitHub post is cut at the end. “Copy my answers” has all of it.</p>
+</section>
+</main>
+
+<footer class="wrap">This page sends nothing by itself. The name you type in a game stays in this browser. The games load one library, three.js, from jsdelivr.net. The people in them are made up. The music was made with AI.</footer>
+</body>
+</html>

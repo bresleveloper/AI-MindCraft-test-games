@@ -1,0 +1,61 @@
+// Every number that shapes the feel. The sliders at ?tune=1 edit this object while you walk.
+export const TUNE = {
+  // running
+  run: 8.5,          // m/s
+  sprint: 10.5,      // after `sprintAfter` seconds without a stop
+  sprintAfter: 2,
+  maxSpeed: 14.5,
+  downBoost: 1.1,    // x (1 + downBoost x slope) downhill
+  upDrag: 0.55,      // x (1 - upDrag x slope) uphill
+  accel: 48,         // m/s2 speeding up
+  brake: 26,         // m/s2 stopping
+  airSteer: 22,      // m/s2 steering in the air
+  turnDamp: 14,      // how fast the body turns
+  // jumping
+  jumpSpeed: 11.4,
+  gravity: 27.2,
+  fallGravity: 1.35, // x gravity while falling
+  cutGravity: 2.2,   // x gravity while rising if Space is let go
+  slopeJump: 0.6,    // share of your upward speed added to the jump
+  maxFall: 18,
+  coyote: 0.12,      // jump still works this long after an edge
+  buffer: 0.15,      // an early press counts this long
+  stepUp: 0.45,
+  // sea
+  wadeDepth: 0.35,
+  wadeSpeed: 3.8,
+  pushFrom: 0.6,     // water depth where the swell starts pushing
+  pushFull: 1.2,
+  pushSpeed: 6,
+  maxDepth: 1.1,     // you float
+  // classic (C) mode
+  classicTurn: 180,  // degrees a second
+  classicBack: 4.5,
+  // camera
+  camDist: 8, camMin: 4, camMax: 14,
+  camUp: 2.4,        // aim point above the feet
+  camPitch: 9,       // degrees down
+  camPitchMin: -10, camPitchMax: 55,
+  camSide: 12,       // damping sideways
+  camVert: 7,        // damping up and down
+  camAir: 4,         // damping up and down in the air
+  swing: 1.6,        // rad/s at a right angle
+  swingWait: 1.2,    // seconds after the mouse
+  fovSlow: 58, fovFast: 66,
+  idleAfter: 10, idleSpin: 2, // degrees a second
+};
+
+// key, min, max, step: the sliders
+export const SLIDERS = [
+  ['run', 4, 16, 0.1], ['sprint', 4, 18, 0.1], ['sprintAfter', 0, 6, 0.1], ['maxSpeed', 8, 22, 0.5],
+  ['downBoost', 0, 3, 0.05], ['upDrag', 0, 1.5, 0.05], ['accel', 10, 120, 1], ['brake', 10, 120, 1],
+  ['airSteer', 0, 60, 1], ['turnDamp', 4, 30, 1],
+  ['jumpSpeed', 6, 18, 0.1], ['gravity', 10, 45, 0.2], ['fallGravity', 1, 2.5, 0.05], ['cutGravity', 1, 4, 0.1],
+  ['slopeJump', 0, 1.5, 0.05], ['maxFall', 8, 30, 0.5], ['coyote', 0, 0.3, 0.01], ['buffer', 0, 0.4, 0.01],
+  ['stepUp', 0.1, 0.8, 0.05],
+  ['wadeSpeed', 1, 8, 0.1], ['pushSpeed', 2, 12, 0.5],
+  ['classicTurn', 60, 300, 5], ['classicBack', 2, 8, 0.1],
+  ['camDist', 4, 14, 0.5], ['camUp', 1, 4, 0.1], ['camPitch', -5, 30, 0.5], ['camSide', 3, 30, 0.5],
+  ['camVert', 2, 20, 0.5], ['camAir', 1, 12, 0.5], ['swing', 0, 4, 0.05], ['swingWait', 0, 4, 0.1],
+  ['fovSlow', 45, 70, 1], ['fovFast', 45, 85, 1], ['idleAfter', 3, 40, 1], ['idleSpin', 0, 10, 0.5],
+];

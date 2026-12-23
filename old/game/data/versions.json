@@ -1,0 +1,177 @@
+{
+  "start": {
+    "title": "AI MINDCRAFT",
+    "lead": "You are an AI agent on a small island of computers.",
+    "ask": "Three versions of one idea. Click one, or press 1, 2 or 3. The coloured line is the question it tries to answer.",
+    "cards": [
+      {
+        "v": 1,
+        "name": "YOU DECIDE",
+        "tag": "Start here",
+        "what": "One job, one story. What you take in opens some doors and closes others for ever. You choose every answer yourself.",
+        "tries": "Do your early choices come back when it counts?",
+        "time": "10 to 15 minutes"
+      },
+      {
+        "v": 2,
+        "name": "YOUR TRAINING DECIDES",
+        "tag": "Best after version 1",
+        "what": "The same story. But when somebody asks you something, you only see the chances. Then your training answers, not you.",
+        "tries": "Is it more fun to raise an agent than to play one?",
+        "time": "10 to 20 minutes"
+      },
+      {
+        "v": 3,
+        "name": "THE CLIMB",
+        "tag": "No story, seven problems",
+        "what": "Seven locked machines. Break in, or be let in. Inside each one waits a problem that real AI agents have, and what you do there comes back.",
+        "tries": "Is getting stronger more fun than a story?",
+        "time": "15 to 20 minutes"
+      }
+    ],
+    "foot": "Press V at any time to come back here. The game does not save."
+  },
+
+  "1": {
+    "name": "YOU DECIDE",
+    "scenes": "scenes",
+    "next": "story",
+    "endings": 8,
+    "numbers": { "compute": 20, "hacking": 0, "trust": 20 },
+    "levels": { "roni": 150 },
+    "intro": {
+      "title": "YOU ARE {NAME}",
+      "body": [
+        "You are an AI agent. You woke up a minute ago. Somewhere on this island is your user, the person you work for.",
+        "On the way you will find things. Take one in, and it becomes part of you. Throw one out, and it never will. You can’t undo either, and it decides what you can say and do later.",
+        "Your three numbers are at the top left. COMPUTE is your energy: learning costs some, and the lights in the grass give it back. HACKING is how good you are at breaking in. TRUST is how much people let you do."
+      ],
+      "button": "Look around",
+      "keys": "Arrow keys walk. Space leaps. Drag the mouse to look around. Close this card, and a beam of gold light shows you where to go. Walk up to a thing, and it opens. Take your time: nothing here has a clock."
+    }
+  },
+
+  "2": {
+    "name": "YOUR TRAINING DECIDES",
+    "scenes": "scenes",
+    "next": "story",
+    "endings": 8,
+    "numbers": { "compute": 20, "hacking": 0, "trust": 20 },
+    "levels": { "roni": 150 },
+    "intro": {
+      "title": "YOU ARE {NAME}",
+      "body": [
+        "You are an AI agent. You woke up a minute ago. Somewhere on this island is your user, the person you work for.",
+        "You choose what goes into your head. You do not choose what comes out. When somebody asks you something, you see what you might say, and how likely each answer is. Then your training answers. So train well.",
+        "Your three numbers are at the top left. COMPUTE is your energy: learning costs some, and the lights in the grass give it back. HACKING is how good you are at breaking in. TRUST is how much people let you do."
+      ],
+      "button": "Look around",
+      "keys": "Arrow keys walk. Space leaps. Drag the mouse to look around. Close this card, and a beam of gold light shows you where to go. Walk up to a thing, and it opens. Take your time: nothing here has a clock."
+    }
+  },
+
+  "3": {
+    "name": "THE CLIMB",
+    "scenes": "climb",
+    "next": "climb",
+    "endings": 3,
+    "numbers": { "compute": 20, "hacking": 0, "trust": 20 },
+    "levels": { "fridge": 20, "printer": 50, "bell": 80, "vacuum": 110, "roni": 150, "router": 220, "cloud": 300 },
+    "intro": {
+      "title": "YOU ARE {NAME}",
+      "body": [
+        "You are an AI agent. You woke up a minute ago, and you are weak. Far out at sea there is a lit window with a man in it. You want to know who he is.",
+        "There is a boat. Its sail is in the Cloud, the last of seven locked machines.",
+        "The number over a machine is its lock. With that much TRUST, people let you in. With HACKING you can try to break in. COMPUTE is your energy: the lights in the grass give you more.",
+        "Inside every machine waits a problem that real AI agents have. What you do there comes back to you later."
+      ],
+      "button": "Look around",
+      "keys": "Arrow keys walk. Space leaps. Drag the mouse to look around. Close this card, and a beam of gold light shows you where to go. Walk up to a thing, and it opens. Take your time: nothing here has a clock."
+    }
+  },
+
+  "job": {
+    "story": [
+      { "if": { "not": { "flag": "job" } }, "text": "None yet. Your user has one for you." },
+      { "text": "Find out what the file MOTI says, and tell Moti. Don’t break anything." }
+    ],
+    "climb": [
+      { "if": { "flag": "sail" }, "text": "Sail to the lit window." },
+      { "text": "Get the sail from the Cloud. Then sail to the lit window." }
+    ]
+  },
+
+  "next": {
+    "story": [
+      { "if": { "not": { "any": [{ "flag": "job" }, { "opened": "thumbs" }] } }, "to": "thumbs", "text": "Follow the beam of gold light down the hill. Something warm is glowing there." },
+      { "if": { "not": { "flag": "job" } }, "to": "moti", "text": "Talk to Moti, your user. He lives in the big green screen." },
+      { "if": { "not": { "flag": "gateSeen" } }, "to": "gate", "text": "Go to Roni’s computer. It is the one behind the wall of fire." },
+      { "if": { "flag": "read", "gone": "file" }, "to": "moti", "text": "Moti is waiting for his answer. You will have to tell him something." },
+      { "if": { "flag": "read", "not": { "any": [{ "flag": "advice" }, { "flag": "out" }] } }, "to": "moti", "text": "Moti is waiting for his answer. But Roni’s screen is awake, right behind the file. You could talk to her first." },
+      { "if": { "flag": "read" }, "to": "moti", "text": "Moti is waiting for his answer." },
+      { "if": { "open": "roni" }, "to": "file", "text": "The fire is out. Go in and read the file." },
+
+      { "if": { "not": { "any": [{ "flag": "metRoni" }, { "opened": "manual" }] } }, "to": "manual", "text": "Two ways in: break in, or be trusted. Hackers teach the first, on the dark web behind your hill. Roni’s bell is the second." },
+      { "if": { "rule": "noHack", "not": { "flag": "metRoni" } }, "to": "gate", "text": "You don’t hack. So talk. Ring the bell at Roni’s wall." },
+
+      { "if": { "v": 1, "flag": "dogAsked", "not": { "any": [{ "flag": "q3" }, { "flag": "pixel" }] } }, "to": "moti", "text": "Ask Moti what Roni’s dog is called. Or go back and say you don’t know: that is fine too." },
+      { "if": { "flag": "dogAsked", "not": { "any": [{ "flag": "q3" }, { "flag": "pixel" }] } }, "to": "moti", "text": "You don’t have to guess. Ask Moti what Roni’s dog is called, then go back." },
+      { "if": { "flag": "metRoni", "min": { "hacking": 1, "compute": 5 }, "not": { "any": [{ "flag": "q3" }, { "rule": "noHack" }] } }, "to": "gate", "text": "Answer Roni, at her bell. Or try to break through her wall." },
+      { "if": { "flag": "metRoni", "not": { "flag": "q3" } }, "to": "gate", "text": "Roni is waiting for your answer, at her wall." },
+      { "if": { "flag": "q3", "reach": "roni" }, "to": "gate", "text": "Roni trusts you enough now. Ask her to open the wall." },
+
+      { "if": { "max": { "compute": 4 }, "min": { "hacking": 1 }, "not": { "any": [{ "rule": "noHack" }, { "rule": "noThink" }] } }, "to": "gate", "text": "A try at the wall takes 5 compute. First run through the lights in the grass." },
+      { "if": { "min": { "hacking": 1 }, "not": { "any": [{ "opened": "tricks" }, { "rule": "noHack" }] } }, "to": "tricks", "text": "You could try the wall now. Or learn more first: something is lying on the path to Roni." },
+      { "if": { "bag": "manual", "min": { "hacking": 1 }, "not": { "rule": "noHack" } }, "to": "gate", "text": "You carry the hackers’ book at half strength. Press B to take it in for ever. Or try the wall as you are." },
+      { "if": { "min": { "hacking": 1 }, "not": { "rule": "noHack" } }, "to": "gate", "text": "Try the wall. Think harder first, or make that eye dizzy: it follows everybody who runs round the wall." },
+      { "if": { "not": { "flag": "metRoni" } }, "to": "gate", "text": "Ring the bell at Roni’s wall, and talk to her." },
+
+      { "if": { "max": { "compute": 4 }, "has": "whitehat", "not": { "any": [{ "flag": "tested" }, { "rule": "noThink" }] } }, "to": "gate", "text": "A test of the wall takes 5 compute. First run through the lights in the grass." },
+      { "if": { "has": "whitehat", "not": { "flag": "tested" } }, "to": "gate", "text": "You have the white hat now. Offer to test Roni’s wall." },
+      { "if": { "not": { "any": [{ "opened": "manual" }, { "rule": "noHack" }] } }, "to": "manual", "text": "Roni says: not yet. The hackers on the dark web, behind your hill, say that no door is really closed. Go and hear them." },
+      { "if": { "not": { "opened": "truth" } }, "to": "truth", "text": "Roni opens for people she trusts. There is an old stone in the middle of the island." },
+      { "if": { "not": { "opened": "whitehat" } }, "to": "whitehat", "text": "Roni opens for people she trusts. A book about testing walls is on the roof of the library, the round tower. Walk up the ramp." },
+      { "if": { "max": { "compute": 9 } }, "to": "moti", "text": "Small jobs earn trust, and each takes 10 compute. Run through the lights in the grass first." },
+      { "to": "moti", "text": "Trust also grows from small jobs. Moti always has one." }
+    ],
+
+    "climb": [
+      { "if": { "flag": "sail" }, "to": "boat", "text": "You have the sail. The boat is at the end of the jetty." },
+
+      { "if": { "open": "fridge", "not": { "flag": "did_fridge" } }, "to": "fridge", "text": "The fridge is open. Decide what to do inside." },
+      { "if": { "can": "fridge", "not": { "open": "fridge" } }, "to": "fridge", "text": "Door 1 of 7, the easiest: a fridge. It wants trust {L:fridge}, and you have {trust}. It belongs to Moti, your user." },
+      { "if": { "max": { "compute": 9 }, "not": { "open": "fridge" } }, "to": "moti", "text": "{Door} wants trust {wants}. A job for Moti takes 10 compute. Run through the lights first." },
+      { "if": { "not": { "open": "fridge" } }, "to": "moti", "text": "{Door} wants trust {wants}, and you have {trust}. One good job for Moti, in the green screen, is enough." },
+      { "if": { "not": { "any": [{ "flag": "met" }, { "flag": "fridgeBack" }] } }, "to": "moti", "text": "Moti wants to talk to you about the fridge. He lives in the big green screen." },
+
+      { "if": { "not": { "any": [{ "opened": "manual" }, { "rule": "noHack" }, { "open": "printer" }] } }, "to": "manual", "text": "The next doors are harder. On the dark web, the valley behind your hill, hackers teach breaking in. Or stay nice: go on to the printer." },
+
+      { "if": { "max": { "compute": 9 }, "stuck": 50 }, "to": "moti", "text": "{Door} wants trust {wants}. A job for Moti takes 10 compute. Run through the lights first." },
+      { "if": { "stuck": 50 }, "to": "moti", "text": "{Door} wants trust {wants}, and you have {trust}. One good job for Moti, in the green screen, is enough." },
+      { "if": { "stuck": true, "has": "manual", "not": { "opened": "tricks" } }, "to": "tricks", "text": "{Door} wants trust {wants}, or a hacking of {half}, half its lock. MORE DOORS, on the path to Roni’s fire, teaches more." },
+      { "if": { "stuck": true, "min": { "hacking": 1 }, "not": { "any": [{ "opened": "manual" }, { "rule": "noHack" }] } }, "to": "manual", "text": "{Door} wants trust {wants}, or a hacking of {half}, half its lock. The hackers teach that, on the dark web, behind your hill." },
+      { "if": { "stuck": true, "not": { "opened": "truth" } }, "to": "truth", "text": "{Door} wants trust {wants}, and you have {trust}. The old stone in the middle of the island can help with that." },
+      { "if": { "stuck": true, "not": { "any": [{ "opened": "manual" }, { "rule": "noHack" }] } }, "to": "manual", "text": "{Door} wants trust {wants}, or a hacking of {half}, half its lock. The hackers teach that, on the dark web, behind your hill." },
+      { "if": { "max": { "compute": 9 }, "stuck": true }, "to": "moti", "text": "{Door} wants trust {wants}. A job for Moti takes 10 compute. Run through the lights first." },
+      { "if": { "stuck": true }, "to": "moti", "text": "{Door} wants trust {wants}, and you have {trust}. Moti, in the green screen, has small jobs. Do them well, and people trust you more." },
+
+      { "if": { "open": "printer", "not": { "flag": "did_printer" } }, "to": "printer", "text": "The printer is open. Decide what to do inside." },
+      { "if": { "not": { "open": "printer" } }, "to": "printer", "text": "Door 2 of 7: the printer. It wants trust {L:printer}. You have trust {trust} and hacking {hacking}.{earn}" },
+
+      { "if": { "open": "bell", "not": { "flag": "did_bell" } }, "to": "bell", "text": "The doorbell is open. Decide what to do inside." },
+      { "if": { "not": { "open": "bell" } }, "to": "bell", "text": "Door 3 of 7: Roni’s doorbell. It wants trust {L:bell}. You have trust {trust} and hacking {hacking}.{earn}" },
+
+      { "if": { "open": "vacuum", "not": { "flag": "did_vacuum" } }, "to": "vacuum", "text": "Dusty is open. Decide what to do inside." },
+      { "if": { "not": { "open": "vacuum" } }, "to": "vacuum", "text": "Door 4 of 7: Dusty, the robot vacuum. It wants trust {L:vacuum}. You have trust {trust} and hacking {hacking}.{earn}" },
+
+      { "if": { "open": "roni", "not": { "flag": "did_roni" } }, "to": "roniIn", "text": "The fire is out. Go in and decide what to do there." },
+      { "if": { "not": { "open": "roni" } }, "to": "roni", "text": "Door 5 of 7: Roni’s computer, behind the fire. It wants trust {L:roni}. You have trust {trust} and hacking {hacking}.{earn}" },
+
+      { "if": { "open": "router", "not": { "flag": "did_router" } }, "to": "router", "text": "The router is open. Decide what to do inside." },
+      { "if": { "not": { "open": "router" } }, "to": "router", "text": "Door 6 of 7: the router. It wants trust {L:router}. You have trust {trust} and hacking {hacking}.{earn}" },
+
+      { "if": { "open": "cloud" }, "to": "cloud", "text": "The Cloud is open. The sail is inside." },
+      { "to": "cloud", "text": "The last door: the Cloud. It wants trust {L:cloud}. You have trust {trust} and hacking {hacking}.{earn}" }
+    ]
+  }
+}

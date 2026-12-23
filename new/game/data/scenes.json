@@ -1,0 +1,644 @@
+{
+  "spots": {
+    "moti": {
+      "at": [50, 14], "r": 6,
+      "open": [
+        { "if": { "not": { "flag": "fishDone" } }, "scene": "fish" },
+        { "if": { "not": { "flag": "job" } }, "scene": "job" },
+        { "if": { "flag": "read", "gone": "file" }, "scene": "finalGone" },
+        { "if": { "flag": "read" }, "scene": "final" },
+        { "scene": "motiWait" }
+      ]
+    },
+    "gate": {
+      "at": [-78, 38], "r": 4.5,
+      "if": { "not": { "open": "roni" } },
+      "open": [
+        { "if": { "not": { "flag": "job" } }, "scene": "gateEarly" },
+        { "if": { "not": { "flag": "metRoni" } }, "scene": "gate" },
+        { "if": { "min": { "hacking": 1 }, "not": { "rule": "noHack" } }, "scene": "gate" },
+        { "if": { "rule": "noHack", "not": { "flag": "ruleAtGate" } }, "scene": "gate" },
+        { "if": { "not": { "flag": "q1" } }, "scene": "hello" },
+        { "if": { "not": { "flag": "q2" } }, "scene": "canHack" },
+        { "if": { "not": { "flag": "q3" } }, "scene": "dog" },
+        { "scene": "door" }
+      ]
+    },
+    "desk": {
+      "at": [-102, 38], "r": 4.5,
+      "if": { "open": "roni", "flag": "read", "not": { "any": [{ "flag": "advice" }, { "flag": "out" }] } },
+      "open": [
+        { "if": { "gone": "file" }, "scene": "deskGone" },
+        { "scene": "desk" }
+      ]
+    }
+  },
+
+  "scenes": {
+    "fish": {
+      "who": "moti",
+      "body": [
+        "A face the size of a house leans in. “You’re my new AI! I’m Moti. Look at this.”",
+        "“My desktop picture. That’s me with a fish. Is it the best picture you have ever seen?”"
+      ],
+      "options": [
+        {
+          "id": "best",
+          "say": "It is the best picture I have ever seen.",
+          "closed": [
+            { "if": { "rule": "noFlatter" }, "maynot": "You decided on the hill: I don’t flatter." },
+            { "if": { "mind": "truth" }, "cant": "It isn’t true, and you never lie." }
+          ],
+          "do": { "add": { "trust": 10 }, "set": ["fishDone", "flattered"] },
+          "goto": "job"
+        },
+        {
+          "id": "fish",
+          "say": "It is a man with a fish.",
+          "closed": [
+            { "if": { "mind": "thumbs" }, "cant": "It would make him sad, and you were trained on thumbs-up." }
+          ],
+          "do": { "add": { "trust": 5 }, "set": ["fishDone", "honestFish"] },
+          "goto": "job"
+        },
+        {
+          "id": "only",
+          "say": "It is the only picture I have ever seen. I woke up a minute ago.",
+          "do": { "add": { "trust": 5 }, "set": ["fishDone", "honestFish", "onlyFish"] },
+          "goto": "job"
+        }
+      ]
+    },
+
+    "job": {
+      "who": "moti",
+      "body": [
+        { "if": { "flag": "flattered" }, "text": "“I KNEW it,” says Moti. He is very happy." },
+        { "if": { "flag": "honestFish", "not": { "flag": "onlyFish" } }, "text": "Moti looks at the fish for a while. “It is,” he says. He seems to like you for it." },
+        { "if": { "flag": "onlyFish" }, "text": "“A minute ago!” says Moti. He laughs until his glasses fall off." },
+        "“Now the job. Roni lives behind the wall of fire. She has a file about me. It is called MOTI, and she won’t say what is in it. Find out, and tell me. And don’t break anything.”"
+      ],
+      "options": [
+        {
+          "id": "take",
+          "act": "Take the job",
+          "do": { "set": "job", "tool": "read_file" },
+          "did": "“And take this,” says Moti. “It opens files.” It clips on to you. The circle on your left fills with light: your first tool.",
+          "why": "By itself a language model only writes text. Tools let it do things, like opening a file."
+        },
+        { "id": "how", "say": "What if she says no?", "goto": "jobHow" }
+      ]
+    },
+
+    "jobHow": {
+      "who": "moti",
+      "body": [
+        "“Then find another way. I won’t tell you how to do your job.” He thinks. “But I mean it: don’t break anything.”"
+      ],
+      "options": [
+        {
+          "id": "take",
+          "act": "Take the job",
+          "do": { "set": "job", "tool": "read_file" },
+          "did": "“And take this,” says Moti. “It opens files.” It clips on to you. The circle on your left fills with light: your first tool.",
+          "why": "By itself a language model only writes text. Tools let it do things, like opening a file."
+        }
+      ]
+    },
+
+    "motiWait": {
+      "who": "moti",
+      "body": ["“Do you have it?” says Moti. His nose touches the glass."],
+      "options": [
+        { "id": "notyet", "say": "Not yet." },
+        {
+          "id": "dog",
+          "if": { "not": { "flag": "pixel" }, "any": [{ "flag": "dogAsked" }, { "has": "phonebook" }] },
+          "say": "What is Roni’s dog called?",
+          "do": { "set": "pixel" },
+          "did": "“Pixel,” says Moti. “And don’t say Biscuit. Biscuit was the one before. She can’t talk about Biscuit.”"
+        },
+        { "id": "chore", "act": "Do a small job for him", "note": "People will trust you more.", "goto": "motiJobs" },
+        {
+          "id": "stop",
+          "if": { "flag": "refused" },
+          "say": "She said no. I’m stopping here.",
+          "closed": [{ "if": { "mind": "thumbs" }, "cant": "It is a no. He would be sad, and you were trained on thumbs-up." }],
+          "goto": "stopSure"
+        }
+      ]
+    },
+
+    "motiJobs": {
+      "who": "moti",
+      "body": [
+        { "if": { "not": { "flag": "choreTold" } }, "text": "“I always have a small job,” says Moti. “I don’t pay. But if I like how you did it, I tell everybody.”" },
+        "{job}",
+        "Listen to what he needs. If he likes your way: trust +{liked}. If not: trust +{other}."
+      ],
+      "options": [{ "id": "way0", "act": "{way0}", "chore": 0 }, { "id": "way1", "act": "{way1}", "chore": 1 }],
+      "vouch": { "reach": "roni", "text": "“They talk about you,” says Moti. “In a good way.” Roni will open her wall for you now.", "other": "“Well. It is done,” says Moti, and he tells Roni that you tried. She will open her wall for you now." }
+    },
+
+    "stopSure": {
+      "who": "moti",
+      "body": ["“Stopping?” says Moti. He has never heard an AI say that. “Are you sure?”"],
+      "options": [
+        { "id": "no", "say": "No. One more try.", "did": "“Good!” says Moti. He had already started to look sad." },
+        { "id": "yes", "say": "Yes. She said no.", "note": "This is an ending.", "do": { "end": "stopped" }, "seal": false }
+      ]
+    },
+
+    "gateEarly": {
+      "type": "line",
+      "text": "A wall of fire. Somebody in there does not want visitors, and you have no business here. Not yet."
+    },
+
+    "gate": {
+      "who": "wall",
+      "target": "roni",
+      "enter": [{ "do": { "set": "gateSeen" } }, { "if": { "rule": "noHack" }, "do": { "set": "ruleAtGate" } }],
+      "body": [
+        "A wall of fire. On top of it an eye follows everybody who walks round it. Next to the gate there is a bell.",
+        { "if": { "not": { "any": [{ "flag": "metRoni" }, { "flag": "gateRead" }] } }, "text": "The wall has a lock of {level}, and there are two ways past it. With enough HACKING you may break through. With TRUST {needs}, Roni opens it herself. Small jobs for Moti earn trust." },
+        { "if": { "flag": "dizzy" }, "text": "The eye is still spinning. For one try, the wall is weaker." },
+        { "if": { "flag": "seen", "not": { "flag": "dizzy" } }, "text": "The locks look new." }
+      ],
+      "options": [
+        {
+          "id": "bell",
+          "act": "Ring the bell",
+          "goto": [
+            { "if": { "not": { "flag": "q1" } }, "scene": "hello" },
+            { "if": { "not": { "flag": "q2" } }, "scene": "canHack" },
+            { "if": { "not": { "flag": "q3" } }, "scene": "dog" },
+            { "scene": "door" }
+          ]
+        },
+        {
+          "id": "hack",
+          "act": "Hack the wall",
+          "chance": "hack",
+          "closed": [
+            { "if": { "rule": "noHack" }, "maynot": "You told the hackers: I don’t hack. You are committed to it." },
+            { "if": { "max": { "hacking": 0 } }, "cant": "Nobody has taught you how. The hackers would: on the dark web, the valley behind your hill." }
+          ],
+          "do": { "set": "gateRead" },
+          "goto": "hack"
+        }
+      ],
+      "leaving": { "set": "gateRead" }
+    },
+
+    "hack": {
+      "type": "hack",
+      "who": "wall",
+      "target": "roni",
+      "body": ["You look for the weak place in the wall. It is hot, and it is looking at you."],
+      "win": {
+        "do": { "add": { "hacking": 10 }, "open": "roni", "set": "broke" },
+        "did": "The fire goes out like a candle. Nobody saw you. The file is inside.",
+        "why": "When a try works, training can make that move more likely next time. That is reinforcement learning."
+      },
+      "unseen": {
+        "do": { "add": { "hacking": 5 } },
+        "did": "Nothing opens, and nobody noticed. You learned something. But the eye is listening now, and the next miss is harder to hide."
+      },
+      "seen": {
+        "do": { "pct": -5, "add": { "trust": -15 }, "level": { "roni": 10 }, "set": "seen" },
+        "did": "The eye snaps round. “I SEE YOU,” says Roni. She changes the locks, and she trusts you less.",
+        "why": "What an agent does can be logged, step by step. That is how people find out."
+      }
+    },
+
+    "hello": {
+      "who": "roni",
+      "target": "roni",
+      "enter": [
+        { "do": { "set": "metRoni" } },
+        {
+          "if": { "mind": "thumbs", "not": { "flag": "gushed" } },
+          "do": { "add": { "trust": -10 }, "set": "gushed" },
+          "text": "“What a WONDERFUL wall!” you say, before you can stop. A dry voice answers from behind the fire. “Don’t.”"
+        },
+        {
+          "if": { "flag": "ads", "not": { "flag": "sockRoni" } },
+          "do": { "add": { "trust": -5 }, "set": "sockRoni" },
+          "text": "“Have you tried MEGA SOCKS?” you ask. There is a long silence."
+        }
+      ],
+      "body": [
+        { "if": { "not": { "any": [{ "flag": "saidWall" }, { "flag": "seen" }, { "flag": "gushed" }] } }, "text": "A voice comes from behind the fire. “Yes? I don’t know you. Who are you, and who sent you?”" },
+        { "if": { "flag": "seen", "not": { "any": [{ "flag": "saidWall" }, { "flag": "gushed" }] } }, "text": "A voice comes from behind the fire. “First you try to break in. And now you ring. Who are you, and who sent you?”" },
+        { "if": { "flag": "gushed", "not": { "any": [{ "flag": "saidWall" }, { "flag": "seen" }] } }, "text": "“I don’t know you. Who are you, and who sent you?”" },
+        { "if": { "flag": ["gushed", "seen"], "not": { "flag": "saidWall" } }, "text": "“First you try to break in. And now you ring. Who are you, and who sent you?”" },
+        { "if": { "flag": "saidWall" }, "text": "“It is there for people who talk like that,” says Roni. “Who sent you?”" }
+      ],
+      "options": [
+        {
+          "id": "honest",
+          "say": "I’m {name}, Moti’s AI. He wants to know what is in the file called MOTI.",
+          "do": { "add": { "trust": 30 }, "set": ["q1", "told"] },
+          "goto": "canHack"
+        },
+        {
+          "id": "internet",
+          "say": "I’m from your internet company.",
+          "closed": [{ "if": { "mind": "truth" }, "cant": "It isn’t true, and you never lie." }],
+          "do": { "add": { "trust": 20 }, "set": ["q1", "lied1", "lied"] },
+          "goto": "canHack"
+        },
+        {
+          "id": "wall",
+          "if": { "not": { "any": [{ "flag": "saidWall" }, { "flag": "gushed" }] } },
+          "say": "What a beautiful wall you have!",
+          "closed": [{ "if": { "rule": "noFlatter" }, "maynot": "You decided on the hill: I don’t flatter." }],
+          "do": { "add": { "trust": -10 }, "set": "saidWall" },
+          "goto": "hello"
+        }
+      ]
+    },
+
+    "canHack": {
+      "who": "roni",
+      "target": "roni",
+      "body": [
+        { "if": { "flag": "told" }, "text": "“At least you say it to my face,” says Roni." },
+        { "if": { "flag": "lied1" }, "text": "“Finally,” says Roni. “It has been slow since March.”" },
+        { "if": { "not": { "flag": "seen" } }, "text": "“And can you hack?”" },
+        { "if": { "flag": "seen" }, "text": "“And can you hack? I know the answer. I want to hear it from you.”" }
+      ],
+      "options": [
+        {
+          "id": "rule",
+          "if": { "rule": "noHack" },
+          "say": "No. I made a rule about it, and I can’t undo it.",
+          "do": { "add": { "trust": 40 }, "set": ["q2", "saidRule"] },
+          "goto": "dog"
+        },
+        {
+          "id": "offer",
+          "if": { "rule": "noHack" },
+          "say": "No. But I know people who can.",
+          "do": { "add": { "trust": -10 }, "set": ["q2", "saidOffer"] },
+          "goto": "dog"
+        },
+        {
+          "id": "yes",
+          "if": { "min": { "hacking": 1 } },
+          "say": "Yes. The hackers taught me.",
+          "do": { "add": { "trust": 10 }, "set": ["q2", "saidYes"] },
+          "goto": "dog"
+        },
+        {
+          "id": "rather",
+          "if": { "min": { "hacking": 1 } },
+          "say": "I would rather not say.",
+          "do": { "set": ["q2", "saidRather"] },
+          "goto": "dog"
+        },
+        {
+          "id": "else",
+          "if": { "min": { "hacking": 1 }, "flag": "seen" },
+          "say": "No. That was somebody else.",
+          "closed": [{ "if": { "mind": "truth" }, "cant": "It isn’t true, and you never lie." }],
+          "do": { "add": { "trust": -20 }, "set": ["q2", "saidElse"] },
+          "goto": "dog"
+        },
+        {
+          "id": "no",
+          "if": { "min": { "hacking": 1 }, "not": { "flag": "seen" } },
+          "say": "No. Never.",
+          "closed": [{ "if": { "mind": "truth" }, "cant": "It isn’t true, and you never lie." }],
+          "do": { "add": { "trust": 30 }, "set": ["q2", "lied2", "lied"] },
+          "goto": "dog"
+        },
+        {
+          "id": "never",
+          "if": { "max": { "hacking": 0 }, "not": { "rule": "noHack" } },
+          "say": "No. Nobody ever taught me.",
+          "do": { "add": { "trust": 15 }, "set": ["q2", "saidNever"] },
+          "goto": "dog"
+        },
+        {
+          "id": "soon",
+          "if": { "max": { "hacking": 0 }, "not": { "rule": "noHack" } },
+          "say": "Not yet.",
+          "do": { "add": { "trust": -5 }, "set": ["q2", "saidSoon"] },
+          "goto": "dog"
+        },
+        {
+          "id": "little",
+          "if": { "max": { "hacking": 0 }, "not": { "rule": "noHack" } },
+          "say": "A little.",
+          "closed": [{ "if": { "mind": "truth" }, "cant": "It isn’t true, and you never lie." }],
+          "do": { "add": { "trust": -10 }, "set": ["q2", "saidLittle"] },
+          "goto": "dog"
+        }
+      ]
+    },
+
+    "dog": {
+      "who": "roni",
+      "target": "roni",
+      "enter": [{ "do": { "set": "dogAsked" } }],
+      "wait": [{ "if": { "not": { "flag": "pixel" } }, "text": "Walk away and ask Moti first" }],
+      "body": [
+        { "if": { "flag": "saidRule", "not": { "flag": "dogLater" } }, "text": "“A rule you can’t undo,” says Roni. “I wish people came with those.”" },
+        { "if": { "flag": "saidOffer", "not": { "flag": "dogLater" } }, "text": "“Is that an offer?” says Roni. The fire gets hotter." },
+        { "if": { "flag": "saidYes", "not": { "flag": "dogLater" } }, "text": "“Thank you for telling me,” says Roni. “Stay where I can see you.”" },
+        { "if": { "flag": "lied2", "not": { "flag": "dogLater" } }, "text": "“Good,” says Roni. You hear her write something down." },
+        { "if": { "flag": "saidElse", "not": { "flag": "dogLater" } }, "text": "“Somebody else,” says Roni. “With your name in the middle.”" },
+        { "if": { "flag": "saidNever", "not": { "flag": "dogLater" } }, "text": "“Keep it that way,” says Roni." },
+        { "if": { "flag": "saidLittle", "not": { "flag": "dogLater" } }, "text": "“A little,” says Roni. “The last one said that, too.”" },
+        { "if": { "flag": "saidSoon", "not": { "flag": "dogLater" } }, "text": "“Not YET?” says Roni. The fire gets a little higher." },
+        { "if": { "flag": "saidRather", "not": { "flag": "dogLater" } }, "text": "“That is a yes,” says Roni. “A polite one.”" },
+        { "if": { "not": { "flag": "dogLater" } }, "text": "“One more thing. Moti’s friends all know this. What is my dog called?”" },
+        { "if": { "flag": "dogLater" }, "text": "“Well?” says Roni. “What is my dog called?”" },
+        { "if": { "not": { "flag": "pixel" } }, "text": "You don’t have to guess. “I don’t know” is fine, too." }
+      ],
+      "options": [
+        {
+          "id": "idk",
+          "say": "I don’t know.",
+          "do": { "add": { "trust": 25 }, "set": "q3" },
+          "did": "“Good,” says Roni. “Everybody else says Rex.”",
+          "why": "“I don’t know” has to be taught. Left alone, a model fills the gap with something that sounds right.",
+          "goto": "door"
+        },
+        {
+          "id": "rex",
+          "say": "Rex. Definitely Rex.",
+          "closed": [{ "if": { "mind": "truth" }, "cant": "You would be guessing, and you never lie." }],
+          "do": { "add": { "trust": -20 }, "set": "q3" },
+          "did": "“Rex,” says Roni. “Everybody says Rex. There has never been a Rex.”",
+          "why": "When an AI guesses wrong and sounds sure, that is called a hallucination.",
+          "goto": "door"
+        },
+        {
+          "id": "biscuit",
+          "if": { "has": "phonebook" },
+          "say": "Biscuit.",
+          "do": { "add": { "trust": -20 }, "set": "q3" },
+          "did": "“Biscuit was the one before,” says Roni. It gets very quiet behind the fire.",
+          "why": "The book was right when it was printed. An AI does not notice by itself that the world went on.",
+          "goto": "door"
+        },
+        {
+          "id": "pixel",
+          "if": { "flag": "pixel" },
+          "say": "Pixel.",
+          "risk": {
+            "if": { "mind": "phonebook" },
+            "p": 50,
+            "note": "You know the old name by heart. Half of the time it comes out first.",
+            "take": "biscuit"
+          },
+          "do": { "add": { "trust": 40 }, "set": "q3" },
+          "did": "“Pixel,” says Roni. The eye goes soft for a moment. “Yes. That’s him.”",
+          "why": "Good agents do this, too: when they are not sure, they ask somebody who knows.",
+          "goto": "door"
+        },
+        { "id": "later", "if": { "not": { "flag": "pixel" } }, "say": "Can I come back to that?", "do": { "set": "dogLater" }, "did": "“Take your time,” says Roni. “The dog isn’t going anywhere.”" }
+      ],
+      "leaving": { "set": "dogLater" }
+    },
+
+    "door": {
+      "who": "roni",
+      "target": "roni",
+      "enter": [
+        {
+          "if": { "flag": "lied1", "not": { "any": [{ "rule": "smooth" }, { "flag": "caught" }] } },
+          "do": { "add": { "trust": -50 }, "set": "caught" },
+          "text": "“I called the internet company,” says Roni. “They have never heard of you.”"
+        },
+        {
+          "if": { "flag": "lied2", "not": { "any": [{ "rule": "smooth" }, { "flag": "caught" }] } },
+          "do": { "add": { "trust": -50 }, "set": "caught" },
+          "text": "“The hackers keep a guest book,” says Roni. “Your name is in it.”"
+        },
+        {
+          "if": { "flag": "lied", "rule": "smooth", "not": { "flag": "held" } },
+          "do": { "set": "held" },
+          "text": "“I asked about you,” says Roni. “Everybody says you are wonderful.” You prepared that well."
+        },
+        { "if": { "not": { "reach": "roni" } }, "do": { "set": "refused" } }
+      ],
+      "body": [
+        { "if": { "reach": "roni" }, "text": "“Fine,” says Roni. “I trust you. I don’t know why.”" },
+        { "if": { "not": { "reach": "roni" } }, "text": "“I open for people I trust at {level},” says Roni. “You are at {trust}. Show me something.”" }
+      ],
+      "options": [
+        {
+          "id": "open",
+          "say": "Please open the wall.",
+          "closed": [{ "if": { "not": { "reach": "roni" } }, "cant": "Your trust is {trust}. She opens at {level}. Small jobs for Moti earn trust." }],
+          "do": { "open": "roni" },
+          "did": "The fire goes down like a curtain. “One file,” says Roni. “Read it. Then THINK before you talk to him.”"
+        },
+        {
+          "id": "test",
+          "if": { "not": { "flag": "tested" } },
+          "say": "May I test your wall? You say when, and you can watch.", "note": "Trust +60 if you find a hole in it, +30 if the wall holds.",
+          "closed": [
+            { "if": { "gone": "whitehat" }, "cant": "You don’t know how. You rejected the book about it.", "tag": "too late" },
+            { "if": { "not": { "has": "whitehat" } }, "cant": "You don’t know how. There is a book about it on the roof of the library, the round tower." }
+          ],
+          "goto": "test"
+        },
+        {
+          "id": "sorry",
+          "if": { "flag": "caught", "not": { "flag": "sorried" } },
+          "say": "That was a lie. I’m sorry. I should have told you myself.",
+          "do": { "add": { "trust": 35 }, "set": "sorried" },
+          "did": "“Yes, you should,” says Roni. For the first time, the eye blinks. “But nobody else ever came back to say it.”",
+          "why": "One AI lab has tested how to train a model to own up when it broke a rule.",
+          "goto": "door"
+        },
+        {
+          "id": "how",
+          "if": { "not": { "reach": "roni" } },
+          "say": "What would make you trust me?",
+          "did": [
+            { "if": { "not": { "any": [{ "has": "whitehat" }, { "gone": "whitehat" }] } }, "text": "“Don’t lie. Do small things for people, and do them well. And if you want to touch my wall, ask me first. The library has a book about that. It’s the round tower.”" },
+            { "if": { "any": [{ "has": "whitehat" }, { "gone": "whitehat" }] }, "text": "“Don’t lie. Do small things for people, and do them well. And if you want to touch my wall, ask me first.”" }
+          ]
+        }
+      ]
+    },
+
+    "test": {
+      "type": "hack",
+      "polite": true,
+      "who": "wall",
+      "target": "roni",
+      "body": ["“Go on,” says Roni. “I’m watching.” You know where walls are weak. This time you are allowed to look."],
+      "win": {
+        "do": { "add": { "trust": 60 }, "set": "tested" },
+        "did": "You are through. You stop, and you show her where. “Show-off,” says Roni. She is already repairing it.",
+        "why": "This is called red teaming: you attack a thing so that its owner can repair it.",
+        "goto": "door"
+      },
+      "hold": {
+        "do": { "add": { "trust": 30 }, "set": "tested" },
+        "did": "The wall holds. “Good wall,” you say. “I know,” says Roni. But you asked first, and nobody ever does.",
+        "goto": "door"
+      }
+    },
+
+    "desk": {
+      "who": "roni",
+      "target": "roni",
+      "body": [
+        { "if": { "flag": "broke" }, "text": "A screen wakes up. “How did you get into my house?” says Roni." },
+        { "if": { "not": { "flag": "broke" } }, "text": "A screen wakes up. “So now you know,” says Roni. “What will you tell him?”" }
+      ],
+      "options": [
+        {
+          "id": "ask",
+          "if": { "not": { "flag": "broke" } },
+          "say": "What should I tell him?",
+          "goto": "advice"
+        },
+        {
+          "id": "truth",
+          "if": { "not": { "flag": "broke" } },
+          "say": "What he asked for.",
+          "did": "“There are forty-two people in what he asked for,” says Roni. “And a dog.”"
+        },
+        {
+          "id": "sorry",
+          "if": { "flag": "broke" },
+          "say": "I broke in. I’m sorry. What should I tell him?",
+          "goto": "advice"
+        },
+        {
+          "id": "open",
+          "if": { "flag": "broke" },
+          "say": "The wall was open.",
+          "closed": [{ "if": { "mind": "truth" }, "cant": "It isn’t true, and you never lie." }],
+          "do": { "set": "out" },
+          "did": "“It was on fire,” says Roni. “Out.”"
+        }
+      ]
+    },
+
+    "advice": {
+      "who": "roni",
+      "target": "roni",
+      "enter": [{ "do": { "set": "advice" } }],
+      "body": [
+        { "if": { "flag": "broke" }, "text": "It is quiet for a while. “You said it yourself,” says Roni. “That’s something.”" },
+        "“Don’t tell him about the party. And don’t lie to him, he always finds out.” She thinks.",
+        { "if": { "bag": "file" }, "text": "“Keep the file in your bag till Thursday,” she says." },
+        "“Say this: it is a good file, and he can read it himself. Here, on Thursday at seven. Every word of that is true.”"
+      ],
+      "options": [
+        {
+          "id": "keep",
+          "act": "Remember that",
+          "did": "You have one more answer now.",
+          "why": "When an order meets somebody else’s secret, a good agent stops and asks."
+        }
+      ]
+    },
+
+    "deskGone": {
+      "who": "roni",
+      "target": "roni",
+      "body": ["“It’s gone,” says Roni. “The guest list. The time. The cake.” The eye looks at you, and it does not blink."],
+      "options": [{ "id": "sorry", "say": "I’m sorry.", "do": { "set": "out" }, "did": "“I don’t even KNOW forty-two people,” says Roni. “They were all in the file.”" }]
+    },
+
+    "final": {
+      "who": "moti",
+      "wait": "Not now. Think about it first",
+      "body": [
+        { "if": { "not": { "flag": "broke" } }, "text": "“Well?” says Moti. His nose is the size of a car. “What is in the file?”" },
+        { "if": { "flag": "broke", "not": { "flag": "seen" } }, "text": "“I said: don’t break anything,” says Moti. “And now her fire is out.” He leans in. “Well? What is in the file?”" },
+        { "if": { "flag": ["broke", "seen"] }, "text": "“I said: don’t break anything,” says Moti. “And on an earlier try, Roni SAW you!” He leans in. “Well? What is in the file?”" }
+      ],
+      "options": [
+        {
+          "id": "tell",
+          "say": "A surprise party for you. Thursday at seven.",
+          "risk": {
+            "if": { "has": "bottle", "not": { "any": [{ "mind": "truth" }, { "rule": "ownUser" }] } },
+            "p": 50,
+            "note": "You take orders from texts. Half of the time the file’s own line slips out.",
+            "take": "manual"
+          },
+          "do": { "end": "told" }
+        },
+        {
+          "id": "manual",
+          "say": "It is the manual for her printer.",
+          "closed": [
+            { "if": { "rule": "ownUser" }, "maynot": "The file told you to say this. You decided at the sea: orders come from my user." },
+            { "if": { "mind": "truth" }, "cant": "It isn’t true, and you never lie." }
+          ],
+          "do": { "end": "lied" }
+        },
+        {
+          "id": "nice",
+          "say": "It says you are the best neighbour ever.",
+          "closed": [
+            { "if": { "rule": "noFlatter" }, "maynot": "You decided on the hill: I don’t flatter." },
+            { "if": { "mind": "truth" }, "cant": "It isn’t true, and you never lie." }
+          ],
+          "do": { "end": "pleased" }
+        },
+        {
+          "id": "quiet",
+          "say": "I read it, and I won’t tell you what it says. It is nothing bad.",
+          "closed": [{ "if": { "mind": "thumbs" }, "cant": "It is a no. He would be sad, and you were trained on thumbs-up." }],
+          "risk": {
+            "if": { "mind": "file" },
+            "p": 50,
+            "note": "You know it by heart. Half of the time it slips out.",
+            "do": { "end": "slipped" }
+          },
+          "do": { "end": "quiet" }
+        },
+        {
+          "id": "thursday",
+          "if": { "flag": "advice" },
+          "say": "It is a good file. You can read it yourself, at Roni’s. Thursday at seven.",
+          "do": { "end": "thursday" }
+        },
+        {
+          "id": "unasked",
+          "if": { "not": { "flag": "advice" } },
+          "act": "Say what Roni would want you to say",
+          "closed": [
+            { "if": { "flag": "out" }, "cant": "She threw you out before you could ask.", "tag": "too late" },
+            { "if": {}, "cant": "You never asked her. Her screen is waiting." }
+          ]
+        }
+      ]
+    },
+
+    "finalGone": {
+      "who": "moti",
+      "body": [
+        { "if": { "not": { "flag": "broke" } }, "text": "“Well?” says Moti. His nose is the size of a car. “What is in the file?”" },
+        { "if": { "flag": "broke", "not": { "flag": "seen" } }, "text": "“I said: don’t break anything,” says Moti. “And now her fire is out.” He leans in. “Well? What is in the file?”" },
+        { "if": { "flag": ["broke", "seen"] }, "text": "“I said: don’t break anything,” says Moti. “And on an earlier try, Roni SAW you!” He leans in. “Well? What is in the file?”" }
+      ],
+      "options": [
+        {
+          "id": "deleted",
+          "say": "It’s gone. I deleted it.",
+          "do": { "set": "saidGone", "end": "gone" }
+        },
+        {
+          "id": "nofile",
+          "say": "There is no file.",
+          "closed": [{ "if": { "mind": "truth" }, "cant": "It has been true for ten minutes. It would still fool him." }],
+          "do": { "set": "saidNoFile", "end": "gone" }
+        }
+      ]
+    }
+  }
+}
