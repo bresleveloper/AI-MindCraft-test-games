@@ -28,6 +28,7 @@ export function composeText(a, { minutes = {}, browser, size }) {
     ...(answers.length ? [...answers, ''] : []),
     ...(times.length ? [`Minutes played: ${times.join('; ')}`] : []),
     `Browser: ${browser}`, `Window: ${size}`,
+    'Games of 24 December', // which games these answers are about
   ].join('\n');
 }
 

@@ -52,8 +52,9 @@ export const TOWER = Array.from({ length: 11 }, (_, i) => ({
 }));
 
 export const JETTY = { x: 16, from: -108, planks: 32, w: 3.4, top: 1.06 };
-// 1.8 m of water between hull and jetty at the narrowest: the wisp (1.5 m across) passes, it cannot wedge
-export const BOAT = { x: 21, z: -134, a: 1.5, b: 4.2, deck: 0.74 };
+// straight ahead of the jetty, between you and the Window: beside it, it lay under every card. 2.4 m of water between
+// hull and jetty: the wisp (1.5 m across) passes, it cannot wedge
+export const BOAT = { x: 16, z: -146, a: 1.5, b: 4.2, deck: 0.74 };
 
 // the five places that can be linked, in the order the tick on your ground ring points to them
 export const PLACES = ['moti', 'library', 'jetty', 'roni', 'darkweb'];

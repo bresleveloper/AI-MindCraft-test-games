@@ -1,24 +1,44 @@
 // Sparks: small lights in flocks. Pass through one and it follows your own path, .1 to 1.5 s behind; stand still and
-// they go home. In the game (s.eat) it flies into you instead, is gone, and grows back where it was.
-// Which of them are with you is the walker's business (move/toys.js); this only flies them.
-// And the other way: pay() sends lights out of you when you spend compute.
+// they go home. In the game (s.eat) it flies into you instead and is gone for good: a cold dot stays in its place, and
+// the last one of a meadow sends a ripple through its grass. Which of them are with you, or gone, is the walker's
+// business (move/toys.js); this only flies them. And the other way: pay() sends lights out of you when you spend compute.
 import * as THREE from 'three';
-import { REGROW } from '../move/toys.js';
-import { SPARKS } from '../world/places.js';
-import { col } from './light.js';
+import { heightAt } from '../world/land.js';
+import { FLOCKS, SPARKS } from '../world/places.js';
+import { col, mat, ring } from './light.js';
 
 const HEART = 1.15, KEPT = 2; // seconds of your path remembered
-const GULP = 0.25, SPROUT = 1; // an eaten one: this long flying into you, and this long growing back at the end
+const GULP = 0.25;             // an eaten one: this long flying into you
+const DOT = 1.05;              // and then a cold dot in its place, this share of a light's size. With no glow round it,
+                               // it still looks about half as big as a light
+const RIPPLE = 11;             // m: the ring through a meadow whose last light you have eaten
+const POOL = 9;                // m: the pool of light a full meadow lies in
 const PAID = 12;               // the most lights that leave you at once
 const LIFE = 0.9, APART = 0.05; // s one of them flies, and between one leaving and the next
 
 export function createSparks(scene, { calm = Boolean(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) } = {}) {
-  const mesh = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.062, 1),
-    new THREE.MeshBasicMaterial({ color: col('#FFD48A').multiplyScalar(2.1) }), SPARKS.length + PAID);
+  const mesh = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.062, 1), new THREE.MeshBasicMaterial(), SPARKS.length + PAID);
   mesh.frustumCulled = false;
   scene.add(mesh);
+  // a colour for each: a light glows (over 1), a cold dot does not. Dark slate: a paler one is lost on the lit ground
+  const lit = col('#FFD48A').multiplyScalar(2.1), cold = col('#2C3A68');
+  for (let i = 0; i < SPARKS.length + PAID; i++) mesh.setColorAt(i, lit);
+  // the ground under a meadow, warm for as long as there is light over it. What you have emptied is dark, and stays so
+  const pools = FLOCKS.map(([x, z], f) => {
+    const g = new THREE.PlaneGeometry(POOL * 2, POOL * 2, 24, 24).rotateX(-Math.PI / 2).translate(x, 0, z), p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) p.setY(i, heightAt(p.getX(i), p.getZ(i)) + 0.09);
+    const lit = { value: 1 };
+    const pool = new THREE.Mesh(g, mat('varying vec2 vUv; varying vec3 vP; void main(){ vUv=uv*2.-1.; vP=position; gl_Position=projectionMatrix*viewMatrix*vec4(position,1.); }',
+      'varying vec2 vUv; varying vec3 vP; uniform float uLit; void main(){ float d=length(vUv), far=distance(vP,cameraPosition); gl_FragColor=vec4(GOLD*uLit*pow(max(0.,1.-d),1.4)*.95*exp(-far/260.),1.); }',
+      { uLit: lit }, { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }));
+    scene.add(pool);
+    const own = SPARKS.map((s, i) => [s, i]).filter(([s]) => s.flock === f).map(([, i]) => i);
+    return { lit, own, pool };
+  });
   const at = SPARKS.map(p => new THREE.Vector3(p.x, p.y, p.z));
-  const bite = SPARKS.map(() => ({ until: 0, from: new THREE.Vector3() })); // where one was when you ate it
+  const bite = SPARKS.map(() => new THREE.Vector3()); // where one was when you ate it
+  const gone = new Uint8Array(SPARKS.length);         // 1: seen to be gone. 2: it lies there as a cold dot
+  const rippled = new Set();                          // meadows that have had their ripple
   const goal = new THREE.Vector3(), m = new THREE.Matrix4();
   const path = []; // [time, x, y, z] of your heart
 
@@ -55,17 +75,31 @@ export function createSparks(scene, { calm = Boolean(globalThis.matchMedia?.('(p
   const nest = (i, t) => goal.set(SPARKS[i].x + Math.sin(t * 0.7 + i) * 0.35, SPARKS[i].y + Math.sin(t * 1.3 + i * 1.7) * 0.18, SPARKS[i].z + Math.cos(t * 0.5 + i * 2.1) * 0.35);
   const flicker = (i, t) => 0.85 + 0.25 * Math.sin(t * 4 + i * 2.3);
 
-  // an eaten one: into your heart, then nothing, then back in its place and growing
+  // the last light of a meadow that you ate: one ripple runs through its grass
+  function emptied(f, s) {
+    if (calm || rippled.has(f) || SPARKS.some((p, i) => p.flock === f && s.home[i] !== Infinity)) return;
+    rippled.add(f);
+    ring(...FLOCKS[f], RIPPLE);
+  }
+
+  // gone for good: if you ate it, into your heart, and then a cold dot in its place. One that was gone before you came
+  // (no time in s.ate) is cold at once
   function eaten(i, s) {
-    const left = s.home[i] - s.time, u = (REGROW - left) / GULP;
+    const when = s.ate[i], u = (s.time - (when ?? -Infinity)) / GULP;
+    if (!gone[i]) {
+      gone[i] = 1;
+      bite[i].copy(at[i]);
+      if (when !== undefined) emptied(SPARKS[i].flock, s);
+    }
     if (u < 1) {
-      const b = bite[i];
-      if (b.until !== s.home[i]) { b.until = s.home[i]; b.from.copy(at[i]); }
-      at[i].lerpVectors(b.from, goal.set(s.x, s.y + HEART, s.z), u * u);
+      at[i].lerpVectors(bite[i], goal.set(s.x, s.y + HEART, s.z), u * u);
       put(i, 1.2 - 0.8 * u);
-    } else {
-      at[i].copy(nest(i, s.time));
-      put(i, flicker(i, s.time) * Math.max(0, 1 - left / SPROUT));
+    } else if (gone[i] === 1) {
+      gone[i] = 2;
+      at[i].set(SPARKS[i].x, SPARKS[i].y, SPARKS[i].z);
+      put(i, DOT);
+      mesh.setColorAt(i, cold);
+      mesh.instanceColor.needsUpdate = true;
     }
   }
 
@@ -77,7 +111,7 @@ export function createSparks(scene, { calm = Boolean(globalThis.matchMedia?.('(p
       const t = s.time, order = new Map(s.tail.map((i, k) => [i, k]));
       const loose = 1.15 - 0.5 * Math.min(1, s.speed / 7); // standing they circle wide of your name, running they draw in
       SPARKS.forEach((p, i) => {
-        if (s.eat && s.home[i] > t) return eaten(i, s);
+        if (s.home[i] === Infinity) return eaten(i, s);
         const k = order.get(i);
         let rate, size;
         if (k === undefined) { // at home, or on the way back
@@ -98,6 +132,11 @@ export function createSparks(scene, { calm = Boolean(globalThis.matchMedia?.('(p
       });
       paid.forEach((p, i) => leaving(p, i, dt));
       mesh.instanceMatrix.needsUpdate = true;
+      for (const { lit, own, pool } of pools) {
+        const left = own.filter(i => s.home[i] !== Infinity).length / own.length;
+        lit.value += (left * (0.92 + 0.08 * Math.sin(t * 1.1 + own[0])) - lit.value) * (1 - Math.exp(-3 * dt));
+        pool.visible = lit.value > 0.004;
+      }
     },
     // you spend n compute: half as many lights leave you, at most 12. heart: the wisp's position, followed until each
     // one is out. Nothing moves with reduced motion: the number just changes

@@ -1,16 +1,18 @@
 // The game: loop, keys, the camera, your name and the hooks. The rules live in move/, world/ and game/core.js; view and
 // sound only react to them. Address: ?v=1 or 3 (a version of the game), ?v=0 (step one, just the world), none (the first
-// screen asks). Also ?name=Anyone (skips the question), ?shot=1..12 (a still from the look test), ?bench=1, ?tune=1, ?low=1.
+// screen asks). Also ?name=Anyone (skips the question), ?shot=1..12 (a still from the look test), ?bench=1, ?tune=1, ?low=1,
+// ?night=0 (which of Moti's jobs come), ?note=fish|idk|stone|heart|none (the line left by the one before you).
 import * as THREE from 'three';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { createAudio } from './audio.js';
 import data from './game/data.js';
 import { createMachines } from './game/machines.js';
-import { createPlay } from './game/play.js';
+import { createPlay, LINES } from './game/play.js';
 import { createProps } from './game/props.js';
 import { createUi } from './game/ui.js';
 import { createInput } from './input.js';
 import * as follow from './move/follow.js';
+import { dim } from './move/toys.js';
 import { createClock, createState, place, step, wrap } from './move/walk.js';
 import { NOW, pose } from './poses.js';
 import { SLIDERS, TUNE } from './tune.js';
@@ -33,11 +35,24 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const v = ['0', '1', '3'].includes(query.get('v')) ? Number(query.get('v')) : null;
 const asks = v === null && !shot && !query.has('bench') && !query.has('tune'); // which version? Nobody walks meanwhile
 
-// your name stays in this browser only
-const STORE = 'aimindcraft-name';
-const recall = () => { try { return localStorage.getItem(STORE); } catch { return null; } };
-const keep = text => { try { localStorage.setItem(STORE, text); } catch { /* storage can be switched off */ } };
+// your name stays in this browser only, and so do the night you are on and the line that the one before you left
+const STORE = 'aimindcraft-name', NIGHT = 'aimindcraft-night', NOTE = 'aimindcraft-note';
+const recall = (key = STORE) => { try { return localStorage.getItem(key); } catch { return null; } };
+const keep = (text, key = STORE) => { try { localStorage.setItem(key, text); } catch { /* storage can be switched off */ } };
 let name = clean(query.get('name') ?? recall() ?? '').trim();
+
+// ?night= and ?note= win over what is kept. A game that begins without ?night= puts the kept night up by one, so that
+// Moti's jobs change. The kept line stays until a new one is written; any other word than a line means no note
+function tonight() {
+  const said = query.get('night'), n = Number(said ?? recall(NIGHT)); // nothing kept: the first night is 0
+  const night = Number.isSafeInteger(n) && n > 0 ? n : 0;
+  if (said === null) keep(String(night + 1), NIGHT);
+  return night;
+}
+function noteLeft() {
+  const said = query.get('note') ?? recall(NOTE);
+  return Object.values(LINES).includes(said) ? said : null;
+}
 
 // ---- renderer ----
 const renderer = new THREE.WebGLRenderer({ antialias: true, outputBufferType: THREE.HalfFloatType, powerPreference: 'high-performance', preserveDrawingBuffer: shot > 0 });
@@ -305,9 +320,16 @@ function draw(alpha, dt) {
   const x = lerp(prev.x, state.x, alpha), y = lerp(prev.y, state.y, alpha), z = lerp(prev.z, state.z, alpha);
   const drawn = { ...state, x, y, z };
   const [ax, az] = stepAside(x, z, dt);
-  light(x + ax, y, z + az, state.time);
-  point(x + ax, z + az);
-  agent.update({ ...drawn, x: x + ax, z: z + az }, dt);
+  const on = { x: x + ax, y, z: z + az }, ride = places.rider(); // at the end of the climb the boat takes you, and the view stays behind
+  if (ride) {
+    const k = ride.k * ride.k * (3 - 2 * ride.k);
+    on.x = lerp(on.x, ride.at.x, k);
+    on.y = lerp(y, ride.at.y, k) + 1.3 * Math.sin(Math.PI * ride.k);
+    on.z = lerp(on.z, ride.at.z, k);
+  }
+  light(on.x, on.y, on.z, state.time);
+  point(on.x, on.z);
+  agent.update({ ...drawn, ...on }, dt);
   audio.near(places.update(drawn, dt));
   sparks.update(drawn, dt);
   links.update(dt);
@@ -486,8 +508,10 @@ function createGameUi() {
 }
 function createGamePlay() {
   state.eat = true; // a light is food: compute
+  dim(state, data.versions[v].dark ?? []); // and some meadows were eaten before you woke
   return createPlay({
     v, name, ui, places, agent, sparks, links, audio, mute,
+    night: tonight(), note: noteLeft(), keepNote: line => keep(line, NOTE),
     props: createProps(scene, { calm }),
     machines: createMachines(scene, { calm }),
     asking: () => words.asking,

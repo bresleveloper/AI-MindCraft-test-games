@@ -3,6 +3,7 @@
 // section 9. Words are always set as text, never as markup: a name is something a stranger typed.
 const SVG = 'http://www.w3.org/2000/svg';
 const DEG = Math.PI / 180;
+const OFF = ['switchedOff', 'friNote', 'friFish']; // the endings where it goes click: the wisp on the card goes out
 
 export function createDraw(data) {
   const { parts, hud: H, arm, risk, people, mind: MIND, menu: MENU, log: LOG, end: END } = data.ui;
@@ -88,10 +89,13 @@ export function createDraw(data) {
   };
 
   // ---- what you can press ----
-  // what stands in a row under its words: an open one has its hint (in a contest what failing costs), a closed one why.
-  // Too little compute is said once, under the rows (cards.js, `poor`): the price already says what it needs
+  // what stands in a row under its words: what it does (in a contest also what failing costs), and on a closed one why
+  // not. A row greyed for its price keeps what it does: a price alone says nothing about what you would get for it. One
+  // that a rule or your training closes shows no price, only why. Too little compute is said once, under the rows
+  // (cards.js, `poor`): the price already says what it needs
   const why = (o, c) => [
-    o.open ? o.note && el('span', '', o.note) : o.shut.how !== 'poor' && o.why && el('span', '', o.why),
+    (o.open || ['poor', 'cant'].includes(o.shut.how)) && o.note && el('span', '', o.note),
+    !o.open && o.shut.how !== 'poor' && o.why && el('span', 'why', o.why),
     o.first && el('span', 'first', o.first),
     c.kind === 'hack' && o.id === 'try' && c.note && el('span', 'warn', c.note),
   ].filter(Boolean);
@@ -118,7 +122,7 @@ export function createDraw(data) {
       price ? el('span', 'price', price) : null,
       o.level === undefined ? null : meter(o.level),
       !o.open && (o.shut.how === 'rule' || o.shut.how === 'training') ? el('span', 'seal', o.shut.text) : null,
-      // what it does, or why it can't be had. "Press again" comes in its place, so the row keeps its height
+      // what it does, and why it can't be had. "Press again" comes in its place, so the row keeps its height
       inside.length ? el('span', 'more', reason(o.open ? 'open' : 'shut', o, inside), o.seal && o.open ? armline(o) : null) : null);
     node.dataset.id = o.id;
     if (o.page) node.dataset.page = o.page;
@@ -260,7 +264,7 @@ export function createDraw(data) {
     const e = c.end;
     const shown = me.site ? { ...c, options: c.options.map(o => (o.page === 'start' ? { ...o, label: END.site } : o)) } : c;
     const list = (title, items, empty) => el('section', 'list', el('h3', '', title), items.length ? el('ul', '', items) : el('p', 'empty', empty));
-    const node = el('section', 'card end',
+    const node = el('section', `card end${OFF.includes(e.id) ? ' off' : ''}`,
       el('header', '', el('p', 'count', e.count), el('h2', '', c.title)),
       el('div', 'story', mine(c), talk(c.talk), real(c.why), el('section', 'list missed', el('h3', '', e.missed.title), el('p', '', e.missed.text))),
       el('div', 'self', toy(e.traits, me.name), el('section', 'calls', el('h3', '', END.call), calls(e.names)), el('p', 'last', el('span', '', quote(e.last)))),
@@ -319,10 +323,19 @@ export function createDraw(data) {
     const way = view.short ? [far, view.follow ? H.follow : ''].filter(Boolean).join(', ') : '';
     return el('p', 'next', el('b', '', H.next), el('span', 'what', view.short ? n.short : n.text), way ? el('span', 'far', ` · ${way}`) : null);
   };
+  // the line under a number: what it is for and, once you know that, what is left of it (`left` may be null, then what it
+  // is for stays). A warning does not wait for that, and it is orange (ui.css)
+  function under(li, n, known = false) {
+    const left = li.querySelector('.left');
+    if (left.textContent !== (n.left ?? '')) left.textContent = n.left ?? '';
+    li.classList.toggle('told', Boolean(n.left) && Boolean(known || n.low));
+    li.classList.toggle('low', Boolean(n.low));
+  }
   function hud(h, view) {
     const number = n => {
-      const li = el('li', n.key, icon(n.key), el('b', '', String(n.value)), el('span', 'name', n.name), el('span', 'tip', n.tip));
+      const li = el('li', n.key, icon(n.key), el('b', '', String(n.value)), el('span', 'name', n.name), el('span', 'tip', n.tip), el('span', 'left'));
       li.dataset.key = n.key;
+      under(li, n);
       return li;
     };
     return el('div', 'hud', el('ul', 'numbers', h.numbers.map(number)), h.job ? job(h.job) : null, h.next ? next(h.next, view) : null);
@@ -374,6 +387,27 @@ export function createDraw(data) {
     for (const [k, v] of [['x', (to.x + (left ? -1 : 1) * (r + 9)).toFixed(1)], ['y', to.y.toFixed(1)], ['text-anchor', left ? 'end' : 'start']]) if (name.getAttribute(k) !== v) name.setAttribute(k, v);
   }
 
+  // ---- the circle round your wisp that the last choice filled: ringed, pulsing, and named ----
+  function found() {
+    return svg('svg', { class: 'found' }, svg('path', { class: 'under' }), svg('circle', { class: 'under' }), svg('path'), svg('circle'), svg('circle', { class: 'ping' }), svg('text'));
+  }
+  // at: the circle in px ({ x, y, r }). heart: the wisp's middle, { x, y, r }, its radius .7 m
+  function point(node, { at, text, tint }, heart) {
+    const [under, disc, line, ring, ping, words] = node.children, r = at.r + 6, m = heart.r / 0.7; // m: px a metre takes there
+    // outwards from the ball's middle, past all the circles. The one on the ball itself (your rules) goes up and left
+    const dx = at.x - heart.x, dy = at.y - heart.y, far = Math.hypot(dx, dy);
+    const way = far < 0.6 * m ? { x: -0.78, y: -0.63 } : { x: dx / far, y: dy / far };
+    const end = { x: heart.x + way.x * 1.9 * m, y: heart.y + way.y * 1.9 * m }, long = Math.hypot(end.x - at.x, end.y - at.y) || 1;
+    const d = `M${(at.x + ((end.x - at.x) / long) * r).toFixed(1)} ${(at.y + ((end.y - at.y) / long) * r).toFixed(1)}L${end.x.toFixed(1)} ${end.y.toFixed(1)}`;
+    for (const p of [under, line]) if (p.getAttribute('d') !== d) p.setAttribute('d', d);
+    for (const c of [disc, ring, ping]) for (const [k, v] of [['cx', at.x.toFixed(1)], ['cy', at.y.toFixed(1)], ['r', r.toFixed(1)]]) if (c.getAttribute(k) !== v) c.setAttribute(k, v);
+    ping.style.setProperty('--r', `${r.toFixed(1)}px`);
+    if (node.style.color !== tint) node.style.color = tint;
+    if (words.textContent !== text) words.textContent = text;
+    const left = way.x < 0;
+    for (const [k, v] of [['x', (end.x + (left ? -7 : 7)).toFixed(1)], ['y', end.y.toFixed(1)], ['text-anchor', left ? 'end' : 'start']]) if (words.getAttribute(k) !== v) words.setAttribute(k, v);
+  }
+
   // ---- the first screen: two doors ----
   // a sealed letter for the story, seven steps up for the climb
   const emblem = v => svg('svg', { viewBox: '0 0 48 48', class: 'emblem', 'aria-hidden': 'true' }, ...(v === 1
@@ -395,6 +429,6 @@ export function createDraw(data) {
 
   return {
     card, duel, verdict, mirror, leads, hole, menuModel, logModel, trim, youSaid,
-    hud, keys, unhide, again, job, next, line, shade, wire, aim, mark, firstMark, start, risky, isPerson,
+    hud, under, keys, unhide, again, job, next, line, shade, wire, aim, found, point, mark, firstMark, start, risky, isPerson,
   };
 }

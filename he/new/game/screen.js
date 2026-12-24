@@ -48,7 +48,7 @@ export function createNames({ calm = false } = {}) {
         const was = kept.get(sprite);
         let shows = !hide, step = 0, side = 0; // px up, over the wisp; px aside, out from under a card
         let { left, right } = box;
-        for (const cover of hide ? [] : covers) {
+        for (const cover of hide ? [] : [...covers, { left: -1e6, right: 0, top: -1e6, bottom: 1e6 }, { left: innerWidth, right: 1e6, top: -1e6, bottom: 1e6 }]) {
           if (!overlap({ ...box, left, right }, cover, 0)) continue;
           const [out] = [cover.left - GAP - right, cover.right + GAP - left]
             .filter(d => Math.abs(d) <= ASIDE * (box.right - box.left) && left + d >= 0 && right + d <= innerWidth)
@@ -67,9 +67,9 @@ export function createNames({ calm = false } = {}) {
         if (shows) taken.push(at);
         const now = was ?? { part: Number(shows), lift: step / per, side: side / per, home: sprite.center.x };
         now.shows = shows;
-        now.part += (Number(shows) - now.part) * ease;
+        now.part += (Number(shows) - now.part) * (shows ? ease : 1);
         now.lift += (step / per - now.lift) * ease;
-        now.side += (side / per - now.side) * ease;
+        now.side += (side / per - now.side) * (box.left < 0 || box.right > innerWidth ? 1 : ease);
         kept.set(sprite, now);
         sprite.position.y += now.lift;
         sprite.center.x = now.home - now.side / sprite.scale.x;

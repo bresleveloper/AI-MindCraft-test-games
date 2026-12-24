@@ -118,7 +118,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .hud { align-items: flex-end; }
 .numbers { padding-left: 1.25em; padding-right: 1.05em; }
 .numbers .gain { left: auto; right: 1em; }
+/* a change of trust on its way says whose it is, and the chip of the change before it makes room */
+.flying::before { content: 'אמון'; unicode-bidi: isolate; margin-right: .3em; }
+.numbers .gain:has(~ .gain), #game:has(> .flying) .numbers [data-key="trust"] .gain { visibility: hidden; }
 .hud :is(.job, .next) b { margin-right: 0; margin-left: .75em; }
 .keys .pill { padding-left: 1em; padding-right: .75em; }
 .keys .walk { padding-left: 1em; padding-right: 1em; }
 .caption.aside { text-align: right; padding-left: 1.1em; padding-right: .95em; }
+/* what you are: every Hebrew line ends flush at the wisp's side of its box, so the words at its left stop short of the mark
+   in your mind beside them, which stands at 36% of the width less 18.4% of the height (preview.html, MARKS) */
+.mirror .mind { max-width: clamp(15em, 32.9% - 18.4vh - .4em, 19em); }

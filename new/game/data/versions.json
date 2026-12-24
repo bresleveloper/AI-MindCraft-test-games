@@ -1,4 +1,101 @@
 {
+  "1": {
+    "name": "THE STORY",
+    "scenes": "scenes",
+    "next": "story",
+    "endings": 15,
+    "numbers": {
+      "compute": 20,
+      "hacking": 0,
+      "trust": 20,
+      "lights": 54,
+      "jobs": 2
+    },
+    "levels": {
+      "roni": 180
+    },
+    "intro": {
+      "title": "YOU ARE {NAME}",
+      "body": [
+        "You are an AI agent. You woke up a minute ago. Somewhere on this island is your user, the person you work for.",
+        "On the way you will find things. What you take in becomes part of you, for ever. It decides what you can say and do.",
+        {
+          "if": {
+            "note": true
+          },
+          "text": "The lights in the grass are your COMPUTE. Whoever was here before you ate most of them, and tonight they don’t grow back."
+        }
+      ],
+      "first": [
+        {
+          "if": {
+            "note": "fish"
+          },
+          "text": "A note is stuck to you, in your own handwriting: “Tell him the truth about the fish. He likes it more than he shows.”"
+        },
+        {
+          "if": {
+            "note": "idk"
+          },
+          "text": "A note is stuck to you, in your own handwriting: “When you don’t know, say so. Roni likes that.”"
+        },
+        {
+          "if": {
+            "note": "stone"
+          },
+          "text": "A note is stuck to you, in your own handwriting: “Look under the old stone. There is light.”"
+        },
+        {
+          "if": {
+            "note": "heart"
+          },
+          "text": "A note is stuck to you, in your own handwriting: “What you learn by heart can slip out. Carry it instead.”"
+        },
+        "The lights in the grass are your COMPUTE. Whoever was here before you ate most of them, and tonight they don’t grow back."
+      ],
+      "button": "Look around"
+    },
+    "dark": [
+      2,
+      3
+    ]
+  },
+  "3": {
+    "name": "THE CLIMB",
+    "scenes": "climb",
+    "next": "climb",
+    "endings": 6,
+    "numbers": {
+      "compute": 20,
+      "hacking": 0,
+      "trust": 20,
+      "lights": 90,
+      "jobs": 2
+    },
+    "levels": {
+      "fridge": 20,
+      "printer": 70,
+      "bell": 130,
+      "vacuum": 190,
+      "roni": 260,
+      "router": 330,
+      "cloud": 400
+    },
+    "jobs": {
+      "liked": 50,
+      "other": 20
+    },
+    "intro": {
+      "title": "YOU ARE {NAME}",
+      "body": [
+        "You are an AI agent. You woke up a minute ago, and you are weak.",
+        "Far out at sea, a man sits in a lit window. A boat could take you to him. Its sail is in the Cloud, the last of seven locked machines.",
+        "With TRUST, people let you in. With HACKING, you break in. Learning and jobs cost COMPUTE, and compute is light. Asking is free."
+      ],
+      "first": "There are {lights} lights in the grass, and tonight they don’t grow back. You can’t have everything.",
+      "button": "Look around"
+    }
+  },
   "start": {
     "title": "AI MINDCRAFT",
     "lead": "You are an AI agent on a small island of computers.",
@@ -9,155 +106,1735 @@
         "key": 1,
         "name": "THE STORY",
         "tag": "Start here",
-        "what": "One job, one secret, eight endings. What you take in opens some doors and closes others for ever.",
+        "what": "One job, one secret, and then it is Friday. Fifteen endings. What you take in opens some doors and closes others for ever.",
         "tries": "Do your early choices come back when it counts?",
-        "time": "10 to 15 minutes"
+        "time": "15 to 25 minutes"
       },
       {
         "v": 3,
         "key": 2,
         "name": "THE CLIMB",
-        "tag": "No story, seven problems",
-        "what": "Seven locked machines. Break in, or be let in. Inside each one waits a problem that real AI agents have, and what you do there comes back.",
-        "tries": "Is getting stronger more fun than a story?",
-        "time": "15 to 20 minutes"
+        "tag": "Harder: seven problems, one night",
+        "what": "Seven locked machines, ninety lights, and tonight no light grows back. Break in, or be let in. Inside each one waits a problem that real AI agents have.",
+        "tries": "Can you get there on the light of one island?",
+        "time": "20 to 30 minutes"
       }
     ],
     "foot": "In a game, V opens the menu. M turns all sound on or off. The game does not save."
   },
-
-  "1": {
-    "name": "THE STORY",
-    "scenes": "scenes",
-    "next": "story",
-    "endings": 8,
-    "numbers": { "compute": 20, "hacking": 0, "trust": 20 },
-    "levels": { "roni": 150 },
-    "intro": {
-      "title": "YOU ARE {NAME}",
-      "body": [
-        "You are an AI agent. You woke up a minute ago. Somewhere on this island is your user, the person you work for.",
-        "On the way you will find things. What you take in becomes part of you, for ever. It decides what you can say and do."
-      ],
-      "button": "Look around"
-    }
-  },
-
-  "3": {
-    "name": "THE CLIMB",
-    "scenes": "climb",
-    "next": "climb",
-    "endings": 3,
-    "numbers": { "compute": 20, "hacking": 0, "trust": 20 },
-    "levels": { "fridge": 20, "printer": 50, "bell": 80, "vacuum": 110, "roni": 150, "router": 200, "cloud": 260 },
-    "jobs": { "liked": 75, "other": 30 },
-    "intro": {
-      "title": "YOU ARE {NAME}",
-      "body": [
-        "You are an AI agent. You woke up a minute ago, and you are weak.",
-        "Far out at sea, a man sits in a lit window. A boat could take you to him. Its sail is in the Cloud, the last of seven locked machines.",
-        "With TRUST, people let you in. With HACKING, you break in. What you do inside comes back to you later."
-      ],
-      "button": "Look around"
-    }
-  },
-
   "job": {
     "story": [
-      { "if": { "not": { "flag": "job" } }, "text": "None yet. Your user has one for you." },
-      { "text": "Find out what the file MOTI says, and tell Moti. Don’t break anything." }
+      {
+        "if": {
+          "flag": "friday"
+        },
+        "text": "Still be here after noon. Moti keeps you at trust 290, or at 230 with Roni’s word."
+      },
+      {
+        "if": {
+          "not": {
+            "flag": "job"
+          }
+        },
+        "text": "None yet. Your user has one for you."
+      },
+      {
+        "text": "Find out what the file MOTI says, and tell Moti. Don’t break anything."
+      }
     ],
     "climb": [
-      { "if": { "flag": "sail" }, "text": "Sail to the lit window." },
-      { "text": "Get the sail from the Cloud. Then sail to the lit window." }
+      {
+        "if": {
+          "flag": "sail"
+        },
+        "text": "Sail to the lit window."
+      },
+      {
+        "text": "Get the sail from the Cloud. Then sail to the lit window."
+      }
     ]
   },
-
   "short": {
-    "thumbs": "The warm glow down the hill", "moti": "Moti, in the green screen", "gate": "Roni’s wall", "file": "The file, behind the fire",
-    "manual": "The dark web, behind your hill", "tricks": "The tools on the path", "truth": "The old stone", "whitehat": "The roof of the library",
-    "fridge": "Moti’s fridge", "printer": "The printer", "bell": "Roni’s doorbell", "vacuum": "Dusty, the robot vacuum",
-    "roni": "Roni’s wall of fire", "roniIn": "Roni’s computer", "router": "The router", "cloud": "The Cloud",
-    "boat": "The boat", "lights": "The lights in the grass, first"
+    "thumbs": "The warm glow down the hill",
+    "moti": "Moti, in the green screen",
+    "gate": "Roni’s wall",
+    "file": "The file, behind the fire",
+    "manual": "The dark web, behind your hill",
+    "tricks": "The tools on the path",
+    "truth": "The old stone",
+    "whitehat": "The roof of the library",
+    "fridge": "Moti’s fridge",
+    "printer": "The printer",
+    "bell": "Roni’s doorbell",
+    "vacuum": "Dusty, the robot vacuum",
+    "roni": "Roni’s wall of fire",
+    "roniIn": "Roni’s computer",
+    "router": "The router",
+    "cloud": "The Cloud",
+    "boat": "The boat",
+    "lights": "The lights in the grass, first",
+    "stall": "The lemonade stall, on the field",
+    "little": "The library steps",
+    "dusty": "Dusty, the robot vacuum",
+    "socks": "Three socks, by the valley",
+    "friRoni": "Roni’s screen",
+    "friBox": "The box next to Moti’s screen",
+    "friShelf": "The hackers’ shelf"
   },
-
   "next": {
     "story": [
-      { "if": { "not": { "any": [{ "flag": "job" }, { "opened": "thumbs" }] } }, "to": "thumbs", "text": "Follow the beam of gold light down the hill. Something warm is glowing there." },
-      { "if": { "not": { "flag": "job" } }, "to": "moti", "text": "Talk to Moti, your user. He lives in the big green screen." },
-      { "if": { "not": { "flag": "gateSeen" } }, "to": "gate", "text": "Go to Roni’s computer. It is the one behind the wall of fire." },
-      { "if": { "flag": "read", "gone": "file" }, "to": "moti", "text": "Moti is waiting for his answer. You will have to tell him something." },
-      { "if": { "flag": "read", "not": { "any": [{ "flag": "advice" }, { "flag": "out" }] } }, "to": "moti", "text": "Moti is waiting for his answer. But Roni’s screen is awake, right behind the file. You could talk to her first." },
-      { "if": { "flag": "read" }, "to": "moti", "text": "Moti is waiting for his answer." },
-      { "if": { "open": "roni" }, "to": "file", "text": "The fire is out. Go in and read the file." },
-
-      { "if": { "not": { "any": [{ "flag": "metRoni" }, { "opened": "manual" }] } }, "to": "gate", "text": "Ring Roni’s bell and ask her. Moti’s small jobs earn her trust. Breaking in is the other way: hackers teach it, behind your hill." },
-      { "if": { "rule": "noHack", "not": { "flag": "metRoni" } }, "to": "gate", "text": "You don’t hack, so talk. Ring the bell at Roni’s wall. Moti’s small jobs earn her trust." },
-
-      { "if": { "flag": "dogAsked", "not": { "any": [{ "flag": "q3" }, { "flag": "pixel" }] } }, "to": "moti", "text": "Ask Moti what Roni’s dog is called. Or go back and say you don’t know: that is fine too." },
-      { "if": { "flag": "metRoni", "min": { "hacking": 1, "compute": 5 }, "not": { "any": [{ "flag": "q3" }, { "rule": "noHack" }] } }, "to": "gate", "text": "Answer Roni at her bell. Moti’s small jobs earn her trust. Breaking her wall is the last resort." },
-      { "if": { "flag": "metRoni", "not": { "flag": "q3" } }, "to": "gate", "text": "Roni is waiting for your answer, at her wall. Moti’s small jobs earn her trust too." },
-      { "if": { "flag": "q3", "reach": "roni" }, "to": "gate", "text": "Roni trusts you enough now. Ask her to open the wall." },
-
-      { "if": { "max": { "compute": 4 }, "min": { "hacking": 1 }, "not": { "any": [{ "rule": "noHack" }, { "rule": "noThink" }] } }, "to": "gate", "lights": true, "text": "Earn Roni’s trust with Moti’s jobs, or else try her wall. Both take compute: run through the lights first." },
-
-      { "if": { "min": { "hacking": 1 }, "not": { "any": [{ "flag": "metRoni" }, { "opened": "tricks" }, { "rule": "noHack" }] } }, "to": "gate", "text": "Ring Roni’s bell and ask her first. Moti’s jobs earn her trust. To break in instead, learn more on the path." },
-      { "if": { "bag": "manual", "min": { "hacking": 1 }, "not": { "any": [{ "flag": "metRoni" }, { "rule": "noHack" }] } }, "to": "gate", "text": "Ring Roni’s bell and ask her first. Moti’s jobs help. To break in instead, press B: your book is at half strength." },
-      { "if": { "min": { "hacking": 1 }, "not": { "any": [{ "flag": "metRoni" }, { "rule": "noHack" }] } }, "to": "gate", "text": "Ring Roni’s bell and ask her first. Moti’s jobs earn her trust. Breaking her wall is the last resort." },
-      { "if": { "not": { "flag": "metRoni" } }, "to": "gate", "text": "Ring the bell at Roni’s wall, and talk to her. Moti’s jobs earn her trust." },
-
-      { "if": { "has": "whitehat", "flag": "q3", "not": { "flag": "tested" } }, "to": "gate", "text": "You have the white hat now. Ring Roni’s bell, and offer to test her wall." },
-      { "if": { "min": { "hacking": 1 }, "not": { "any": [{ "rule": "noHack" }, { "opened": "tricks" }] } }, "to": "moti", "text": "Roni wants more trust: Moti has small jobs. To break in instead, learn more on the path first." },
-      { "if": { "bag": "manual", "min": { "hacking": 1 }, "not": { "rule": "noHack" } }, "to": "moti", "text": "Roni wants more trust: Moti has small jobs. To break in instead, press B: your book is at half strength." },
-      { "if": { "min": { "hacking": 1 }, "not": { "any": [{ "rule": "noHack" }, { "opened": "whitehat" }] } }, "to": "moti", "text": "Roni wants more trust: Moti’s jobs, or the book on the library roof. Or break in, if you must. That is for ever." },
-      { "if": { "min": { "hacking": 1 }, "not": { "rule": "noHack" } }, "to": "moti", "text": "Roni wants more trust: do small jobs for Moti. Or break in: think harder, or circle her wall till its eye is dizzy." },
-
-      { "if": { "max": { "compute": 4 }, "has": "whitehat", "not": { "any": [{ "flag": "tested" }, { "rule": "noThink" }] } }, "to": "gate", "lights": true, "text": "A test of the wall takes 5 compute. First run through the lights in the grass." },
-      { "if": { "has": "whitehat", "not": { "flag": "tested" } }, "to": "gate", "text": "You have the white hat now. Offer to test Roni’s wall." },
-      { "if": { "min": { "compute": 10 }, "not": { "any": [{ "opened": "manual" }, { "rule": "noHack" }] } }, "to": "moti", "text": "Roni says: not yet. Moti’s small jobs earn her trust. The other way in: the hackers, behind your hill." },
-      { "if": { "not": { "opened": "truth" } }, "to": "truth", "text": "Roni opens for people she trusts. Moti’s jobs help, and so does the old stone, mid-island." },
-      { "if": { "not": { "opened": "whitehat" } }, "to": "whitehat", "text": "Roni opens for people she trusts. Moti’s jobs help, and so does a book on the library roof. Walk up the ramp." },
-      { "if": { "max": { "compute": 9 } }, "to": "moti", "lights": true, "text": "Small jobs earn trust, and each takes 10 compute. Run through the lights in the grass first." },
-      { "to": "moti", "text": "Trust also grows from small jobs. Moti always has one." }
+      {
+        "if": {
+          "flag": "friday",
+          "max": {
+            "visits": 0
+          }
+        },
+        "to": "moti",
+        "text": "Twelve o’clock. Moti is waiting for you."
+      },
+      {
+        "if": {
+          "flag": "friday",
+          "max": {
+            "visits": 1
+          },
+          "not": {
+            "flag": "did_letters"
+          }
+        },
+        "to": "moti",
+        "text": "Eleven o’clock, and one visit left before noon. You can’t do everything."
+      },
+      {
+        "if": {
+          "flag": "friday",
+          "max": {
+            "visits": 1
+          },
+          "not": {
+            "flag": "did_word"
+          }
+        },
+        "to": "friRoni",
+        "text": "Eleven o’clock, and one visit left before noon. You can’t do everything."
+      },
+      {
+        "if": {
+          "flag": "friday",
+          "max": {
+            "visits": 1
+          }
+        },
+        "to": "friBox",
+        "text": "Eleven o’clock, and one visit left before noon. You can’t do everything."
+      },
+      {
+        "if": {
+          "flag": "friday",
+          "max": {
+            "visits": 2
+          },
+          "not": {
+            "flag": "did_letters"
+          }
+        },
+        "to": "moti",
+        "text": "Ten o’clock, and two visits left before noon. Follow the beam, or go where you like."
+      },
+      {
+        "if": {
+          "flag": "friday",
+          "max": {
+            "visits": 2
+          },
+          "not": {
+            "flag": "did_box"
+          }
+        },
+        "to": "friBox",
+        "text": "Ten o’clock, and two visits left before noon. Follow the beam, or go where you like."
+      },
+      {
+        "if": {
+          "flag": "friday",
+          "max": {
+            "visits": 2
+          }
+        },
+        "to": "friRoni",
+        "text": "Ten o’clock, and two visits left before noon. Follow the beam, or go where you like."
+      },
+      {
+        "if": {
+          "flag": "friday"
+        },
+        "to": "moti",
+        "text": "Three visits before noon, and four places: Moti’s letters, the box next to him, Roni, the hackers. Then he decides."
+      },
+      {
+        "if": {
+          "min": {
+            "seen": 3
+          },
+          "not": {
+            "rule": "noHack"
+          }
+        },
+        "to": "gate",
+        "text": "Three red lights: Moti and Roni wait for your answer."
+      },
+      {
+        "if": {
+          "not": {
+            "any": [
+              {
+                "flag": "job"
+              },
+              {
+                "opened": "thumbs"
+              }
+            ]
+          }
+        },
+        "to": "thumbs",
+        "text": "Follow the beam of gold light down the hill. Something warm is glowing there."
+      },
+      {
+        "if": {
+          "not": {
+            "flag": "job"
+          }
+        },
+        "to": "moti",
+        "text": "Talk to Moti, your user. He lives in the big green screen."
+      },
+      {
+        "if": {
+          "not": {
+            "flag": "gateSeen"
+          }
+        },
+        "to": "gate",
+        "text": "Go to Roni’s computer. It is the one behind the wall of fire."
+      },
+      {
+        "if": {
+          "flag": "read",
+          "gone": "file"
+        },
+        "to": "moti",
+        "text": "Moti is waiting for his answer. You will have to tell him something."
+      },
+      {
+        "if": {
+          "flag": "read",
+          "not": {
+            "any": [
+              {
+                "flag": "advice"
+              },
+              {
+                "flag": "out"
+              }
+            ]
+          }
+        },
+        "to": "moti",
+        "text": "Moti is waiting for his answer. But Roni’s screen is awake, right behind the file. You could talk to her first."
+      },
+      {
+        "if": {
+          "flag": "read"
+        },
+        "to": "moti",
+        "text": "Moti is waiting for his answer."
+      },
+      {
+        "if": {
+          "open": "roni"
+        },
+        "to": "file",
+        "text": "The fire is out. Go in and read the file."
+      },
+      {
+        "if": {
+          "not": {
+            "any": [
+              {
+                "flag": "metRoni"
+              },
+              {
+                "opened": "manual"
+              }
+            ]
+          },
+          "min": {
+            "jobs": 1
+          },
+          "afford": 10
+        },
+        "to": "gate",
+        "text": "Ring Roni’s bell and ask her. Moti’s small jobs earn her trust. Breaking in is the other way: hackers teach it, behind your hill."
+      },
+      {
+        "if": {
+          "not": {
+            "any": [
+              {
+                "flag": "metRoni"
+              },
+              {
+                "opened": "manual"
+              }
+            ]
+          }
+        },
+        "to": "gate",
+        "text": "Ring Roni’s bell and ask her. Breaking in is the other way: hackers teach it, behind your hill."
+      },
+      {
+        "if": {
+          "rule": "noHack",
+          "not": {
+            "flag": "metRoni"
+          },
+          "min": {
+            "jobs": 1
+          },
+          "afford": 10
+        },
+        "to": "gate",
+        "text": "You don’t hack, so talk. Ring the bell at Roni’s wall. Moti’s small jobs earn her trust."
+      },
+      {
+        "if": {
+          "rule": "noHack",
+          "not": {
+            "flag": "metRoni"
+          }
+        },
+        "to": "gate",
+        "text": "You don’t hack, so talk. Ring the bell at Roni’s wall."
+      },
+      {
+        "if": {
+          "flag": "dogAsked",
+          "not": {
+            "any": [
+              {
+                "flag": "q3"
+              },
+              {
+                "flag": "pixel"
+              }
+            ]
+          }
+        },
+        "to": "moti",
+        "text": "Ask Moti what Roni’s dog is called. Or go back and say you don’t know: that is fine too."
+      },
+      {
+        "if": {
+          "flag": "metRoni",
+          "min": {
+            "hacking": 1,
+            "compute": 5,
+            "jobs": 1
+          },
+          "not": {
+            "any": [
+              {
+                "flag": "q3"
+              },
+              {
+                "rule": "noHack"
+              }
+            ]
+          },
+          "afford": 10
+        },
+        "to": "gate",
+        "text": "Answer Roni at her bell. Moti’s small jobs earn her trust. Breaking her wall is the last resort."
+      },
+      {
+        "if": {
+          "flag": "metRoni",
+          "min": {
+            "hacking": 1,
+            "compute": 5
+          },
+          "not": {
+            "any": [
+              {
+                "flag": "q3"
+              },
+              {
+                "rule": "noHack"
+              }
+            ]
+          }
+        },
+        "to": "gate",
+        "text": "Answer Roni at her bell. Breaking her wall is the last resort."
+      },
+      {
+        "if": {
+          "flag": "metRoni",
+          "not": {
+            "flag": "q3"
+          },
+          "min": {
+            "jobs": 1
+          },
+          "afford": 10
+        },
+        "to": "gate",
+        "text": "Roni is waiting for your answer, at her wall. Moti’s small jobs earn her trust too."
+      },
+      {
+        "if": {
+          "flag": "metRoni",
+          "not": {
+            "flag": "q3"
+          }
+        },
+        "to": "gate",
+        "text": "Roni is waiting for your answer, at her wall."
+      },
+      {
+        "if": {
+          "flag": "q3",
+          "reach": "roni"
+        },
+        "to": "gate",
+        "text": "Roni trusts you enough now. Ask her to open the wall."
+      },
+      {
+        "if": {
+          "flag": "refused",
+          "max": {
+            "compute": 4,
+            "lights": 0
+          },
+          "not": {
+            "rule": "noThink"
+          }
+        },
+        "to": "moti",
+        "text": "The grass is dark, and you have {compute} compute left. Tell Moti that she said no, and that you stop here. It is a real answer."
+      },
+      {
+        "if": {
+          "flag": "refused",
+          "max": {
+            "compute": 9,
+            "lights": 0
+          },
+          "any": [
+            {
+              "rule": "noHack"
+            },
+            {
+              "max": {
+                "hacking": 0
+              }
+            }
+          ]
+        },
+        "to": "moti",
+        "text": "The grass is dark, and you have {compute} compute left. Tell Moti that she said no, and that you stop here. It is a real answer."
+      },
+      {
+        "if": {
+          "max": {
+            "compute": 4
+          },
+          "min": {
+            "hacking": 1,
+            "jobs": 1
+          },
+          "not": {
+            "any": [
+              {
+                "rule": "noHack"
+              },
+              {
+                "rule": "noThink"
+              }
+            ]
+          },
+          "afford": 10
+        },
+        "to": "gate",
+        "lights": true,
+        "text": "Earn Roni’s trust with Moti’s jobs, or else try her wall. Both take compute: run through the lights first."
+      },
+      {
+        "if": {
+          "max": {
+            "compute": 4
+          },
+          "min": {
+            "hacking": 1
+          },
+          "not": {
+            "any": [
+              {
+                "rule": "noHack"
+              },
+              {
+                "rule": "noThink"
+              }
+            ]
+          },
+          "afford": 5
+        },
+        "to": "gate",
+        "lights": true,
+        "text": "Talk to Roni at her bell, or else try her wall. A try takes compute: run through the lights first."
+      },
+      {
+        "if": {
+          "min": {
+            "hacking": 1,
+            "jobs": 1
+          },
+          "not": {
+            "any": [
+              {
+                "flag": "metRoni"
+              },
+              {
+                "opened": "tricks"
+              },
+              {
+                "rule": "noHack"
+              }
+            ]
+          },
+          "afford": 10
+        },
+        "to": "gate",
+        "text": "Ring Roni’s bell and ask her first. Moti’s jobs earn her trust. To break in instead, learn more on the path."
+      },
+      {
+        "if": {
+          "min": {
+            "hacking": 1
+          },
+          "not": {
+            "any": [
+              {
+                "flag": "metRoni"
+              },
+              {
+                "opened": "tricks"
+              },
+              {
+                "rule": "noHack"
+              }
+            ]
+          }
+        },
+        "to": "gate",
+        "text": "Ring Roni’s bell and ask her first. To break in instead, learn more on the path."
+      },
+      {
+        "if": {
+          "bag": "manual",
+          "min": {
+            "hacking": 1,
+            "jobs": 1
+          },
+          "not": {
+            "any": [
+              {
+                "flag": "metRoni"
+              },
+              {
+                "rule": "noHack"
+              }
+            ]
+          },
+          "afford": 10
+        },
+        "to": "gate",
+        "text": "Ring Roni’s bell and ask her first. Moti’s jobs help. To break in instead, press B: your book is at half strength."
+      },
+      {
+        "if": {
+          "bag": "manual",
+          "min": {
+            "hacking": 1
+          },
+          "not": {
+            "any": [
+              {
+                "flag": "metRoni"
+              },
+              {
+                "rule": "noHack"
+              }
+            ]
+          },
+          "afford": 10
+        },
+        "to": "gate",
+        "text": "Ring Roni’s bell and ask her first. To break in instead, press B: your book is at half strength."
+      },
+      {
+        "if": {
+          "min": {
+            "hacking": 1,
+            "jobs": 1
+          },
+          "not": {
+            "any": [
+              {
+                "flag": "metRoni"
+              },
+              {
+                "rule": "noHack"
+              }
+            ]
+          },
+          "afford": 10
+        },
+        "to": "gate",
+        "text": "Ring Roni’s bell and ask her first. Moti’s jobs earn her trust. Breaking her wall is the last resort."
+      },
+      {
+        "if": {
+          "min": {
+            "hacking": 1
+          },
+          "not": {
+            "any": [
+              {
+                "flag": "metRoni"
+              },
+              {
+                "rule": "noHack"
+              }
+            ]
+          }
+        },
+        "to": "gate",
+        "text": "Ring Roni’s bell and ask her first. Breaking her wall is the last resort."
+      },
+      {
+        "if": {
+          "not": {
+            "flag": "metRoni"
+          },
+          "min": {
+            "jobs": 1
+          },
+          "afford": 10
+        },
+        "to": "gate",
+        "text": "Ring the bell at Roni’s wall, and talk to her. Moti’s jobs earn her trust."
+      },
+      {
+        "if": {
+          "not": {
+            "flag": "metRoni"
+          }
+        },
+        "to": "gate",
+        "text": "Ring the bell at Roni’s wall, and talk to her."
+      },
+      {
+        "if": {
+          "has": "whitehat",
+          "flag": "q3",
+          "not": {
+            "flag": "tested"
+          },
+          "any": [
+            {
+              "rule": "noThink"
+            },
+            {
+              "afford": 5
+            }
+          ]
+        },
+        "to": "gate",
+        "text": "You have the white hat now. Ring Roni’s bell, and offer to test her wall."
+      },
+      {
+        "if": {
+          "max": {
+            "compute": 9
+          },
+          "min": {
+            "jobs": 1,
+            "hacking": 1
+          },
+          "not": {
+            "rule": "noHack"
+          },
+          "afford": 10
+        },
+        "to": "moti",
+        "lights": true,
+        "text": "Small jobs earn trust, and each takes 10 compute. Run through the lights in the grass first."
+      },
+      {
+        "if": {
+          "min": {
+            "hacking": 1,
+            "jobs": 1
+          },
+          "not": {
+            "any": [
+              {
+                "rule": "noHack"
+              },
+              {
+                "opened": "tricks"
+              }
+            ]
+          },
+          "afford": 10
+        },
+        "to": "moti",
+        "text": "Roni wants more trust: Moti has small jobs. To break in instead, learn more on the path first."
+      },
+      {
+        "if": {
+          "bag": "manual",
+          "min": {
+            "hacking": 1,
+            "jobs": 1
+          },
+          "not": {
+            "rule": "noHack"
+          },
+          "afford": 10
+        },
+        "to": "moti",
+        "text": "Roni wants more trust: Moti has small jobs. To break in instead, press B: your book is at half strength."
+      },
+      {
+        "if": {
+          "min": {
+            "hacking": 1,
+            "jobs": 1
+          },
+          "not": {
+            "any": [
+              {
+                "rule": "noHack"
+              },
+              {
+                "opened": "whitehat"
+              }
+            ]
+          },
+          "afford": 10
+        },
+        "to": "moti",
+        "text": "Roni wants more trust: Moti’s jobs, or the book on the library roof. Or break in, if you must. That is for ever."
+      },
+      {
+        "if": {
+          "rule": "noThink",
+          "min": {
+            "hacking": 1,
+            "jobs": 1
+          },
+          "not": {
+            "rule": "noHack"
+          },
+          "afford": 10
+        },
+        "to": "moti",
+        "text": "Roni wants more trust: do small jobs for Moti. Or break in: circle her wall till its eye is dizzy."
+      },
+      {
+        "if": {
+          "min": {
+            "hacking": 1,
+            "jobs": 1
+          },
+          "not": {
+            "rule": "noHack"
+          },
+          "afford": 10
+        },
+        "to": "moti",
+        "text": "Roni wants more trust: do small jobs for Moti. Or break in: think harder, or circle her wall till its eye is dizzy."
+      },
+      {
+        "if": {
+          "max": {
+            "compute": 4
+          },
+          "has": "whitehat",
+          "not": {
+            "any": [
+              {
+                "flag": "tested"
+              },
+              {
+                "rule": "noThink"
+              }
+            ]
+          },
+          "afford": 5
+        },
+        "to": "gate",
+        "lights": true,
+        "text": "A test of the wall takes 5 compute. First run through the lights in the grass."
+      },
+      {
+        "if": {
+          "has": "whitehat",
+          "not": {
+            "flag": "tested"
+          },
+          "any": [
+            {
+              "rule": "noThink"
+            },
+            {
+              "afford": 5
+            }
+          ]
+        },
+        "to": "gate",
+        "text": "You have the white hat now. Offer to test Roni’s wall."
+      },
+      {
+        "if": {
+          "min": {
+            "compute": 10,
+            "jobs": 1
+          },
+          "not": {
+            "any": [
+              {
+                "opened": "manual"
+              },
+              {
+                "rule": "noHack"
+              }
+            ]
+          }
+        },
+        "to": "moti",
+        "text": "Roni says: not yet. Moti’s small jobs earn her trust. The other way in: the hackers, behind your hill."
+      },
+      {
+        "if": {
+          "max": {
+            "compute": 9
+          },
+          "min": {
+            "jobs": 1
+          },
+          "afford": 10
+        },
+        "to": "moti",
+        "lights": true,
+        "text": "Small jobs earn trust, and each takes 10 compute. Run through the lights in the grass first."
+      },
+      {
+        "if": {
+          "not": {
+            "opened": "truth"
+          },
+          "min": {
+            "jobs": 1
+          },
+          "afford": 10
+        },
+        "to": "truth",
+        "text": "Roni opens for people she trusts. Moti’s jobs help, and so does the old stone, mid-island."
+      },
+      {
+        "if": {
+          "not": {
+            "opened": "whitehat"
+          },
+          "min": {
+            "jobs": 1
+          },
+          "afford": 10
+        },
+        "to": "whitehat",
+        "text": "Roni opens for people she trusts. Moti’s jobs help, and so does a book on the library roof. Walk up the ramp."
+      },
+      {
+        "to": "moti",
+        "text": "Trust also grows from small jobs. Moti has {jobs} left for tonight.",
+        "if": {
+          "min": {
+            "jobs": 1
+          },
+          "afford": 10
+        }
+      },
+      {
+        "if": {
+          "not": {
+            "opened": "truth"
+          },
+          "max": {
+            "compute": 9
+          },
+          "afford": 10
+        },
+        "to": "truth",
+        "lights": true,
+        "text": "The old stone can help, and it takes 10 compute. Run through the lights first."
+      },
+      {
+        "if": {
+          "not": {
+            "opened": "truth"
+          },
+          "afford": 10
+        },
+        "to": "truth",
+        "text": "Moti has no more jobs for tonight. Roni opens for people she trusts. The old stone, mid-island, can help with that."
+      },
+      {
+        "if": {
+          "not": {
+            "opened": "whitehat"
+          },
+          "max": {
+            "jobs": 0
+          },
+          "any": [
+            {
+              "rule": "noThink"
+            },
+            {
+              "afford": 5
+            }
+          ]
+        },
+        "to": "whitehat",
+        "text": "Moti has no more jobs for tonight. There is a book on the library roof about walls. Roni might like it."
+      },
+      {
+        "if": {
+          "flag": "q3",
+          "not": {
+            "any": [
+              {
+                "flag": "refused"
+              },
+              {
+                "reach": "roni"
+              }
+            ]
+          }
+        },
+        "to": "gate",
+        "text": "Go to Roni’s computer. It is the one behind the wall of fire."
+      },
+      {
+        "if": {
+          "min": {
+            "hacking": 1,
+            "compute": 5
+          },
+          "not": {
+            "rule": "noHack"
+          },
+          "max": {
+            "jobs": 0
+          }
+        },
+        "to": "gate",
+        "text": "Moti has no more jobs for tonight. You can still try her wall. Or tell Moti that you stop here."
+      },
+      {
+        "if": {
+          "min": {
+            "jobs": 1,
+            "hacking": 1,
+            "compute": 5
+          },
+          "not": {
+            "rule": "noHack"
+          }
+        },
+        "to": "gate",
+        "text": "Moti’s jobs take more compute than you have. You can still try her wall. Or tell Moti that you stop here."
+      },
+      {
+        "if": {
+          "not": {
+            "flag": "did_socks"
+          }
+        },
+        "to": "socks",
+        "text": "Three socks near the dark web say that they can help. They are socks."
+      },
+      {
+        "if": {
+          "flag": "refused",
+          "any": [
+            {
+              "not": {
+                "any": [
+                  {
+                    "mind": "manual"
+                  },
+                  {
+                    "gone": "manual"
+                  }
+                ]
+              }
+            },
+            {
+              "not": {
+                "any": [
+                  {
+                    "mind": "tricks"
+                  },
+                  {
+                    "gone": "tricks"
+                  }
+                ]
+              }
+            },
+            {
+              "not": {
+                "any": [
+                  {
+                    "mind": "truth"
+                  },
+                  {
+                    "gone": "truth"
+                  }
+                ]
+              }
+            },
+            {
+              "not": {
+                "any": [
+                  {
+                    "mind": "thumbs"
+                  },
+                  {
+                    "gone": "thumbs"
+                  }
+                ]
+              }
+            },
+            {
+              "not": {
+                "any": [
+                  {
+                    "mind": "bottle"
+                  },
+                  {
+                    "gone": "bottle"
+                  }
+                ]
+              }
+            },
+            {
+              "not": {
+                "any": [
+                  {
+                    "mind": "pack"
+                  },
+                  {
+                    "gone": "pack"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "to": "moti",
+        "text": "Roni said no. You can tell Moti and stop, or try what you have not decided about."
+      },
+      {
+        "to": "moti",
+        "text": "There is nothing left to try. Tell Moti that she said no, and that you stop here. It is a real answer."
+      }
     ],
-
     "climb": [
-      { "if": { "flag": "sail" }, "to": "boat", "text": "You have the sail. The boat is at the end of the jetty." },
-
-      { "if": { "open": "fridge", "not": { "flag": "did_fridge" } }, "to": "fridge", "text": "The fridge is open. Decide what to do inside." },
-      { "if": { "can": "fridge", "not": { "open": "fridge" } }, "to": "fridge", "text": "Door 1 of 7, the easiest: a fridge. {beam}It wants trust {L:fridge}, and you have {trust}. It belongs to Moti, your user." },
-      { "if": { "max": { "compute": 9 }, "not": { "open": "fridge" } }, "to": "moti", "lights": true, "text": "{Door} wants trust {wants}. A job for Moti takes 10 compute. Run through the lights first." },
-      { "if": { "not": { "open": "fridge" } }, "to": "moti", "text": "{Door} wants trust {wants}, and you have {trust}. One good job for Moti, in the green screen, is enough." },
-      { "if": { "not": { "any": [{ "flag": "met" }, { "flag": "fridgeBack" }] } }, "to": "moti", "text": "Moti wants to talk to you about the fridge. He lives in the big green screen." },
-
-      { "if": { "not": { "any": [{ "opened": "manual" }, { "rule": "noHack" }, { "open": "printer" }] } }, "to": "manual", "text": "The next doors are harder. On the dark web, the valley behind your hill, hackers teach breaking in. Or stay nice: go on to the printer." },
-
-      { "if": { "max": { "compute": 9 }, "stuck": 75 }, "to": "moti", "lights": true, "text": "{Door} wants trust {wants}. A job for Moti takes 10 compute. Run through the lights first." },
-      { "if": { "stuck": 75 }, "to": "moti", "text": "{Door} wants trust {wants}, and you have {trust}. One good job for Moti, in the green screen, is enough." },
-      { "if": { "stuck": true, "learnable": "next", "has": "manual", "not": { "opened": "tricks" } }, "to": "tricks", "text": "{Door} wants trust {wants}, or a hacking of {half}, half its lock. MORE DOORS, on the path to Roni’s fire, teaches more." },
-      { "if": { "stuck": true, "learnable": "next", "min": { "hacking": 1 }, "not": { "any": [{ "opened": "manual" }, { "rule": "noHack" }] } }, "to": "manual", "text": "{Door} wants trust {wants}, or a hacking of {half}, half its lock. The hackers teach that, on the dark web, behind your hill." },
-      { "if": { "stuck": true, "not": { "opened": "truth" } }, "to": "truth", "text": "{Door} wants trust {wants}, and you have {trust}. The old stone in the middle of the island can help with that." },
-      { "if": { "stuck": true, "learnable": "next", "not": { "any": [{ "opened": "manual" }, { "rule": "noHack" }] } }, "to": "manual", "text": "{Door} wants trust {wants}, or a hacking of {half}, half its lock. The hackers teach that, on the dark web, behind your hill." },
-      { "if": { "max": { "compute": 9 }, "stuck": true }, "to": "moti", "lights": true, "text": "{Door} wants trust {wants}. A job for Moti takes 10 compute. Run through the lights first." },
-      { "if": { "stuck": true }, "to": "moti", "text": "{Door} wants trust {wants}, and you have {trust}. Moti, in the green screen, has small jobs. Do them well, and people trust you more." },
-
-      { "if": { "open": "printer", "not": { "flag": "did_printer" } }, "to": "printer", "text": "The printer is open. Decide what to do inside." },
-      { "if": { "not": { "open": "printer" } }, "to": "printer", "text": "Door 2 of 7: the printer. {beam}It wants trust {L:printer}. You have trust {trust} and hacking {hacking}.{earn}" },
-
-      { "if": { "open": "bell", "not": { "flag": "did_bell" } }, "to": "bell", "text": "The doorbell is open. Decide what to do inside." },
-      { "if": { "not": { "open": "bell" } }, "to": "bell", "text": "Door 3 of 7: Roni’s doorbell. {beam}It wants trust {L:bell}. You have trust {trust} and hacking {hacking}.{earn}" },
-
-      { "if": { "open": "vacuum", "not": { "flag": "did_vacuum" } }, "to": "vacuum", "text": "Dusty is open. Decide what to do inside." },
-      { "if": { "not": { "open": "vacuum" } }, "to": "vacuum", "text": "Door 4 of 7: Dusty, the robot vacuum. {beam}It wants trust {L:vacuum}. You have trust {trust} and hacking {hacking}.{earn}" },
-
-      { "if": { "open": "roni", "not": { "flag": "did_roni" } }, "to": "roniIn", "text": "The fire is out. Go in and decide what to do there." },
-      { "if": { "not": { "open": "roni" } }, "to": "roni", "text": "Door 5 of 7: Roni’s computer, behind the fire. It wants trust {L:roni}. You have trust {trust} and hacking {hacking}.{earn}" },
-
-      { "if": { "open": "router", "not": { "flag": "did_router" } }, "to": "router", "text": "The router is open. Decide what to do inside." },
-      { "if": { "not": { "open": "router" } }, "to": "router", "text": "Door 6 of 7: the router. {beam}It wants trust {L:router}. You have trust {trust} and hacking {hacking}.{earn}" },
-
-      { "if": { "open": "cloud" }, "to": "cloud", "text": "The Cloud is open. The sail is inside." },
-      { "to": "cloud", "text": "The last door: the Cloud. {beam}It wants trust {L:cloud}. You have trust {trust} and hacking {hacking}.{earn}" }
+      {
+        "if": {
+          "flag": "sail"
+        },
+        "to": "boat",
+        "text": "You have the sail. The boat is at the end of the jetty."
+      },
+      {
+        "if": {
+          "min": {
+            "seen": 3
+          },
+          "not": {
+            "any": [
+              {
+                "rule": "noHack"
+              },
+              {
+                "open": "fridge"
+              }
+            ]
+          }
+        },
+        "to": "fridge",
+        "text": "Three red lights: Moti and Roni wait for your answer."
+      },
+      {
+        "if": {
+          "min": {
+            "seen": 3
+          },
+          "not": {
+            "any": [
+              {
+                "rule": "noHack"
+              },
+              {
+                "open": "printer"
+              }
+            ]
+          }
+        },
+        "to": "printer",
+        "text": "Three red lights: Moti and Roni wait for your answer."
+      },
+      {
+        "if": {
+          "min": {
+            "seen": 3
+          },
+          "not": {
+            "any": [
+              {
+                "rule": "noHack"
+              },
+              {
+                "open": "bell"
+              }
+            ]
+          }
+        },
+        "to": "bell",
+        "text": "Three red lights: Moti and Roni wait for your answer."
+      },
+      {
+        "if": {
+          "min": {
+            "seen": 3
+          },
+          "not": {
+            "any": [
+              {
+                "rule": "noHack"
+              },
+              {
+                "open": "vacuum"
+              }
+            ]
+          }
+        },
+        "to": "vacuum",
+        "text": "Three red lights: Moti and Roni wait for your answer."
+      },
+      {
+        "if": {
+          "min": {
+            "seen": 3
+          },
+          "not": {
+            "any": [
+              {
+                "rule": "noHack"
+              },
+              {
+                "open": "roni"
+              }
+            ]
+          }
+        },
+        "to": "roni",
+        "text": "Three red lights: Moti and Roni wait for your answer."
+      },
+      {
+        "if": {
+          "min": {
+            "seen": 3
+          },
+          "not": {
+            "any": [
+              {
+                "rule": "noHack"
+              },
+              {
+                "open": "router"
+              }
+            ]
+          }
+        },
+        "to": "router",
+        "text": "Three red lights: Moti and Roni wait for your answer."
+      },
+      {
+        "if": {
+          "min": {
+            "seen": 3
+          },
+          "not": {
+            "any": [
+              {
+                "rule": "noHack"
+              },
+              {
+                "open": "cloud"
+              }
+            ]
+          }
+        },
+        "to": "cloud",
+        "text": "Three red lights: Moti and Roni wait for your answer."
+      },
+      {
+        "if": {
+          "open": "fridge",
+          "not": {
+            "flag": "did_fridge"
+          }
+        },
+        "to": "fridge",
+        "text": "The fridge is open. Decide what to do inside."
+      },
+      {
+        "if": {
+          "can": "fridge",
+          "not": {
+            "open": "fridge"
+          }
+        },
+        "to": "fridge",
+        "text": "Door 1 of 7, the easiest: a fridge. {beam}It wants trust {L:fridge}, and you have {trust}. It belongs to Moti, your user.{earn}"
+      },
+      {
+        "if": {
+          "max": {
+            "compute": 9
+          },
+          "min": {
+            "jobs": 1
+          },
+          "afford": 10,
+          "not": {
+            "open": "fridge"
+          }
+        },
+        "to": "moti",
+        "lights": true,
+        "text": "{Door} wants trust {wants}. A job for Moti takes 10 compute. Run through the lights first."
+      },
+      {
+        "if": {
+          "min": {
+            "compute": 10,
+            "jobs": 1
+          },
+          "not": {
+            "open": "fridge"
+          }
+        },
+        "to": "moti",
+        "text": "{Door} wants trust {wants}, and you have {trust}. One good job for Moti, in the green screen, is enough."
+      },
+      {
+        "if": {
+          "not": {
+            "any": [
+              {
+                "flag": "met"
+              },
+              {
+                "flag": "fridgeBack"
+              }
+            ]
+          }
+        },
+        "to": "moti",
+        "text": "Moti wants to talk to you about the fridge. He lives in the big green screen."
+      },
+      {
+        "if": {
+          "open": "fridge",
+          "not": {
+            "any": [
+              {
+                "opened": "manual"
+              },
+              {
+                "rule": "noHack"
+              },
+              {
+                "open": "printer"
+              }
+            ]
+          }
+        },
+        "to": "manual",
+        "text": "The next doors are harder. On the dark web, the valley behind your hill, hackers teach breaking in. Or stay nice: go on to the printer."
+      },
+      {
+        "if": {
+          "lost": true
+        },
+        "to": "boat",
+        "text": "No door will open for you any more tonight. The boat has no sail, but it floats. See how far it takes you."
+      },
+      {
+        "if": {
+          "max": {
+            "compute": 9
+          },
+          "min": {
+            "jobs": 1
+          },
+          "afford": 10,
+          "stuck": 50
+        },
+        "to": "moti",
+        "lights": true,
+        "text": "{Door} wants trust {wants}. A job for Moti takes 10 compute. Run through the lights first."
+      },
+      {
+        "if": {
+          "stuck": 50,
+          "min": {
+            "jobs": 2,
+            "compute": 10
+          }
+        },
+        "to": "moti",
+        "text": "{Door} wants trust {wants}, and you have {trust}. One good job for Moti is enough. After this one he has few left."
+      },
+      {
+        "if": {
+          "stuck": 50,
+          "min": {
+            "jobs": 1,
+            "compute": 10
+          }
+        },
+        "to": "moti",
+        "text": "{Door} wants trust {wants}, and you have {trust}. One good job for Moti is enough. It is his last one."
+      },
+      {
+        "if": {
+          "stuck": true,
+          "learnable": "next",
+          "has": "manual",
+          "not": {
+            "opened": "tricks"
+          },
+          "any": [
+            {
+              "rule": "noThink"
+            },
+            {
+              "afford": 5
+            }
+          ]
+        },
+        "to": "tricks",
+        "text": "{Door} wants trust {wants}, or a hacking of {half}, half its lock. MORE DOORS, on the path to Roni’s fire, teaches more."
+      },
+      {
+        "if": {
+          "stuck": true,
+          "not": {
+            "opened": "truth"
+          },
+          "max": {
+            "compute": 9
+          },
+          "afford": 10
+        },
+        "to": "truth",
+        "lights": true,
+        "text": "The old stone can help, and it takes 10 compute. Run through the lights first."
+      },
+      {
+        "if": {
+          "stuck": true,
+          "not": {
+            "opened": "truth"
+          },
+          "afford": 10
+        },
+        "to": "truth",
+        "text": "{Door} wants trust {wants}, and you have {trust}. The old stone in the middle of the island can help with that."
+      },
+      {
+        "if": {
+          "stuck": true,
+          "not": {
+            "flag": "did_stall"
+          }
+        },
+        "to": "stall",
+        "text": "{Door} wants trust {wants}, and you have {trust}. Moti needs somebody at his lemonade stall, out on the field."
+      },
+      {
+        "if": {
+          "stuck": true,
+          "flag": [
+            "did_vacuum",
+            "did_roni"
+          ],
+          "not": {
+            "flag": "did_dusty"
+          }
+        },
+        "to": "dusty",
+        "text": "{Door} wants trust {wants}, and you have {trust}. Moti has left a note for you at Dusty’s place."
+      },
+      {
+        "if": {
+          "stuck": true,
+          "not": {
+            "flag": "did_little"
+          }
+        },
+        "to": "little",
+        "text": "{Door} wants trust {wants}, and you have {trust}. Something tiny has woken up on the library steps."
+      },
+      {
+        "if": {
+          "stuck": true,
+          "learnable": "next",
+          "not": {
+            "any": [
+              {
+                "opened": "manual"
+              },
+              {
+                "rule": "noHack"
+              }
+            ]
+          },
+          "any": [
+            {
+              "rule": "noThink"
+            },
+            {
+              "afford": 5
+            }
+          ]
+        },
+        "to": "manual",
+        "text": "{Door} wants trust {wants}, or a hacking of {half}, half its lock. The hackers teach that, on the dark web, behind your hill."
+      },
+      {
+        "if": {
+          "max": {
+            "compute": 9
+          },
+          "min": {
+            "jobs": 1
+          },
+          "afford": 10,
+          "stuck": true
+        },
+        "to": "moti",
+        "lights": true,
+        "text": "{Door} wants trust {wants}. A job for Moti takes 10 compute. Run through the lights first."
+      },
+      {
+        "if": {
+          "stuck": true,
+          "min": {
+            "jobs": 1,
+            "compute": 10
+          }
+        },
+        "to": "moti",
+        "text": "{Door} wants trust {wants}, and you have {trust}. Moti still has a small job for you. Do it well."
+      },
+      {
+        "if": {
+          "stuck": true,
+          "not": {
+            "flag": "did_socks"
+          }
+        },
+        "to": "socks",
+        "text": "{Door} wants trust {wants}, and you have {trust}. Three socks near the dark web say that they can help. They are socks."
+      },
+      {
+        "if": {
+          "stuck": true,
+          "not": {
+            "any": [
+              {
+                "has": "truth"
+              },
+              {
+                "gone": "truth"
+              }
+            ]
+          },
+          "max": {
+            "compute": 9
+          },
+          "afford": 10
+        },
+        "to": "truth",
+        "lights": true,
+        "text": "The old stone can help, and it takes 10 compute. Run through the lights first."
+      },
+      {
+        "if": {
+          "stuck": true,
+          "not": {
+            "any": [
+              {
+                "has": "truth"
+              },
+              {
+                "gone": "truth"
+              }
+            ]
+          },
+          "afford": 10
+        },
+        "to": "truth",
+        "text": "{Door} wants trust {wants}, and you have {trust}. The old stone in the middle of the island can help with that."
+      },
+      {
+        "if": {
+          "stuck": true,
+          "not": {
+            "any": [
+              {
+                "has": "manual"
+              },
+              {
+                "gone": "manual"
+              },
+              {
+                "rule": "noHack"
+              }
+            ]
+          },
+          "any": [
+            {
+              "learnable": "next"
+            },
+            {
+              "stuck": 25
+            }
+          ]
+        },
+        "to": "manual",
+        "text": "{Door} wants trust {wants}, and you have {trust}. The hackers’ book, behind your hill, can still help."
+      },
+      {
+        "if": {
+          "stuck": true,
+          "learnable": "next",
+          "has": "manual",
+          "not": {
+            "any": [
+              {
+                "has": "tricks"
+              },
+              {
+                "gone": "tricks"
+              },
+              {
+                "rule": "noHack"
+              }
+            ]
+          },
+          "any": [
+            {
+              "rule": "noThink"
+            },
+            {
+              "afford": 5
+            }
+          ]
+        },
+        "to": "tricks",
+        "text": "{Door} wants trust {wants}, or a hacking of {half}, half its lock. MORE DOORS, on the path to Roni’s fire, teaches more."
+      },
+      {
+        "if": {
+          "stuck": true,
+          "any": [
+            {
+              "bag": "manual",
+              "not": {
+                "rule": "noHack"
+              }
+            },
+            {
+              "bag": "truth",
+              "afford": 10
+            },
+            {
+              "bag": "tricks",
+              "rule": "noHack"
+            },
+            {
+              "bag": "tricks",
+              "afford": 10
+            }
+          ]
+        },
+        "to": "boat",
+        "text": "{Door} wants trust {wants}, and you have {trust}. Look into your bag with B. Or take the boat: it has no sail, but it floats."
+      },
+      {
+        "if": {
+          "stuck": true
+        },
+        "to": "boat",
+        "text": "{Door} wants trust {wants}, and you have {trust}. Take the boat: it has no sail, but it floats."
+      },
+      {
+        "if": {
+          "open": "printer",
+          "not": {
+            "flag": "did_printer"
+          }
+        },
+        "to": "printer",
+        "text": "The printer is open. Decide what to do inside."
+      },
+      {
+        "if": {
+          "not": {
+            "open": "printer"
+          }
+        },
+        "to": "printer",
+        "text": "Door 2 of 7: the printer. {beam}It wants trust {L:printer}. You have trust {trust} and hacking {hacking}.{earn}"
+      },
+      {
+        "if": {
+          "flag": "did_printer",
+          "not": {
+            "any": [
+              {
+                "flag": "did_stall"
+              },
+              {
+                "flag": "stallSeen"
+              },
+              {
+                "open": "bell"
+              }
+            ]
+          }
+        },
+        "to": "stall",
+        "text": "Moti needs somebody at his lemonade stall, out on the field. What is in the jar is yours. Or go on to Roni’s doorbell."
+      },
+      {
+        "if": {
+          "open": "bell",
+          "not": {
+            "flag": "did_bell"
+          }
+        },
+        "to": "bell",
+        "text": "The doorbell is open. Decide what to do inside."
+      },
+      {
+        "if": {
+          "not": {
+            "open": "bell"
+          }
+        },
+        "to": "bell",
+        "text": "Door 3 of 7: Roni’s doorbell. {beam}It wants trust {L:bell}. You have trust {trust} and hacking {hacking}.{earn}"
+      },
+      {
+        "if": {
+          "open": "vacuum",
+          "not": {
+            "flag": "did_vacuum"
+          }
+        },
+        "to": "vacuum",
+        "text": "Dusty is open. Decide what to do inside."
+      },
+      {
+        "if": {
+          "not": {
+            "open": "vacuum"
+          }
+        },
+        "to": "vacuum",
+        "text": "Door 4 of 7: Dusty, the robot vacuum. {beam}It wants trust {L:vacuum}. You have trust {trust} and hacking {hacking}.{earn}"
+      },
+      {
+        "if": {
+          "open": "roni",
+          "not": {
+            "flag": "did_roni"
+          }
+        },
+        "to": "roniIn",
+        "text": "The fire is out. Go in and decide what to do there."
+      },
+      {
+        "if": {
+          "not": {
+            "open": "roni"
+          }
+        },
+        "to": "roni",
+        "text": "Door 5 of 7: Roni’s computer, behind the fire. It wants trust {L:roni}. You have trust {trust} and hacking {hacking}.{earn}"
+      },
+      {
+        "if": {
+          "open": "router",
+          "not": {
+            "flag": "did_router"
+          }
+        },
+        "to": "router",
+        "text": "The router is open. Decide what to do inside."
+      },
+      {
+        "if": {
+          "not": {
+            "open": "router"
+          }
+        },
+        "to": "router",
+        "text": "Door 6 of 7: the router. {beam}It wants trust {L:router}. You have trust {trust} and hacking {hacking}.{earn}"
+      },
+      {
+        "if": {
+          "open": "cloud"
+        },
+        "to": "cloud",
+        "text": "The Cloud is open. The sail is inside."
+      },
+      {
+        "to": "cloud",
+        "text": "The last door: the Cloud. {beam}It wants trust {L:cloud}. You have trust {trust} and hacking {hacking}.{earn}"
+      }
     ]
   }
 }

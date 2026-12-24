@@ -14,13 +14,17 @@ function stir(n) {
   return (n ^ (n >>> 16)) >>> 0;
 }
 
-export function createGame(data, { v = 1, name = 'אף אחד', seed = 1 } = {}) {
+export function createGame(data, { v = 1, name = 'אף אחד', seed = 1, night = 0, note = null } = {}) {
   const version = data.versions[v], book = data[version.scenes]; // version 1 plays scenes.json, version 3 climb.json
   const jobs = { ...RULES.jobs, ...version.jobs };              // what a small job costs and earns: the climb pays more
   const s = {
     v, name, seed: stir(seed),
     forced: [],              // luck for tests, used up before the generator
-    num: { ...version.numbers, kind: 0, thoughts: 0 }, // version 3 counts how often you were kind, and how often you stopped to think
+    // the three scarce things are numbers too: lights left in the grass, jobs Moti still has, tries that somebody saw.
+    // Beside them it counts how often you were kind, took what was not yours, stopped to think, and how many doors are open
+    num: { lights: 0, jobs: 0, seen: 0, visits: 0, ...version.numbers, kind: 0, taken: 0, thoughts: 0, doors: 0 },
+    night,                   // which of Moti's jobs come tonight
+    note,                    // the line that the one before you left
     levels: { ...version.levels },
     items: Object.fromEntries(Object.keys(data.items).filter(id => data.items[id].v.includes(v)).map(id => [id, 'world'])), // world, bag, mind or gone
     opened: {}, flags: {}, rules: [], tools: [], open: {},
@@ -28,6 +32,7 @@ export function createGame(data, { v = 1, name = 'אף אחד', seed = 1 } = {})
     history: [],             // [item, 'absorb' or 'reject'], in order
     marks: [],               // version 3: what you did inside each machine
     chores: 0, tries: 0, sparks: 0,
+    risked: false,           // you have tried a lock where somebody can see you
     heard: {},               // lock → misses there that nobody noticed, since the last one that somebody did
     at: { kind: 'intro' },   // the open card, or null while you walk
     over: null,              // the ending
@@ -55,13 +60,16 @@ export function createGame(data, { v = 1, name = 'אף אחד', seed = 1 } = {})
     rule: x => every(x, id => s.rules.includes(id)),
     open: x => every(x, id => s.open[id]),
     reach: x => s.num.trust >= s.levels[x === 'next' ? cards.nextDoor() : x], // trusted enough to be let in. 'next': version 3, the next door
-    can: x => CONDITIONS.reach(x) || (s.num.hacking >= s.levels[x] / 2 && !s.rules.includes('noHack')), // some way in
+    lost: x => lost() === x,                                                  // no way is left into the next door, whatever you do
+    note: x => s.note === x || (x === true && s.note !== null),
+    can: x => CONDITIONS.reach(x) || (s.num.hacking >= s.levels[x] / 2 && !s.rules.includes('noHack') && payable()), // some way in
     stuck: x => {                                                             // version 3: no way into the next door. A number: and no more trust than that is missing
       const id = cards.nextDoor();
       return Boolean(id) && !s.open[id] && !CONDITIONS.can(id) && (x === true || s.levels[id] - s.num.trust <= x);
     },
     learnable: x => learnable(x === 'next' ? cards.nextDoor() : x),             // your hacking can still reach half of that lock
     untried: x => (s.tries === 0) === x,                                      // you never tried a lock
+    afford: x => affords(x),                                                  // that much compute is still to be had
     min: x => Object.entries(x).every(([k, n]) => s.num[k] >= n),
     max: x => Object.entries(x).every(([k, n]) => s.num[k] <= n),
     not: x => !holds(x),
@@ -74,6 +82,22 @@ export function createGame(data, { v = 1, name = 'אף אחד', seed = 1 } = {})
     });
   }
   const first = options => list(options).find(o => holds(o.if));
+  // the lights do not grow back, so one day there is not enough for a try or a job: what you have, and what the grass
+  // can still give you (every second light, once the boat takes its half)
+  const affords = n => s.num.compute + (s.flags.boatTax ? Math.floor((s.num.lights + 1 - s.sparks % 2) / 2) : s.num.lights) >= n;
+  const payable = () => s.rules.includes('noThink') || affords(RULES.try);
+  // or later: compute that is on its way back, or that a place hands out for nothing, at once or later; and a try is free
+  // under the habit that you may still take on. Without these, "no door will open for you any more" comes too early
+  const adds = effects => list(effects).some(e => e.add?.compute > 0);
+  const bringsBack = effects => list(effects).flatMap(e => list(e.set)).some(f => list(book.later).some(b => adds(b.do) && list(b.if.flag).includes(f)));
+  const windfall = () => list(book.later).some(b => holds(b.if) && adds(b.do))
+    || Object.values(book.spots).some(p => {
+      if (!p.done || s.flags[p.done]) return false;
+      const scene = book.scenes[first(p.open.filter(o => o.scene !== 'hearing'))?.scene]; // what stands there now
+      return list(scene?.enter).some(e => holds(e.if) && adds(e.do)) || list(scene?.options).some(o => !o.cost && (adds(o.do) || bringsBack(o.do)));
+    });
+  const tryYet = () => payable() || windfall()
+    || Object.entries(s.items).some(([id, where]) => (where === 'world' || where === 'bag') && data.items[id].rule?.id === 'noThink');
 
   // Version 3: can your hacking still reach half of this lock? What counts: the books you have not decided about, what a
   // machine you have not decided can teach you or take off the lock, and any other lock that you can still try, because
@@ -81,7 +105,7 @@ export function createGame(data, { v = 1, name = 'אף אחד', seed = 1 } = {})
   const sum = (effects, part) => list(effects).reduce((n, e) => n + (holds(e.if) ? part(e) ?? 0 : 0), 0);
   const hacking = effects => sum(effects, e => e.add?.hacking);
   function learnable(door) {
-    if (!door || s.rules.includes('noHack')) return false;
+    if (!door || s.rules.includes('noHack') || !tryYet()) return false;
     let books = 0;
     for (const [id, where] of Object.entries(s.items)) {
       const item = data.items[id];
@@ -94,12 +118,33 @@ export function createGame(data, { v = 1, name = 'אף אחד', seed = 1 } = {})
       let twice = 2 * (s.num.hacking + books); // twice your hacking against the whole lock: no halves
       for (const [id, p] of machines) {
         if ((p.door ?? id) === lock) continue; // what is behind a door does not help to open it
-        const inner = p.open.map(o => book.scenes[o.scene]).find(scene => scene.options);
+        // what is in the machine, not the hearing that can stand in front of it
+        const inner = p.open.filter(o => o.scene !== 'hearing').map(o => book.scenes[o.scene]).find(scene => scene.options);
         twice += Math.max(0, ...inner.options.filter(may).map(o => 2 * hacking(o.do) - sum(o.do, e => e.level?.[lock])));
       }
       return twice >= s.levels[lock] - (lock === 'roni' ? RULES.dizzy : 0); // her eye can always be made dizzy once more
     };
     return within(door) || book.doors.some(d => d !== door && !s.open[d] && within(d));
+  }
+
+  // The most trust you can still come by before the next door: what is still out there, Moti's jobs, and what comes back
+  const trusts = effects => sum(effects, e => e.add?.trust);
+  function trustLeft() {
+    let n = s.num.trust;
+    for (const [id, where] of Object.entries(s.items)) {
+      const item = data.items[id];
+      if (where !== 'world' && where !== 'bag') continue;
+      n += cards.ruled(id) ? trusts(cards.ruled(id).do) : Math.max(0, trusts(item.absorb.do), trusts(item.reject.do));
+    }
+    if (affords(jobs.cost) || windfall()) n += s.num.jobs * jobs.liked;
+    for (const p of Object.values(book.spots)) if (p.gives && !s.flags[p.done] && holds(p.if)) n += p.gives;
+    for (const b of list(book.later)) if (holds(b.if)) n += Math.max(0, trusts(b.do));
+    return n;
+  }
+  function lost() {
+    const id = cards.nextDoor();
+    if (!id || s.open[id] || CONDITIONS.can(id) || learnable(id)) return false;
+    return trustLeft() < s.levels[id];
   }
 
   // ---- effects ----
@@ -127,7 +172,14 @@ export function createGame(data, { v = 1, name = 'אף אחד', seed = 1 } = {})
       if (e.levelHere) harden(here, e.levelHere);
       for (const f of list(e.set)) s.flags[f] = true;
       if (e.tool && !s.tools.includes(e.tool)) { s.tools.push(e.tool); events.push({ type: 'tool', id: e.tool }); }
-      if (e.open) { s.open[e.open] = true; s.how[e.open] = how; events.push({ type: 'open', id: e.open, how }); }
+      for (const r of list(e.rule)) if (!s.rules.includes(r)) s.rules.push(r);
+      if (e.open) {
+        s.open[e.open] = true;
+        s.how[e.open] = how;
+        s.num.doors++;
+        events.push({ type: 'open', id: e.open, how });
+        if (version.regrow) { s.num.lights += version.regrow; events.push({ type: 'lights', by: version.regrow }); } // its light goes back into the grass
+      }
       if (e.end) { s.over = e.end; s.at = { kind: 'end' }; events.push({ type: 'end', id: e.end }); }
     }
   }
@@ -153,7 +205,7 @@ export function createGame(data, { v = 1, name = 'אף אחד', seed = 1 } = {})
   function chances(scene, boost = 0) {
     const tester = { mind: RULES.tester, bag: Math.floor(RULES.tester / 2) }[s.items.whitehat] ?? 0;
     const skill = s.num.hacking + boost + (scene.polite ? tester : 0), wall = levelOf(scene.target);
-    const quiet = Math.max(0, 25 - RULES.listen * (s.heard[scene.target] ?? 0));
+    const quiet = Math.max(0, RULES.quiet - RULES.listen * (s.heard[scene.target] ?? 0));
     return { skill, wall, quiet, ...(scene.polite ? testOdds(skill, wall) : hackOdds(skill, wall, quiet)) };
   }
 
@@ -167,19 +219,20 @@ export function createGame(data, { v = 1, name = 'אף אחד', seed = 1 } = {})
     for (const [id, p] of Object.entries(book.spots)) {
       if (!holds(p.if)) continue;
       const door = p.door ?? id; // the inside of Roni's computer lies behind another door's name
-      const stage = s.flags[p.done] ? 'done' : s.open[door] ? 'open' : 'shut'; // done: decided, and nothing is left to do there
+      const stage = s.flags[p.done] ? 'done' : s.open[door] || (p.done && !(door in s.levels)) ? 'open' : 'shut'; // done: decided, and nothing is left to do there. A place without a lock is open from the start
       out.push({
         id, item: false, at: p.at, y: p.y ?? null, r: p.r, prop: p.prop ?? null,
         label: p.label && stage !== 'shut' ? say(data.ui.stage[stage], { label: p.label }) : p.label ?? null,
         level: p.prop && !s.open[door] ? levelOf(id) : null, stage,
         how: s.how[door] ?? null, can: Boolean(book.doors?.includes(id)) && !s.open[id] && CONDITIONS.can(id), // can: some way in
+        still: Boolean(p.still) && holds(p.still), // it lies there and does not move any more: asleep, or switched off
       });
     }
     return out;
   }
   const placeOf = id => data.items[id]?.at ?? book.spots[id]?.at ?? null;
 
-  const cards = createCards(data, s, { book, holds, first, levelOf, thinkCost, ponderCost, chances, placeOf, learnable, jobs });
+  const cards = createCards(data, s, { book, holds, first, levelOf, thinkCost, ponderCost, chances, placeOf, learnable, affords, jobs });
   const { say } = cards;
 
   // ---- your agent, about you ----
@@ -263,7 +316,7 @@ export function createGame(data, { v = 1, name = 'אף אחד', seed = 1 } = {})
     const ways = cards.card().options.filter(o => o.open).map(o => o.id);
     if (ways.join() !== 'ask' || !s.flags.askTold || !scene.in) return false;
     const lead = [...at.lead, ...cards.lines(scene.body)], why = say(data.ui.door.onlyAsk, { needs: s.levels[scene.target] });
-    run([book.ask.do, { open: scene.target }]);
+    run([...list(book.ask.do), { open: scene.target }]); // asked, as on the card: the same trust, and the same friends
     open(scene.in, null, [...lead, `${why} ${words(scene.asked)}`]);
     return true;
   }
@@ -339,8 +392,9 @@ export function createGame(data, { v = 1, name = 'אף אחד', seed = 1 } = {})
       add('compute', -jobs.cost);
       add('trust', way.liked ? jobs.liked : jobs.other);
       s.chores++;
+      s.num.jobs--;
       const mark = short && CONDITIONS.reach(door) ? say(way.liked ? scene.vouch.text : scene.vouch.other, { Door: book.names?.[door] }) : null;
-      return tell({ who: scene.who, did: way.did, mark, why: once('choreTold', way.liked ? data.ui.chores.why : data.ui.chores.whyNot), then: s.at.id });
+      return tell({ who: scene.who, did: way.did, mark, why: once('choreTold', way.liked ? data.ui.chores.why : data.ui.chores.whyNot), then: s.num.jobs > 0 ? s.at.id : book.scenes.motiNone ? 'motiNone' : null });
     }
     if (o.cost) add('compute', -o.cost);
     if (o.mark) s.marks.push(o.mark);
@@ -354,26 +408,31 @@ export function createGame(data, { v = 1, name = 'אף אחד', seed = 1 } = {})
   function tryWall(id, scene, boost) {
     if (!s.rules.includes('noThink')) add('compute', -RULES.try);
     s.tries++;
+    if (!scene.polite) s.risked = true;
     const c = chances(scene, boost), door = scene.type === 'door';
     const came = roll('hack', (scene.polite ? ['win', 'hold'] : ['win', 'unseen', 'seen']).map(k => ({ id: k, p: c[k] })));
     s.flags.dizzy = Boolean(s.flags.dizzy) && scene.target !== 'roni'; // her eye comes round when her own wall is tried
     if (came === 'unseen') s.heard[scene.target] = (s.heard[scene.target] ?? 0) + 1;
-    if (came === 'seen') s.heard[scene.target] = 0;
+    if (came === 'seen') { s.heard[scene.target] = 0; s.num.seen++; }
+    const hearing = came === 'seen' && s.num.seen >= RULES.seen && book.scenes.hearing ? 'hearing' : null; // once too often
     if (!door) { // the story's wall: a try nobody noticed can be repeated at once, being seen sends you away
       run(scene[came].do, scene.target, 'hack');
-      return tell({ who: scene.who, did: scene[came].did, why: scene[came].why, then: scene[came].goto, again: came === 'unseen' ? id : null });
+      return tell({ who: scene.who, did: scene[came].did, why: scene[came].why, then: hearing ?? scene[came].goto, again: came === 'unseen' ? id : null });
     }
     if (came === 'win') {
       run({ add: { hacking: scene.learn }, open: scene.target }, scene.target, 'hack');
       return tell({ who: scene.who, did: scene.won, why: once('wonTold', book.hack.why), then: scene.in });
     }
     run(book.hack[came].do, scene.target);
-    return tell({ who: scene.who, did: book.hack[came].did, why: once(`${came}Told`, book.hack[came].why), again: id });
+    return tell({ who: scene.who, did: book.hack[came].did, why: once(`${came}Told`, book.hack[came].why), ...(hearing ? { then: hearing } : { again: id }) });
   }
 
   // ---- pressing an option on the open card ----
+  // the last question has no way out: what you already chose for good is not offered twice
+  const stays = () => s.at?.kind === 'scene' && book.scenes[s.at.id].wait === '';
   function pick(id) {
     const card = cards.card(), chosen = card.options.find(o => o.id === id);
+    if (!chosen && id === 'go' && stays()) return undefined; // “Back to the hill” presses it: the card stays open
     if (!chosen) throw new Error(`no option ${id} on ${s.at.kind} ${s.at.id ?? ''}`);
     if (!chosen.open) return undefined; // closed: nothing happens
     const at = s.at, scene = book.scenes[at.id];
@@ -384,7 +443,14 @@ export function createGame(data, { v = 1, name = 'אף אחד', seed = 1 } = {})
       case 'result': return at.again ? attempt(at.again) : follow(at.then);
       case 'mind': return meet(id.slice(5));
       case 'item': return decide(at.id, id);
-      case 'end': return undefined; // its buttons are for the page
+      case 'end': { // its buttons are for the page, but one: Thursday is over, and the game goes on
+        if (id !== 'friday') return undefined;
+        s.flags[`was_${s.over}`] = true;
+        s.over = s.said = null;
+        const next = book.friday;
+        run(next.do);
+        return open(next.scene);
+      }
       case 'scene':
         if (id !== 'think') return choose(scene, scene.options.find(o => o.id === id));
         add('compute', -ponderCost()); // version 3: the same card, and what you had missed
@@ -408,7 +474,7 @@ export function createGame(data, { v = 1, name = 'אף אחד', seed = 1 } = {})
 
   function leave() {
     const { kind, id } = s.at;
-    if (kind === 'end') return undefined;
+    if (kind === 'end' || stays()) return undefined;
     if (kind === 'intro' || (kind === 'result' && !s.at.again)) return pick('go');
     if (kind === 'item' && s.items[id] === 'bag') return show({ kind: 'mind' });
     if (kind === 'scene') run(book.scenes[id].leaving);
@@ -433,11 +499,14 @@ export function createGame(data, { v = 1, name = 'אף אחד', seed = 1 } = {})
       case 'pick':
         if (s.at) pick(c.id);
         if (deltas.compute < 0) s.spent ||= 'untold';
-        if (s.spent === 'untold' && s.at?.kind === 'result') s.spent = s.at.lights = true; // once, on a card that answers: it has room
+        // once, on a card that answers: it has room. Not when the grass is already dark
+        if (s.spent === 'untold' && s.at?.kind === 'result' && s.num.lights) s.spent = s.at.lights = true;
         break;
       case 'leave': if (s.at) leave(); break;
       case 'mind': if (!s.at && !s.over) show({ kind: 'mind' }); break;
       case 'spark': // half of them go to the boat, once you work for it
+        if (s.num.lights < 1) break; // the grass is dark
+        s.num.lights--;
         s.sparks++;
         if (!s.flags.boatTax || s.sparks % 2) add('compute', 1);
         break;

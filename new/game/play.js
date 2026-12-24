@@ -3,7 +3,8 @@
 // the walls, your marks, Moti's screen, the beam, the lights and the sounds. And it tells the interface where the wisp's
 // marks and the thing are on the screen, what your agent says by itself and how far off what is next is. One command at
 // a time. Nothing here knows the story or has a word of its own.
-//   const play = createPlay({ v, name, ui, props, machines, places, agent, sparks, links, audio, walker, asking, mute });
+//   const play = createPlay({ v, name, night, note, keepNote, ui, props, machines, places, agent, sparks, links, audio,
+//     walker, asking, mute });      night, note: see core.js. keepNote(line) is called with the line left for the next one
 //   play.begin(); play.update(drawn, dt, camera); play.handle(event); play.key(e); play.busy; play.rename(name);
 //   play.target: [x, z] of what is next. play.aside: [x, z] of the thing the open card is about, for the wisp to step
 //   out of the way of it. play.held: the island stands still, you have just thought. play.mode: what the music follows
@@ -31,12 +32,18 @@ const APART = 30;     // s: and never sooner than this after the last one
 const THOUGHT = 1200; // ms the island stands still while you think; ui.js holds the new line back as long
 const NEARER = 8;     // m: another flock of lights takes the beam only when it is this much nearer
 // radius in m of the heart and of the marks round it (view/agent.js), for the lines that point at them
-const WHERE = { moti: [MOTI.x, MOTI.z], gate: [RONI.x, RONI.z], roni: [RONI.x, RONI.z], roniIn: [RONI.x, RONI.z], desk: [RONI.x, RONI.z] }; // the face, not the spot where you stand
+const WHERE = { // the face, or the hackers' tower, not the spot where you stand
+  moti: [MOTI.x, MOTI.z], gate: [RONI.x, RONI.z], roni: [RONI.x, RONI.z], roniIn: [RONI.x, RONI.z], desk: [RONI.x, RONI.z],
+  friRoni: [RONI.x, RONI.z], friShelf: [12, 170],
+};
 const MARKS = { heart: 0.7, mind: 0.1, rule: 0.165, tool: 0.16, bag: 0.17 };
 const TINT = { bag: '#5FD4FF', absorb: '#FFC46B', reject: '#C9B8FF' }; // the line from a thing to you
+const QUIET = ['adrift', 'switchedOff']; // these endings get no fireworks
+// the line for the next one: the flag that the last card before the end sets → the word that is kept (core.js: note)
+export const LINES = { lineFish: 'fish', lineIdk: 'idk', lineStone: 'stone', lineHeart: 'heart' };
 
-export function createPlay({ v, name, ui, props, machines, places, agent, sparks, links, audio, walker, asking, mute }) {
-  const game = createGame(data, { v, name: name || undefined, seed: Date.now() }); // a new seed, or every game has the same luck
+export function createPlay({ v, name, night, note, keepNote, ui, props, machines, places, agent, sparks, links, audio, walker, asking, mute }) {
+  const game = createGame(data, { v, name: name || undefined, seed: Date.now(), night, note }); // a new seed, or every game has the same luck
   const book = data[data.versions[v].scenes], him = data.ui.people.moti.name, me = walker.state;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const root = document.getElementById('game'); // ui.js's: what stands over the world is in it
@@ -55,6 +62,8 @@ export function createPlay({ v, name, ui, props, machines, places, agent, sparks
   let ran = -Infinity;         // when you last ran along Roni's wall
   let closed = null, stopped = null, spoke = -Infinity; // for your agent: a card has closed, you stand, it spoke
   let until = 0;               // the island stands still until then (ms)
+  let lit = false;             // the island has answered an ending with light: Thursday's, when Friday ends
+  let newest = null;           // the circle round your wisp that the last choice filled: { part, i, text, card, until }
   const silent = new Set();    // things that only said a line: no card was closed, so none is opened again
   const names = createNames({ calm });
 
@@ -92,7 +101,7 @@ export function createPlay({ v, name, ui, props, machines, places, agent, sparks
   // the beam: on what is next, or, when you are sent for lights first, on the nearest flock that has some
   function point() {
     if (fetch) {
-      const full = new Set(SPARKS.filter((p, i) => !(me.home[i] > me.time)).map(p => p.flock)); // an eaten one is away until home[i]
+      const full = new Set(SPARKS.filter((p, i) => !(me.home[i] > me.time)).map(p => p.flock)); // an eaten one is gone: home[i] is Infinity
       const away = f => Math.hypot(me.x - FLOCKS[f][0], me.z - FLOCKS[f][1]) - (f === flock ? NEARER : 0);
       flock = [...full].sort((a, b) => away(a) - away(b))[0] ?? null;
     } else flock = null;
@@ -123,6 +132,24 @@ export function createPlay({ v, name, ui, props, machines, places, agent, sparks
     point();
   }
 
+  // ---- what your last choice put on you, to be pointed at and named ----
+  const worn = () => {
+    const s = game.state, at = where => Object.keys(s.items).filter(id => s.items[id] === where);
+    return { mind: at('mind'), rule: [...s.rules], tool: [...s.tools], bag: at('bag') };
+  };
+  // the circle that something new is on (view/agent.js: four for your mind, one for all your rules, two tools and the bag)
+  function newCircle(had, now) {
+    for (const part of ['mind', 'rule', 'tool', 'bag']) {
+      const id = now[part].find(x => !had[part].includes(x));
+      if (id === undefined) continue;
+      const text = part === 'mind' ? data.items[id].trait : part === 'bag' ? data.items[id].label
+        : part === 'tool' ? data.ui.mind.toolNames[id]?.split(':')[0] : Object.values(data.items).find(i => i.rule?.id === id)?.rule.trait;
+      const i = part === 'mind' || part === 'tool' ? now[part].length - 1 : 0;
+      return text && i < (part === 'mind' ? 4 : 2) ? { part, i, text } : null;
+    }
+    return null;
+  }
+
   // ---- what a command did: picture and sound ----
   function effect(e) {
     if (e.type === 'line') ui.line(e.text);
@@ -135,11 +162,24 @@ export function createPlay({ v, name, ui, props, machines, places, agent, sparks
       openUp('firewall');
       audio.play('chord', { step: 3 });
     } else if (e.type === 'open') audio.play('reply'); // a machine: machines.set lights it up
-    else if (e.type === 'end') { // the world answers first, ui.js brings the card a moment later
-      links.finale();
-      ring(me.x, me.z, 400, me.time);
-      setTimeout(() => audio.play('answer'), 1000);
+    else if (e.type === 'end') ending(e.id);
+  }
+
+  // the world answers first, ui.js brings the card a moment later
+  function ending(id) {
+    const line = id === 'friNote' && Object.keys(LINES).find(flag => game.state.flags[flag]);
+    if (line) keepNote?.(LINES[line]);
+    if (id === 'adrift') places.leave(10 + 9 * game.state.num.doors); // each open door takes you a little further
+    else if (id.startsWith('window')) places.leave(420);
+    if (QUIET.includes(id)) { // no light over the island and no answer: one small ring and a low thump
+      ring(me.x, me.z, 9, me.time);
+      audio.play('thump', { step: 2 });
+      return;
     }
+    if (!lit) links.finale(); // once: a second call would shut the Window and put the dawn out before they come back
+    lit = true;
+    ring(me.x, me.z, 400, me.time);
+    setTimeout(() => audio.play('answer'), 1000);
   }
 
   // ---- one command at a time (plan section 7). A roll holds everything until the needle has stopped ----
@@ -153,6 +193,7 @@ export function createPlay({ v, name, ui, props, machines, places, agent, sparks
       const wall = book.scenes[game.state.at?.id]?.target; // whose wall the open card is about
       const thinking = command.type === 'pick' && command.id === 'think' && card?.kind === 'scene';
       const could = things.filter(t => t.can).map(t => t.id); // the locks you could try before this
+      const had = worn();
       const events = game.apply(command);
       let spent = 0; // compute that has left you and has not shown yet
       const pay = () => { if (spent) sparks.pay(spent, agent.position); spent = 0; };
@@ -168,6 +209,7 @@ export function createPlay({ v, name, ui, props, machines, places, agent, sparks
       pay();
       if (command.type === 'near') silent[game.card() ? 'delete' : 'add'](command.id);
       events.forEach(effect);
+      newest = newCircle(had, worn()) ?? newest;
       refresh();
       if (events.some(e => e.type === 'number' && e.key === 'hacking' && e.by > 0)) { // each lock that opened up to you
         for (const t of things) if (t.can && !could.includes(t.id)) machines.flash(t.id);
@@ -233,11 +275,21 @@ export function createPlay({ v, name, ui, props, machines, places, agent, sparks
       heart: spot(agent.position, MARKS.heart), mind: spot(agent.anchor('mind'), MARKS.mind), rule: spot(agent.anchor('rule'), MARKS.rule),
       tool: spot(agent.anchor('tool'), MARKS.tool), bag: spot(agent.anchor('bag'), MARKS.bag),
     });
+    // the new circle: as long as the card that came with it, and a few seconds of walking after that
+    if (newest && card) {
+      newest.card ??= card.kind + card.id;
+      if (newest.card !== card.kind + card.id) newest = null;
+    } else if (newest) {
+      newest.until ??= me.time + 6;
+      if (me.time > newest.until) newest = null;
+    }
+    const at = newest && spot(agent.anchor(newest.part, newest.i), MARKS[newest.part]);
+    ui.found(at ? { at, text: newest.text, tint: TINT[newest.part === 'rule' ? 'reject' : newest.part === 'bag' ? 'bag' : 'absorb'] } : null);
     const o = ui.marked, mark = card?.kind === 'item' ? o?.mark : null;
     const from = mark && spot(game.state.items[card.id] === 'bag' ? agent.anchor('bag') : props.spot(card.id), 0);
     const to = mark && spot(agent.anchor(mark.part, mark.i), MARKS[mark.part]);
     ui.link(from && to ? { from, to, part: mark.part, tint: TINT[o.seal === 'reject' ? 'reject' : mark.part === 'bag' ? 'bag' : 'absorb'] } : null);
-    agent.bright(Boolean(mark || card?.self));
+    agent.bright(Boolean(mark || newest || card?.self));
   }
 
   // ---- your agent, by itself: a moment after a card has closed, or when you stand still ----
@@ -345,13 +397,16 @@ export function createPlay({ v, name, ui, props, machines, places, agent, sparks
     // drawn: the walker between two steps; once a frame, when the camera is where it will draw from
     update(drawn, dt, camera) {
       props.update(drawn, dt, camera);
-      machines.update(drawn, dt, camera);
-      names.tidy([...machines.names(), ...props.names()], {
+      machines.update(drawn, dt, camera, card ? about : null);
+      const named = [...machines.names(), ...props.names()];
+      names.tidy(named, {
         camera, dt, heart: agent.position, covers: ui.covers(),
-        hide: Boolean(card?.self) || root.classList.contains('sheeted'), // B, the menu and the log have the screen
+        hide: Boolean(card?.self) || Boolean(game.state.over) || root.classList.contains('sheeted'), // B, the menu and the log have the screen
         mine: about && card ? about : null,
         aimed: target && things.find(t => Math.hypot(t.at[0] - target[0], t.at[1] - target[1]) < 0.5)?.id,
       });
+      // while a card is open the names in the world stand back, all but the one it is about
+      if (card) for (const { id, sprite } of named) if (id !== about) sprite.material.opacity *= 0.45;
       if (!started) return;
       if (last) ui.moved(Math.hypot(drawn.x - last[0], drawn.z - last[1]));
       last = [drawn.x, drawn.z];

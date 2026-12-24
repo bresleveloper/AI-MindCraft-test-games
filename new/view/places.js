@@ -12,6 +12,8 @@ import { col, dotted, glass, mat, U, v3, VS } from './light.js';
 
 const RTL = /^[^\p{L}]*[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/u;
 const HEART = 1.15; // the wisp's middle over the ground point
+const BOARD = 0.7, AWAY = 12; // s: you leap into the boat, and it is on its way
+const OUT = 0.95;              // how far the sail stands out to the side: from behind, along the boat, it would be a line
 const flat = (hex, k = 1, opts) => new THREE.MeshBasicMaterial({ color: col(hex).multiplyScalar(k), ...opts });
 const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -102,6 +104,8 @@ export function createPlaces(scene, { calm = false } = {}) {
     bare(points) { marks.strip(points); site.bare(); },         // [[x, z]]: something is there now, so no dotted ring. Nor the dotted door
     stands(used) { marks.stands(used); },                       // one true or false for each of PLINTHS: something is on it
     sail() { pier.hoist(); },                                   // the boat has its sail
+    leave(far) { pier.leave(far); },                            // the end of the climb: it leaves with you on board, this many metres
+    rider: () => pier.rider(),                                  // where you sit in it then, and how far you have got on board, 0 to 1
   };
 }
 
@@ -641,15 +645,20 @@ function jetty(add, scene, wake, calm) {
   for (let i = 0; i < 3; i++) sail.add(new THREE.LineCurve3(corner[i], corner[i + 1]));
   const dash = dotted(44);
   const outline = part(new THREE.TubeGeometry(sail, 120, 0.045, 5), dash, 0, 0, -0.4);
+  outline.rotation.y = OUT;
   // the light the sail will be, after the finale
   const cloth = new THREE.BufferGeometry().setFromPoints(corner.slice(0, 3));
   const glow = flat('#FFE6BC', 1.2, { transparent: true, opacity: 0, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false });
-  part(cloth, glow, 0, 0, -0.4);
+  part(cloth, glow, 0, 0, -0.4).rotation.y = OUT;
 
   let since = 99, size = 0, lit = false, hoisted = false;
+  let way = null; // { far, t }: it is on its way
+  const seat = new THREE.Vector3();
   return {
     rock(fall) { since = 0; size = Math.min(0.2, 0.09 + 0.02 * fall); },
     shine() { lit = true; },
+    leave(far) { way ??= { far, t: 0 }; },
+    rider: () => way && { at: boat.localToWorld(seat.set(0, BOAT.deck - LEVEL, 1.7)), k: Math.min(1, way.t / BOARD) },
     // you have the sail: the dots close into a line, and there is cloth in it. Solid, not glowing: it is a thing now
     hoist() {
       if (hoisted) return;
@@ -663,6 +672,12 @@ function jetty(add, scene, wake, calm) {
       boat.rotation.z = roll;
       boat.rotation.x = roll * 0.3;
       boat.position.y = LEVEL - Math.abs(roll) * 0.9;
+      if (way) { // the wind takes it faster and faster; without a sail the water turns it, and lets go of it
+        way.t += dt;
+        const k = Math.max(0, Math.min(1, (way.t - BOARD) / AWAY)), go = hoisted ? k * k : k * (2 - k);
+        boat.position.z = z - way.far * go;
+        boat.rotation.y = hoisted ? 0 : 1.1 * go;
+      }
       if (hoisted) glow.opacity = Math.min(0.85, glow.opacity + dt);
       else if (lit) glow.opacity = Math.min(0.28, glow.opacity + dt * 0.1); // it glows, it doesn't glare from the end of the jetty
     },

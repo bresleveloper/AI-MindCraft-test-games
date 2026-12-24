@@ -10,10 +10,10 @@ const STILL = 4, HOMING = 2.5;        // stand this long and the sparks drift ho
 const AWAY = 25;                      // walk off the keyboard and what you typed is forgotten
 const LONGEST = 16;                   // letters on the screen
 const LAP_OUT = 14, DIZZY = 3, BELL_AGAIN = 3;
-export const REGROW = 60;             // eaten (s.eat, the game), a spark is this long coming back
 
+// home[i]: when a light that follows you is back in its place. Infinity: it is gone for good. ate[i]: when you ate it
 export const freshToys = () => ({
-  awake: [], finale: false, eat: false, tail: [], home: {}, still: 0, typed: '', bellAt: -9, lap: null, dizzyUntil: 0,
+  awake: [], finale: false, eat: false, tail: [], home: {}, ate: {}, still: 0, typed: '', bellAt: -9, lap: null, dizzyUntil: 0,
 });
 
 // what Moti's computer says back to a line followed by ENTER
@@ -55,7 +55,7 @@ function sparks(s, events, dt) {
     if (Math.abs(p.x - s.x) > TAKE || Math.abs(p.z - s.z) > TAKE) continue;
     if (s.tail.includes(i) || s.home[i] > s.time) continue;
     if (Math.hypot(p.x - s.x, p.y - (s.y + HEART), p.z - s.z) > TAKE) continue;
-    if (s.eat) s.home[i] = s.time + REGROW; // food: nothing follows you, it is gone until it grows back
+    if (s.eat) { s.home[i] = Infinity; s.ate[i] = s.time; } // food: nothing follows you, and it never grows back
     else s.tail = [...s.tail, i];
     events.push({ type: 'spark', index: i, count: s.tail.length, x: p.x, z: p.z });
   }
@@ -101,4 +101,11 @@ function lap(s, events) {
   if (s.time < s.dizzyUntil) return;
   s.dizzyUntil = s.time + DIZZY;
   events.push({ type: 'dizzy' });
+}
+
+// the lights of these meadows (their index in FLOCKS) are gone: whoever was here before you ate them. Nothing to eat
+// there, and no flight into you: they have no time in `ate`
+export function dim(s, flocks) {
+  SPARKS.forEach((p, i) => { if (flocks.includes(p.flock)) s.home[i] = Infinity; });
+  s.tail = s.tail.filter(i => s.home[i] !== Infinity);
 }

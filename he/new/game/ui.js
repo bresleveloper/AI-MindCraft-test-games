@@ -9,6 +9,7 @@
 //   ui.start(); ui.card(model | null); ui.line(text, { aside }); ui.hud(model); ui.prompt(on); ui.menu(); ui.log()
 //   ui.moved(metres); ui.leapt(); ui.near(metres)   for the captions, NEXT, YOUR JOB and the walking keys
 //   ui.marked (the option under the marker), ui.armed (its id), ui.link({ from, to, part, tint } | null)
+//   ui.found({ at, text, tint } | null)   each frame: rings and names the circle round your wisp that is new
 //   ui.anchors({ heart, mind, rule, tool, bag })    each frame, in px ({ x, y, r }): where the wisp and its marks are
 //   ui.covers() is what stands over the world, in px; ui.toggle() hides the words, ui.hidden; await ui.roll(event, onStop)
 //   ui.redrawMenu() when M was pressed: an open menu says what it did. ui.warm(card) draws one that nobody sees
@@ -18,11 +19,14 @@ import { createDraw } from './draw.js';
 const READY = 250;                 // ms: a card that has just come takes no press
 const END_READY = 1750;            // ms: nor the end card until its buttons stand there (ui.css: they rise from 1.2 s on)
 const SETTLE = 600;                // ms: nor Enter on the marker, unless it is a lone "Go on"; nor a first press on what is for ever
+const SEEN = 600;                  // ms: nor any number or Enter: up that long, it has at least been seen
+const REST = 700;                  // ms: and not while they still come: a row of fast presses must not run on into a new card
 const AGAIN = 400;                 // ms: the second press on what is for good comes at least this much later
 const STAMP = 350;                 // ms: the stamp, then the pick
 const FLY = 600;                   // ms: trust flies from the plate to the number
 const THOUGHT = 1200;              // ms: the island stands still, then what thinking showed comes
 const END_WAIT = 1200;             // ms: the world answers an ending first, then the card comes
+const SAIL = 4800;                 // ms: and this long when you see yourself leave by boat
 const RUN = 1500, HOLD = 900;      // ms: the needle runs, then you look at what came out
 const BEAT = 130, VERDICT = 1600;  // ms: in a contest it stops, waits a beat, and the big word stands
 const WALKED = 12;                 // m: with time to read, a caption, NEXT and YOUR JOB give way
@@ -45,9 +49,11 @@ export function createUi(root, data, hands) {
   let rolling = null;  // the needle: { skip }
   let caption = null;  // { node, walked, read, timer }
   let head = null;     // the numbers and what stands under them: { node, keys, text, model, values, shown }
-  let shade = null, wire = null, anchored = null;
+  let seasoned = false; // an end card has been seen: whoever goes on from there knows what the numbers are for
+  let shade = null, wire = null, anchored = null, newly = null; // newly: the ring and name on a new circle
   let duel = null, mirror = null; // what a card brings with it: a contest's panel, and the words round the wisp
   let prompting = false, again = null;
+  let chose = -Infinity; // when a number or Enter last came, whether or not there was anything for it to do
   let walked = 0, leapt = false, far = null;
   let heard = { music: 1, sounds: 1 }; // the levels, when nobody else keeps them
   const said = [];     // the last lines, oldest first
@@ -165,6 +171,7 @@ export function createUi(root, data, hands) {
     clearAway();
     const old = current, node = draw.card(model, me());
     root.classList.toggle('ended', model.kind === 'end'); // the end card takes the screen
+    seasoned ||= model.kind === 'end';
     if (old) drop(old.node, 120);
     shadeFor(model.kind);
     add(node);
@@ -189,7 +196,10 @@ export function createUi(root, data, hands) {
     current.name = me().name;
     // new rows: a key that comes at once is not for them. And after "Think first" the thought comes first
     const thought = Boolean(model.mint) && !was.mint;
-    if (ids(model) !== ids(was) || thought) current.born = performance.now() + (thought && !still.matches ? THOUGHT : 0);
+    if (ids(model) !== ids(was) || thought) {
+      current.born = performance.now() + (thought && !still.matches ? THOUGHT : 0);
+      current.heard = false;
+    }
     if (current.armed && !model.options.find(o => o.id === current.armed.id)?.open) current.armed = null;
     // the marker stays on its row, unless that row has gone or has closed under it (thinking used up)
     const kept = model.options.find(o => o.id === current.marked);
@@ -234,7 +244,7 @@ export function createUi(root, data, hands) {
       if (ending) { ending.model = model; return; }
       close();
       clearCaption();
-      ending = { model, timer: setTimeout(() => { const { model: m } = ending; ending = null; show(m); settled(); }, END_WAIT) };
+      ending = { model, timer: setTimeout(() => { const { model: m } = ending; ending = null; show(m); settled(); }, /^(adrift|window)/.test(model.end.id) ? SAIL : END_WAIT) };
     } else {
       if (ending) { clearTimeout(ending.timer); ending = null; }
       if (model) show(model);
@@ -407,6 +417,21 @@ export function createUi(root, data, hands) {
     wire.classList.toggle('done', current.sealing);
   }
 
+  // ---- the circle that is new round your wisp. play.js places it each frame; B names them all itself ----
+  function found(spec) {
+    if (!spec || !anchored?.heart || sheet || current?.model.self || current?.model.kind === 'end') {
+      newly?.remove();
+      newly = null;
+      return;
+    }
+    if (!newly) {
+      newly = draw.found();
+      if (current) root.insertBefore(newly, current.node); // under the card, as the line from a thing is
+      else add(newly);
+    }
+    draw.point(newly, spec, anchored.heart);
+  }
+
   // ---- one line, low in the middle: it stays until you have walked on and had time to read it ----
   function line(text, { aside = false } = {}) {
     clearCaption();
@@ -475,6 +500,7 @@ export function createUi(root, data, hands) {
       head.model = model;
       for (const n of model.numbers) change(n);
     }
+    for (const n of model.numbers) lineUnder(n); // also when nothing but the lights has changed
     tell(job, model.job || null);
     tell(next, model.next ? `${model.next.id}\n${model.next.text}` : null);
     if (model.next && !targets.includes(model.next.id)) targets.push(model.next.id);
@@ -528,13 +554,23 @@ export function createUi(root, data, hands) {
     paint();
   }
 
+  // under a number: what it is for, until it has changed twice; from then on what is left (draw.js). What is new in that
+  // line comes in softly, and a warning gives a small jump
+  function lineUnder(n) {
+    const item = head.node.querySelector(`[data-key="${n.key}"]`), had = name => item.classList.contains(name);
+    const told = had('told'), low = had('low'), left = item.querySelector('.left');
+    draw.under(item, n, seasoned || head.values.get(n.key).changes >= 2);
+    if (had('low') && !low) pop(left, 1.2, 600);
+    else if (had('told') && !told) move(left, [{ opacity: 0, translate: '0 -.35em' }, { opacity: 1, translate: '0 0' }], 450);
+  }
+
   // a number that changed counts to its new value, pops, and says by how much
   function change({ key, value }) {
     const v = head.values.get(key), by = value - v.value;
     if (!by) return;
     v.value = value;
+    v.changes++;
     const item = head.node.querySelector(`[data-key="${key}"]`), figure = item.querySelector('b');
-    if (++v.changes === 2) item.classList.add('known'); // you know now what it is for
     cancelAnimationFrame(v.frame);
     const from = v.at;
     let t0 = null;
@@ -551,14 +587,19 @@ export function createUi(root, data, hands) {
     };
     v.frame = requestAnimationFrame(step);
   }
-  // +25 by the number. Lights come one by one: a chip that is still new takes the next one with it
+  // +25, on the line under the number, which steps aside for as long: below that line stand the job and what is next, and
+  // a chip must not lie on them. Lights come one by one: a chip that is still new takes the next one with it
   function gain(v, item, by, now) {
     const more = v.chip && now - v.chip.born < 600 && v.chip.by > 0 === by > 0, sum = by + (more ? v.chip.by : 0);
     if (more) v.chip.node.remove();
     const chip = make('span', `gain ${sum > 0 ? 'up' : 'down'}`, `${sum > 0 ? '+' : '−'}${Math.abs(sum)}`);
     item.append(chip);
+    item.classList.add('gaining');
     move(chip, [{ opacity: 0, translate: '0 -.4em' }, { opacity: 1, translate: '0 0', offset: 0.15 }, { opacity: 1, offset: 0.75 }, { opacity: 0, translate: '0 .3em' }], 1600, { fill: 'forwards' });
-    setTimeout(() => chip.remove(), 1600);
+    setTimeout(() => {
+      chip.remove();
+      if (!item.querySelector('.gain')) item.classList.remove('gaining');
+    }, 1600);
     v.chip = { node: chip, by: sum, born: now };
   }
   // trust on a person's card: the +15 flies from the plate to TRUST, and then the number counts (6.10)
@@ -566,16 +607,18 @@ export function createUi(root, data, hands) {
     const d = model.deltas.find(x => x.key === 'trust'), v = head?.values.get('trust');
     if (!d || !v || still.matches || !draw.isPerson(model.who)) return;
     const from = current.node.querySelector('.plate .name')?.getBoundingClientRect();
-    const to = head.node.querySelector('[data-key="trust"] b')?.getBoundingClientRect();
+    const item = head.node.querySelector('[data-key="trust"]'), to = item?.querySelector('b').getBoundingClientRect();
     if (!from?.width || !to?.width) return;
-    const under = head.node.querySelector('.numbers').getBoundingClientRect().bottom + 4; // where the small chip then stands: never over a word
+    item.classList.add('gaining'); // it lands where the chip then stands: on the line under the number
+    const under = to.bottom - 4;
     v.hold = performance.now() + FLY;
     const chip = make('span', `flying ${d.by > 0 ? 'up' : 'down'}`, `${d.by > 0 ? '+' : '−'}${Math.abs(d.by)}`);
     add(chip);
     const at = (x, y, scale) => ({ translate: `${x}px ${y}px`, scale });
-    chip.animate([at(from.left, from.top, 1), at((from.left + to.left) / 2, Math.max(from.top, under) + 30, 1.5), at(to.left, under, 0.9)],
+    chip.animate([at(from.left, from.top, 1), at((to.left + to.right - chip.offsetWidth) / 2, under + 60, 1.5), at((to.left + to.right - chip.offsetWidth) / 2, under, 0.6)],
       { duration: FLY, easing: 'cubic-bezier(.5, 0, .4, 1)', fill: 'forwards' });
     setTimeout(() => chip.remove(), FLY);
+    setTimeout(() => { if (!item.querySelector('.gain')) item.classList.remove('gaining'); }, FLY + 700); // nothing came: the line is back
   }
 
   // ---- luck: the needle runs along the bar and back, slows down, and stops where the number fell ----
@@ -699,7 +742,9 @@ export function createUi(root, data, hands) {
   // With something open it uses every key but M and shortcuts. Space never picks anything.
   function key(e) {
     if (e.ctrlKey || e.metaKey || e.altKey || NOT_OURS.test(e.code)) return false;
-    const enter = e.code === 'Enter' || e.code === 'NumpadEnter';
+    const enter = e.code === 'Enter' || e.code === 'NumpadEnter', chooses = enter || DIGIT.test(e.code);
+    const now = performance.now(), rested = now - chose >= REST;
+    if (chooses && !e.repeat) chose = now;
     const opens = !first && OPENS.test(e.code); // Esc and V open the menu, L the log, also over a card
     if (!busy() && !(enter && prompting) && !opens) return false;
     e.preventDefault?.();
@@ -709,11 +754,15 @@ export function createUi(root, data, hands) {
     else if (ending) return true; // nothing until the end card has come
     else if (first) {
       const digit = DIGIT.exec(e.code)?.[1], door = data.versions.start.cards.find(c => String(c.key) === digit);
-      if (door && performance.now() - first.born >= READY) hands.version(door.v);
+      if (door && rested && now - first.born >= READY) hands.version(door.v);
     } else if (e.code === 'KeyL') openSheet('log');
     else if (e.code === 'KeyV') openSheet('menu');
     else if (top()) {
-      if (!top().sealing && performance.now() - top().born >= READY) onTop(e.code, enter);
+      const at = top();
+      // a new card takes its first number or Enter only once it has been seen and the keys have rested; from then on it
+      // takes them as they come. The menu and what was said were asked for: they do not wait
+      if (chooses && at !== sheet) at.heard ||= rested && now - at.born >= (at.model.kind === 'end' ? END_READY : SEEN);
+      if (!at.sealing && now - at.born >= READY && (!chooses || at === sheet || at.heard)) onTop(e.code, enter);
     } else if (e.code === 'Escape') openSheet('menu');
     else hands.again();
     return true;
@@ -739,7 +788,7 @@ export function createUi(root, data, hands) {
   });
 
   return {
-    start, card, line, hud, prompt, moved, near, roll, key, link, warm,
+    start, card, line, hud, prompt, moved, near, roll, key, link, found, warm,
     menu: () => openSheet('menu'),
     redrawMenu,
     log: () => openSheet('log'),
@@ -753,8 +802,13 @@ export function createUi(root, data, hands) {
     get armed() { return current?.armed?.id ?? null; },
     // what stands over the world now, as boxes in px: a name over a thing steps out from under it (screen.js)
     covers() {
-      const boxes = [...root.querySelectorAll('.card:not(.leaving), .duel:not(.leaving), .mirror:not(.leaving) > .part, .hud > *')]
-        .map(n => n.getBoundingClientRect()).filter(box => box.width);
+      const boxes = [...root.querySelectorAll('.card:not(.leaving), .duel:not(.leaving), .mirror:not(.leaving) > .part, .hud > *, .found text')]
+        .map(n => {
+          const b = n.getBoundingClientRect();
+          if (!n.matches('.card')) return b;
+          const room = parseFloat(getComputedStyle(n).fontSize); // clear of a card's words, or a name reads as one of them
+          return { left: b.left - 4 * room, right: b.right, top: b.top - 1.5 * room, bottom: b.bottom + 1.5 * room, width: b.width };
+        }).filter(box => box.width);
       if (shade) { // the shade is thin at its left edge
         const b = shade.getBoundingClientRect(), thin = shade.classList.contains('full') ? 0 : 0.2 * b.width;
         boxes.push({ left: b.left + thin, right: b.right, top: b.top, bottom: b.bottom });

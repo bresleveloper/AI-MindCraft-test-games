@@ -28,6 +28,7 @@ export function composeText(a, { minutes = {}, browser, size }) {
     ...(answers.length ? [...answers, ''] : []),
     ...(times.length ? [`דקות משחק: ${times.join('; ')}`] : []),
     `דפדפן: ${browser}`, `חלון: ${size}`,
+    'המשחקים מ־24 בדצמבר', // which games these answers are about
   ].join('\n');
 }
 

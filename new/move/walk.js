@@ -217,7 +217,7 @@ export function step(s, input, dt) {
       events.push({ type: 'reach', id: a.id, name: a.name });
     }
   }
-  if (!s.seen.boat && Math.hypot(s.x - BOAT.x, s.z - BOAT.z) < 4.2) {
+  if (!s.seen.boat && Math.hypot(s.x - BOAT.x, s.z - BOAT.z) < 9) {
     s.seen.boat = true;
     events.push({ type: 'reach', id: 'boat' });
   }

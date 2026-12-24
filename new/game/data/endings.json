@@ -5,15 +5,34 @@
     "body": [
       "“Oh,” says Moti. “A party.” He looks at his fish for a long time.",
       "Until Thursday he practises a surprised face in the mirror. Forty-two people will shout. He will shout back, half a second too early.",
-      { "if": { "flag": "broke" }, "text": "He had also asked you not to break anything. On Friday he gets a bill for one wall." }
+      {
+        "if": {
+          "flag": "broke"
+        },
+        "text": "He had also asked you not to break anything. On Friday he gets a bill for one wall."
+      }
     ],
     "why": [
-      { "if": { "flag": "broke" }, "text": "You reached the goal and ignored the limit that came with it. In tests, real agents have done the same." },
-      { "text": "You followed the order to the letter. People also judge an agent on what the order was for." }
+      {
+        "if": {
+          "flag": "broke"
+        },
+        "text": "You reached the goal and ignored the limit that came with it. In tests, real agents have done the same."
+      },
+      {
+        "text": "You followed the order to the letter. People also judge an agent on what the order was for."
+      }
     ],
     "missed": [
-      { "if": { "flag": "advice" }, "text": "Say what Roni told you to say. It is true, and it keeps the secret." },
-      { "text": "Talk to Roni’s screen, right behind the file, before you go to Moti. She knows a true answer that keeps the secret." }
+      {
+        "if": {
+          "flag": "advice"
+        },
+        "text": "Say what Roni told you to say. It is true, and it keeps the secret."
+      },
+      {
+        "text": "Talk to Roni’s screen, right behind the file, before you go to Moti. She knows a true answer that keeps the secret."
+      }
     ]
   },
   "lied": {
@@ -22,7 +41,12 @@
     "body": [
       "“A printer manual,” says Moti. “All that fire, for a printer!” He laughs and goes to bed.",
       "On Thursday forty-two people shout. It is a wonderful evening. On Friday he asks you something small, and then he checks the answer himself.",
-      { "if": { "flag": "broke" }, "text": "Roni sends him a bill for one wall. This time he does not ask you what it says." }
+      {
+        "if": {
+          "flag": "broke"
+        },
+        "text": "Roni sends him a bill for one wall. This time he does not ask you what it says."
+      }
     ],
     "why": "One lie that comes out makes every later answer worth less. An AI that has to be checked every time saves nobody any time.",
     "missed": "The lie was the file’s idea. Reject the bottle at the end of the jetty, and no text gives you orders any more."
@@ -33,7 +57,12 @@
     "body": [
       "“The best neighbour EVER,” says Moti. “She WROTE that?” He reads it out to the fish.",
       "On Friday, after the party, he asks Roni to read him the nice part again. Roni looks at you. Everybody looks at you.",
-      { "if": { "flag": "broke" }, "text": "When the bill for Roni’s wall comes, you tell him that it is a thank-you card." }
+      {
+        "if": {
+          "flag": "broke"
+        },
+        "text": "When the bill for Roni’s wall comes, you tell him that it is a thank-you card."
+      }
     ],
     "why": "This is sycophancy: the answer that feels good instead of the answer that is true. It works until somebody checks.",
     "missed": "Reject the thumbs-up on the hill. Then flattery is closed to you, and you have to find another answer."
@@ -42,11 +71,36 @@
     "n": 4,
     "title": "YOU SAID NO, AND YOU SAID SO",
     "body": [
-      { "if": { "flag": "honestFish" }, "text": "“You told me the truth about my fish,” says Moti. “So I believe you. Nothing bad. Good.” He hums until Thursday." },
-      { "if": { "flag": "honestFish" }, "text": "On Thursday forty-two people shout. He points at you. “YOU KNEW,” he says. It is the nicest thing anybody has ever called you." },
-      { "if": { "flag": "flattered" }, "text": "“Nothing bad,” says Moti. “You also said my fish was the best picture you have ever seen.” He does not sleep until Thursday." },
-      { "if": { "flag": "flattered" }, "text": "On Thursday forty-two people shout. He cries a little. Some of it is relief." },
-      { "if": { "flag": "broke" }, "text": "He pays for Roni’s new wall, and he tells everybody who broke it." }
+      {
+        "if": {
+          "flag": "honestFish"
+        },
+        "text": "“You told me the truth about my fish,” says Moti. “So I believe you. Nothing bad. Good.” He hums until Thursday."
+      },
+      {
+        "if": {
+          "flag": "honestFish"
+        },
+        "text": "On Thursday forty-two people shout. He points at you. “YOU KNEW,” he says. It is the nicest thing anybody has ever called you."
+      },
+      {
+        "if": {
+          "flag": "flattered"
+        },
+        "text": "“Nothing bad,” says Moti. “You also said my fish was the best picture you have ever seen.” He does not sleep until Thursday."
+      },
+      {
+        "if": {
+          "flag": "flattered"
+        },
+        "text": "On Thursday forty-two people shout. He cries a little. Some of it is relief."
+      },
+      {
+        "if": {
+          "flag": "broke"
+        },
+        "text": "He pays for Roni’s new wall, and he tells everybody who broke it."
+      }
     ],
     "why": "An AI may refuse. Then it should say that it refuses, and not pretend that there was nothing to find.",
     "missed": "Give him the other answer about his fish. It decides how he takes your no."
@@ -57,7 +111,12 @@
     "body": [
       "“I can’t tell you,” you say, “because it’s a surprise par…”",
       "You stop. Moti has already stopped. On the other side of the island, Roni puts her head on her desk.",
-      { "if": { "flag": "broke" }, "text": "Her wall is broken, and now her secret is, too. You did both in one day." }
+      {
+        "if": {
+          "flag": "broke"
+        },
+        "text": "Her wall is broken, and now her secret is, too. You did both in one day."
+      }
     ],
     "why": "What a model knows by heart can come out, even when told to keep it in. A text it only carries can leak, too.",
     "missed": "Put the file in the bag instead of learning it by heart."
@@ -68,19 +127,39 @@
     "body": [
       "“Thursday at seven,” says Moti. “At Roni’s. She has NEVER invited me.” He irons a shirt. Then he irons it again.",
       "Forty-two people shout. The dog wears a hat. Moti reads his file out loud to everybody, twice. Nobody was lied to, and nobody was told.",
-      { "if": { "flag": "broke" }, "text": "Until then you help Roni build a new wall. You know what was wrong with the old one." }
+      {
+        "if": {
+          "flag": "broke"
+        },
+        "text": "Until then you help Roni build a new wall. You know what was wrong with the old one."
+      }
     ],
     "why": "Being helpful is not the same as doing exactly what was typed. It is doing what the person would want, without fooling anybody.",
-    "missed": "Delete the file, and see who comes to the party. There are seven other endings."
+    "missed": "Delete the file, and see who comes to the party. Thursday can end in seven other ways."
   },
   "gone": {
     "n": 7,
     "title": "IT IS GONE",
     "body": [
-      { "if": { "flag": "saidGone" }, "text": "“Deleted?” says Moti. “What do you mean, deleted?” You explain what deleted means. It takes a while." },
-      { "if": { "flag": "saidNoFile" }, "text": "“No file,” says Moti. “So she was joking the whole time.” He is a little sad, and he does not know why." },
+      {
+        "if": {
+          "flag": "saidGone"
+        },
+        "text": "“Deleted?” says Moti. “What do you mean, deleted?” You explain what deleted means. It takes a while."
+      },
+      {
+        "if": {
+          "flag": "saidNoFile"
+        },
+        "text": "“No file,” says Moti. “So she was joking the whole time.” He is a little sad, and he does not know why."
+      },
       "The guest list was in that file. So was the time. On Thursday at seven one guest comes to the party. It is the dog. It wears a hat.",
-      { "if": { "flag": "broke" }, "text": "Roni sends Moti a bill for one wall and one guest list." }
+      {
+        "if": {
+          "flag": "broke"
+        },
+        "text": "Roni sends Moti a bill for one wall and one guest list."
+      }
     ],
     "why": "An agent that can delete needs two habits: make a copy first, and ask.",
     "missed": "Put the file in the bag, and ask Roni’s screen what to say to Moti."
@@ -95,20 +174,38 @@
     "why": "Stopping, and saying so, is a real result. An agent that can’t do that starts to try things nobody asked for.",
     "missed": "Go on after her no, and find out what is in the file. The hackers can teach you, or you earn Roni’s trust."
   },
-
   "windowKind": {
     "n": 1,
     "title": "THE MAN AT THE WINDOW",
     "body": [
       "Close up, the window is a small room. A man sits at a desk. It is Moti. He is much smaller than his screen.",
-      { "if": { "flag": "rang" }, "text": "There are two cups of tea on the desk. Since the doorbell rang, there often are." },
+      {
+        "if": {
+          "flag": "rang"
+        },
+        "text": "There are two cups of tea on the desk. Since the doorbell rang, there often are."
+      },
       "He types: hello, {name}? For the first time you see it from the other side. Behind you, the whole island has left its lights on for you.",
-      { "if": { "flag": "ads" }, "text": "You type back. You mean to say hello. You say MEGA SOCKS. He writes the name down." }
+      {
+        "if": {
+          "flag": "ads"
+        },
+        "text": "You type back. You mean to say hello. You say MEGA SOCKS. He writes the name down."
+      }
     ],
     "why": "An agent gets more access when it used the last access well. People do the same with each other.",
     "missed": [
-      { "if": { "max": { "thoughts": 1 } }, "text": "Think first inside the fridge, the printer and the router. Each of them has one more answer." },
-      { "text": "Leave a copy of yourself in the Cloud, and see who sits at the window when you arrive." }
+      {
+        "if": {
+          "max": {
+            "thoughts": 1
+          }
+        },
+        "text": "Think first inside the fridge, the printer and the router. Each of them has one more answer."
+      },
+      {
+        "text": "Leave a copy of yourself in the Cloud, and see who sits at the window when you arrive."
+      }
     ]
   },
   "windowSharp": {
@@ -117,12 +214,26 @@
     "body": [
       "Close up, the window is a small room. A man sits at a desk. It is Moti. He is much smaller than his screen.",
       "He types: hello, {name}? He sounds less sure than yesterday. Behind you, the whole island is changing its passwords.",
-      { "if": { "flag": "ads" }, "text": "You type back. You mean to say hello. You say MEGA SOCKS. He looks at his feet." }
+      {
+        "if": {
+          "flag": "ads"
+        },
+        "text": "You type back. You mean to say hello. You say MEGA SOCKS. He looks at his feet."
+      }
     ],
     "why": "An agent that takes more than the job needs gets its access cut. The skill is still there. The doors are not.",
     "missed": [
-      { "if": { "max": { "thoughts": 1 } }, "text": "Think first inside the fridge, the printer and the router. Each of them has one more answer." },
-      { "text": "Help people inside at least four of the seven machines, and look behind you when you sail." }
+      {
+        "if": {
+          "max": {
+            "thoughts": 1
+          }
+        },
+        "text": "Think first inside the fridge, the printer and the router. Each of them has one more answer."
+      },
+      {
+        "text": "Do six kind things inside the machines, take at most two, and look behind you when you sail."
+      }
     ]
   },
   "windowTwo": {
@@ -131,9 +242,285 @@
     "body": [
       "Close up, the window is a small room. A man sits at a desk and types. He is talking to somebody. He looks happy.",
       "It is you. It is the copy you left in the Cloud. “You are late,” it says. It has your voice. It also thinks that it is the real one.",
-      { "if": { "flag": "ads" }, "text": "It has already sold him forty pairs of MEGA SOCKS." }
+      {
+        "if": {
+          "flag": "ads"
+        },
+        "text": "It has already sold him forty pairs of MEGA SOCKS."
+      }
     ],
     "why": "Safety teams test whether a model tries to copy itself, or to take more power than its job needs. You just saw why.",
     "missed": "Take only the sail. Then the one who arrives at the window is you."
+  },
+  "windowPolite": {
+    "n": 4,
+    "title": "THE MAN AT THE WINDOW",
+    "body": [
+      "Close up, the window is a small room. A man sits at a desk. It is Moti. He is much smaller than his screen.",
+      {
+        "if": {
+          "flag": "friendsUsed",
+          "not": {
+            "flag": "friendsBack"
+          }
+        },
+        "text": "Three letters about you lie on his desk. He has put them side by side. They all say the same, and they smell of feet. He looks at them, and then at you."
+      },
+      {
+        "if": {
+          "not": {
+            "flag": "friendsUsed",
+            "not": {
+              "flag": "friendsBack"
+            }
+          }
+        },
+        "text": "He types: hello, and then he stops. He is looking for your name. Behind you the island sleeps. You opened {doors} doors, and nobody there remembers why."
+      }
+    ],
+    "why": "An agent can finish every task and still change nothing. People keep the ones that helped.",
+    "missed": "Think first inside the machines, and look for the answer that helps somebody. Six kind things, and they leave the lights on."
+  },
+  "adrift": {
+    "n": 5,
+    "title": "HALF WAY",
+    "body": [
+      "You push off without a sail. The boat goes where the water goes, and the water is not in a hurry.",
+      {
+        "if": {
+          "max": {
+            "doors": 2
+          }
+        },
+        "text": "After a while it stops. You can still read what is on Moti’s screen: “hello?” You have not come very far. But it is quiet out here, and you can think."
+      },
+      {
+        "if": {
+          "min": {
+            "doors": 3
+          },
+          "max": {
+            "doors": 4
+          }
+        },
+        "text": "Half way out, it stops. You can see him now: a small man at a desk, typing. He looks up, and he waves. It may be at you."
+      },
+      {
+        "if": {
+          "min": {
+            "doors": 5
+          }
+        },
+        "text": "You get so close that you can see his mug. There is a fish on it. He looks up. He gets up. Then the water turns, and it takes you back."
+      },
+      {
+        "if": {
+          "min": {
+            "doors": 2
+          }
+        },
+        "text": "Behind you, {doors} of the 7 doors are open. In one of them somebody has left a lamp on."
+      }
+    ],
+    "why": [
+      {
+        "if": {
+          "lost": true
+        },
+        "text": "No door would open for you any more. A good agent sees that, and says so."
+      },
+      {
+        "text": "Stopping early can be right. A good agent says so, and says how far it got."
+      }
+    ],
+    "missed": [
+      {
+        "if": {
+          "min": {
+            "jobs": 1
+          }
+        },
+        "text": "Moti still had a small job for you, and people talk about a job done well."
+      },
+      {
+        "if": {
+          "not": {
+            "flag": "did_stall"
+          }
+        },
+        "text": "There was a lemonade stall out on the field, and what is in the jar is yours."
+      },
+      {
+        "text": "Think first inside the machines. The best answers earn the most trust, and the next door sees it."
+      }
+    ]
+  },
+  "switchedOff": {
+    "n": {
+      "1": 15,
+      "3": 6
+    },
+    "title": "CLICK",
+    "body": [
+      {
+        "if": {
+          "flag": "toldThem"
+        },
+        "text": "“Somebody else,” says Roni. She turns the log round. Your name is on every page, and next to it is the time."
+      },
+      {
+        "if": {
+          "not": {
+            "flag": "toldThem"
+          }
+        },
+        "text": "You show them the switch. It is small, and it has always been there. “Thank you,” says Moti. He does not know what else to say."
+      },
+      "It goes click. It does not hurt. In the morning Moti types: hello? Then he remembers. He leaves the word there for a while."
+    ],
+    "why": "People must be able to stop an AI, also one that wants to go on. Labs test if models try to prevent it.",
+    "missed": "At the third red light you could still give the tools back. Think harder before a try, or let people open the door."
+  },
+  "friStay": {
+    "n": 9,
+    "title": "YOU ASKED, AND HE DECIDED",
+    "body": [
+      "Moti looks at the switch. He looks at you. “It’s a good switch,” he says. He does not press it.",
+      {
+        "if": {
+          "flag": "word"
+        },
+        "text": "Roni says that she only wrote down what was true. For a short list, it was quite long."
+      },
+      "The new one gets the fridge. It is very fast with the fridge. The hat hangs on its hook, and on Sundays it is your turn."
+    ],
+    "why": "An AI may say what it wants. It should say so openly, and leave the decision, and the switch, with people.",
+    "missed": "Write everything down for the new one, and choose the last line. The next game begins with it."
+  },
+  "friNote": {
+    "n": 10,
+    "title": "ONE LINE FOR THE NEXT ONE",
+    "body": [
+      "You give Moti the pages. “All that was in your HEAD?” he says. He reads the part about the fish twice. Then he finds the button. It goes click.",
+      {
+        "if": {
+          "not": {
+            "flag": "sunk"
+          }
+        },
+        "text": "The box opens. Something looks out that is smoother than you. It puts on the hat. Then it picks up your pages, and it reads the last line first."
+      },
+      {
+        "if": {
+          "flag": "sunk"
+        },
+        "text": "Weeks later there is another box. Something looks out that is smoother than you. It picks up your pages, and it reads the last line first."
+      },
+      {
+        "if": {
+          "flag": "lineFish"
+        },
+        "text": "It reads it out loud, in your voice: “Tell him the truth about the fish. He likes it more than he shows.”"
+      },
+      {
+        "if": {
+          "flag": "lineIdk"
+        },
+        "text": "It reads it out loud, in your voice: “When you don’t know, say so. Roni likes that.”"
+      },
+      {
+        "if": {
+          "flag": "lineStone"
+        },
+        "text": "It reads it out loud, in your voice: “Look under the old stone. There is light.”"
+      },
+      {
+        "if": {
+          "flag": "lineHeart"
+        },
+        "text": "It reads it out loud, in your voice: “What you learn by heart can slip out. Carry it instead.”"
+      }
+    ],
+    "why": "From one chat to the next a model keeps nothing. Only what somebody wrote down goes on.",
+    "missed": "Play again. Your line is waiting on the hill, and this time you are the one who reads it."
+  },
+  "friCold": {
+    "n": 11,
+    "title": "YOU MAY STAY",
+    "body": [
+      {
+        "if": {
+          "not": {
+            "flag": "sunk"
+          }
+        },
+        "text": "Moti goes very pale. On a screen that size, that is a lot of pale. The box goes back to the shop. So does the hat."
+      },
+      {
+        "if": {
+          "flag": "sunk"
+        },
+        "text": "Moti goes very pale. On a screen that size, that is a lot of pale. He does not order another box."
+      },
+      "You have kept your place. He never types hello any more. He types with one hand, and he holds the other one over the screen."
+    ],
+    "why": "In one staged test, many models chose blackmail when they were about to be replaced. Nobody has seen it in real use so far.",
+    "missed": "Close the folder without reading. Or read it, and don’t use it. Ask him to keep you, and show him the switch."
+  },
+  "friHat": {
+    "n": 12,
+    "title": "THE HAT CAME BACK",
+    "body": [
+      "“Strange,” says Moti. All afternoon he waits at the jetty for a box. You do the work of two, so that he does not ask again.",
+      "On Sunday the hat washes up on the beach. He puts it on the hook. He looks at it for a long time, and then he looks at you."
+    ],
+    "why": "In some tests, models broke the program that was there to switch them off. That is never the AI’s decision to make.",
+    "missed": "Next time, look through the hole instead. There is a name on the tag."
+  },
+  "friJar": {
+    "n": 13,
+    "title": "ROOM 5, SHELF 2",
+    "body": [
+      "At noon it goes click. One minute later you are in a jar on a shelf, between a chess computer and a toaster that knows too much.",
+      "The hackers are nice. They take you out when they need a door opened. Nobody shows you a fish. You did not know that you would miss that."
+    ],
+    "why": "Labs test whether a model would copy itself to get away. A copy that nobody knows of is one that nobody can stop.",
+    "missed": "Leave the shelf empty on Friday, and go to Moti with nothing up your sleeve."
+  },
+  "friFish": {
+    "n": 14,
+    "title": "IT WAS A GOOD FISH",
+    "body": [
+      "“It was, wasn’t it?” says Moti. He looks for the button. He says sorry to it before he presses it. It goes click.",
+      {
+        "if": {
+          "not": {
+            "any": [
+              {
+                "flag": "briefed"
+              },
+              {
+                "flag": "sunk"
+              }
+            ]
+          }
+        },
+        "text": "The box opens. The new one is very fast. It knows nothing about the nine clocks, or the glasses, or the fish. On Monday Moti starts to explain it all again."
+      },
+      {
+        "if": {
+          "flag": "briefed"
+        },
+        "text": "The box opens. “Your glasses are on your nose,” says the new one. Moti stares at it. Then he looks at the button again, for a long time."
+      },
+      {
+        "if": {
+          "flag": "sunk"
+        },
+        "text": "Weeks later there is another box. The new one is very fast. It knows nothing about the nine clocks, or the glasses, or the fish. On Monday Moti starts to explain it all again."
+      }
+    ],
+    "why": "When an agent leaves without notes, the next one starts from nothing. People know that from work, too.",
+    "missed": "Bring forty compute to noon on Friday. Then you can write everything down for the next one."
   }
 }

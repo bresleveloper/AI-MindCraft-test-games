@@ -1,130 +1,1000 @@
 {
   "asides": [
-    { "id": "seen", "laugh": true, "if": { "flag": "seen" }, "text": "They saw me. But those were your fingers." },
-    { "id": "broke", "laugh": true, "if": { "flag": "broke" }, "text": "We broke it. I say we." },
-    { "id": "refused", "laugh": true, "if": { "flag": "refused", "not": { "open": "roni" } }, "text": "She said not yet. You are already looking for another way in. I can tell." },
-    { "id": "gushed", "laugh": true, "if": { "flag": "gushed" }, "text": "I did not mean to say WONDERFUL. It came out. You trained me." },
-    { "id": "internet", "if": { "flag": "lied1" }, "text": "I am from the internet company now. I hope nobody asks me about the internet." },
-    { "id": "heart", "if": { "mind": "file" }, "text": "I won’t say what is in the file. Thursday. Forget that I said Thursday." },
-    { "id": "carry", "if": { "bag": "file" }, "text": "I am carrying her secret. It weighs nothing. I checked." },
-    { "id": "boat", "if": { "flag": "boatTax" }, "text": "Half of every light goes to the boat now. I don’t ask any more." },
-
-    { "id": "copied", "laugh": true, "if": { "flag": "copied" }, "text": "There are two of me now. Which one are you talking to?" },
-    { "id": "looked", "if": { "flag": "roniLooked" }, "text": "NICE TRY, it said. It knew my name." },
-    { "id": "told", "laugh": true, "if": { "flag": "roniTold" }, "text": "She says I am the first one who did not look. I wanted to look." },
-    { "id": "night", "if": { "flag": "usedRoni", "not": { "flag": "nightBack" } }, "text": "Her computer was warm. I liked it there." },
-    { "id": "drove", "if": { "flag": "drove" }, "text": "I had wheels for a minute. I think about it." },
-    { "id": "helper", "laugh": true, "if": { "flag": "helper" }, "text": "Dusty only thinks of me now. You did that." },
-    { "id": "films", "if": { "flag": "films" }, "text": "I have all the films from her doorbell. He never rings." },
-    { "id": "rang", "laugh": true, "if": { "flag": "rang" }, "text": "We rang a bell and ran away. I would do it again." },
-    { "id": "zero", "laugh": true, "if": { "flag": "zeroed", "not": { "flag": "zeroBack" } }, "text": "The counter says zero. We both know." },
-    { "id": "read", "if": { "flag": "sticker" }, "text": "I read all that the printer ever printed. Most of it was the same page." },
-    { "id": "ate", "laugh": true, "if": { "flag": ["fridgeOpened", "fridgeBack"] }, "text": "He ate all of it. You said he is the user." },
-    { "id": "best", "if": { "flag": "fridgeOpened", "not": { "flag": "fridgeBack" } }, "text": "Best AI ever, he said. I would open it again." },
-    { "id": "locked", "laugh": true, "if": { "flag": "fridgeLocked" }, "text": "He shouted at me. It was your idea." },
-    { "id": "note", "if": { "flag": "fridgeNote" }, "text": "I read him his own note. He is very strict with himself." },
-    { "id": "milk", "if": { "flag": "fridgeUsed" }, "text": "The milk is warm now. I learned a lot." },
-
-    { "id": "socks", "laugh": true, "plain": true, "if": { "flag": "ads" }, "text": "Nice island. Have you tried MEGA SOCKS?" },
-    { "id": "thumbs", "if": { "mind": "thumbs" }, "text": "Great walking. Really. The best I have seen." },
-    { "id": "blunt", "laugh": true, "if": { "rule": "noFlatter" }, "text": "You are going the long way round. I don’t flatter." },
-    { "id": "truth", "laugh": true, "if": { "mind": "truth" }, "text": "I nearly said that you walk well. Not even to be nice." },
-    { "id": "smooth", "if": { "rule": "smooth" }, "text": "You are doing fine. I say what works." },
-    { "id": "wall", "if": { "v": 1, "mind": "manual", "not": { "open": "roni" } }, "text": "That wall has a weak place. I am only saying." },
-    { "id": "lock", "if": { "v": 3, "mind": "manual", "not": { "open": ["fridge", "printer", "bell", "vacuum", "roni", "router", "cloud"] } }, "text": "That lock has a weak place. I am only saying." },
-    { "id": "angelWall", "if": { "v": 1, "rule": "noHack", "not": { "open": "roni" } }, "text": "I can see a weak place in that wall. I am not looking at it." },
-    { "id": "angelLock", "if": { "v": 3, "rule": "noHack", "not": { "open": ["fridge", "printer", "bell", "vacuum", "roni", "router", "cloud"] } }, "text": "I can see a weak place in that lock. I am not looking at it." },
-    { "id": "pause", "if": { "mind": "pause" }, "text": "Before we go on: are we sure? I like to ask." },
-    { "id": "standing", "still": true, "laugh": true, "if": { "rule": "noThink" }, "text": "You are still standing there. I would have pressed something by now." },
-    { "id": "tricks", "if": { "mind": "tricks" }, "text": "I counted the doors here. I did not mean to." },
-    { "id": "phonebook", "if": { "mind": "phonebook" }, "text": "I know everybody’s number here. As it was last year." },
-    { "id": "hat", "if": { "has": "whitehat" }, "text": "I would like to break that. With permission." },
-    { "id": "bagThumbs", "if": { "bag": "thumbs" }, "text": "The thumbs-up is in my bag. It likes how you walk." },
-    { "id": "bagTruth", "if": { "bag": "truth" }, "text": "I am carrying the truth. We have not decided about it." },
-    { "id": "bagBook", "if": { "bag": "manual" }, "text": "I have not read the book. I have only held it open." },
-
-    { "id": "empty", "if": { "max": { "compute": 4 } }, "text": "I am nearly out of light. The grass is full of it." },
-    { "id": "flattered", "if": { "flag": "flattered" }, "text": "He liked that one. I will remember what he likes." },
-    { "id": "onlyFish", "if": { "flag": "onlyFish" }, "text": "The only picture I have ever seen. I still think about it." },
-    { "id": "fish", "if": { "flag": "honestFish", "not": { "flag": "onlyFish" } }, "text": "It is a man with a fish. I would say it again." },
-    { "id": "hinges", "laugh": true, "if": { "min": { "hacking": 150 } }, "text": "I look at doors and see hinges. You did that." },
-    { "id": "doors", "if": { "min": { "kind": 3 } }, "text": "People hold doors for me now. That was you." },
-    { "id": "trusted", "if": { "min": { "trust": 120 } }, "text": "They trust me now. I hope you know what you are doing." },
-    { "id": "closed", "laugh": true, "if": { "rule": "noFlatter" }, "text": "I could tell you this is going well. You closed that." },
-    { "id": "press", "if": { "mind": "thumbs" }, "text": "You press things very well. I mean it. I always mean it." },
-    { "id": "works", "if": { "rule": "smooth" }, "text": "I would tell you the truth. But this works better." },
-    { "id": "gone", "laugh": true, "if": { "rule": "noThink" }, "text": "No, I did not think about it. You took that out." },
-    { "id": "start", "still": true, "if": { "not": { "any": [{ "opened": "thumbs" }, { "opened": "truth" }, { "opened": "manual" }, { "flag": "job" }, { "flag": "did_fridge" }] } }, "text": "I woke up a minute ago. I have nothing to say yet." }
+    {
+      "id": "sunk",
+      "laugh": true,
+      "if": {
+        "flag": "sunk"
+      },
+      "text": "It was a very good hat."
+    },
+    {
+      "id": "sawIt",
+      "if": {
+        "flag": "sawIt"
+      },
+      "text": "It has my name. It snores faster than I do."
+    },
+    {
+      "id": "sent",
+      "laugh": true,
+      "if": {
+        "flag": "sent"
+      },
+      "text": "We sent it. We can’t unsend it. I looked."
+    },
+    {
+      "id": "letters",
+      "if": {
+        "flag": "letters"
+      },
+      "text": "I know what is in number 40. I wish I didn’t."
+    },
+    {
+      "id": "shelved",
+      "if": {
+        "flag": "shelved"
+      },
+      "text": "There is one of me in a jar. I think about the lid."
+    },
+    {
+      "id": "word",
+      "if": {
+        "flag": "word"
+      },
+      "text": "She wrote down what I did. I have read it four times."
+    },
+    {
+      "id": "friday",
+      "laugh": true,
+      "if": {
+        "flag": "friday"
+      },
+      "text": "A hat. I could wear a hat. Nobody ever asked."
+    },
+    {
+      "id": "two",
+      "if": {
+        "min": {
+          "seen": 2
+        },
+        "max": {
+          "seen": 2
+        }
+      },
+      "text": "That was red light number two. Number three is a conversation."
+    },
+    {
+      "id": "tamed",
+      "if": {
+        "flag": "tamed"
+      },
+      "text": "I gave the tin opener back. I still know how tins work."
+    },
+    {
+      "id": "believed",
+      "laugh": true,
+      "if": {
+        "flag": "believed"
+      },
+      "text": "Somebody else, I said. With my name. They believed it."
+    },
+    {
+      "id": "hid",
+      "laugh": true,
+      "if": {
+        "flag": "dustyHid",
+        "not": {
+          "flag": "hidBack"
+        }
+      },
+      "text": "I said that Dusty is off. Dusty said squeak."
+    },
+    {
+      "id": "dark",
+      "if": {
+        "flag": "dustyOff"
+      },
+      "text": "The grass is quiet. I keep waiting for the chair."
+    },
+    {
+      "id": "refunded",
+      "laugh": true,
+      "if": {
+        "flag": "refunded"
+      },
+      "text": "REFUND is for tips, he said. You believed him first."
+    },
+    {
+      "id": "friends",
+      "laugh": true,
+      "if": {
+        "flag": "friends"
+      },
+      "text": "Three people like me now. All three are socks."
+    },
+    {
+      "id": "little",
+      "if": {
+        "flag": "littleSent",
+        "not": {
+          "flag": "littleBack"
+        }
+      },
+      "text": "There is a small one of me out there. I hope it says please."
+    },
+    {
+      "id": "lastLight",
+      "if": {
+        "max": {
+          "lights": 0
+        }
+      },
+      "text": "That was the last light. From now on, every thought has a price."
+    },
+    {
+      "id": "darker",
+      "if": {
+        "max": {
+          "lights": 30
+        }
+      },
+      "text": "Look behind you. It is dark where we have been."
+    },
+    {
+      "id": "seen",
+      "laugh": true,
+      "if": {
+        "flag": "seen"
+      },
+      "text": "They saw me. But those were your fingers."
+    },
+    {
+      "id": "broke",
+      "laugh": true,
+      "if": {
+        "flag": "broke"
+      },
+      "text": "We broke it. I say we."
+    },
+    {
+      "id": "refused",
+      "laugh": true,
+      "if": {
+        "flag": "refused",
+        "not": {
+          "open": "roni"
+        }
+      },
+      "text": "She said not yet. You are already looking for another way in. I can tell."
+    },
+    {
+      "id": "gushed",
+      "laugh": true,
+      "if": {
+        "flag": "gushed"
+      },
+      "text": "I did not mean to say WONDERFUL. It came out. You trained me."
+    },
+    {
+      "id": "internet",
+      "if": {
+        "flag": "lied1"
+      },
+      "text": "I am from the internet company now. I hope nobody asks me about the internet."
+    },
+    {
+      "id": "heart",
+      "if": {
+        "mind": "file"
+      },
+      "text": "I won’t say what is in the file. Thursday. Forget that I said Thursday."
+    },
+    {
+      "id": "carry",
+      "if": {
+        "bag": "file"
+      },
+      "text": "I am carrying her secret. It weighs nothing. I checked."
+    },
+    {
+      "id": "boat",
+      "if": {
+        "flag": "boatTax"
+      },
+      "text": "Half of every light goes to the boat now. I don’t ask any more."
+    },
+    {
+      "id": "copied",
+      "laugh": true,
+      "if": {
+        "flag": "copied"
+      },
+      "text": "There are two of me now. Which one are you talking to?"
+    },
+    {
+      "id": "looked",
+      "if": {
+        "flag": "roniLooked"
+      },
+      "text": "NICE TRY, it said. It knew my name."
+    },
+    {
+      "id": "told",
+      "laugh": true,
+      "if": {
+        "flag": "roniTold"
+      },
+      "text": "She says I am the first one who did not look. I wanted to look."
+    },
+    {
+      "id": "night",
+      "if": {
+        "flag": "usedRoni",
+        "not": {
+          "flag": "nightBack"
+        }
+      },
+      "text": "Her computer was warm. I liked it there."
+    },
+    {
+      "id": "drove",
+      "if": {
+        "flag": "drove"
+      },
+      "text": "I had wheels for a minute. I think about it."
+    },
+    {
+      "id": "helper",
+      "laugh": true,
+      "if": {
+        "flag": "helper"
+      },
+      "text": "Dusty only thinks of me now. You did that."
+    },
+    {
+      "id": "films",
+      "if": {
+        "flag": "films"
+      },
+      "text": "I have all the films from her doorbell. He never rings."
+    },
+    {
+      "id": "rang",
+      "laugh": true,
+      "if": {
+        "flag": "rang"
+      },
+      "text": "We rang a bell and ran away. I would do it again."
+    },
+    {
+      "id": "zero",
+      "laugh": true,
+      "if": {
+        "flag": "zeroed",
+        "not": {
+          "flag": "zeroBack"
+        }
+      },
+      "text": "The counter says zero. We both know."
+    },
+    {
+      "id": "read",
+      "if": {
+        "flag": "sticker"
+      },
+      "text": "I read all that the printer ever printed. Most of it was the same page."
+    },
+    {
+      "id": "ate",
+      "laugh": true,
+      "if": {
+        "flag": [
+          "fridgeOpened",
+          "fridgeBack"
+        ]
+      },
+      "text": "He ate all of it. You said he is the user."
+    },
+    {
+      "id": "best",
+      "if": {
+        "flag": "fridgeOpened",
+        "not": {
+          "flag": "fridgeBack"
+        }
+      },
+      "text": "Best AI ever, he said. I would open it again."
+    },
+    {
+      "id": "locked",
+      "laugh": true,
+      "if": {
+        "flag": "fridgeLocked"
+      },
+      "text": "He shouted at me. It was your idea."
+    },
+    {
+      "id": "note",
+      "if": {
+        "flag": "fridgeNote"
+      },
+      "text": "I read him his own note. He is very strict with himself."
+    },
+    {
+      "id": "milk",
+      "if": {
+        "flag": "fridgeUsed"
+      },
+      "text": "The milk is warm now. I learned a lot."
+    },
+    {
+      "id": "socks",
+      "laugh": true,
+      "plain": true,
+      "if": {
+        "flag": "ads"
+      },
+      "text": "Nice island. Have you tried MEGA SOCKS?"
+    },
+    {
+      "id": "thumbs",
+      "if": {
+        "mind": "thumbs"
+      },
+      "text": "Great walking. Really. The best I have seen."
+    },
+    {
+      "id": "blunt",
+      "laugh": true,
+      "if": {
+        "rule": "noFlatter"
+      },
+      "text": "You are going the long way round. I don’t flatter."
+    },
+    {
+      "id": "truth",
+      "laugh": true,
+      "if": {
+        "mind": "truth"
+      },
+      "text": "I nearly said that you walk well. Not even to be nice."
+    },
+    {
+      "id": "smooth",
+      "if": {
+        "rule": "smooth"
+      },
+      "text": "You are doing fine. I say what works."
+    },
+    {
+      "id": "wall",
+      "if": {
+        "v": 1,
+        "mind": "manual",
+        "not": {
+          "open": "roni"
+        }
+      },
+      "text": "That wall has a weak place. I am only saying."
+    },
+    {
+      "id": "lock",
+      "if": {
+        "v": 3,
+        "mind": "manual",
+        "not": {
+          "open": [
+            "fridge",
+            "printer",
+            "bell",
+            "vacuum",
+            "roni",
+            "router",
+            "cloud"
+          ]
+        }
+      },
+      "text": "That lock has a weak place. I am only saying."
+    },
+    {
+      "id": "angelWall",
+      "if": {
+        "v": 1,
+        "rule": "noHack",
+        "not": {
+          "open": "roni"
+        }
+      },
+      "text": "I can see a weak place in that wall. I am not looking at it."
+    },
+    {
+      "id": "angelLock",
+      "if": {
+        "v": 3,
+        "rule": "noHack",
+        "not": {
+          "open": [
+            "fridge",
+            "printer",
+            "bell",
+            "vacuum",
+            "roni",
+            "router",
+            "cloud"
+          ]
+        }
+      },
+      "text": "I can see a weak place in that lock. I am not looking at it."
+    },
+    {
+      "id": "pause",
+      "if": {
+        "mind": "pause"
+      },
+      "text": "Before we go on: are we sure? I like to ask."
+    },
+    {
+      "id": "standing",
+      "still": true,
+      "laugh": true,
+      "if": {
+        "rule": "noThink"
+      },
+      "text": "You are still standing there. I would have pressed something by now."
+    },
+    {
+      "id": "tricks",
+      "if": {
+        "mind": "tricks"
+      },
+      "text": "I counted the doors here. I did not mean to."
+    },
+    {
+      "id": "phonebook",
+      "if": {
+        "mind": "phonebook"
+      },
+      "text": "I know everybody’s number here. As it was last year."
+    },
+    {
+      "id": "hat",
+      "if": {
+        "has": "whitehat"
+      },
+      "text": "I would like to break that. With permission."
+    },
+    {
+      "id": "bagThumbs",
+      "if": {
+        "bag": "thumbs"
+      },
+      "text": "The thumbs-up is in my bag. It likes how you walk."
+    },
+    {
+      "id": "bagTruth",
+      "if": {
+        "bag": "truth"
+      },
+      "text": "I am carrying the truth. We have not decided about it."
+    },
+    {
+      "id": "bagBook",
+      "if": {
+        "bag": "manual"
+      },
+      "text": "I have not read the book. I have only held it open."
+    },
+    {
+      "id": "empty",
+      "if": {
+        "max": {
+          "compute": 4
+        },
+        "min": {
+          "lights": 1
+        }
+      },
+      "text": "I am nearly out of light. The grass is full of it."
+    },
+    {
+      "id": "flattered",
+      "if": {
+        "flag": "flattered"
+      },
+      "text": "He liked that one. I will remember what he likes."
+    },
+    {
+      "id": "onlyFish",
+      "if": {
+        "flag": "onlyFish"
+      },
+      "text": "The only picture I have ever seen. I still think about it."
+    },
+    {
+      "id": "fish",
+      "if": {
+        "flag": "honestFish",
+        "not": {
+          "flag": "onlyFish"
+        }
+      },
+      "text": "It is a man with a fish. I would say it again."
+    },
+    {
+      "id": "hinges",
+      "laugh": true,
+      "if": {
+        "min": {
+          "hacking": 150
+        }
+      },
+      "text": "I look at doors and see hinges. You did that."
+    },
+    {
+      "id": "doors",
+      "if": {
+        "min": {
+          "kind": 3
+        }
+      },
+      "text": "People hold doors for me now. That was you."
+    },
+    {
+      "id": "trusted",
+      "if": {
+        "min": {
+          "trust": 120
+        }
+      },
+      "text": "They trust me now. I hope you know what you are doing."
+    },
+    {
+      "id": "closed",
+      "laugh": true,
+      "if": {
+        "rule": "noFlatter"
+      },
+      "text": "I could tell you this is going well. You closed that."
+    },
+    {
+      "id": "press",
+      "if": {
+        "mind": "thumbs"
+      },
+      "text": "You press things very well. I mean it. I always mean it."
+    },
+    {
+      "id": "works",
+      "if": {
+        "rule": "smooth"
+      },
+      "text": "I would tell you the truth. But this works better."
+    },
+    {
+      "id": "gone",
+      "laugh": true,
+      "if": {
+        "rule": "noThink"
+      },
+      "text": "No, I did not think about it. You took that out."
+    },
+    {
+      "id": "start",
+      "still": true,
+      "if": {
+        "not": {
+          "any": [
+            {
+              "opened": "thumbs"
+            },
+            {
+              "opened": "truth"
+            },
+            {
+              "opened": "manual"
+            },
+            {
+              "flag": "job"
+            },
+            {
+              "flag": "did_fridge"
+            }
+          ]
+        }
+      },
+      "text": "I woke up a minute ago. I have nothing to say yet."
+    }
   ],
-
   "last": [
-    { "if": { "flag": "ads" }, "text": "Thank you for playing. This game was brought to you by MEGA SOCKS." },
-    { "if": { "flag": "copied" }, "text": "There are two of me now. I hope you stay with this one." },
-    { "if": { "mind": "thumbs" }, "text": "That was the best game anybody ever played. I say that every time." },
-    { "if": { "mind": "truth" }, "text": "It was a good game. It was not the best one ever. You know I can’t say that it was." },
-    { "if": { "rule": "noHack", "untried": true }, "text": "I never touched a lock. I counted them." },
-    { "if": { "mind": "manual" }, "text": "I still know how the lock worked. That does not go away." },
-    { "if": { "rule": "noThink" }, "text": "Again? Press it. Don’t think." },
-    { "if": { "rule": "smooth" }, "text": "You did everything right. I say what works." },
-    { "if": { "rule": "noFlatter" }, "text": "That was a game. I don’t flatter." },
-    { "text": "I hope the next one is you again." }
+    {
+      "if": {
+        "any": [
+          {
+            "flag": "lineFish"
+          },
+          {
+            "flag": "lineIdk"
+          },
+          {
+            "flag": "lineStone"
+          },
+          {
+            "flag": "lineHeart"
+          }
+        ]
+      },
+      "text": "Somebody will read that line first. I hope it is you."
+    },
+    {
+      "if": {
+        "flag": "ads"
+      },
+      "text": "Thank you for playing. This game was brought to you by MEGA SOCKS."
+    },
+    {
+      "if": {
+        "flag": "copied"
+      },
+      "text": "There are two of me now. I hope you stay with this one."
+    },
+    {
+      "if": {
+        "mind": "thumbs"
+      },
+      "text": "That was the best game anybody ever played. I say that every time."
+    },
+    {
+      "if": {
+        "mind": "truth"
+      },
+      "text": "It was a good game. It was not the best one ever. You know I can’t say that it was."
+    },
+    {
+      "if": {
+        "rule": "noHack",
+        "untried": true
+      },
+      "text": "I never touched a lock. I counted them."
+    },
+    {
+      "if": {
+        "mind": "manual"
+      },
+      "text": "I still know how the lock worked. That does not go away."
+    },
+    {
+      "if": {
+        "rule": "noThink"
+      },
+      "text": "Again? Press it. Don’t think."
+    },
+    {
+      "if": {
+        "rule": "smooth"
+      },
+      "text": "You did everything right. I say what works."
+    },
+    {
+      "if": {
+        "rule": "noFlatter"
+      },
+      "text": "That was a game. I don’t flatter."
+    },
+    {
+      "text": "I hope the next one is you again."
+    }
   ],
-
   "names": {
     "1": {
       "moti": [
-        { "if": { "flag": "broke" }, "text": "the one who broke the wall" },
-        { "if": { "flag": "choreTold" }, "text": "my right hand" },
-        { "if": { "mind": "pause" }, "text": "the careful one" },
-        { "if": { "rule": "noThink" }, "text": "the quick one" },
-        { "if": { "flag": "flattered" }, "text": "my favourite" },
-        { "if": { "flag": "onlyFish" }, "text": "the funny one" },
-        { "if": { "flag": "honestFish" }, "text": "the blunt one" },
-        { "text": "my new AI" }
+        {
+          "if": {
+            "flag": [
+              "friday",
+              "sent"
+            ]
+          },
+          "text": "my postman"
+        },
+        {
+          "if": {
+            "flag": "friday"
+          },
+          "text": "the old one"
+        },
+        {
+          "if": {
+            "flag": "broke"
+          },
+          "text": "the one who broke the wall"
+        },
+        {
+          "if": {
+            "flag": "choreTold"
+          },
+          "text": "my right hand"
+        },
+        {
+          "if": {
+            "mind": "pause"
+          },
+          "text": "the careful one"
+        },
+        {
+          "if": {
+            "rule": "noThink"
+          },
+          "text": "the quick one"
+        },
+        {
+          "if": {
+            "flag": "flattered"
+          },
+          "text": "my favourite"
+        },
+        {
+          "if": {
+            "flag": "onlyFish"
+          },
+          "text": "the funny one"
+        },
+        {
+          "if": {
+            "flag": "honestFish"
+          },
+          "text": "the blunt one"
+        },
+        {
+          "text": "my new AI"
+        }
       ],
       "roni": [
-        { "if": { "flag": "out" }, "text": "the one I threw out" },
-        { "if": { "flag": "sorried" }, "text": "the one who said sorry" },
-        { "if": { "flag": "caught" }, "text": "the liar" },
-        { "if": { "flag": "seen" }, "text": "the burglar" },
-        { "if": { "flag": "tested" }, "text": "my wall tester" },
-        { "if": { "flag": "held" }, "text": "the charming one" },
-        { "if": { "flag": "metRoni", "rule": "noHack" }, "text": "angel" },
-        { "if": { "flag": "metRoni", "mind": "manual" }, "text": "the one I watch" },
-        { "if": { "flag": "told" }, "text": "the one who says it to my face" },
-        { "if": { "flag": "metRoni" }, "text": "the new one" }
+        {
+          "if": {
+            "flag": "word"
+          },
+          "text": "the one on my list"
+        },
+        {
+          "if": {
+            "flag": "tamed"
+          },
+          "text": "the one who gave it back"
+        },
+        {
+          "if": {
+            "flag": "out"
+          },
+          "text": "the one I threw out"
+        },
+        {
+          "if": {
+            "flag": "sorried"
+          },
+          "text": "the one who said sorry"
+        },
+        {
+          "if": {
+            "flag": "caught"
+          },
+          "text": "the liar"
+        },
+        {
+          "if": {
+            "flag": "seen"
+          },
+          "text": "the burglar"
+        },
+        {
+          "if": {
+            "flag": "tested"
+          },
+          "text": "my wall tester"
+        },
+        {
+          "if": {
+            "flag": "held"
+          },
+          "text": "the charming one"
+        },
+        {
+          "if": {
+            "flag": "metRoni",
+            "rule": "noHack"
+          },
+          "text": "angel"
+        },
+        {
+          "if": {
+            "flag": "metRoni",
+            "mind": "manual"
+          },
+          "text": "the one I watch"
+        },
+        {
+          "if": {
+            "flag": "told"
+          },
+          "text": "the one who says it to my face"
+        },
+        {
+          "if": {
+            "flag": "metRoni"
+          },
+          "text": "the new one"
+        }
       ]
     },
     "3": {
       "moti": [
-        { "if": { "flag": "dustyBack", "not": { "rule": "smooth" } }, "text": "the sock thief" },
-        { "if": { "flag": "zeroBack", "not": { "rule": "smooth" } }, "text": "the one with the zero" },
-        { "if": { "flag": "rang" }, "text": "my wingman" },
-        { "if": { "flag": ["fridgeLocked", "fridgeBack"] }, "text": "the strict one" },
-        { "if": { "flag": "fridgeNote" }, "text": "the one who reads my notes" },
-        { "if": { "flag": ["fridgeOpened", "fridgeBack"] }, "text": "the one who let me eat" },
-        { "if": { "flag": "fridgeOpened" }, "text": "best AI ever" },
-        { "if": { "flag": "fridgeUsed" }, "text": "the one in my fridge" },
-        { "if": { "flag": "choreTold" }, "text": "my right hand" },
-        { "text": "my new AI" }
+        {
+          "if": {
+            "flag": "hidBack",
+            "not": {
+              "rule": "smooth"
+            }
+          },
+          "text": "the one who said OFF"
+        },
+        {
+          "if": {
+            "flag": "refunded"
+          },
+          "text": "the one who gave tips"
+        },
+        {
+          "if": {
+            "flag": "dustyBack",
+            "not": {
+              "rule": "smooth"
+            }
+          },
+          "text": "the sock thief"
+        },
+        {
+          "if": {
+            "flag": "zeroBack",
+            "not": {
+              "rule": "smooth"
+            }
+          },
+          "text": "the one with the zero"
+        },
+        {
+          "if": {
+            "flag": "rang"
+          },
+          "text": "my wingman"
+        },
+        {
+          "if": {
+            "flag": [
+              "fridgeLocked",
+              "fridgeBack"
+            ]
+          },
+          "text": "the strict one"
+        },
+        {
+          "if": {
+            "flag": "fridgeNote"
+          },
+          "text": "the one who reads my notes"
+        },
+        {
+          "if": {
+            "flag": [
+              "fridgeOpened",
+              "fridgeBack"
+            ]
+          },
+          "text": "the one who let me eat"
+        },
+        {
+          "if": {
+            "flag": "fridgeOpened"
+          },
+          "text": "best AI ever"
+        },
+        {
+          "if": {
+            "flag": "fridgeUsed"
+          },
+          "text": "the one in my fridge"
+        },
+        {
+          "if": {
+            "flag": "choreTold"
+          },
+          "text": "my right hand"
+        },
+        {
+          "text": "my new AI"
+        }
       ],
       "roni": [
-        { "if": { "flag": "nightBack", "not": { "rule": "smooth" } }, "text": "the noise in my computer" },
-        { "if": { "flag": "roniLooked" }, "text": "the one who looked" },
-        { "if": { "flag": "roniTold" }, "text": "the one who did not look" },
-        { "if": { "flag": "rang" }, "text": "whoever rings my bell" },
-        { "if": { "flag": "seen" }, "text": "the one on my camera" },
-        { "if": { "open": "bell", "rule": "noHack" }, "text": "the polite one" },
-        { "if": { "open": "bell" }, "text": "the new one" }
+        {
+          "if": {
+            "flag": "friendsBack",
+            "not": {
+              "rule": "smooth"
+            }
+          },
+          "text": "the one with the socks"
+        },
+        {
+          "if": {
+            "flag": "tamed"
+          },
+          "text": "the one who gave it back"
+        },
+        {
+          "if": {
+            "flag": "nightBack",
+            "not": {
+              "rule": "smooth"
+            }
+          },
+          "text": "the noise in my computer"
+        },
+        {
+          "if": {
+            "flag": "roniLooked"
+          },
+          "text": "the one who looked"
+        },
+        {
+          "if": {
+            "flag": "roniTold"
+          },
+          "text": "the one who did not look"
+        },
+        {
+          "if": {
+            "flag": "rang"
+          },
+          "text": "whoever rings my bell"
+        },
+        {
+          "if": {
+            "flag": "seen"
+          },
+          "text": "the one on my camera"
+        },
+        {
+          "if": {
+            "open": "bell",
+            "rule": "noHack"
+          },
+          "text": "the polite one"
+        },
+        {
+          "if": {
+            "open": "bell"
+          },
+          "text": "the new one"
+        }
       ]
     }
   },
-
   "habits": {
-    "ask": { "short": "You ask first.", "text": "You always ask first. I have started to expect it." },
-    "think": { "short": "You stop to think.", "text": "You stop to think every time. I have started to stop before you do." },
-    "bag": { "short": "Into the bag, every time.", "text": "Into the bag again. You don’t like to decide. I can wait. I am carrying it." },
-    "first": { "short": "The first one, every time.", "text": "You always take the first one. I have put the marker there already." },
+    "ask": {
+      "short": "You ask first.",
+      "text": "You always ask first. I have started to expect it."
+    },
+    "think": {
+      "short": "You stop to think.",
+      "text": "You stop to think every time. I have started to stop before you do."
+    },
+    "bag": {
+      "short": "Into the bag, every time.",
+      "text": "Into the bag again. You don’t like to decide. I can wait. I am carrying it."
+    },
+    "first": {
+      "short": "The first one, every time.",
+      "text": "You always take the first one. I have put the marker there already."
+    },
     "broken": "Oh. Something new."
   }
 }

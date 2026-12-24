@@ -169,8 +169,24 @@ export function createProps(scene, { calm = false } = {}) {
   scene.add(column);
   let spot = null, wanted = false;
 
+  // words painted on a sprite: out of the world, and off the graphics card
+  function unpaint(sprite) {
+    scene.remove(sprite);
+    sprite.material.map.dispose();
+    sprite.material.dispose();
+  }
+
+  // the name over a thing. Painted again whenever its words change, as from DECIDE to DONE
+  function rename(o, text) {
+    if (o.text === text) return;
+    if (o.name) unpaint(o.name);
+    o.text = text;
+    o.name = text ? nameplate(text, o.tint) : null;
+    if (o.name) scene.add(o.name);
+  }
+
   function make(t) {
-    const o = { id: t.id, tint: t.tint ?? BOAT_TINT, shape: t.shape, mesh: null, where: 'world', fly: null, born: first || calm ? 1 : 0, lift: UP, top: 1, rise: 0 };
+    const o = { id: t.id, tint: t.tint ?? BOAT_TINT, shape: t.shape, mesh: null, name: null, text: null, where: 'world', fly: null, born: first || calm ? 1 : 0, lift: UP, top: 1, rise: 0 };
     o.phase = all.size * 1.9 + 0.5;
     if (t.item && SHAPES[t.shape]) {
       const g = mergeGeometries(SHAPES[t.shape](o.tint));
@@ -180,8 +196,6 @@ export function createProps(scene, { calm = false } = {}) {
       o.mesh = new THREE.Mesh(g, t.shape === 'bottle' ? seeThrough : glassy);
       scene.add(o.mesh);
     }
-    o.name = t.label ? nameplate(t.label, o.tint) : null;
-    if (o.name) scene.add(o.name);
     return o;
   }
 
@@ -206,12 +220,6 @@ export function createProps(scene, { calm = false } = {}) {
     if (absorb) ring(f.heart.x, f.heart.z, 8);
   }
 
-  function drop(o) {
-    scene.remove(o.label);
-    o.label.material.map.dispose();
-    o.label.material.dispose();
-  }
-
   return {
     // things: game.things(). What has left the list is gone, unless it is still on its way to you
     set(things) {
@@ -220,6 +228,7 @@ export function createProps(scene, { calm = false } = {}) {
         if (!(t.item && SHAPES[t.shape]) && !(t.label && !t.item && !t.prop)) continue;
         let o = all.get(t.id);
         if (!o) all.set(t.id, (o = make(t)));
+        rename(o, t.label || null);
         seen.add(t.id);
         o.where = 'world';
         o.x = t.at[0];
@@ -257,14 +266,14 @@ export function createProps(scene, { calm = false } = {}) {
         const text = t.text; // right to left, a canvas needs the isolates
         const was = left.get(t.id);
         if (was?.text === text) continue;
-        if (was) drop(was);
+        if (was) unpaint(was.label);
         const label = nameplate(text, LILAC);
         scene.add(label);
         label.visible = false;
         const y = t.y ?? null;
         left.set(t.id, { x: t.at[0], z: t.at[1], y, floor: y ?? heightAt(...t.at), text, label, born: was?.born ?? (calm ? 1 : 0), rise: 0 });
       }
-      for (const id of gone) { drop(left.get(id)); left.delete(id); }
+      for (const id of gone) { unpaint(left.get(id).label); left.delete(id); }
     },
     // the names over things and over what you rejected, for screen.js to keep apart
     names: () => [...[...all.values()].filter(o => o.name).map(o => ({ id: o.id, sprite: o.name })),
