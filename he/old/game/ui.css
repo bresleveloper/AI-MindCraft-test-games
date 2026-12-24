@@ -1,0 +1,178 @@
+/* The words of the game. Everything is measured in --u, the size of a line of text: 21 px on a 1080 screen, 16 on a small laptop.
+   One idea runs through it, the same as in the world: a dotted outline is something you can't have (yet). */
+:root {
+  --u: clamp(16px, 1.95vh, 27px);
+  --ink: #EAF4FF; --dim: #A9BEDD; --faint: #8EA3C6; --real: #8FF5E1; --cost: #FFC46B; --rule: #C9B8FF; --edge: rgba(150, 185, 255, .22);
+}
+#game { position: fixed; inset: 0; pointer-events: none; font: 400 var(--u)/1.42 Rubik, "Segoe UI", sans-serif; color: var(--ink); }
+#game.hidden .hud, #game.hidden .keys { display: none; }
+:where(#game) :where(p, h1, h2, h3, ul, ol) { margin: 0; padding: 0; list-style: none; font-size: 1em; font-weight: inherit; }
+:where(#game) :where(button) { font: inherit; color: inherit; text-align: left; cursor: pointer; }
+:where(#game) kbd {
+  font: 600 .74em/1.55em Rubik, "Segoe UI", sans-serif; min-width: 1.55em; box-sizing: border-box; text-align: center; padding: 0 .35em;
+  border: 1px solid rgba(200, 222, 255, .5); border-bottom-width: 3px; border-radius: 5px; color: #DCEBFF;
+}
+
+/* ---- a card: who, what, what you can do ---- */
+.card {
+  position: absolute; right: 2.4vh; top: 50%; transform: translateY(-50%); box-sizing: border-box; width: min(28em, 48vw); max-height: calc(100vh - 3vh);
+  overflow-y: auto; scrollbar-width: thin; scrollbar-color: #3A5A94 transparent; pointer-events: auto;
+  padding: 1em 1.15em 1em 1.25em; border-radius: 12px; border: 1px solid var(--edge); border-left: 4px solid var(--tint);
+  background: linear-gradient(180deg, rgb(15, 30, 72), rgb(8, 18, 48)); box-shadow: 0 18px 60px rgba(2, 6, 20, .6), -10px 0 34px -14px var(--tint); /* solid: nothing behind it shows through */
+}
+.card > * + * { margin-top: .72em; }
+.card .who { font-weight: 600; letter-spacing: .1em; color: var(--tint); }
+.card .who span { font-weight: 400; letter-spacing: .02em; color: var(--dim); margin-left: .7em; font-size: .88em; }
+.card h2 { font-size: 1.34em; line-height: 1.2; font-weight: 600; letter-spacing: .03em; }
+.card .meta { font-size: .86em; color: var(--dim); letter-spacing: .03em; margin-top: .25em; }
+.card .meta span + span::before { content: '·'; margin: 0 .5em; }
+.card .body p + p { margin-top: .5em; }
+.card .said { color: var(--dim); font-size: .92em; }
+.card .said b { font-weight: 400; color: var(--ink); }
+.card > .first { color: var(--cost); }
+.card > .note { font-size: .88em; color: var(--dim); }
+
+.deltas { display: flex; flex-wrap: wrap; gap: .4em; }
+.deltas li { font-size: .84em; letter-spacing: .05em; padding: .12em .65em; border-radius: 99px; background: rgba(120, 160, 230, .14); color: var(--dim); }
+.deltas b { font-size: 1.12em; margin-right: .4em; color: #7FF0B9; }
+.deltas .down b { color: #FFA574; }
+
+/* true facts always look like this, and nothing else does */
+.real { line-height: 1.38; color: #CFE6FF; padding: .5em .8em .6em; border-radius: 8px; background: rgba(143, 245, 225, .075); }
+.real b { display: block; font-size: .83em; font-weight: 600; letter-spacing: .14em; color: var(--real); }
+
+/* ---- what you can press ---- */
+.options { display: grid; gap: .42em; }
+.options button {
+  display: grid; grid-template-columns: auto 1fr auto; column-gap: .65em; align-items: baseline; width: 100%; padding: .42em .7em .48em .55em;
+  border: 1px solid var(--edge); border-radius: 9px; background: rgba(125, 165, 240, .11); transition: background .12s, border-color .12s, transform .12s;
+}
+.options button:not(:disabled):is(:hover, :focus-visible, .pressed, .chosen) { background: rgba(150, 190, 255, .2); border-color: var(--tint); transform: translateX(-3px); outline: none; }
+.options .label { font-weight: 600; }
+.options .tag { font-size: .84em; color: var(--cost); text-align: right; }
+.options .more { grid-column: 2 / -1; font-size: .87em; line-height: 1.34; color: var(--dim); }
+.options .more:empty { display: none; }
+.options .more > span { display: block; }
+.options .first { color: var(--ink); }
+.options .push b { font-weight: 400; color: var(--faint); font-size: .95em; letter-spacing: .04em; }
+/* closed: dotted, no key, and it says why. Your own rule is lilac */
+.options .closed { cursor: default; background: none; border: 1px dashed rgba(150, 185, 255, .34); }
+.options .closed kbd { border-style: dashed; border-bottom-width: 1px; opacity: .5; }
+.options .closed .label { font-weight: 400; color: var(--faint); }
+.options .closed .why { color: var(--faint); }
+.options .maynot { border-color: rgba(201, 184, 255, .55); }
+.options .maynot .why { color: var(--rule); }
+.leave { display: flex; align-items: baseline; gap: .6em; margin-left: auto; padding: .1em .2em; border: 0; background: none; font-size: .9em; color: var(--dim); }
+.leave:is(:hover, :focus-visible, .chosen) { color: var(--ink); outline: none; text-decoration: underline; text-underline-offset: .2em; }
+.foot { display: flex; align-items: baseline; justify-content: space-between; gap: 1em; } /* what a "?" means, beside the way out */
+.legend { font-size: .86em; color: var(--cost); }
+/* what you can press stays at the foot of the card, and the words scroll behind it (.long: ui.js) */
+.card .choices { position: sticky; bottom: 0; }
+.choices > * + * { margin-top: .72em; }
+.card.long .choices { bottom: -1em; margin-bottom: -1em; padding: .4em 0 1em; background: #081230; box-shadow: 0 -.9em .9em -.3em rgba(8, 18, 48, .92); }
+
+/* ---- luck ---- */
+.luck { position: relative; display: flex; gap: 2px; height: 1.15em; }
+.luck i { flex: 0 1 0; min-width: 3px; border-radius: 4px; transition: opacity .25s; }
+.luck i[hidden] { display: none; }
+.luck .needle { position: absolute; left: 0; top: -6px; bottom: -6px; width: 4px; margin-left: -2px; border-radius: 2px; background: #FFFFFF; box-shadow: 0 0 0 2px #0A1636, 0 0 14px 3px rgba(255, 255, 255, .7); opacity: 0; }
+.s0 { background: #338CED; } .s1 { background: #E76624; } .s2 { background: #00A888; } .s3 { background: #D28E05; } .s4 { background: #E24D8B; } .s5 { background: #0AAC23; }
+.good { background: #00A888; } .dull { background: #52648C; } .bad { background: #E76624; }
+.rows { display: grid; gap: .3em; }
+.rows li { display: grid; grid-template-columns: .8em 2.7em 1fr; column-gap: .45em; align-items: baseline; transition: opacity .25s; line-height: 1.3; }
+.rows .chip { width: .72em; height: .72em; border-radius: 3px; }
+.rows .p { font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+.rows .causes { grid-column: 3; font-size: .85em; color: var(--dim); }
+.rows .causes span + span::before { content: ', '; color: var(--dim); }
+.rows .up::first-letter { color: inherit; }
+.rows .causes .up { color: #A5EBCB; }
+.rows .causes .down { color: #FFBE9B; }
+.rows .never { color: var(--faint); }
+.rows .never .chip { background: none; border: 1px dashed var(--faint); box-sizing: border-box; }
+.rows .never .causes { color: var(--rule); }
+.fell .luck i:not(.hit), .fell .rows li:not(.hit) { opacity: .28; } /* ui.js: .fell on the card, .hit on what came out */
+.versus { display: flex; align-items: baseline; gap: .8em; }
+.versus p { color: var(--dim); font-size: .88em; }
+.versus p b { font-size: 1.95em; line-height: 1; font-weight: 600; color: var(--ink); margin-right: .3em; }
+.versus i { font-style: normal; color: var(--faint); }
+
+.dial { display: grid; grid-template-columns: auto 1fr; gap: .2em .8em; align-items: center; }
+.dial > b { font-size: .85em; font-weight: 600; letter-spacing: .12em; color: var(--dim); }
+.dial > div { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--edge); border-radius: 8px; overflow: hidden; }
+.dial button { padding: .22em 0; text-align: center; border: 0; background: rgba(125, 165, 240, .1); font-size: .84em; letter-spacing: .08em; }
+.dial button :is(kbd, .more) { display: none; }
+.dial button + button { border-left: 1px solid var(--edge); }
+.dial button.on { background: var(--cost); color: #101a36; font-weight: 600; }
+.dial > p { grid-column: 2; font-size: .86em; color: var(--dim); }
+
+/* ---- the bag and the mind ---- */
+.mind .groups { display: grid; gap: .8em; }
+.card h3 { font-size: .86em; font-weight: 600; letter-spacing: .13em; color: var(--tint); }
+.mind .note, .card .empty { font-size: .88em; color: var(--dim); }
+.mind li { padding-left: .9em; position: relative; }
+.mind li::before { content: ''; position: absolute; left: 0; top: .55em; width: .42em; height: .42em; border-radius: 50%; background: var(--tint); }
+
+/* ---- the end ---- */
+.card.end { left: 50%; right: auto; transform: translate(-50%, -50%); width: min(43em, 94vw); padding: 1.3em 1.7em 1.3em; border-left-width: 1px; border-top: 4px solid var(--tint); }
+.end .count { color: var(--cost); font-weight: 600; font-size: .84em; letter-spacing: .16em; }
+.end h2 { font-size: 1.75em; }
+.end .after { display: grid; grid-template-columns: 1fr 1fr; gap: .9em 1.6em; font-size: .92em; }
+.end .after > :first-child { grid-row: 1 / span 2; }
+.end .after li { margin-top: .22em; }
+.end .after li span { display: block; font-size: .9em; line-height: 1.25; color: var(--dim); }
+.end .tally b { color: var(--cost); margin-right: .5em; }
+.end .options { grid-auto-flow: column; grid-auto-columns: 1fr; }
+
+/* ---- always there: you on the left, what talks to you on the right ---- */
+.hud, .keys, .caption, .again { text-shadow: 0 0 2px rgba(4, 12, 34, .95), 0 0 12px rgba(4, 12, 34, .9), 0 0 30px rgba(4, 12, 34, .75); }
+/* a dark backing: the words read over a lit screen, and a thing far off behind them does not look like a letter */
+.hud { position: absolute; left: .6em; top: .55em; max-width: 21em; padding: .55em .8em .7em .7em; border-radius: 12px; background: rgb(5, 12, 34); box-shadow: 0 0 1em .4em rgba(5, 12, 34, .35); }
+.hud .numbers { display: flex; gap: 1.5em; }
+.hud .numbers li { font-size: .82em; letter-spacing: .1em; color: var(--dim); position: relative; }
+.hud .numbers b { display: block; font-size: 2.15em; line-height: 1.05; letter-spacing: 0; font-weight: 600; color: var(--ink); }
+.hud .numbers li > span { display: block; letter-spacing: 0; color: var(--ink); } /* what it is for */
+.hud :is(.job, .next) { margin-top: .6em; line-height: 1.32; }
+.hud :is(.job, .next) b { display: block; font-size: .84em; font-weight: 600; letter-spacing: .14em; color: var(--dim); }
+.hud .job { font-size: .95em; }
+.hud .next b { color: var(--cost); }
+.hud .traits { display: flex; flex-wrap: wrap; gap: .35em; margin-top: .75em; }
+.hud .traits li { font-size: .81em; font-weight: 600; letter-spacing: .07em; padding: .16em .6em; border-radius: 4px; background: rgba(255, 184, 77, .9); color: #14203f; text-shadow: none; }
+.hud .traits .rule { background: rgba(10, 18, 48, .62); color: var(--rule); box-shadow: inset 0 0 0 1.5px var(--rule); } /* a dark breath: it can stand over bright sky */
+.keys { position: absolute; left: .8em; bottom: .55em; font-size: .85em; color: #D6E4FB; white-space: pre-wrap; padding: .15em .8em .2em; border-radius: 99px; background: rgba(5, 12, 34, .78); } /* reads over bright ground */
+.keys button { pointer-events: auto; padding: 0; border: 0; background: none; color: #FFFFFF; font-weight: 600; text-shadow: inherit; } /* these two can be clicked */
+.keys button:hover { text-decoration: underline; text-underline-offset: .2em; }
+#game.ended .hud :is(.job, .next, .traits, .numbers li > span), #game.ended .keys { display: none; } /* the end card takes the screen */
+/* a card is open: only the numbers, but what its words point at stays (ui.js) */
+#game.reading:not(.keeps-job) .hud .job, #game.reading:not(.keeps-next) .hud .next, #game.reading:not(.keeps-traits) .hud .traits { display: none; }
+.caption { position: absolute; left: 0; right: 0; bottom: 2.9em; text-align: center; padding: 0 12%; font-size: 1.12em; } /* under the wisp, over the keys */
+
+/* H hid the words: how to get them back, where the keys were. Not under a card: H does nothing there */
+.unhide { display: none; position: absolute; left: .8em; bottom: .55em; font-size: .85em; color: #D6E4FB; padding: .15em .8em .2em; border-radius: 99px; background: rgba(5, 12, 34, .78); }
+#game.hidden .unhide { display: block; }
+#game:has(> .card:not(.leaving)) .unhide { display: none; }
+
+/* ---- what moves (ui.js) ---- */
+.leaving { pointer-events: none !important; }
+.risk { display: grid; gap: .45em; padding: .1em .1em .35em; } /* a chance behind one answer, under the button */
+.versus p b { display: inline-block; }
+.hud .numbers b { transform-origin: left center; }
+.hud .gain { position: absolute; top: .2em; margin-left: .35em; font-size: .5em; white-space: nowrap; color: #7FF0B9; } /* +25, beside the number */
+.hud .gain.down { color: #FFA574; }
+.again { position: absolute; left: 50%; top: 78%; transform: translateX(-50%); padding: .25em .9em; border: 0; border-radius: 99px; background: rgba(5, 12, 34, .6); box-shadow: 0 0 1em .4em rgba(5, 12, 34, .35); pointer-events: auto; white-space: nowrap; color: var(--cost); } /* a dark backing, as the HUD's: the orange reads over bright ground */
+.again:hover { text-decoration: underline; text-underline-offset: .2em; }
+@media (prefers-reduced-motion: reduce) { #game * { transition: none !important; } }
+
+/* ---- the first screen ---- */
+.start { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: .55em; padding: 0 4vw; pointer-events: auto; background: radial-gradient(90% 90% at 50% 45%, rgba(6, 14, 40, .66), rgba(6, 14, 40, .9)); }
+.start h1 { font-size: 2.9em; line-height: 1.1; font-weight: 300; letter-spacing: .2em; margin-right: -.2em; }
+.start .lead { font-size: 1.2em; color: var(--cost); }
+.versions { display: grid; grid-template-columns: repeat(3, minmax(0, 20em)); gap: 1.1em; margin: 1.1em 0 .7em; }
+.versions button { display: grid; grid-template: "key tag" auto "name name" auto "what what" 1fr "tries tries" auto "time time" auto / auto 1fr; gap: .5em .6em; align-items: center; padding: 1.1em 1.25em 1.1em; border-radius: 12px; border: 1px solid var(--edge); border-top: 4px solid var(--c); background: linear-gradient(180deg, rgba(20, 38, 88, .96), rgba(9, 20, 52, .96)); transition: transform .15s, border-color .15s; }
+.versions button:nth-child(1) { --c: #FFB84D; } .versions button:nth-child(2) { --c: #8FF5E1; } .versions button:nth-child(3) { --c: #FF8FB3; }
+.versions button:is(:hover, :focus-visible) { transform: translateY(-5px); border-color: var(--c); outline: none; }
+.versions .tag { grid-area: tag; justify-self: end; font-size: .86em; color: var(--c); letter-spacing: .04em; }
+.versions h2 { grid-area: name; font-size: 1.36em; font-weight: 600; letter-spacing: .04em; line-height: 1.15; }
+.versions p { grid-area: what; align-self: start; }
+.versions .tries { grid-area: tries; color: var(--c); font-size: 1.02em; padding-top: .55em; border-top: 1px solid var(--edge); }
+.versions .time { grid-area: time; font-size: .86em; color: var(--dim); }
+.start .foot { font-size: .86em; color: var(--dim); }

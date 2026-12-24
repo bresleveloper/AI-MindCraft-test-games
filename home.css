@@ -25,18 +25,23 @@ body {
 .wrap { width: var(--page); margin: 0 auto; }
 
 /* ---- who you are ---- */
-header { display: grid; grid-template-columns: auto 1fr; column-gap: 1.2rem; align-items: center; padding: 1.1rem 0 .7rem; }
-.wisp { grid-row: 1 / span 2; width: 5.2rem; height: 5.2rem; overflow: visible; filter: drop-shadow(0 0 .55rem rgba(255, 184, 77, .6)); }
+header { position: relative; display: grid; grid-template-columns: auto 1fr; column-gap: 1.2rem; align-items: center; padding: .6rem 0 .5rem; }
+/* the other language: at the far top corner, out of the way of the title */
+.lang { position: absolute; top: .6rem; inset-inline-end: 0; padding: .1em .9em .2em; border: 1px solid var(--edge); border-radius: 99px; color: var(--ink); text-decoration: none; }
+.lang:hover { border-color: var(--ink); }
+.lang:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.wisp { grid-row: 1 / span 3; width: 5.2rem; height: 5.2rem; overflow: visible; filter: drop-shadow(0 0 .55rem rgba(255, 184, 77, .6)); }
 .wisp .rings { transform-origin: 50px 50px; animation: turn 40s linear infinite; }
 @keyframes turn { to { transform: rotate(360deg); } }
 h1 { margin: 0; font-size: 2.35rem; line-height: 1.1; font-weight: 300; letter-spacing: .18em; }
 h1 span { margin-left: .4em; font-size: 1.15rem; letter-spacing: .04em; color: var(--dim); white-space: nowrap; }
 .lead { margin: .25rem 0 0; font-size: 1.08rem; text-wrap: pretty; }
+.ask { grid-column: 2; margin: .2rem 0 0; color: var(--gold); font-weight: 600; }
 
 .notice { margin: 0 0 .8rem; padding: .5em .9em; border: 1px solid var(--pink); border-radius: .6rem; background: rgba(255, 143, 179, .16); font-weight: 600; }
 
 /* ---- the four doors: two games, old and new ---- */
-.doors { display: grid; grid-template-columns: var(--label) repeat(2, var(--pic)); gap: .65rem var(--gap); }
+.doors { display: grid; grid-template-columns: var(--label) repeat(2, var(--pic)); gap: .5rem var(--gap); }
 .col { margin: 0 0 -.15rem; font-weight: 600; letter-spacing: .16em; color: var(--dim); }
 .col.new { color: var(--mint); }
 .story { --row: var(--gold); }
@@ -59,12 +64,12 @@ h1 span { margin-left: .4em; font-size: 1.15rem; letter-spacing: .04em; color: v
 .done { position: absolute; right: .5rem; top: .45rem; padding: .05em .7em .14em; border-radius: 99px; background: rgba(5, 12, 34, .88); color: var(--mint); font-size: .85rem; }
 
 /* ---- under the pictures, and how to play ---- */
-.pick { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: .8rem 0 0 calc(var(--label) + var(--gap)); }
+.pick { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: .55rem 0 0 calc(var(--label) + var(--gap)); }
 .pick p { margin: 0; color: var(--mint); text-wrap: balance; }
 button, #issue { font: inherit; line-height: 1.3; border-radius: 99px; cursor: pointer; white-space: nowrap; padding: .4em 1.2em .5em; }
 .pick button { background: none; border: 2px solid var(--gold); color: var(--gold); font-weight: 600; }
 .pick button:hover { background: var(--gold); color: #101A36; }
-.how { display: grid; grid-template-columns: var(--label) 1fr; column-gap: var(--gap); align-items: baseline; margin-top: 1rem; padding-bottom: .4rem; }
+.how { display: grid; grid-template-columns: var(--label) 1fr; column-gap: var(--gap); align-items: baseline; margin-top: .7rem; padding-bottom: .2rem; }
 .how p { margin: 0; text-wrap: pretty; }
 
 /* ---- the ground between playing and telling ---- */
@@ -106,9 +111,10 @@ footer { padding: 1.1rem 0 1.8rem; border-top: 1px solid var(--edge); color: var
 @media (max-width: 760px) {
   :root { font-size: 16px; }
   .wrap { width: auto; margin: 0 1rem; }
-  header { column-gap: .9rem; }
+  header { column-gap: .9rem; padding-top: 2.6rem; }
   .wisp { grid-row: 1; width: 3.4rem; height: 3.4rem; }
-  .lead { grid-column: 1 / -1; margin-top: .7rem; }
+  .lead, .ask { grid-column: 1 / -1; }
+  .lead { margin-top: .7rem; }
   h1 { font-size: 1.6rem; }
   h1 span { display: block; margin: 0; }
   .doors { grid-template-columns: 1fr 1fr; gap: .5rem .7rem; }

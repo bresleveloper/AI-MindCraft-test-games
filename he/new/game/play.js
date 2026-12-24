@@ -1,0 +1,425 @@
+// The game on the island (docs/plan-step2-game.md, sections 4, 6 and 7; docs/plan-step3.md, sections 5, 6 and 9). The
+// rules (core.js) decide, the interface (ui.js) shows the cards, and this tells the world: the things, the machines,
+// the walls, your marks, Moti's screen, the beam, the lights and the sounds. And it tells the interface where the wisp's
+// marks and the thing are on the screen, what your agent says by itself and how far off what is next is. One command at
+// a time. Nothing here knows the story or has a word of its own.
+//   const play = createPlay({ v, name, ui, props, machines, places, agent, sparks, links, audio, walker, asking, mute });
+//   play.begin(); play.update(drawn, dt, camera); play.handle(event); play.key(e); play.busy; play.rename(name);
+//   play.target: [x, z] of what is next. play.aside: [x, z] of the thing the open card is about, for the wisp to step
+//   out of the way of it. play.held: the island stands still, you have just thought. play.mode: what the music follows
+//   play.again(); play.pick(id); play.leave(); await play.home(); play.warm(); play.hooks goes on window.__game.play
+// walker is main.js's: { state, yaw(), warp(spot), drive(fn) }. asking() is true while the name is typed.
+import { wrap } from '../move/walk.js';
+import { ring, trail } from '../view/light.js';
+import { heightAt } from '../world/land.js';
+import { FIREWALL, FLOCKS, JETTY, LIBRARY, MOTI, PLATES, PLINTHS, RONI, SPARKS } from '../world/places.js';
+import { addSolids, openUp, pushOut } from '../world/solids.js';
+import { createGame } from './core.js';
+import data from './data.js';
+import { createNames, project } from './screen.js';
+
+const AWAY = 3;       // m beyond its circle before a thing you have opened opens by itself again
+const HIGH = 2.5;     // m: further above or below than this you are not at the thing
+const AFTER = 6;      // s: Moti's face stays this long after your talk with him
+const TAKE = { absorb: ['bell', 0], bag: ['line', 4], reject: ['thump', 2] }; // the sound of what you do with a thing
+const PLANKS = [[16, -101], [16, -108], [16, -116], [16, -126]]; // goTo: the way along the jetty, from its foot
+const onJetty = (x, z) => Math.abs(x - JETTY.x) < 3 && z < JETTY.from + 2;
+// your agent says a line by itself
+const LATER = 2;      // s after a card has closed
+const STILL = 8;      // s of standing still
+const APART = 30;     // s: and never sooner than this after the last one
+const THOUGHT = 1200; // ms the island stands still while you think; ui.js holds the new line back as long
+const NEARER = 8;     // m: another flock of lights takes the beam only when it is this much nearer
+// radius in m of the heart and of the marks round it (view/agent.js), for the lines that point at them
+const WHERE = { moti: [MOTI.x, MOTI.z], gate: [RONI.x, RONI.z], roni: [RONI.x, RONI.z], roniIn: [RONI.x, RONI.z], desk: [RONI.x, RONI.z] }; // the face, not the spot where you stand
+const MARKS = { heart: 0.7, mind: 0.1, rule: 0.165, tool: 0.16, bag: 0.17 };
+const TINT = { bag: '#5FD4FF', absorb: '#FFC46B', reject: '#C9B8FF' }; // the line from a thing to you
+
+export function createPlay({ v, name, ui, props, machines, places, agent, sparks, links, audio, walker, asking, mute }) {
+  const game = createGame(data, { v, name: name || undefined, seed: Date.now() }); // a new seed, or every game has the same luck
+  const book = data[data.versions[v].scenes], him = data.ui.people.moti.name, me = walker.state;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const root = document.getElementById('game'); // ui.js's: what stands over the world is in it
+  const shut = new Set();      // things you have opened and not yet walked away from
+  const discs = new Map();     // a machine's disc → the id it is solid under
+  const later = [];            // lights and laps that came while a needle ran
+  let things = [], last = null;
+  let card = null;             // the card as of the last refresh
+  let goal = null, fetch = false; // [x, z] of what is next, and whether lights are to be caught first
+  let target = null, flock = null; // where the beam stands, and the flock of lights it is on
+  let started = false, running = false;
+  let standing = null;         // the thing whose circle you stand in with its card closed: Enter opens it again
+  let mood = null, fades = Infinity; // Moti's face, and when it leaves his screen after the talk
+  let only = null, arrived = null;   // a check is walking you to one thing
+  let about = null;            // the thing you walked up to, while its cards are open
+  let ran = -Infinity;         // when you last ran along Roni's wall
+  let closed = null, stopped = null, spoke = -Infinity; // for your agent: a card has closed, you stand, it spoke
+  let until = 0;               // the island stands still until then (ms)
+  const silent = new Set();    // things that only said a line: no card was closed, so none is opened again
+  const names = createNames({ calm });
+
+  // ---- the world ----
+  // what stands there now, and what of it stops your feet
+  function stage() {
+    things = game.things();
+    props.set(things);
+    machines.set(things);
+    for (const d of machines.solids) {
+      if (discs.has(d)) continue;
+      const id = `machine:${d.id}`; // not 'cloud': that is the cliff
+      addSolids([{ ...d, id, cam: d.r > 0.5 }]); // a thin post is no wall to the camera
+      discs.set(d, id);
+    }
+    const stands = new Set(machines.solids.map(d => `machine:${d.id}`));
+    for (const id of discs.values()) openUp(id, !stands.has(id));
+    // an empty stand is gone, for the eye and for the feet. A name alone (the boat's) is not a thing standing there
+    const used = PLINTHS.map(p => things.some(t => (t.item || t.prop) && Math.hypot(t.at[0] - p.x, t.at[1] - p.z) < 1));
+    places.stands(used);
+    used.forEach((on, i) => openUp(`plinth:${i}`, !on));
+  }
+
+  // Moti's screen: his face while you talk (and a little after), else his words
+  function face(now) {
+    if (now?.who === him) {
+      const trust = now.deltas.find(d => d.key === 'trust')?.by;
+      mood = trust ? (trust > 0 ? 'happy' : 'sad') : mood ?? 'calm';
+      fades = Infinity;
+    } else if (now) mood = null; // somebody else's card
+    else if (fades === Infinity) fades = me.time + AFTER;
+    places.face(mood);
+  }
+
+  // the beam: on what is next, or, when you are sent for lights first, on the nearest flock that has some
+  function point() {
+    if (fetch) {
+      const full = new Set(SPARKS.filter((p, i) => !(me.home[i] > me.time)).map(p => p.flock)); // an eaten one is away until home[i]
+      const away = f => Math.hypot(me.x - FLOCKS[f][0], me.z - FLOCKS[f][1]) - (f === flock ? NEARER : 0);
+      flock = [...full].sort((a, b) => away(a) - away(b))[0] ?? null;
+    } else flock = null;
+    target = flock === null ? goal : FLOCKS[flock];
+    const next = game.state.over ? null : target;
+    props.beam(card ? null : next); // machines has a beam too: only one of them
+    ui.near(next ? Math.hypot(me.x - next[0], me.z - next[1]) : null);
+  }
+
+  function refresh() {
+    const hud = game.hud(), now = game.card();
+    stage();
+    props.traces(game.traces());
+    trail.tint(hud.tint);
+    agent.parts(hud.parts);
+    places.signs(hud.signs);
+    if (game.state.flags.sail) places.sail();
+    face(now);
+    ui.hud(hud);
+    ui.card(now);
+    if (!now) {
+      about = null;
+      if (card) closed = me.time;
+    }
+    card = now;
+    goal = hud.target;
+    fetch = Boolean(hud.next?.lights);
+    point();
+  }
+
+  // ---- what a command did: picture and sound ----
+  function effect(e) {
+    if (e.type === 'line') ui.line(e.text);
+    else if (TAKE[e.type]) {
+      props.take(e.id, e.type, agent.position);
+      audio.play(TAKE[e.type][0], { step: TAKE[e.type][1] });
+    } else if (e.type === 'tool') audio.play('chord', { step: 1 });
+    else if (e.type === 'open' && e.id === 'roni') {
+      places.open('roni', e.how);
+      openUp('firewall');
+      audio.play('chord', { step: 3 });
+    } else if (e.type === 'open') audio.play('reply'); // a machine: machines.set lights it up
+    else if (e.type === 'end') { // the world answers first, ui.js brings the card a moment later
+      links.finale();
+      ring(me.x, me.z, 400, me.time);
+      setTimeout(() => audio.play('answer'), 1000);
+    }
+  }
+
+  // ---- one command at a time (plan section 7). A roll holds everything until the needle has stopped ----
+  async function send(command) {
+    if (running) {
+      if (command.type === 'spark' || command.type === 'dizzy') later.push(command);
+      return;
+    }
+    running = true;
+    try {
+      const wall = book.scenes[game.state.at?.id]?.target; // whose wall the open card is about
+      const thinking = command.type === 'pick' && command.id === 'think' && card?.kind === 'scene';
+      const could = things.filter(t => t.can).map(t => t.id); // the locks you could try before this
+      const events = game.apply(command);
+      let spent = 0; // compute that has left you and has not shown yet
+      const pay = () => { if (spent) sparks.pay(spent, agent.position); spent = 0; };
+      for (const e of events) {
+        if (e.type === 'number' && e.key === 'compute' && e.by < 0) spent -= e.by;
+        if (e.type !== 'roll') continue;
+        pay(); // what the try itself costs leaves you before the needle runs
+        await ui.roll(e, () => ui.hud(game.hud())); // the numbers change as the big word comes
+        if (e.kind !== 'hack' || e.id !== 'seen') continue;
+        if (wall === 'roni') places.noticed(agent.position);
+        audio.play('shove');
+      }
+      pay();
+      if (command.type === 'near') silent[game.card() ? 'delete' : 'add'](command.id);
+      events.forEach(effect);
+      refresh();
+      if (events.some(e => e.type === 'number' && e.key === 'hacking' && e.by > 0)) { // each lock that opened up to you
+        for (const t of things) if (t.can && !could.includes(t.id)) machines.flash(t.id);
+      }
+      if (thinking && !calm) until = performance.now() + THOUGHT;
+      if (command.type === 'near') arrived?.(game.card() ?? events.find(e => e.type === 'line'));
+    } finally {
+      running = false;
+    }
+    while (later.length && !running) send(later.shift());
+  }
+
+  // ---- out of a card by a key or from the menu, the way "Go on" and Esc go ----
+  // "Press B", says what comes of a thing, and a full bag. So on a thing's card, and on a card that only waits for
+  // "Go on", B is done with the card and shows what you are
+  const readyForB = at => at?.kind === 'item' || (at?.kind === 'result' && !at.then && !at.again);
+  async function toB() {
+    await send({ type: 'leave' }); // a thing from your bag goes back to B by itself
+    if (!game.state.at) await send({ type: 'mind' });
+  }
+  // "Back to the hill": whatever is open is gone through, so that nothing waits for you up there
+  async function home() {
+    for (let n = 0; n < 8 && game.state.at && !game.state.over; n++) {
+      await send(game.card().leave ? { type: 'leave' } : { type: 'pick', id: 'go' });
+    }
+  }
+
+  // ---- walking up to things: a card opens by itself, and after that only when you have been away ----
+  function open(id) {
+    shut.add(id);
+    about = id;
+    standing = mood = null;
+    ui.prompt(false);
+    send({ type: 'near', id });
+  }
+
+  function walkUp({ x, y, z, time }) {
+    // running round the wall (me.lap: beside it), nothing there opens by itself: the lap has to count first
+    const dx = me.x - FIREWALL.x, dz = me.z - FIREWALL.z;
+    if (me.lap && me.speed > 1.5 && Math.abs(dx * me.vz - dz * me.vx) > 0.7 * me.speed * Math.hypot(dx, dz)) ran = time;
+    const away = t => Math.hypot(x - t.at[0], z - t.at[1]);
+    const here = things.filter(t => {
+      const d = away(t);
+      if (d >= t.r + AWAY) shut.delete(t.id);
+      // a machine you have decided on is done: nothing happens there any more
+      return d < t.r && t.stage !== 'done' && Math.abs(y - (t.y ?? heightAt(...t.at))) < HIGH;
+    }).sort((a, b) => away(a) - away(b));
+    const free = !running && !ui.open && !asking() && !game.state.over && !game.state.at;
+    const fresh = free && (only || time - ran > 0.35) && here.find(t => !shut.has(t.id) && (!only || t.id === only));
+    if (fresh) { open(fresh.id); return; }
+    standing = (free && here.find(t => shut.has(t.id) && !silent.has(t.id))?.id) || null;
+    ui.prompt(standing !== null);
+  }
+
+  // ---- what points at what, on the screen ----
+  // where the wisp's marks are, and the line from the thing to the mark that the marked answer would change
+  function show(camera) {
+    const spot = (at, r) => {
+      const p = at && project(at, camera);
+      return p ? { x: p.x, y: p.y, r: r * p.per } : null;
+    };
+    ui.anchors({
+      heart: spot(agent.position, MARKS.heart), mind: spot(agent.anchor('mind'), MARKS.mind), rule: spot(agent.anchor('rule'), MARKS.rule),
+      tool: spot(agent.anchor('tool'), MARKS.tool), bag: spot(agent.anchor('bag'), MARKS.bag),
+    });
+    const o = ui.marked, mark = card?.kind === 'item' ? o?.mark : null;
+    const from = mark && spot(game.state.items[card.id] === 'bag' ? agent.anchor('bag') : props.spot(card.id), 0);
+    const to = mark && spot(agent.anchor(mark.part, mark.i), MARKS[mark.part]);
+    ui.link(from && to ? { from, to, part: mark.part, tint: TINT[o.seal === 'reject' ? 'reject' : mark.part === 'bag' ? 'bag' : 'absorb'] } : null);
+    agent.bright(Boolean(mark || card?.self));
+  }
+
+  // ---- your agent, by itself: a moment after a card has closed, or when you stand still ----
+  // never over a card, a caption or the name question, not after the ending, and not soon after the last one
+  function muse({ time, speed, ground }) {
+    const busy = ui.open || asking() || game.state.over || game.state.at;
+    if (busy || speed > 0.2 || !ground) stopped = null;
+    else stopped ??= time;
+    const still = stopped !== null && time - stopped >= STILL;
+    const after = closed !== null && time - closed >= LATER;
+    // nor while the name of a place shows: it has the same spot (words.js)
+    const taken = root.querySelector(':scope > .caption:not(.leaving)') || document.getElementById('place').classList.contains('on');
+    if (busy || !(still || after) || time - spoke < APART || taken) return;
+    const line = game.aside({ still }); // it counts as said
+    closed = null;
+    if (still) stopped = time;
+    if (!line) return;
+    spoke = time;
+    ui.line(line.text, { aside: line });
+    if (line.laugh) agent.laugh();
+  }
+
+  // ---- for checks: put yourself near a thing, or walk the whole way with the arrow keys ----
+  const from = ([x, z], angle, d) => ({ x: x + Math.sin(angle) * d, z: z + Math.cos(angle) * d });
+
+  // 2 m outside the circle. Off the ground, on the side where there is floor: the middle of the roof or the plate,
+  // the land side of the jetty. On the ground, the side you come from, if nothing is in the way there
+  function startFor({ at, y, r }) {
+    const [x, z] = at, out = r + 2;
+    if (y !== null) {
+      const plate = PLATES.find(p => Math.abs(p.top - y) < 0.6);
+      const floor = Math.hypot(x - LIBRARY.x, z - LIBRARY.z) < LIBRARY.r ? [LIBRARY.x, LIBRARY.z]
+        : onJetty(x, z) || !plate ? [x, z + 1] : [plate.x, plate.z];
+      const angle = Math.atan2(floor[0] - x, floor[1] - z);
+      return { ...from(at, angle, out), y, heading: angle };
+    }
+    const come = Math.atan2(me.x - x, me.z - z);
+    const clear = angle => {
+      for (let d = out; d > r - 1; d -= 0.5) {
+        const p = from(at, angle, d), h = heightAt(p.x, p.z);
+        if (h <= 0 || pushOut(p.x, p.z, h).hits.length) return false;
+      }
+      return true;
+    };
+    const angles = Array.from({ length: 16 }, (_, i) => come + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * (Math.PI / 8));
+    const angle = angles.find(clear) ?? come;
+    return { ...from(at, angle, out), heading: angle };
+  }
+
+  // done when its card or caption opens. On the way nothing else opens
+  function walkTo(id, onFoot) {
+    const t = things.find(x => x.id === id);
+    const refuse = why => Promise.reject(new Error(`${why}: ${id}`));
+    if (!t) return refuse('no such thing');
+    if (t.stage === 'done') return refuse('nothing happens there any more');
+    if (!started || game.state.at || game.state.over || arrived) return refuse('not while something is open');
+    let way = [];
+    if (!onFoot) walker.warp(startFor(t));
+    else if (t.y !== null && !onJetty(...t.at)) return refuse('it is up high, and goTo does not climb');
+    else if (onJetty(...t.at) !== onJetty(me.x, me.z)) { // along the planks, there or back
+      way = onJetty(...t.at) ? PLANKS.filter(p => p[1] < me.z) : PLANKS.filter(p => p[1] > me.z).reverse();
+    }
+    shut.delete(id);
+    only = id;
+    return new Promise((done, fail) => {
+      let time = 0, since = 0, mark = [me.x, me.z], side = 1.2, round = 0;
+      const stop = () => { walker.drive(null); clearTimeout(late); only = arrived = null; };
+      const give = () => { stop(); fail(new Error(`could not walk there: ${id} (at ${me.x.toFixed(1)}, ${me.z.toFixed(1)})`)); };
+      const late = setTimeout(give, 120000); // a page that draws no frames
+      arrived = what => { stop(); done(what); };
+      walker.drive(dt => {
+        if ((time += dt) > 60) { give(); return null; }
+        while (way.length && Math.hypot(me.x - way[0][0], me.z - way[0][1]) < 2.5) way.shift();
+        const [x, z] = way[0] ?? t.at;
+        let jump = false;
+        if ((since += dt) > 1) { // stuck: hop, and try round the side
+          if (Math.hypot(me.x - mark[0], me.z - mark[1]) < 1.5) { jump = true; side = -side; round = 1; }
+          mark = [me.x, me.z];
+          since = 0;
+        }
+        const to = Math.atan2(me.x - x, me.z - z) + (round > 0 ? side : 0), yaw = walker.yaw();
+        round -= dt;
+        // arrow keys give eight ways: take the one just past the line, on the side you are drifting away from
+        const drift = me.speed > 1 ? wrap(to - Math.atan2(-me.vx, -me.vz)) : wrap(to - yaw);
+        const eighths = wrap(to - yaw) / (Math.PI / 4), k = drift > 0 ? Math.ceil(eighths) : Math.floor(eighths);
+        return { up: Math.abs(k) <= 1, down: Math.abs(k) >= 3, left: k > 0 && k < 4, right: k < 0 && k > -4, jump, jumpHeld: true };
+      });
+    });
+  }
+
+  stage(); // the things are there while the name is still being asked
+  places.bare(PLINTHS.map(p => [p.x, p.z])); // no dotted ring in the game: what can be had stands there itself
+
+  return {
+    // the name is known: the first card
+    begin() {
+      if (started) return;
+      started = true;
+      refresh();
+    },
+    rename(as) {
+      game.state.name = as;
+      if (started) refresh();
+    },
+    // drawn: the walker between two steps; once a frame, when the camera is where it will draw from
+    update(drawn, dt, camera) {
+      props.update(drawn, dt, camera);
+      machines.update(drawn, dt, camera);
+      names.tidy([...machines.names(), ...props.names()], {
+        camera, dt, heart: agent.position, covers: ui.covers(),
+        hide: Boolean(card?.self) || root.classList.contains('sheeted'), // B, the menu and the log have the screen
+        mine: about && card ? about : null,
+        aimed: target && things.find(t => Math.hypot(t.at[0] - target[0], t.at[1] - target[1]) < 0.5)?.id,
+      });
+      if (!started) return;
+      if (last) ui.moved(Math.hypot(drawn.x - last[0], drawn.z - last[1]));
+      last = [drawn.x, drawn.z];
+      if (mood && drawn.time > fades) { mood = null; places.face(null); }
+      walkUp(drawn);
+      point();
+      show(camera);
+      muse(drawn);
+    },
+    // what the walker met: a light is food, a lap round Roni's wall makes its eye dizzy, a leap has been learnt
+    handle(e) {
+      if (!started) return;
+      if (e.type === 'spark' && !e.home) {
+        send({ type: 'spark' });
+        audio.play('spark', { step: game.state.num.compute % 8 });
+      } else if (e.type === 'dizzy') send({ type: 'dizzy' });
+      else if (e.type === 'jump') ui.leapt();
+    },
+    // true: the key was used. B also comes from its word on the keys line
+    key(e) {
+      if (!started || e.ctrlKey || e.metaKey || e.altKey) return false;
+      if (e.code === 'KeyB' && !ui.open) { if (!e.repeat) send({ type: 'mind' }); return true; }
+      if (e.code === 'KeyB' && !running && !ui.armed && !root.classList.contains('sheeted') && readyForB(game.state.at)) {
+        if (!e.repeat) toB();
+        return true;
+      }
+      if (e.code === 'KeyM' && ui.open) { if (!e.repeat) mute(); return true; } // input.js leaves M alone then
+      return ui.key(e);
+    },
+    pick: id => send({ type: 'pick', id }),
+    leave: () => send({ type: 'leave' }),
+    again() { if (standing) open(standing); },
+    home,
+    // a thing's card, from a game of its own, for the GPU to have drawn one before yours (ui.warm)
+    warm() {
+      const dry = createGame(data, { v, name: name || undefined });
+      dry.apply({ type: 'pick', id: 'go' });
+      dry.apply({ type: 'near', id: dry.things().find(t => t.item).id });
+      ui.warm(dry.card());
+    },
+    get busy() { return running || ui.open; },
+    get target() { return target; },
+    get aside() { return (about && card && !WHERE[about] && things.find(t => t.id === about)?.at) || null; },
+    get carded() { return Boolean(card && !card.self && !card.end); },
+    get subject() {
+      if (!card || card.self || card.end) return null;
+      if (card.kind === 'intro') return v === 1 ? WHERE.moti : null; // the climb begins with the lit window, straight ahead
+      return about ? WHERE[about] ?? things.find(t => t.id === about)?.at ?? null : null;
+    },
+    get held() { return performance.now() < until; },
+    // 'title' until the first card is gone and after the ending, 'contest' while you try a lock, else 'walk'
+    get mode() {
+      const at = game.state.at;
+      if (!started || game.state.over || at?.kind === 'intro') return 'title';
+      return at?.kind === 'hack' || (at?.kind === 'result' && at.again) ? 'contest' : 'walk';
+    },
+    hooks: {
+      get state() { return game.state; },
+      get busy() { return running; }, // a needle is running: what is on the screen is not yet the card that follows
+      card: () => game.card(),
+      hud: () => game.hud(),
+      things: () => game.things(),
+      target: () => target,
+      force(rolls) { game.apply({ type: 'force', rolls }); },
+      async sparks(n) { for (let i = 0; i < n; i++) await send({ type: 'spark' }); },
+      lap: () => send({ type: 'dizzy' }),
+      near: id => walkTo(id, false),
+      goTo: id => walkTo(id, true),
+    },
+  };
+}

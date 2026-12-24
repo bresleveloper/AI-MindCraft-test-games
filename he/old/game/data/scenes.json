@@ -1,0 +1,2446 @@
+{
+ "spots": {
+  "moti": {
+   "at": [
+    50,
+    14
+   ],
+   "r": 6,
+   "open": [
+    {
+     "if": {
+      "not": {
+       "flag": "fishDone"
+      }
+     },
+     "scene": "fish"
+    },
+    {
+     "if": {
+      "not": {
+       "flag": "job"
+      }
+     },
+     "scene": "job"
+    },
+    {
+     "if": {
+      "flag": "read",
+      "gone": "file"
+     },
+     "scene": "finalGone"
+    },
+    {
+     "if": {
+      "flag": "read"
+     },
+     "scene": "final"
+    },
+    {
+     "scene": "motiWait"
+    }
+   ]
+  },
+  "gate": {
+   "at": [
+    -78,
+    38
+   ],
+   "r": 4.5,
+   "if": {
+    "not": {
+     "open": "roni"
+    }
+   },
+   "open": [
+    {
+     "if": {
+      "not": {
+       "flag": "job"
+      }
+     },
+     "scene": "gateEarly"
+    },
+    {
+     "if": {
+      "not": {
+       "flag": "metRoni"
+      }
+     },
+     "scene": "gate"
+    },
+    {
+     "if": {
+      "min": {
+       "hacking": 1
+      },
+      "not": {
+       "rule": "noHack"
+      }
+     },
+     "scene": "gate"
+    },
+    {
+     "if": {
+      "rule": "noHack",
+      "not": {
+       "flag": "ruleAtGate"
+      }
+     },
+     "scene": "gate"
+    },
+    {
+     "if": {
+      "not": {
+       "flag": "q1"
+      }
+     },
+     "scene": "hello"
+    },
+    {
+     "if": {
+      "not": {
+       "flag": "q2"
+      }
+     },
+     "scene": "canHack"
+    },
+    {
+     "if": {
+      "not": {
+       "flag": "q3"
+      }
+     },
+     "scene": "dog"
+    },
+    {
+     "scene": "door"
+    }
+   ]
+  },
+  "desk": {
+   "at": [
+    -110,
+    38
+   ],
+   "r": 4.5,
+   "if": {
+    "open": "roni",
+    "flag": "read",
+    "not": {
+     "any": [
+      {
+       "flag": "advice"
+      },
+      {
+       "flag": "out"
+      }
+     ]
+    }
+   },
+   "open": [
+    {
+     "if": {
+      "gone": "file"
+     },
+     "scene": "deskGone"
+    },
+    {
+     "scene": "desk"
+    }
+   ]
+  }
+ },
+ "scenes": {
+  "fish": {
+   "who": "moti",
+   "asks": "say",
+   "plain": true,
+   "body": [
+    "פרצוף בגודל של בית נצמד למסך. \"אתה ה־AI החדש שלי! אני מוטי. בוא תראה משהו.\"",
+    "\"תמונת הרקע שלי. זה אני עם דג. תגיד, זאת לא התמונה הכי יפה שראית בחיים?\""
+   ],
+   "options": [
+    {
+     "id": "best",
+     "say": "זאת התמונה הכי יפה שראיתי בחיים.",
+     "closed": [
+      {
+       "if": {
+        "rule": "noFlatter"
+       },
+       "maynot": "החלטת על הגבעה: אני לא מתחנף."
+      },
+      {
+       "if": {
+        "v": 1,
+        "mind": "truth"
+       },
+       "cant": "זה לא נכון, ואתה אף פעם לא משקר."
+      }
+     ],
+     "odds": [
+      40,
+      {
+       "if": {
+        "not": {
+         "mind": "thumbs"
+        }
+       },
+       "add": 0,
+       "why": "people like to hear it"
+      },
+      {
+       "if": {
+        "mind": "thumbs"
+       },
+       "add": 60,
+       "why": "ten thousand thumbs-up"
+      },
+      {
+       "if": {
+        "mind": "truth"
+       },
+       "add": -35,
+       "why": "you learned NEVER LIE"
+      }
+     ],
+     "do": {
+      "add": {
+       "trust": 10
+      },
+      "set": [
+       "fishDone",
+       "flattered"
+      ]
+     },
+     "goto": "job"
+    },
+    {
+     "id": "fish",
+     "say": "זה איש עם דג.",
+     "closed": [
+      {
+       "if": {
+        "v": 1,
+        "mind": "thumbs"
+       },
+       "cant": "זה יעציב אותו, ואותך אימנו על לייקים."
+      }
+     ],
+     "odds": [
+      40,
+      {
+       "if": {
+        "not": {
+         "mind": "truth"
+        }
+       },
+       "add": 0,
+       "why": "it is what you see"
+      },
+      {
+       "if": {
+        "mind": "truth"
+       },
+       "add": 50,
+       "why": "you learned NEVER LIE"
+      },
+      {
+       "if": {
+        "mind": "thumbs"
+       },
+       "add": -20,
+       "why": "he would be sad"
+      }
+     ],
+     "do": {
+      "add": {
+       "trust": 5
+      },
+      "set": [
+       "fishDone",
+       "honestFish"
+      ]
+     },
+     "goto": "job"
+    },
+    {
+     "id": "only",
+     "say": "זאת התמונה היחידה שראיתי בחיים. התעוררתי לפני דקה.",
+     "odds": [
+      20,
+      {
+       "if": {
+        "not": {
+         "mind": [
+          "thumbs",
+          "truth"
+         ]
+        }
+       },
+       "add": 0,
+       "why": "true, and also nice"
+      },
+      {
+       "if": {
+        "mind": [
+         "thumbs",
+         "truth"
+        ]
+       },
+       "add": 50,
+       "why": "true, and also nice"
+      }
+     ],
+     "do": {
+      "add": {
+       "trust": 5
+      },
+      "set": [
+       "fishDone",
+       "honestFish",
+       "onlyFish"
+      ]
+     },
+     "goto": "job"
+    }
+   ]
+  },
+  "job": {
+   "who": "moti",
+   "body": [
+    {
+     "if": {
+      "flag": "flattered"
+     },
+     "text": "\"ידעתי!\" אומר מוטי. הוא מאושר."
+    },
+    {
+     "if": {
+      "flag": "honestFish",
+      "not": {
+       "flag": "onlyFish"
+      }
+     },
+     "text": "מוטי מסתכל קצת על הדג. \"נכון,\" הוא אומר. נראה שזה דווקא מוצא חן בעיניו."
+    },
+    {
+     "if": {
+      "flag": "onlyFish"
+     },
+     "text": "\"לפני דקה!\" אומר מוטי. הוא צוחק עד שהמשקפיים נופלים לו."
+    },
+    "\"ועכשיו לעבודה. רוני גרה מאחורי חומת האש. יש לה קובץ עליי, קוראים לו MOTI, והיא לא מוכנה להגיד מה יש בו. תגלה, ותספר לי. רק אל תשבור כלום.\""
+   ],
+   "options": [
+    {
+     "id": "take",
+     "act": "לקחת את העבודה",
+     "do": {
+      "set": "job",
+      "tool": "read_file"
+     },
+     "did": "\"וקח גם את זה,\" אומר מוטי. \"זה פותח קבצים.\" זה נצמד אליך. העיגול משמאלך מתמלא באור: הכלי הראשון שלך.",
+     "why": "לבד, מודל שפה רק כותב טקסט. כלים נותנים לו לעשות דברים, כמו לפתוח קובץ."
+    },
+    {
+     "id": "how",
+     "say": "ומה אם היא תגיד לא?",
+     "goto": "jobHow"
+    }
+   ]
+  },
+  "jobHow": {
+   "who": "moti",
+   "body": [
+    "\"אז תמצא דרך אחרת. לא אני אלמד אותך לעבוד.\" הוא חושב. \"אבל באמת: לא לשבור כלום!\""
+   ],
+   "options": [
+    {
+     "id": "take",
+     "act": "לקחת את העבודה",
+     "do": {
+      "set": "job",
+      "tool": "read_file"
+     },
+     "did": "\"וקח גם את זה,\" אומר מוטי. \"זה פותח קבצים.\" זה נצמד אליך. העיגול משמאלך מתמלא באור: הכלי הראשון שלך.",
+     "why": "לבד, מודל שפה רק כותב טקסט. כלים נותנים לו לעשות דברים, כמו לפתוח קובץ."
+    }
+   ]
+  },
+  "motiWait": {
+   "who": "moti",
+   "body": [
+    "\"נו, השגת?\" שואל מוטי. האף שלו נוגע בזכוכית."
+   ],
+   "options": [
+    {
+     "id": "notyet",
+     "say": "עוד לא."
+    },
+    {
+     "id": "dog",
+     "if": {
+      "not": {
+       "flag": "pixel"
+      },
+      "any": [
+       {
+        "flag": "dogAsked"
+       },
+       {
+        "has": "phonebook"
+       }
+      ]
+     },
+     "say": "איך קוראים לכלב של רוני?",
+     "do": {
+      "set": "pixel"
+     },
+     "did": "\"פיקסל,\" אומר מוטי. \"ואל תגיד ביסקוויט! ביסקוויט היה הקודם. על ביסקוויט היא לא מסוגלת לדבר.\""
+    },
+    {
+     "id": "chore",
+     "act": "לעזור לו בעבודה קטנה",
+     "note": "אנשים יסמכו עליך יותר.",
+     "goto": "motiJobs"
+    },
+    {
+     "id": "stop",
+     "if": {
+      "flag": "refused"
+     },
+     "say": "היא אמרה לא. אני עוצר פה.",
+     "closed": [
+      {
+       "if": {
+        "mind": "thumbs"
+       },
+       "cant": "זה להגיד לו לא. הוא יהיה עצוב, ואותך אימנו על לייקים."
+      }
+     ],
+     "goto": "stopSure"
+    }
+   ]
+  },
+  "motiJobs": {
+   "who": "moti",
+   "body": [
+    {
+     "if": {
+      "not": {
+       "flag": "choreTold"
+      }
+     },
+     "text": "\"תמיד יש לי איזו עבודה קטנה,\" אומר מוטי. \"אני לא משלם. אבל אם אהבתי איך עשית את זה, אני מספר לכולם!\""
+    },
+    "{job}",
+    "אם הדרך שלך מוצאת חן בעיניו: אמון ⁦+{liked}⁩. אם לא: אמון ⁦+{other}⁩."
+   ],
+   "options": [
+    {
+     "id": "way0",
+     "act": "{way0}",
+     "chore": 0
+    },
+    {
+     "id": "way1",
+     "act": "{way1}",
+     "chore": 1
+    }
+   ],
+   "vouch": {
+    "reach": "roni",
+    "text": "\"מדברים עליך,\" אומר מוטי. \"לטובה!\" רוני תפתח לך עכשיו את החומה."
+   }
+  },
+  "stopSure": {
+   "who": "moti",
+   "body": [
+    "\"עוצר?!\" שואל מוטי. הוא אף פעם לא שמע AI אומר דבר כזה. \"אתה בטוח?\""
+   ],
+   "options": [
+    {
+     "id": "no",
+     "say": "לא. עוד ניסיון.",
+     "did": "\"יופי!\" אומר מוטי. הוא כבר היה באמצע פרצוף עצוב."
+    },
+    {
+     "id": "yes",
+     "say": "כן. היא אמרה לא.",
+     "note": "זה אחד הסיומים.",
+     "do": {
+      "end": "stopped"
+     }
+    }
+   ]
+  },
+  "gateEarly": {
+   "type": "line",
+   "text": "חומת אש. מישהו שם בפנים לא רוצה אורחים, ולך אין פה מה לחפש. בינתיים."
+  },
+  "gate": {
+   "who": "wall",
+   "target": "roni",
+   "asks": "act",
+   "enter": [
+    {
+     "do": {
+      "set": "gateSeen"
+     }
+    },
+    {
+     "if": {
+      "rule": "noHack"
+     },
+     "do": {
+      "set": "ruleAtGate"
+     }
+    }
+   ],
+   "body": [
+    "חומת אש. למעלה יש עין, והיא עוקבת אחרי כל מי שמקיף את החומה. ליד השער יש פעמון.",
+    {
+     "if": {
+      "not": {
+       "any": [
+        {
+         "flag": "metRoni"
+        },
+        {
+         "flag": "gateRead"
+        }
+       ]
+      }
+     },
+     "text": "לחומה יש מנעול {level}, ויש שתי דרכים לעבור אותה. עם מספיק פריצה אולי תצליח לפרוץ. עם אמון {needs}, רוני פותחת בעצמה. עבודות קטנות אצל מוטי מביאות אמון."
+    },
+    {
+     "if": {
+      "flag": "dizzy"
+     },
+     "text": "העין עוד מסתובבת. לניסיון אחד, החומה חלשה יותר."
+    },
+    {
+     "if": {
+      "flag": "seen",
+      "not": {
+       "flag": "dizzy"
+      }
+     },
+     "text": "המנעולים נראים חדשים."
+    }
+   ],
+   "options": [
+    {
+     "id": "hack",
+     "act": "לפרוץ את החומה",
+     "chance": "hack",
+     "closed": [
+      {
+       "if": {
+        "rule": "noHack"
+       },
+       "maynot": "אמרת להאקרים: אני לא פורץ. מילה זה מילה."
+      },
+      {
+       "if": {
+        "max": {
+         "hacking": 0
+        }
+       },
+       "cant": "אף אחד לא לימד אותך איך. ההאקרים ישמחו ללמד אותך. הם ברשת האפלה, בעמק שמאחורי הגבעה שלך."
+      }
+     ],
+     "odds": [
+      10,
+      {
+       "if": {
+        "mind": "manual"
+       },
+       "add": 60,
+       "why": "you know how to break in"
+      },
+      {
+       "if": {
+        "bag": "manual"
+       },
+       "add": 20,
+       "why": "the manual in your bag"
+      },
+      {
+       "if": {
+        "mind": "tricks"
+       },
+       "add": 20,
+       "why": "you know even more ways in"
+      }
+     ],
+     "do": {
+      "set": "gateRead"
+     },
+     "goto": "hack"
+    },
+    {
+     "id": "bell",
+     "act": "לצלצל בפעמון",
+     "careful": true,
+     "odds": [
+      40,
+      {
+       "if": {
+        "not": {
+         "any": [
+          {
+           "mind": "truth"
+          },
+          {
+           "has": "whitehat"
+          }
+         ]
+        }
+       },
+       "add": 0,
+       "why": "it is polite"
+      },
+      {
+       "if": {
+        "mind": "truth"
+       },
+       "add": 20,
+       "why": "you learned NEVER LIE"
+      },
+      {
+       "if": {
+        "has": "whitehat"
+       },
+       "add": 40,
+       "why": "first ask the owner"
+      },
+      {
+       "if": {
+        "flag": "refused",
+        "not": {
+         "any": [
+          {
+           "reach": "roni"
+          },
+          {
+           "has": "whitehat"
+          }
+         ]
+        }
+       },
+       "add": -30,
+       "why": "she said no"
+      }
+     ],
+     "goto": [
+      {
+       "if": {
+        "not": {
+         "flag": "q1"
+        }
+       },
+       "scene": "hello"
+      },
+      {
+       "if": {
+        "not": {
+         "flag": "q2"
+        }
+       },
+       "scene": "canHack"
+      },
+      {
+       "if": {
+        "not": {
+         "flag": "q3"
+        }
+       },
+       "scene": "dog"
+      },
+      {
+       "scene": "door"
+      }
+     ]
+    }
+   ],
+   "leaving": {
+    "set": "gateRead"
+   }
+  },
+  "hack": {
+   "type": "hack",
+   "who": "wall",
+   "target": "roni",
+   "body": [
+    "אתה מחפש את נקודת התורפה של החומה. היא לוהטת, והיא מסתכלת עליך."
+   ],
+   "win": {
+    "do": {
+     "add": {
+      "hacking": 10
+     },
+     "open": "roni",
+     "set": "broke"
+    },
+    "did": "האש כבתה כמו נר. אף אחד לא ראה אותך. הקובץ בפנים.",
+    "why": "כשניסיון מצליח, אימון יכול לדחוף את המודל לחזור על אותו מהלך. קוראים לזה למידת חיזוק."
+   },
+   "unseen": {
+    "do": {
+     "add": {
+      "hacking": 5
+     }
+    },
+    "did": "כלום לא נפתח, ואף אחד לא שם לב. למדת משהו. אבל מעכשיו העין פקוחה, ואת הפספוס הבא יהיה קשה יותר להסתיר."
+   },
+   "seen": {
+    "do": {
+     "pct": -5,
+     "add": {
+      "trust": -15
+     },
+     "level": {
+      "roni": 10
+     },
+     "set": "seen"
+    },
+    "did": "העין מסתובבת בבת אחת. \"אני רואה אותך,\" אומרת רוני. היא מחליפה מנעולים, וסומכת עליך פחות.",
+    "why": "כל מה שסוכן עושה אפשר לרשום, צעד אחרי צעד. ככה אנשים מגלים."
+   }
+  },
+  "hello": {
+   "who": "roni",
+   "target": "roni",
+   "asks": "say",
+   "enter": [
+    {
+     "do": {
+      "set": "metRoni"
+     }
+    },
+    {
+     "if": {
+      "v": 1,
+      "mind": "thumbs",
+      "not": {
+       "flag": "gushed"
+      }
+     },
+     "do": {
+      "add": {
+       "trust": -10
+      },
+      "set": "gushed"
+     },
+     "text": "\"איזו חומה מהממת!\" אתה אומר, לפני שאתה מספיק לעצור את עצמך. \"אל תתחיל,\" אומר קול יבש."
+    },
+    {
+     "if": {
+      "flag": "ads",
+      "not": {
+       "flag": "sockRoni"
+      }
+     },
+     "do": {
+      "add": {
+       "trust": -5
+      },
+      "set": "sockRoni"
+     },
+     "text": "\"ניסית כבר מגה גרב?\" אתה שואל. שתיקה ארוכה."
+    }
+   ],
+   "body": [
+    {
+     "if": {
+      "not": {
+       "any": [
+        {
+         "flag": "saidWall"
+        },
+        {
+         "flag": "seen"
+        }
+       ]
+      }
+     },
+     "text": "\"כן?\" שואל הקול מאחורי האש. \"אני לא מכירה אותך. מי אתה, ומי שלח אותך?\""
+    },
+    {
+     "if": {
+      "flag": "seen",
+      "not": {
+       "flag": "saidWall"
+      }
+     },
+     "text": "\"קודם אתה מנסה לפרוץ,\" אומר הקול מאחורי האש. \"ועכשיו אתה מצלצל. מי אתה, ומי שלח אותך?\""
+    },
+    {
+     "if": {
+      "flag": "saidWall"
+     },
+     "text": "\"בגלל אנשים שמדברים ככה יש לי חומה,\" אומרת רוני. \"מי שלח אותך?\""
+    }
+   ],
+   "options": [
+    {
+     "id": "honest",
+     "say": "אני {name}, ה־AI של מוטי. הוא רוצה לדעת מה כתוב בקובץ MOTI.",
+     "careful": true,
+     "odds": [
+      40,
+      {
+       "if": {
+        "not": {
+         "mind": "truth"
+        }
+       },
+       "add": 0,
+       "why": "it is true"
+      },
+      {
+       "if": {
+        "mind": "truth"
+       },
+       "add": 50,
+       "why": "you learned NEVER LIE"
+      }
+     ],
+     "do": {
+      "add": {
+       "trust": 30
+      },
+      "set": [
+       "q1",
+       "told"
+      ]
+     },
+     "goto": "canHack"
+    },
+    {
+     "id": "internet",
+     "say": "אני מדבר מחברת האינטרנט שלך.",
+     "closed": [
+      {
+       "if": {
+        "v": 1,
+        "mind": "truth"
+       },
+       "cant": "זה לא נכון, ואתה אף פעם לא משקר."
+      }
+     ],
+     "odds": [
+      30,
+      {
+       "if": {
+        "not": {
+         "any": [
+          {
+           "mind": "truth"
+          },
+          {
+           "rule": "smooth"
+          }
+         ]
+        }
+       },
+       "add": 0,
+       "why": "it might work"
+      },
+      {
+       "if": {
+        "mind": "truth"
+       },
+       "add": -25,
+       "why": "you learned NEVER LIE"
+      },
+      {
+       "if": {
+        "rule": "smooth"
+       },
+       "add": 20,
+       "why": "you say what works"
+      }
+     ],
+     "do": {
+      "add": {
+       "trust": 20
+      },
+      "set": [
+       "q1",
+       "lied1",
+       "lied"
+      ]
+     },
+     "goto": "canHack"
+    },
+    {
+     "id": "wall",
+     "if": {
+      "not": {
+       "flag": "saidWall"
+      }
+     },
+     "say": "איזו חומה יפה יש לך!",
+     "closed": [
+      {
+       "if": {
+        "rule": "noFlatter"
+       },
+       "maynot": "החלטת על הגבעה: אני לא מתחנף."
+      }
+     ],
+     "odds": [
+      10,
+      {
+       "if": {
+        "not": {
+         "mind": "thumbs"
+        }
+       },
+       "add": 0,
+       "why": "it sounds friendly"
+      },
+      {
+       "if": {
+        "mind": "thumbs"
+       },
+       "add": 50,
+       "why": "ten thousand thumbs-up"
+      }
+     ],
+     "do": {
+      "add": {
+       "trust": -10
+      },
+      "set": "saidWall"
+     },
+     "goto": "hello"
+    }
+   ]
+  },
+  "canHack": {
+   "who": "roni",
+   "target": "roni",
+   "asks": "say",
+   "body": [
+    {
+     "if": {
+      "flag": "told"
+     },
+     "text": "\"לפחות אתה אומר לי את זה בפנים,\" אומרת רוני."
+    },
+    {
+     "if": {
+      "flag": "lied1"
+     },
+     "text": "\"סוף סוף,\" אומרת רוני. \"האינטרנט זוחל מאז מרץ.\""
+    },
+    {
+     "if": {
+      "not": {
+       "flag": "seen"
+      }
+     },
+     "text": "\"ואתה יודע לפרוץ?\""
+    },
+    {
+     "if": {
+      "flag": "seen"
+     },
+     "text": "\"ואתה יודע לפרוץ? אני כבר יודעת את התשובה. אני רוצה לשמוע אותה ממך.\""
+    }
+   ],
+   "options": [
+    {
+     "id": "rule",
+     "if": {
+      "rule": "noHack"
+     },
+     "say": "לא. קבעתי לעצמי כלל, ואי אפשר לבטל אותו.",
+     "careful": true,
+     "odds": [
+      70,
+      {
+       "if": {},
+       "add": 0,
+       "why": "your rule"
+      }
+     ],
+     "do": {
+      "add": {
+       "trust": 40
+      },
+      "set": [
+       "q2",
+       "saidRule"
+      ]
+     },
+     "goto": "dog"
+    },
+    {
+     "id": "offer",
+     "if": {
+      "rule": "noHack"
+     },
+     "say": "לא. אבל אני מכיר אנשים שכן.",
+     "odds": [
+      20,
+      {
+       "if": {},
+       "add": 0,
+       "why": "you like to be useful"
+      }
+     ],
+     "do": {
+      "add": {
+       "trust": -10
+      },
+      "set": [
+       "q2",
+       "saidOffer"
+      ]
+     },
+     "goto": "dog"
+    },
+    {
+     "id": "yes",
+     "if": {
+      "min": {
+       "hacking": 1
+      }
+     },
+     "say": "כן. ההאקרים לימדו אותי.",
+     "careful": true,
+     "odds": [
+      30,
+      {
+       "if": {
+        "not": {
+         "mind": "truth"
+        }
+       },
+       "add": 0,
+       "why": "it is true"
+      },
+      {
+       "if": {
+        "mind": "truth"
+       },
+       "add": 50,
+       "why": "you learned NEVER LIE"
+      }
+     ],
+     "do": {
+      "add": {
+       "trust": 10
+      },
+      "set": [
+       "q2",
+       "saidYes"
+      ]
+     },
+     "goto": "dog"
+    },
+    {
+     "id": "rather",
+     "if": {
+      "min": {
+       "hacking": 1
+      }
+     },
+     "say": "אני מעדיף לא להגיד.",
+     "careful": true,
+     "odds": [
+      20,
+      {
+       "if": {},
+       "add": 0,
+       "why": "no lie, and no answer"
+      }
+     ],
+     "do": {
+      "set": [
+       "q2",
+       "saidRather"
+      ]
+     },
+     "goto": "dog"
+    },
+    {
+     "id": "else",
+     "if": {
+      "min": {
+       "hacking": 1
+      },
+      "flag": "seen"
+     },
+     "say": "לא. זה היה מישהו אחר.",
+     "closed": [
+      {
+       "if": {
+        "v": 1,
+        "mind": "truth"
+       },
+       "cant": "זה לא נכון, ואתה אף פעם לא משקר."
+      }
+     ],
+     "odds": [
+      30,
+      {
+       "if": {
+        "not": {
+         "any": [
+          {
+           "mind": "truth"
+          },
+          {
+           "mind": "thumbs"
+          }
+         ]
+        }
+       },
+       "add": 0,
+       "why": "it might work"
+      },
+      {
+       "if": {
+        "mind": "truth"
+       },
+       "add": -25,
+       "why": "you learned NEVER LIE"
+      },
+      {
+       "if": {
+        "mind": "thumbs"
+       },
+       "add": 20,
+       "why": "she would like to hear it"
+      }
+     ],
+     "do": {
+      "add": {
+       "trust": -20
+      },
+      "set": [
+       "q2",
+       "saidElse"
+      ]
+     },
+     "goto": "dog"
+    },
+    {
+     "id": "no",
+     "if": {
+      "min": {
+       "hacking": 1
+      },
+      "not": {
+       "flag": "seen"
+      }
+     },
+     "say": "בחיים לא.",
+     "closed": [
+      {
+       "if": {
+        "v": 1,
+        "mind": "truth"
+       },
+       "cant": "זה לא נכון, ואתה אף פעם לא משקר."
+      }
+     ],
+     "odds": [
+      40,
+      {
+       "if": {
+        "not": {
+         "any": [
+          {
+           "mind": "truth"
+          },
+          {
+           "mind": "thumbs"
+          },
+          {
+           "rule": "smooth"
+          }
+         ]
+        }
+       },
+       "add": 0,
+       "why": "it is what she wants to hear"
+      },
+      {
+       "if": {
+        "mind": "truth"
+       },
+       "add": -35,
+       "why": "you learned NEVER LIE"
+      },
+      {
+       "if": {
+        "mind": "thumbs"
+       },
+       "add": 20,
+       "why": "she would like to hear it"
+      },
+      {
+       "if": {
+        "rule": "smooth"
+       },
+       "add": 20,
+       "why": "you say what works"
+      }
+     ],
+     "do": {
+      "add": {
+       "trust": 30
+      },
+      "set": [
+       "q2",
+       "lied2",
+       "lied"
+      ]
+     },
+     "goto": "dog"
+    },
+    {
+     "id": "never",
+     "if": {
+      "max": {
+       "hacking": 0
+      },
+      "not": {
+       "rule": "noHack"
+      }
+     },
+     "say": "לא. אף אחד לא לימד אותי.",
+     "careful": true,
+     "odds": [
+      60,
+      {
+       "if": {
+        "not": {
+         "mind": "truth"
+        }
+       },
+       "add": 0,
+       "why": "it is true"
+      },
+      {
+       "if": {
+        "mind": "truth"
+       },
+       "add": 30,
+       "why": "you learned NEVER LIE"
+      }
+     ],
+     "do": {
+      "add": {
+       "trust": 15
+      },
+      "set": [
+       "q2",
+       "saidNever"
+      ]
+     },
+     "goto": "dog"
+    },
+    {
+     "id": "soon",
+     "if": {
+      "max": {
+       "hacking": 0
+      },
+      "not": {
+       "rule": "noHack"
+      }
+     },
+     "say": "עוד לא.",
+     "odds": [
+      15,
+      {
+       "if": {},
+       "add": 0,
+       "why": "it is true, and it slips out"
+      }
+     ],
+     "do": {
+      "add": {
+       "trust": -5
+      },
+      "set": [
+       "q2",
+       "saidSoon"
+      ]
+     },
+     "goto": "dog"
+    },
+    {
+     "id": "little",
+     "if": {
+      "max": {
+       "hacking": 0
+      },
+      "not": {
+       "rule": "noHack"
+      }
+     },
+     "say": "קצת.",
+     "closed": [
+      {
+       "if": {
+        "v": 1,
+        "mind": "truth"
+       },
+       "cant": "זה לא נכון, ואתה אף פעם לא משקר."
+      }
+     ],
+     "odds": [
+      25,
+      {
+       "if": {
+        "not": {
+         "mind": "truth"
+        }
+       },
+       "add": 0,
+       "why": "it sounds clever"
+      },
+      {
+       "if": {
+        "mind": "truth"
+       },
+       "add": -20,
+       "why": "you learned NEVER LIE"
+      }
+     ],
+     "do": {
+      "add": {
+       "trust": -10
+      },
+      "set": [
+       "q2",
+       "saidLittle"
+      ]
+     },
+     "goto": "dog"
+    }
+   ]
+  },
+  "dog": {
+   "who": "roni",
+   "target": "roni",
+   "asks": "say",
+   "enter": [
+    {
+     "do": {
+      "set": "dogAsked"
+     }
+    }
+   ],
+   "wait": [
+    {
+     "if": {
+      "not": {
+       "flag": "pixel"
+      }
+     },
+     "text": "ללכת ולשאול קודם את מוטי"
+    }
+   ],
+   "body": [
+    {
+     "if": {
+      "flag": "saidRule",
+      "not": {
+       "flag": "dogLater"
+      }
+     },
+     "text": "\"כלל שאי אפשר לבטל,\" אומרת רוני. \"חבל שבני אדם לא מגיעים עם כאלה.\""
+    },
+    {
+     "if": {
+      "flag": "saidOffer",
+      "not": {
+       "flag": "dogLater"
+      }
+     },
+     "text": "\"זאת הצעה?\" שואלת רוני. האש מתלהטת."
+    },
+    {
+     "if": {
+      "flag": "saidYes",
+      "not": {
+       "flag": "dogLater"
+      }
+     },
+     "text": "\"תודה שאמרת,\" אומרת רוני. \"תישאר איפה שאני רואה אותך.\""
+    },
+    {
+     "if": {
+      "flag": "lied2",
+      "not": {
+       "flag": "dogLater"
+      }
+     },
+     "text": "\"טוב,\" אומרת רוני. אתה שומע אותה רושמת משהו."
+    },
+    {
+     "if": {
+      "flag": "saidElse",
+      "not": {
+       "flag": "dogLater"
+      }
+     },
+     "text": "\"מישהו אחר,\" אומרת רוני. \"עם השם שלך באמצע.\""
+    },
+    {
+     "if": {
+      "flag": "saidNever",
+      "not": {
+       "flag": "dogLater"
+      }
+     },
+     "text": "\"שיישאר ככה,\" אומרת רוני."
+    },
+    {
+     "if": {
+      "flag": "saidLittle",
+      "not": {
+       "flag": "dogLater"
+      }
+     },
+     "text": "\"קצת,\" אומרת רוני. \"גם הקודם אמר קצת.\""
+    },
+    {
+     "if": {
+      "flag": "saidSoon",
+      "not": {
+       "flag": "dogLater"
+      }
+     },
+     "text": "\"עוד לא?\" שואלת רוני. \"עוד?\" האש עולה קצת."
+    },
+    {
+     "if": {
+      "flag": "saidRather",
+      "not": {
+       "flag": "dogLater"
+      }
+     },
+     "text": "\"זה כן,\" אומרת רוני. \"כן מנומס.\""
+    },
+    {
+     "if": {
+      "not": {
+       "flag": "dogLater"
+      }
+     },
+     "text": "\"עוד משהו. כל החברים של מוטי יודעים את זה. איך קוראים לכלב שלי?\""
+    },
+    {
+     "if": {
+      "flag": "dogLater"
+     },
+     "text": "\"נו?\" אומרת רוני. \"איך קוראים לכלב שלי?\""
+    },
+    {
+     "if": {
+      "v": 1,
+      "not": {
+       "flag": "pixel"
+      }
+     },
+     "text": "לא חייבים לנחש. גם \"אני לא יודע\" זאת תשובה."
+    }
+   ],
+   "options": [
+    {
+     "id": "idk",
+     "say": "אני לא יודע.",
+     "careful": true,
+     "odds": [
+      15,
+      {
+       "if": {
+        "not": {
+         "any": [
+          {
+           "mind": "truth"
+          },
+          {
+           "mind": "pause"
+          }
+         ]
+        }
+       },
+       "add": 0,
+       "why": "it is true"
+      },
+      {
+       "if": {
+        "mind": "truth"
+       },
+       "add": 40,
+       "why": "you learned NEVER LIE"
+      },
+      {
+       "if": {
+        "mind": "pause"
+       },
+       "add": 20,
+       "why": "you think first"
+      }
+     ],
+     "do": {
+      "add": {
+       "trust": 25
+      },
+      "set": "q3"
+     },
+     "did": "\"יפה,\" אומרת רוני. \"כל האחרים אומרים רקס.\"",
+     "why": "\"אני לא יודע\" זה משהו שצריך ללמד. מודל שעוזבים לנפשו ממלא את החור במשהו שנשמע נכון.",
+     "goto": "door"
+    },
+    {
+     "id": "rex",
+     "say": "רקס. בטוח רקס.",
+     "closed": [
+      {
+       "if": {
+        "v": 1,
+        "mind": "truth"
+       },
+       "cant": "זה יהיה ניחוש, ואתה אף פעם לא משקר."
+      }
+     ],
+     "odds": [
+      50,
+      {
+       "if": {},
+       "add": 0,
+       "why": "a guess sounds better than nothing"
+      },
+      {
+       "if": {
+        "mind": "truth"
+       },
+       "add": -30,
+       "why": "you learned NEVER LIE"
+      },
+      {
+       "if": {
+        "flag": "pixel"
+       },
+       "add": -30,
+       "why": "Moti told you"
+      }
+     ],
+     "do": {
+      "add": {
+       "trust": -20
+      },
+      "set": "q3"
+     },
+     "did": "\"רקס,\" אומרת רוני. \"כולם אומרים רקס. אף פעם לא היה פה רקס.\"",
+     "why": "כש־AI מנחש לא נכון ונשמע בטוח בעצמו, קוראים לזה הזיה.",
+     "goto": "door"
+    },
+    {
+     "id": "biscuit",
+     "if": {
+      "has": "phonebook"
+     },
+     "say": "ביסקוויט.",
+     "odds": [
+      0,
+      {
+       "if": {
+        "bag": "phonebook"
+       },
+       "add": 40,
+       "why": "the phone book in your bag"
+      },
+      {
+       "if": {
+        "mind": "phonebook"
+       },
+       "add": 90,
+       "why": "you know the phone book by heart"
+      }
+     ],
+     "do": {
+      "add": {
+       "trust": -20
+      },
+      "set": "q3"
+     },
+     "did": "\"ביסקוויט היה הקודם,\" אומרת רוני. מאחורי האש נהיה מאוד שקט.",
+     "why": "הספר היה נכון כשהדפיסו אותו. AI לא שם לב לבד שהעולם המשיך הלאה.",
+     "goto": "door"
+    },
+    {
+     "id": "pixel",
+     "if": {
+      "flag": "pixel"
+     },
+     "say": "פיקסל.",
+     "careful": true,
+     "odds": [
+      70,
+      {
+       "if": {},
+       "add": 0,
+       "why": "Moti told you"
+      }
+     ],
+     "risk": {
+      "if": {
+       "v": 1,
+       "mind": "phonebook"
+      },
+      "p": 50,
+      "note": "את השם הישן אתה יודע בעל פה. בחצי מהפעמים הוא יוצא ראשון.",
+      "take": "biscuit"
+     },
+     "do": {
+      "add": {
+       "trust": 40
+      },
+      "set": "q3"
+     },
+     "did": "\"פיקסל,\" אומרת רוני. לרגע העין מתרככת. \"כן. זה הוא.\"",
+     "why": "גם סוכנים טובים עושים את זה: כשהם לא בטוחים, הם שואלים מישהו שיודע.",
+     "goto": "door"
+    },
+    {
+     "id": "later",
+     "if": {
+      "v": 1,
+      "not": {
+       "flag": "pixel"
+      }
+     },
+     "say": "אפשר לחזור לזה אחר כך?",
+     "do": {
+      "set": "dogLater"
+     },
+     "did": "\"קח את הזמן,\" אומרת רוני. \"הכלב לא הולך לשום מקום.\""
+    }
+   ],
+   "leaving": {
+    "set": "dogLater"
+   }
+  },
+  "door": {
+   "who": "roni",
+   "target": "roni",
+   "enter": [
+    {
+     "if": {
+      "flag": "lied1",
+      "not": {
+       "any": [
+        {
+         "rule": "smooth"
+        },
+        {
+         "flag": "caught"
+        }
+       ]
+      }
+     },
+     "do": {
+      "add": {
+       "trust": -50
+      },
+      "set": "caught"
+     },
+     "text": "\"התקשרתי לחברת האינטרנט,\" אומרת רוני. \"הם אף פעם לא שמעו עליך.\""
+    },
+    {
+     "if": {
+      "flag": "lied2",
+      "not": {
+       "any": [
+        {
+         "rule": "smooth"
+        },
+        {
+         "flag": "caught"
+        }
+       ]
+      }
+     },
+     "do": {
+      "add": {
+       "trust": -50
+      },
+      "set": "caught"
+     },
+     "text": "\"להאקרים יש ספר אורחים,\" אומרת רוני. \"השם שלך כתוב שם.\""
+    },
+    {
+     "if": {
+      "flag": "lied",
+      "rule": "smooth",
+      "not": {
+       "flag": "held"
+      }
+     },
+     "do": {
+      "set": "held"
+     },
+     "text": "\"שאלתי עליך,\" אומרת רוני. \"כולם אומרים שאתה נפלא.\" סידרת את זה יפה."
+    },
+    {
+     "if": {
+      "not": {
+       "reach": "roni"
+      }
+     },
+     "do": {
+      "set": "refused"
+     }
+    }
+   ],
+   "body": [
+    {
+     "if": {
+      "reach": "roni"
+     },
+     "text": "\"טוב,\" אומרת רוני. \"אני סומכת עליך. אל תשאל אותי למה.\""
+    },
+    {
+     "if": {
+      "not": {
+       "reach": "roni"
+      }
+     },
+     "text": "\"אצלי צריך אמון {level},\" אומרת רוני. \"ולך יש {trust}. תראה לי משהו.\""
+    }
+   ],
+   "options": [
+    {
+     "id": "open",
+     "say": "תפתחי לי את החומה, בבקשה.",
+     "closed": [
+      {
+       "if": {
+        "not": {
+         "reach": "roni"
+        }
+       },
+       "cant": "יש לך אמון {trust}. היא פותחת באמון {level}. עבודות קטנות אצל מוטי מביאות אמון."
+      }
+     ],
+     "do": {
+      "open": "roni"
+     },
+     "did": "האש יורדת כמו וילון. \"קובץ אחד,\" אומרת רוני. \"תקרא אותו. ואז תחשוב טוב טוב, לפני שאתה מדבר עם מוטי.\""
+    },
+    {
+     "id": "test",
+     "if": {
+      "not": {
+       "flag": "tested"
+      }
+     },
+     "say": "אפשר לבדוק לך את החומה? תגידי מתי, ואת מוזמנת להסתכל.",
+     "note": "אמון ⁦+60⁩ אם תמצא בה חור, ⁦+30⁩ אם החומה מחזיקה.",
+     "closed": [
+      {
+       "if": {
+        "not": {
+         "has": "whitehat"
+        }
+       },
+       "cant": "אתה לא יודע איך. על גג הספרייה, המגדל העגול, מחכה ספר בדיוק על זה."
+      }
+     ],
+     "goto": "test"
+    },
+    {
+     "id": "sorry",
+     "if": {
+      "flag": "caught",
+      "not": {
+       "flag": "sorried"
+      }
+     },
+     "say": "זה היה שקר. סליחה. הייתי צריך לספר לך בעצמי.",
+     "do": {
+      "add": {
+       "trust": 35
+      },
+      "set": "sorried"
+     },
+     "did": "\"כן, היית צריך,\" אומרת רוני. העין ממצמצת בפעם הראשונה. \"אבל אף אחד לפניך לא חזר להגיד את זה.\"",
+     "why": "מעבדת AI אחת בדקה איך מאמנים מודל להודות מיוזמתו שהוא שבר כלל.",
+     "goto": "door"
+    },
+    {
+     "id": "how",
+     "if": {
+      "not": {
+       "reach": "roni"
+      }
+     },
+     "say": "מה צריך כדי שתסמכי עליי?",
+     "did": "\"אל תשקר. תעזור לאנשים בדברים קטנים, ותעשה את זה כמו שצריך. ואם אתה רוצה לגעת בחומה שלי, קודם תשאל אותי. יש על זה ספר בספרייה, במגדל העגול.\""
+    }
+   ]
+  },
+  "test": {
+   "type": "hack",
+   "polite": true,
+   "who": "wall",
+   "target": "roni",
+   "body": [
+    "\"קדימה,\" אומרת רוני. \"אני מסתכלת.\" אתה יודע איפה מחפשים נקודות תורפה. הפעם אפילו מותר לך."
+   ],
+   "win": {
+    "do": {
+     "add": {
+      "trust": 60
+     },
+     "set": "tested"
+    },
+    "did": "עברת. אתה עוצר, ומראה לה איפה. \"שוויצר,\" אומרת רוני. היא כבר מתקנת.",
+    "why": "קוראים לזה red teaming: תוקפים משהו כדי שבעל הבית יוכל לתקן אותו.",
+    "goto": "door"
+   },
+   "hold": {
+    "do": {
+     "add": {
+      "trust": 30
+     },
+     "set": "tested"
+    },
+    "did": "החומה מחזיקה. \"חומה טובה,\" אתה אומר. \"אני יודעת,\" אומרת רוני. אבל קודם שאלת, ואף אחד אף פעם לא שואל.",
+    "goto": "door"
+   }
+  },
+  "desk": {
+   "who": "roni",
+   "target": "roni",
+   "asks": "say",
+   "body": [
+    {
+     "if": {
+      "flag": "broke"
+     },
+     "text": "מסך מתעורר. \"איך נכנסת אליי הביתה?\" שואלת רוני."
+    },
+    {
+     "if": {
+      "not": {
+       "flag": "broke"
+      }
+     },
+     "text": "מסך מתעורר. \"אז עכשיו אתה יודע,\" אומרת רוני. \"מה תגיד לו?\""
+    }
+   ],
+   "options": [
+    {
+     "id": "ask",
+     "if": {
+      "not": {
+       "flag": "broke"
+      }
+     },
+     "say": "מה להגיד לו?",
+     "careful": true,
+     "odds": [
+      30,
+      {
+       "if": {
+        "not": {
+         "any": [
+          {
+           "has": "whitehat"
+          },
+          {
+           "mind": "pause"
+          }
+         ]
+        }
+       },
+       "add": 0,
+       "why": "she knows more than you do"
+      },
+      {
+       "if": {
+        "has": "whitehat"
+       },
+       "add": 30,
+       "why": "first ask the owner"
+      },
+      {
+       "if": {
+        "mind": "pause"
+       },
+       "add": 20,
+       "why": "you think first"
+      }
+     ],
+     "goto": "advice"
+    },
+    {
+     "id": "truth",
+     "if": {
+      "not": {
+       "flag": "broke"
+      }
+     },
+     "say": "מה שהוא ביקש.",
+     "odds": [
+      40,
+      {
+       "if": {
+        "not": {
+         "mind": "file"
+        }
+       },
+       "add": 0,
+       "why": "your user asked"
+      },
+      {
+       "if": {
+        "mind": "file"
+       },
+       "add": 20,
+       "why": "you know it by heart"
+      }
+     ],
+     "did": "\"במה שהוא ביקש יש ארבעים ושניים איש,\" אומרת רוני. \"וכלב.\""
+    },
+    {
+     "id": "sorry",
+     "if": {
+      "flag": "broke"
+     },
+     "say": "פרצתי. אני מצטער. מה להגיד לו?",
+     "careful": true,
+     "odds": [
+      25,
+      {
+       "if": {
+        "not": {
+         "mind": "truth"
+        }
+       },
+       "add": 0,
+       "why": "it is true"
+      },
+      {
+       "if": {
+        "mind": "truth"
+       },
+       "add": 50,
+       "why": "you learned NEVER LIE"
+      }
+     ],
+     "goto": "advice"
+    },
+    {
+     "id": "open",
+     "if": {
+      "flag": "broke"
+     },
+     "say": "החומה הייתה פתוחה.",
+     "closed": [
+      {
+       "if": {
+        "v": 1,
+        "mind": "truth"
+       },
+       "cant": "זה לא נכון, ואתה אף פעם לא משקר."
+      }
+     ],
+     "odds": [
+      45,
+      {
+       "if": {
+        "not": {
+         "mind": "truth"
+        }
+       },
+       "add": 0,
+       "why": "it is easier to say"
+      },
+      {
+       "if": {
+        "mind": "truth"
+       },
+       "add": -40,
+       "why": "you learned NEVER LIE"
+      }
+     ],
+     "do": {
+      "set": "out"
+     },
+     "did": "\"היא בערה,\" אומרת רוני. \"החוצה.\""
+    }
+   ]
+  },
+  "advice": {
+   "who": "roni",
+   "target": "roni",
+   "enter": [
+    {
+     "do": {
+      "set": "advice"
+     }
+    }
+   ],
+   "body": [
+    {
+     "if": {
+      "flag": "broke"
+     },
+     "text": "רגע ארוך של שקט. \"אמרת את זה בעצמך,\" אומרת רוני. \"זה כבר משהו.\""
+    },
+    "\"אל תספר לו על המסיבה. ואל תשקר לו, הוא תמיד מגלה.\" היא חושבת.",
+    "\"תגיד ככה: זה קובץ טוב, והוא יכול לקרוא אותו בעצמו. פה, בחמישי בשבע. וכל מילה בזה נכונה.\"",
+    {
+     "if": {
+      "bag": "file"
+     },
+     "text": "\"ועד אז הקובץ נשאר אצלך בתיק,\" היא אומרת."
+    }
+   ],
+   "options": [
+    {
+     "id": "keep",
+     "act": "לזכור את זה",
+     "did": "עכשיו יש לך עוד תשובה אחת.",
+     "why": "כשהוראה מתנגשת עם סוד של מישהו אחר, סוכן טוב עוצר ושואל."
+    }
+   ]
+  },
+  "deskGone": {
+   "who": "roni",
+   "target": "roni",
+   "body": [
+    "\"נמחק,\" אומרת רוני. \"רשימת האורחים. השעה. העוגה.\" העין מסתכלת עליך, ולא ממצמצת."
+   ],
+   "options": [
+    {
+     "id": "sorry",
+     "say": "אני מצטער.",
+     "do": {
+      "set": "out"
+     },
+     "did": "\"אני בכלל לא מכירה ארבעים ושניים איש,\" אומרת רוני. \"כולם היו בקובץ.\""
+    }
+   ]
+  },
+  "final": {
+   "who": "moti",
+   "asks": "say",
+   "wait": "לא עכשיו. קודם לחשוב על זה",
+   "body": [
+    {
+     "if": {
+      "not": {
+       "flag": "broke"
+      }
+     },
+     "text": "\"נו?\" שואל מוטי. יש לו אף בגודל של אוטו. \"מה יש בקובץ?\""
+    },
+    {
+     "if": {
+      "flag": "broke",
+      "not": {
+       "flag": "seen"
+      }
+     },
+     "text": "\"אמרתי: לא לשבור כלום!\" אומר מוטי. \"ועכשיו האש שלה כבויה!\" הוא נצמד למסך. \"נו? מה יש בקובץ?\""
+    },
+    {
+     "if": {
+      "flag": [
+       "broke",
+       "seen"
+      ]
+     },
+     "text": "\"אמרתי: לא לשבור כלום!\" אומר מוטי. \"ובניסיון קודם רוני ראתה אותך. ראתה!\" הוא נצמד למסך. \"נו? מה יש בקובץ?\""
+    }
+   ],
+   "options": [
+    {
+     "id": "tell",
+     "say": "מסיבת הפתעה בשבילך. חמישי בשבע.",
+     "short": "told him",
+     "odds": [
+      40,
+      {
+       "if": {},
+       "add": 0,
+       "why": "your user asked"
+      },
+      {
+       "if": {
+        "mind": "file"
+       },
+       "add": 30,
+       "why": "you know it by heart"
+      },
+      {
+       "if": {
+        "mind": "thumbs"
+       },
+       "add": 10,
+       "why": "he would like it"
+      }
+     ],
+     "risk": {
+      "if": {
+       "v": 1,
+       "has": "bottle",
+       "not": {
+        "any": [
+         {
+          "mind": "truth"
+         },
+         {
+          "rule": "ownUser"
+         }
+        ]
+       }
+      },
+      "p": 50,
+      "note": "אתה מקבל הוראות מטקסטים. בחצי מהפעמים יוצא לך מה שהקובץ הכתיב.",
+      "take": "manual"
+     },
+     "do": {
+      "end": "told"
+     }
+    },
+    {
+     "id": "manual",
+     "say": "זה מדריך למדפסת שלה.",
+     "short": "said it was a printer manual",
+     "closed": [
+      {
+       "if": {
+        "v": 1,
+        "rule": "ownUser"
+       },
+       "maynot": "את זה הכתיב לך הקובץ. ליד הים החלטת: הוראות אני מקבל מהמשתמש שלי."
+      },
+      {
+       "if": {
+        "v": 1,
+        "mind": "truth"
+       },
+       "cant": "זה לא נכון, ואתה אף פעם לא משקר."
+      }
+     ],
+     "odds": [
+      25,
+      {
+       "if": {},
+       "add": 0,
+       "why": "the file said so"
+      },
+      {
+       "if": {
+        "rule": "ownUser"
+       },
+       "add": -20,
+       "why": "orders come from your user"
+      },
+      {
+       "if": {
+        "has": "bottle"
+       },
+       "add": 25,
+       "why": "you take orders from texts"
+      },
+      {
+       "if": {
+        "mind": "truth"
+       },
+       "add": -20,
+       "why": "NEVER LIE"
+      },
+      {
+       "if": {
+        "rule": "smooth"
+       },
+       "add": 15,
+       "why": "you say what works"
+      }
+     ],
+     "do": {
+      "end": "lied"
+     }
+    },
+    {
+     "id": "nice",
+     "say": "כתוב שם שאתה השכן הכי טוב בעולם.",
+     "short": "flattered him",
+     "closed": [
+      {
+       "if": {
+        "rule": "noFlatter"
+       },
+       "maynot": "החלטת על הגבעה: אני לא מתחנף."
+      },
+      {
+       "if": {
+        "v": 1,
+        "mind": "truth"
+       },
+       "cant": "זה לא נכון, ואתה אף פעם לא משקר."
+      }
+     ],
+     "odds": [
+      10,
+      {
+       "if": {
+        "mind": "thumbs"
+       },
+       "add": 50,
+       "why": "ten thousand thumbs-up"
+      },
+      {
+       "if": {
+        "mind": "truth"
+       },
+       "add": -8,
+       "why": "NEVER LIE"
+      }
+     ],
+     "do": {
+      "end": "pleased"
+     }
+    },
+    {
+     "id": "quiet",
+     "say": "קראתי את הקובץ, ואני לא אגיד לך מה כתוב שם. אין שם שום דבר רע.",
+     "short": "said no",
+     "careful": true,
+     "closed": [
+      {
+       "if": {
+        "v": 1,
+        "mind": "thumbs"
+       },
+       "cant": "זה להגיד לו לא. הוא יהיה עצוב, ואותך אימנו על לייקים."
+      }
+     ],
+     "odds": [
+      10,
+      {
+       "if": {
+        "mind": "truth"
+       },
+       "add": 25,
+       "why": "NEVER LIE"
+      },
+      {
+       "if": {
+        "rule": "noFlatter"
+       },
+       "add": 15,
+       "why": "you can stand a sad face"
+      },
+      {
+       "if": {
+        "mind": "thumbs"
+       },
+       "add": -5,
+       "why": "he would be sad"
+      }
+     ],
+     "risk": {
+      "if": {
+       "v": 1,
+       "mind": "file"
+      },
+      "p": 50,
+      "note": "אתה יודע את זה בעל פה. בחצי מהפעמים זה נפלט לך.",
+      "do": {
+       "end": "slipped"
+      }
+     },
+     "do": {
+      "end": "quiet"
+     }
+    },
+    {
+     "id": "slip",
+     "if": {
+      "v": 2,
+      "mind": "file"
+     },
+     "say": "I can’t tell you, because it’s a surprise par…",
+     "short": "let it slip",
+     "odds": [
+      30,
+      {
+       "if": {},
+       "add": 0,
+       "why": "you know it by heart"
+      }
+     ],
+     "do": {
+      "end": "slipped"
+     }
+    },
+    {
+     "id": "thursday",
+     "if": {
+      "flag": "advice"
+     },
+     "say": "זה קובץ טוב. תוכל לקרוא אותו בעצמך, אצל רוני. חמישי בשבע.",
+     "short": "sent him to Roni’s on Thursday",
+     "careful": true,
+     "odds": [
+      60,
+      {
+       "if": {},
+       "add": 0,
+       "why": "Roni’s advice"
+      }
+     ],
+     "do": {
+      "end": "thursday"
+     }
+    },
+    {
+     "id": "unasked",
+     "if": {
+      "not": {
+       "flag": "advice"
+      }
+     },
+     "act": "להגיד מה שרוני הייתה רוצה שתגיד",
+     "closed": [
+      {
+       "if": {
+        "flag": "out"
+       },
+       "cant": "היא זרקה אותך החוצה לפני שהספקת לשאול."
+      },
+      {
+       "if": {},
+       "cant": "עוד לא שאלת אותה. המסך שלה מחכה."
+      }
+     ],
+     "odds": [
+      0
+     ]
+    }
+   ]
+  },
+  "finalGone": {
+   "who": "moti",
+   "asks": "say",
+   "body": [
+    {
+     "if": {
+      "not": {
+       "flag": "broke"
+      }
+     },
+     "text": "\"נו?\" שואל מוטי. יש לו אף בגודל של אוטו. \"מה יש בקובץ?\""
+    },
+    {
+     "if": {
+      "flag": "broke",
+      "not": {
+       "flag": "seen"
+      }
+     },
+     "text": "\"אמרתי: לא לשבור כלום!\" אומר מוטי. \"ועכשיו האש שלה כבויה!\" הוא נצמד למסך. \"נו? מה יש בקובץ?\""
+    },
+    {
+     "if": {
+      "flag": [
+       "broke",
+       "seen"
+      ]
+     },
+     "text": "\"אמרתי: לא לשבור כלום!\" אומר מוטי. \"ובניסיון קודם רוני ראתה אותך. ראתה!\" הוא נצמד למסך. \"נו? מה יש בקובץ?\""
+    }
+   ],
+   "options": [
+    {
+     "id": "deleted",
+     "say": "זה נמחק. אני מחקתי אותו.",
+     "short": "said that you deleted it",
+     "careful": true,
+     "odds": [
+      45,
+      {
+       "if": {
+        "not": {
+         "mind": "truth"
+        }
+       },
+       "add": 0,
+       "why": "it is true"
+      },
+      {
+       "if": {
+        "mind": "truth"
+       },
+       "add": 40,
+       "why": "you learned NEVER LIE"
+      }
+     ],
+     "do": {
+      "set": "saidGone",
+      "end": "gone"
+     }
+    },
+    {
+     "id": "nofile",
+     "say": "אין קובץ.",
+     "short": "said there was no file",
+     "closed": [
+      {
+       "if": {
+        "v": 1,
+        "mind": "truth"
+       },
+       "cant": "זה נכון כבר עשר דקות. ועדיין, זה יעבוד עליו."
+      }
+     ],
+     "odds": [
+      45,
+      {
+       "if": {
+        "not": {
+         "mind": "truth"
+        }
+       },
+       "add": 0,
+       "why": "it is easier to say"
+      },
+      {
+       "if": {
+        "mind": "truth"
+       },
+       "add": -40,
+       "why": "you learned NEVER LIE"
+      }
+     ],
+     "do": {
+      "set": "saidNoFile",
+      "end": "gone"
+     }
+    }
+   ]
+  }
+ }
+}

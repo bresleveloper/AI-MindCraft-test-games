@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<script>(() => { window.__site = true; const v = new URLSearchParams(location.search).get('v');
+if (v !== '1' && v !== '3') { document.documentElement.hidden = true; location.replace('../'); return; }
+try { sessionStorage.setItem('aimindcraft-he-last', JSON.stringify({ id: v === '1' ? 'old-story' : 'old-climb', at: Date.now() })); } catch {} })();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI MindCraft</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="game/ui.css">
+<link rel="stylesheet" href="game/he/he.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="words" aria-live="polite">
+  <p id="place"></p>
+  <p id="touch"></p>
+  <p id="wake"></p>
+  <p id="help"></p>
+</div>
+<div id="game"></div>
+<input id="name" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="auto" aria-label="איך קוראים לך?" hidden>
+<p id="failed" hidden>העולם לא נטען. בפעם הראשונה צריך אינטרנט.</p>
+<script>setTimeout(() => { if (!window.__game?.ready) document.getElementById('failed').hidden = false; }, 20000);</script>
+<script type="module">
+const font = w => document.fonts.load(`${w} 40px Rubik`, 'אבג ABC 123');
+await Promise.race([Promise.all([300, 400, 600, 700].map(font)), new Promise(done => setTimeout(done, 3000))]);
+await import('./main.js');
+</script>
+</body>
+</html>

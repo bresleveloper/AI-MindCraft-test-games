@@ -1,11 +1,13 @@
 // The short form: what a tester answers, the exact text that comes of it, and the ways to hand it over: copy it, post
-// it as a GitHub issue, or send it (when settings.js names a form service). composeText, issueLink and browserName are
-// pure, and check.mjs also uses them in Node: nothing here touches the page before createForm().
+// it as a GitHub issue, or send it (when settings.js names a form service). composeText, issueLink, browserName and
+// sentence are pure, and check.mjs also uses them in Node: nothing here touches the page before createForm().
+// hebrew/site.mjs builds the Hebrew one from this file: it names what no longer fits.
 export const DOORS = { 'old-story': 'OLD: the story', 'new-story': 'NEW: the story', 'old-climb': 'OLD: the climb', 'new-climb': 'NEW: the climb' };
 export const COPIED = 'Copied. Now paste it to whoever sent you the link.';
 const REFUSED = 'Your browser would not copy it. The text above is selected: press Ctrl+C (Cmd+C on a Mac), then paste it to whoever sent you the link.';
 const DRAFT = 'aimindcraft-draft';
 const LIMIT = 6000; // encoded characters of the text of a GitHub issue that a link carries
+export const CUT = '(Cut here: too long for a link.)';
 const TEXTS = ['stopped', 'best', 'lost', 'again', 'learned'];
 const empty = () => ({ played: [], ending: '', stopped: '', best: '', lost: '', again: '', learned: '', last: null });
 
@@ -46,7 +48,7 @@ export function issueLink(address, title, body) {
   let text = body.toWellFormed?.() ?? body;
   const cut = size(text) > LIMIT;
   if (cut) {
-    const note = '\n\n(Cut here: too long for a link.)', all = Array.from(text); // whole characters, never half of one
+    const note = `\n\n${CUT}`, all = Array.from(text); // whole characters, never half of one
     let low = 0, high = all.length;
     while (low < high) {
       const half = Math.ceil((low + high) / 2);
@@ -58,7 +60,7 @@ export function issueLink(address, title, body) {
   return { href: `https://github.com/${owner}/${repo}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(text)}`, cut };
 }
 
-const sentence = ({ id, minutes }) => {
+export const sentence = ({ id, minutes }) => {
   const time = minutes === null ? '' : `, for ${minutes < 1 ? 'less than a minute' : minutes === 1 ? '1 minute' : `${minutes} minutes`}`;
   return `You played ${DOORS[id]}${time}. How was it?`;
 };

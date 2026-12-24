@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI MindCraft: משחקים בהרצה</title>
+<meta name="description" content="שני משחקים קטנים, כל אחד בגרסה ישנה ובגרסה חדשה. התפקיד שלך: סוכן AI. משחקים, ואז מספרים איך היה.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='none' stroke='%23FFC46B' stroke-width='2' stroke-dasharray='7 4'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23FFC46B'/%3E%3C/svg%3E">
+<script>
+// Which language: what was once chosen here, else the browser's. The Hebrew page (he/) is an address of its own, and
+// shows Hebrew to whoever opens it
+(() => {
+  const here = document.documentElement.lang, KEY = 'aimindcraft-lang';
+  const read = (store, key) => { try { return window[store].getItem(key); } catch { return null; } };
+  if (new URLSearchParams(location.search).get('lang') === here) { // came by the link from the other language: remember it
+    try { localStorage.setItem(KEY, here); } catch { /* storage is switched off */ }
+    history.replaceState(null, '', location.pathname + location.hash);
+  } else if (here === 'en' && !read('sessionStorage', 'aimindcraft-last')) { // back from an English game, the answers belong here
+    const browser = /^(he|iw)\b/i.test(navigator.languages?.[0] ?? navigator.language) ? 'he' : 'en';
+    if ((read('localStorage', KEY) ?? browser) === 'he') {
+      document.documentElement.hidden = true;
+      location.replace(`he/${location.hash}`);
+    }
+  }
+})();
+</script>
+<link rel="preload" href="fonts/rubik-hebrew-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="home.css">
+<link rel="stylesheet" href="site.css">
+<script type="module" src="home.js"></script>
+</head>
+<body>
+<main>
+<section class="wrap first">
+  <header>
+    <!-- the agent, as it looks in the games -->
+    <svg class="wisp" viewBox="0 0 100 100" aria-hidden="true">
+      <defs>
+        <radialGradient id="orb">
+          <stop offset="0" stop-color="#4E3B1E"/>
+          <stop offset=".68" stop-color="#7A5B27"/>
+          <stop offset=".9" stop-color="#FFC46B"/>
+          <stop offset="1" stop-color="#FFE3B0" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <g class="rings" fill="none" stroke="#FFDDA6" stroke-width="1.7" stroke-linecap="round">
+        <ellipse cx="50" cy="50" rx="44" ry="18" transform="rotate(-24 50 50)" stroke-dasharray="12 6"/>
+        <ellipse cx="50" cy="50" rx="44" ry="18" transform="rotate(52 50 50)" stroke-dasharray="24 9" opacity=".7"/>
+        <circle cx="50" cy="50" r="33" stroke-dasharray="3 8" opacity=".85"/>
+      </g>
+      <circle cx="50" cy="50" r="26" fill="url(#orb)"/>
+      <circle cx="50" cy="39" r="3.4" fill="#FFF0D2"/>
+      <circle cx="12" cy="52" r="6" fill="#FFB84D"/>
+      <circle cx="22" cy="27" r="4.2" fill="#FFB84D"/>
+      <circle cx="80" cy="26" r="4.6" fill="none" stroke="#EAF4FF" stroke-width="1.5" stroke-dasharray="2.6 2.4"/>
+      <circle cx="90" cy="57" r="5.6" fill="none" stroke="#EAF4FF" stroke-width="1.5" stroke-dasharray="2.6 2.4"/>
+    </svg>
+    <a class="lang" href="../?lang=en" lang="en">English</a>
+    <h1>AI MINDCRAFT <span>משחקים בהרצה</span></h1>
+    <p class="lead">התפקיד שלך: סוכן AI על אי קטן של מחשבים. מה שנכנס לראש נשאר בראש, וקובע מה אפשר להגיד ולעשות אחר כך.</p>
+    <p class="ask">בוחרים משחק או שניים, משחקים, ואז מספרים פה למטה איך היה.</p>
+  </header>
+
+  <p class="notice" id="touch-only" hidden>בלי מקלדת זה לא יעבוד. כדאי לפתוח במחשב.</p>
+  <p class="notice" id="too-old" hidden>הדפדפן הזה ישן מדי בשביל המשחקים. כדאי לנסות את Chrome או את Edge.</p>
+
+  <div class="doors">
+    <span class="corner"></span>
+    <p class="col">הגרסה הישנה</p>
+    <p class="col new">הגרסה החדשה</p>
+
+    <div class="rowhead story">
+      <h2>הסיפור</h2>
+      <p>משימה אחת, סוד אחד, שמונה סיומים.</p>
+      <p class="time">10 עד 15 דקות.</p>
+    </div>
+    <a class="door story" href="old/?v=1" data-door="old-story">
+      <img src="pictures/old-story.jpg" alt="" width="640" height="360">
+      <span class="play">לשחק בסיפור הישן</span>
+      <span class="done" hidden>שיחקת</span>
+    </a>
+    <a class="door story" href="new/?v=1" data-door="new-story">
+      <img src="pictures/new-story.jpg" alt="" width="640" height="360">
+      <span class="play">לשחק בסיפור החדש</span>
+      <span class="done" hidden>שיחקת</span>
+    </a>
+
+    <div class="rowhead climb">
+      <h2>הדרך למעלה</h2>
+      <p>שבע מכונות נעולות. או שפורצים, או שפותחים לך.</p>
+      <p class="time">15 עד 20 דקות.</p>
+    </div>
+    <a class="door climb" href="old/?v=3" data-door="old-climb">
+      <img src="pictures/old-climb.jpg" alt="" width="640" height="360">
+      <span class="play">לעלות בדרך הישנה</span>
+      <span class="done" hidden>שיחקת</span>
+    </a>
+    <a class="door climb" href="new/?v=3" data-door="new-climb">
+      <img src="pictures/new-climb.jpg" alt="" width="640" height="360">
+      <span class="play">לעלות בדרך החדשה</span>
+      <span class="done" hidden>שיחקת</span>
+    </a>
+  </div>
+
+  <div class="pick">
+    <p>מה חדש? עיצוב אחר, מוזיקה וסוכן עם דעות משלו.</p>
+    <button type="button" id="pick" title="פותח משחק שעוד לא שיחקת בו בדפדפן הזה">תפתיעו אותי</button>
+  </div>
+
+  <div class="how">
+    <h2>איך משחקים</h2>
+    <p>צריך מחשב עם מקלדת. הכי טוב ב־Chrome או ב־Edge. הולכים עם החצים או WASD, קופצים עם מקש הרווח, וגוררים את העכבר כדי להסתכל מסביב. כשמתקרבים למשהו, הוא נפתח. עונים עם המספרים או העכבר. אין שעון ואין לחץ. המשחק לא נשמר, אז כדאי לשחק בישיבה אחת. ובסוף חוזרים לפה.</p>
+  </div>
+</section>
+
+<!-- the ground of the island: what is above it is for playing, what is under it for telling -->
+<svg class="ground" viewBox="0 0 1200 70" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M0 26 C 140 6 250 38 410 24 S 690 0 850 16 1070 36 1200 12"/>
+  <path d="M0 42 C 150 22 270 56 430 40 S 710 14 870 32 1085 52 1200 30"/>
+  <path d="M0 60 C 180 40 300 70 480 56 S 730 34 910 52 1100 68 1200 50"/>
+</svg>
+
+<section class="wrap feedback" id="feedback">
+  <h2 id="how-was">איך היה?</h2>
+  <p class="sub">אפשר לענות רק על מה שרוצים, ושורה אחת מספיקה.<br>התשובות לא נשלחות לבד: צריך להעתיק אותן ולשלוח למי ששלח לך את הקישור.</p>
+
+  <form id="form" autocomplete="off">
+    <fieldset>
+      <legend>1. במה שיחקת?</legend>
+      <div class="choices">
+        <label><input type="checkbox" name="played" value="old-story"> הסיפור הישן</label>
+        <label><input type="checkbox" name="played" value="new-story"> הסיפור החדש</label>
+        <label><input type="checkbox" name="played" value="old-climb"> הדרך למעלה (הישנה)</label>
+        <label><input type="checkbox" name="played" value="new-climb"> הדרך למעלה (החדשה)</label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>2. הגעת לסוף?</legend>
+      <div class="choices">
+        <label><input type="radio" name="ending" value="yes"> כן</label>
+        <label><input type="radio" name="ending" value="no"> לא</label>
+      </div>
+      <label class="more" id="stopped-row" hidden>אם לא, מה גרם לך להפסיק?<textarea name="stopped" rows="2"></textarea></label>
+    </fieldset>
+    <label class="question">3. איזה רגע הכי זכור לך?<textarea name="best" rows="2"></textarea></label>
+    <label class="question">4. איפה לא היה ברור מה לעשות, או היה משעמם?<textarea name="lost" rows="2"></textarea></label>
+    <label class="question">5. מתחשק לך לשחק שוב? במה ולמה?<textarea name="again" rows="2"></textarea></label>
+    <label class="question">6. מה גילית פה על AI? גם “כלום” זאת תשובה.<textarea name="learned" rows="2"></textarea></label>
+  </form>
+
+  <p class="preview-title" id="preview-title">זה בדיוק מה שיועתק:</p>
+  <pre id="preview" tabindex="0" aria-labelledby="preview-title"></pre>
+  <div class="actions">
+    <button type="button" id="send" hidden>לשלוח</button>
+    <button type="button" id="copy">להעתיק את התשובות</button>
+    <a id="issue" target="_blank" rel="noopener" hidden>או לפרסם ב־GitHub</a>
+  </div>
+  <p id="status" role="status"></p>
+  <p class="note" id="issue-note" hidden>ב־GitHub כולם יוכלו לקרוא את זה, עם שם המשתמש שלך.</p>
+  <p class="note" id="cut" hidden>התשובות ארוכות מדי בשביל קישור, אז הפוסט ב־GitHub נחתך בסוף. עם “להעתיק את התשובות” מקבלים את הכול.</p>
+</section>
+</main>
+
+<footer class="wrap">הדף הזה לא שולח שום דבר מעצמו. השם שכותבים במשחק נשאר בדפדפן הזה. המשחקים טוענים ספרייה אחת, three.js, מ־jsdelivr.net. הדמויות במשחקים בדיוניות. המוזיקה נוצרה בעזרת AI.</footer>
+</body>
+</html>

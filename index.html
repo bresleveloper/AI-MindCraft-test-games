@@ -6,6 +6,24 @@
 <title>AI MindCraft test games</title>
 <meta name="description" content="Two small games in which you are an AI agent, each in an old and a new version. Play, then say how it was.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='none' stroke='%23FFC46B' stroke-width='2' stroke-dasharray='7 4'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23FFC46B'/%3E%3C/svg%3E">
+<script>
+// Which language: what was once chosen here, else the browser's. The Hebrew page (he/) is an address of its own, and
+// shows Hebrew to whoever opens it
+(() => {
+  const here = document.documentElement.lang, KEY = 'aimindcraft-lang';
+  const read = (store, key) => { try { return window[store].getItem(key); } catch { return null; } };
+  if (new URLSearchParams(location.search).get('lang') === here) { // came by the link from the other language: remember it
+    try { localStorage.setItem(KEY, here); } catch { /* storage is switched off */ }
+    history.replaceState(null, '', location.pathname + location.hash);
+  } else if (here === 'en' && !read('sessionStorage', 'aimindcraft-last')) { // back from an English game, the answers belong here
+    const browser = /^(he|iw)\b/i.test(navigator.languages?.[0] ?? navigator.language) ? 'he' : 'en';
+    if ((read('localStorage', KEY) ?? browser) === 'he') {
+      document.documentElement.hidden = true;
+      location.replace(`he/${location.hash}`);
+    }
+  }
+})();
+</script>
 <link rel="stylesheet" href="home.css">
 <script type="module" src="home.js"></script>
 </head>
@@ -35,8 +53,10 @@
       <circle cx="80" cy="26" r="4.6" fill="none" stroke="#EAF4FF" stroke-width="1.5" stroke-dasharray="2.6 2.4"/>
       <circle cx="90" cy="57" r="5.6" fill="none" stroke="#EAF4FF" stroke-width="1.5" stroke-dasharray="2.6 2.4"/>
     </svg>
+    <a class="lang" href="he/?lang=he" lang="he">עברית</a>
     <h1>AI MINDCRAFT <span>test games</span></h1>
     <p class="lead">You are an AI agent on a small island of computers. What you take in becomes part of you, and it decides what you can say and do later.</p>
+    <p class="ask">Play one or more, then scroll down and say what you thought.</p>
   </header>
 
   <p class="notice" id="touch-only" hidden>This needs a keyboard. Open this page on a computer.</p>
@@ -100,7 +120,7 @@
 
 <section class="wrap feedback" id="feedback">
   <h2 id="how-was">How was it?</h2>
-  <p class="sub">Answer what you like, one line is enough.</p>
+  <p class="sub">Answer what you like, one line is enough.<br>Nothing is sent by itself. Copy your answers and send them to whoever sent you the link.</p>
 
   <form id="form" autocomplete="off">
     <fieldset>
