@@ -103,7 +103,9 @@
   "again": "Enter: לדבר או להסתכל שוב",
   "name": "מקלידים, ואז Enter.",
   "rename": "מקלידים, ואז Enter. עם Esc נשאר השם הישן.",
-  "unhide": "H: להחזיר את המילים"
+  "unhide": "H: להחזיר את המילים",
+  "traits": "התכונות שלך",
+  "noTraits": "עוד אין."
  },
  "numbers": {
   "compute": {

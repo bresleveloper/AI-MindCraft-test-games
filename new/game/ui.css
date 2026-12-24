@@ -336,6 +336,17 @@
 .hud :is(.job, .next) b { margin-right: .75em; font-size: var(--label); font-weight: 600; letter-spacing: .16em; color: var(--gold); }
 .hud .job b { color: var(--dim); }
 .hud .next .far { white-space: nowrap; color: var(--dim); }
+/* your traits, right under compute: as wide as the numbers and no wider, so that they reach no card, and in the flow, so
+   that the job stands below them. What you took in is gold, a rule of your own lilac, as a card stamps them */
+.hud .top { display: flex; flex-direction: column; align-items: flex-start; gap: .35em; }
+.traits { display: flex; flex-wrap: wrap; align-items: center; gap: .3em; width: 0; min-width: 100%; }
+.traits .fold { display: inline-flex; align-items: center; gap: .45em; padding: .1em .8em .14em .18em; border: 0; border-radius: 99px; background: var(--glass); font-size: var(--label); font-weight: 600; letter-spacing: .12em; color: var(--dim); pointer-events: auto; }
+.traits .fold b { display: grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 50%; background: rgba(150, 185, 255, .24); font-size: 1.15em; line-height: 1; letter-spacing: 0; color: var(--ink); }
+.traits .fold:hover { color: var(--ink); }
+.traits span { padding: .12em .6em .16em; border-radius: .35em; background: var(--gold); font-size: var(--label); font-weight: 600; letter-spacing: .07em; color: var(--night); }
+.traits .rule { background: var(--glass); box-shadow: inset 0 0 0 1.5px var(--lilac); color: var(--lilac); }
+.traits .none { background: var(--glass); font-weight: 400; color: var(--dim); }
+#game:is(.mirrored, .ended) .traits { display: none; } /* B says them all round the wisp, and so does the end card */
 /* +25, on the line under its number, which is not shown meanwhile: below that line stand the job and what is next */
 .numbers .gain { position: absolute; z-index: 1; left: 1.1em; bottom: 0; padding: 0 .6em; border-radius: 99px; background: rgba(120, 160, 230, .24); font-size: var(--small); font-weight: 600; line-height: 1.2; white-space: nowrap; color: var(--green); }
 .numbers .gaining :is(.tip, .left) { visibility: hidden; }
@@ -460,7 +471,7 @@
   box-shadow: 0 -.3em 2.4em -.9em var(--c); transition: transform .15s, border-color .15s, box-shadow .15s;
 }
 .versions button:nth-child(1) { --c: #FFB84D; }
-.versions button:nth-child(2) { --c: #8FF5E1; }
+.versions button:nth-child(2) { --c: #FF8FB3; } /* the climb is red, as it was among the first game's three cards */
 .versions button:is(:hover, :focus-visible) { transform: translateY(-6px); border-color: var(--c); box-shadow: 0 0 2.8em -.6em var(--c); outline: none; }
 .versions .arch { display: grid; justify-items: center; gap: .65em; margin-bottom: .2em; }
 .versions .emblem { box-sizing: border-box; width: 4.6em; height: 4.6em; padding: .6em; border: .16em solid var(--c); border-radius: 50%; fill: none; stroke: var(--c); stroke-width: 2.4; stroke-linejoin: round; box-shadow: 0 0 1.3em color-mix(in srgb, var(--c) 70%, transparent), inset 0 0 .7em color-mix(in srgb, var(--c) 60%, transparent); }

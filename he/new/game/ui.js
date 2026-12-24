@@ -1,4 +1,4 @@
-// The interface that moves (docs/plan-step3.md, section 6): the first screen, the cards with their marker and the two
+// The interface that moves (docs/plan-step3.md, section 6): the first screen, the cards with their marker and their
 // presses, a contest's needle and its big word, what you are with its lines, the menu, what was said, the caption, the
 // numbers with NEXT and YOUR JOB, and the keys. draw.js makes the elements and cards.js says what is in them; nothing
 // here knows a rule or a word. What a press does is the caller's job.
@@ -18,10 +18,10 @@ import { createDraw } from './draw.js';
 
 const READY = 250;                 // ms: a card that has just come takes no press
 const END_READY = 1750;            // ms: nor the end card until its buttons stand there (ui.css: they rise from 1.2 s on)
-const SETTLE = 600;                // ms: nor Enter on the marker, unless it is a lone "Go on"; nor a first press on what is for ever
+const SETTLE = 600;                // ms: nor Enter on the marker, unless it is a lone "Go on"; nor an answer that is for ever
 const SEEN = 600;                  // ms: nor any number or Enter: up that long, it has at least been seen
 const REST = 700;                  // ms: and not while they still come: a row of fast presses must not run on into a new card
-const AGAIN = 400;                 // ms: the second press on what is for good comes at least this much later
+const AGAIN = 400;                 // ms: the second press on "Leave this game" comes at least this much later
 const STAMP = 350;                 // ms: the stamp, then the pick
 const FLY = 600;                   // ms: trust flies from the plate to the number
 const THOUGHT = 1200;              // ms: the island stands still, then what thinking showed comes
@@ -59,6 +59,9 @@ export function createUi(root, data, hands) {
   const said = [];     // the last lines, oldest first
   const targets = [];  // what NEXT has named, in order
   const job = { key: null }, next = { key: null }; // told in full until read and walked on: { key, full, read, walked, timer }
+  const FOLD = 'aimindcraft-traits'; // your traits under compute are open until you fold them away, and that is kept
+  let unfolded = true;
+  try { unfolded = localStorage.getItem(FOLD) !== 'folded'; } catch { /* storage can be switched off */ }
   const busy = () => Boolean(first || current || ending || rolling || sheet);
   const top = () => sheet ?? current; // what takes the presses
 
@@ -367,13 +370,14 @@ export function createUi(root, data, hands) {
     setMark(id);
     if (!o.open) { refuse(o); return; }
     at.pressed = id;
-    if (o.seal && !at.armed) { // for ever: the first press arms it, and not in the first moment: that one was meant for the card before
-      if (now - at.born < SETTLE && at !== sheet) return;
-      at.armed = { id, at: now };
-      draw.mark(at.node, id, true);
-      sound('key', Number(o.key));
-    } else if (!o.seal) act(o, Number(o.key));
-    else if (now - at.armed.at >= AGAIN) stamp(o);
+    if (o.seal === 'leave') { // the menu's row is no answer, and the game does not save: the first press arms it and warns
+      if (!at.armed) {
+        at.armed = { id, at: now };
+        draw.mark(at.node, id, true);
+        sound('key', Number(o.key));
+      } else if (now - at.armed.at >= AGAIN) stamp(o);
+    } else if (!o.seal) act(o, Number(o.key)); // one press chooses an answer
+    else if (now - at.born >= SETTLE) stamp(o); // what is for ever not in the first moment: that press was meant for what was there before
   }
   // the pick, or for the two buttons of the end card the page, or for the menu what its row does
   function act(o, step) {
@@ -382,7 +386,7 @@ export function createUi(root, data, hands) {
     else if (o.page) hands.page(o.page);
     else hands.pick(o.id);
   }
-  // the second press stamps it, gold, or lilac for what is rejected, and only then it happens
+  // what is for ever is stamped, gold, or lilac for what is rejected, and only then it happens
   function stamp(o) {
     const at = top();
     at.sealing = true;
@@ -501,10 +505,19 @@ export function createUi(root, data, hands) {
       for (const n of model.numbers) change(n);
     }
     for (const n of model.numbers) lineUnder(n); // also when nothing but the lights has changed
+    listTraits();
     tell(job, model.job || null);
     tell(next, model.next ? `${model.next.id}\n${model.next.text}` : null);
     if (model.next && !targets.includes(model.next.id)) targets.push(model.next.id);
     paint();
+  }
+
+  // your traits are drawn again only when one has come or gone, or the button was pressed
+  function listTraits() {
+    const want = JSON.stringify([unfolded, head.model.traits]);
+    if (want === head.listed) return;
+    head.listed = want;
+    head.node.querySelector('.traits').replaceWith(draw.traits(head.model.traits, unfolded));
   }
 
   // NEXT and YOUR JOB are told in full when they change, until there was time to read them and you have walked on
@@ -783,7 +796,11 @@ export function createUi(root, data, hands) {
     if (button === again) hands.again();
     else if (v) { if (first && performance.now() - first.born >= READY) hands.version(Number(v)); }
     else if (id) { if (top()?.node.contains(button)) press(id); }
-    else if (code && OPENS.test(code)) key({ code }); // "L what was said", "Esc: keys, sound, leave"
+    else if ('fold' in button.dataset) {
+      unfolded = !unfolded;
+      try { localStorage.setItem(FOLD, unfolded ? 'open' : 'folded'); } catch { /* storage can be switched off */ }
+      listTraits();
+    } else if (code && OPENS.test(code)) key({ code }); // "L what was said", "Esc: keys, sound, leave"
     else if (code) hands.key?.(code);
   });
 

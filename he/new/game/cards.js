@@ -344,6 +344,7 @@ export function createCards(data, s, { book, holds, first, levelOf, thinkCost, p
       tint: data.items[took]?.tint ?? null,
       numbers: Object.entries(ui.numbers).map(([key, n]) => ({ key, name: n.name, tip: n.tip, left: one(n.left), low: { compute: s.num.lights < 19, hacking: s.num.seen > 1 && !s.rules.includes('noHack') }[key] ?? false, value: s.num[key] })),
       parts: { mind: count('mind'), bag: count('bag'), tools: s.tools.length, rules: s.rules.length },
+      traits: traits(), // what has stuck to you, listed under compute
       signs: { moti: sign('moti'), tower: sign('tower') },
       ads: !!s.flags.ads,
     };

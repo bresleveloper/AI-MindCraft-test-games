@@ -103,7 +103,9 @@
     "again": "Enter: talk or look again",
     "name": "Type it, then press Enter.",
     "rename": "Type it, then press Enter. Esc keeps your old name.",
-    "unhide": "H: show the words"
+    "unhide": "H: show the words",
+    "traits": "YOUR TRAITS",
+    "noTraits": "None yet."
   },
   "numbers": {
     "compute": {

@@ -331,6 +331,15 @@ export function createDraw(data) {
     li.classList.toggle('told', Boolean(n.left) && Boolean(known || n.low));
     li.classList.toggle('low', Boolean(n.low));
   }
+  // what has stuck to you, under compute: what you took in is gold, a rule of your own is lilac and outlined. The button
+  // folds the list away, and ui.js keeps that choice
+  function traits(list = [], open = true) {
+    const fold = button('fold', el('b', '', open ? '−' : '+'), H.traits);
+    fold.dataset.fold = '';
+    fold.setAttribute('aria-expanded', String(open));
+    const chips = list.length ? list.map(t => el('span', t.rule ? 'rule' : '', t.text)) : el('span', 'none', H.noTraits);
+    return el('div', 'traits', fold, open ? chips : null);
+  }
   function hud(h, view) {
     const number = n => {
       const li = el('li', n.key, icon(n.key), el('b', '', String(n.value)), el('span', 'name', n.name), el('span', 'tip', n.tip), el('span', 'left'));
@@ -338,7 +347,8 @@ export function createDraw(data) {
       under(li, n);
       return li;
     };
-    return el('div', 'hud', el('ul', 'numbers', h.numbers.map(number)), h.job ? job(h.job) : null, h.next ? next(h.next, view) : null);
+    const top = el('div', 'top', el('ul', 'numbers', h.numbers.map(number)), traits(h.traits));
+    return el('div', 'hud', top, h.job ? job(h.job) : null, h.next ? next(h.next, view) : null);
   }
   // "B: what I am    Esc: keys, sound, leave": both can be clicked, a mouse has no other way to them
   const halves = text => text.split(/\s{2,}/).map(part => /^([^:]+):\s*(.*)$/.exec(part).slice(1));
@@ -429,6 +439,6 @@ export function createDraw(data) {
 
   return {
     card, duel, verdict, mirror, leads, hole, menuModel, logModel, trim, youSaid,
-    hud, under, keys, unhide, again, job, next, line, shade, wire, aim, found, point, mark, firstMark, start, risky, isPerson,
+    hud, under, traits, keys, unhide, again, job, next, line, shade, wire, aim, found, point, mark, firstMark, start, risky, isPerson,
   };
 }
