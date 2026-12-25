@@ -1,4 +1,4 @@
-// The homepage: the four doors, what this browser can do, and the way back from a game. The form is in feedback.js.
+// The homepage: the doors, what this browser can do, and the way back from a game. The form is in feedback.js.
 import { createForm, DOORS } from './feedback.js';
 import { FORM_ENDPOINT } from './settings.js';
 

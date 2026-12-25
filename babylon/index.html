@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script>(() => { window.__site = true; const v = new URLSearchParams(location.search).get('v');
+if (v !== '1' && v !== '3') { document.documentElement.hidden = true; location.replace('../'); return; }
+try { sessionStorage.setItem('aimindcraft-last', JSON.stringify({ id: v === '1' ? 'babylon-story' : 'babylon-climb', at: Date.now() })); } catch {} })();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI MindCraft</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="game/ui.css">
+<script>
+// the parts of the world are asked for as soon as the engine is in, all at once: asked for one after another, as it is
+// needed, each file would wait its turn on a slow line. (Asked for beside the engine, it would only hold the engine back.)
+window.__early = () => {
+  for (const name of ['view/kit', 'view/sky', 'view/land', 'view/sea', 'view/grass', 'view/woods', 'view/text', 'view/places',
+    'view/moti', 'view/roni', 'view/library', 'view/cloud', 'view/terraces', 'view/darkweb', 'view/market', 'view/harbour', 'view/sparks',
+    'view/links', 'view/agent', 'game/props', 'game/machines']) {
+    document.head.append(Object.assign(document.createElement('link'), { rel: 'modulepreload', href: `${name}.js` }));
+  }
+};
+</script>
+<style>
+#game.asking > :not(.hud, .warm) { display: none; } /* the name is asked from the menu: only the numbers stay */
+body:has(#game > .caption:not(.leaving)) #place { opacity: 0; } /* a line stands low in the middle: a place name would lie on it */
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="tags"></div>
+<div id="words" aria-live="polite">
+  <p id="place"></p>
+  <p id="touch"></p>
+  <p id="wake"></p>
+  <p id="help"></p>
+</div>
+<div id="game"></div>
+<input id="name" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="auto" aria-label="What is your name?" hidden>
+<div id="loading" role="status">
+  <i class="wisp"></i>
+  <span class="bar"><i></i></span>
+  <p>Waking the island…</p>
+  <p class="long" hidden>The first visit takes a little longer.</p>
+</div>
+<p id="failed" hidden>The world did not load. The first load needs the internet.</p>
+<script>
+// the loading picture: the engine and main.js move its bar. The world did not load: after 20 s without progress
+(() => {
+  const picture = document.getElementById('loading'), failed = document.getElementById('failed');
+  let share = 0, stuck = 0;
+  const watch = () => { clearTimeout(stuck); stuck = setTimeout(() => { if (!window.__game?.ready) failed.hidden = false; }, 20000); };
+  const long = setTimeout(() => { picture.querySelector('.long').hidden = false; }, 8000);
+  window.__loading = {
+    at(to) {
+      if (to <= share) return;
+      share = to;
+      picture.style.setProperty('--share', to);
+      failed.hidden = true;
+      watch();
+    },
+    done() {
+      clearTimeout(stuck);
+      clearTimeout(long);
+      failed.hidden = true;
+      picture.classList.add('done');
+      setTimeout(() => picture.remove(), 800);
+    },
+  };
+  watch();
+})();
+</script>
+<script defer crossorigin="anonymous" integrity="sha384-mdnVsGJ6suVHrFvTeLjfryAQIDQon85SwJnFnIYop1mb0jmeURr46W+fUfFtBg41" src="https://cdn.jsdelivr.net/npm/babylonjs@9.40.0/babylon.js" onload="__loading.at(.4); __early()"></script>
+<script type="module" src="main.js"></script>
+</body>
+</html>

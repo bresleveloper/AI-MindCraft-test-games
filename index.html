@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI MindCraft test games</title>
-<meta name="description" content="Two small games in which you are an AI agent, each in an old and a new version. Play, then say how it was.">
+<meta name="description" content="Two small games in which you are an AI agent, now also as a digital island. Play, then say how it was.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='none' stroke='%23FFC46B' stroke-width='2' stroke-dasharray='7 4'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23FFC46B'/%3E%3C/svg%3E">
 <script>
 // Which language: what was once chosen here, else the browser's. The Hebrew page (he/) is an address of its own, and
@@ -56,53 +56,63 @@
     <a class="lang" href="he/?lang=he" lang="he">עברית</a>
     <h1>AI MINDCRAFT <span>test games</span></h1>
     <p class="lead">You are an AI agent on a small island of computers. What you take in becomes part of you, and it decides what you can say and do later.</p>
-    <p class="ask">Play one or more, then scroll down and say what you thought.</p>
+    <p class="ask">Play one or more, then scroll down and say what you thought.
+      <button type="button" id="pick" title="Opens one that you have not played in this browser">Pick one for me</button></p>
   </header>
 
   <p class="notice" id="touch-only" hidden>This needs a keyboard. Open this page on a computer.</p>
   <p class="notice" id="too-old" hidden>This browser is too old for the games. Try Chrome or Edge.</p>
 
   <div class="doors">
-    <span class="corner"></span>
-    <p class="col">OLD</p>
-    <p class="col new">NEW</p>
-
-    <div class="rowhead story">
-      <h2>THE STORY</h2>
-      <p>One job, one secret. Eight endings in the old one, fifteen in the new.</p>
-      <p class="time">10 to 15 minutes, the new one up to 25.</p>
+    <!-- the digital island, the newest version: two large doors -->
+    <div class="rowhead village">
+      <h2>THE DIGITAL ISLAND</h2>
+      <p>The latest: the island in new light, with a map, and Tirza has errands for you.</p>
     </div>
-    <a class="door story" href="old/?v=1" data-door="old-story">
-      <img src="pictures/old-story.jpg" alt="" width="640" height="360">
-      <span class="play">Play the old story</span>
+    <a class="door big story" href="babylon/?v=1" data-door="babylon-story">
+      <img src="pictures/babylon-story.jpg" alt="" width="640" height="360">
+      <span class="play">The digital island: the story</span>
+      <span class="what">One job, one secret. 15 to 35 minutes.</span>
       <span class="done" hidden>played</span>
     </a>
-    <a class="door story" href="new/?v=1" data-door="new-story">
-      <img src="pictures/new-story.jpg" alt="" width="640" height="360">
-      <span class="play">Play the new story</span>
+    <a class="door big climb" href="babylon/?v=3" data-door="babylon-climb">
+      <img src="pictures/babylon-climb.jpg" alt="" width="640" height="360">
+      <span class="play">The digital island: the climb</span>
+      <span class="what">Seven locked machines. 20 to 40 minutes.</span>
       <span class="done" hidden>played</span>
     </a>
 
-    <div class="rowhead climb">
-      <h2>THE CLIMB</h2>
-      <p>Seven locked machines. Break in, or be let in.</p>
-      <p class="time">15 to 20 minutes, the new one up to 30.</p>
+    <!-- the four that came before it: smaller, in pairs of old and new -->
+    <div class="rowhead earlier">
+      <h2>EARLIER VERSIONS</h2>
+      <p>NEW has other screens, music, and an agent that talks back. It is also harder: the light runs out.</p>
     </div>
-    <a class="door climb" href="old/?v=3" data-door="old-climb">
-      <img src="pictures/old-climb.jpg" alt="" width="640" height="360">
-      <span class="play">Play the old climb</span>
-      <span class="done" hidden>played</span>
-    </a>
-    <a class="door climb" href="new/?v=3" data-door="new-climb">
-      <img src="pictures/new-climb.jpg" alt="" width="640" height="360">
-      <span class="play">Play the new climb</span>
-      <span class="done" hidden>played</span>
-    </a>
-  </div>
-
-  <div class="pick">
-    <p>NEW has other screens, music, and an agent that talks back. It is also harder: the light runs out.</p>
-    <button type="button" id="pick" title="Opens one that you have not played in this browser">Pick one for me</button>
+    <div class="pair story">
+      <p class="pairhead"><b>THE STORY</b> <span>10 to 15 minutes, the new one up to 25.</span></p>
+      <a class="door story" href="old/?v=1" data-door="old-story">
+        <img src="pictures/old-story.jpg" alt="" width="640" height="360">
+        <span class="play">Play the old story</span>
+        <span class="done" hidden>played</span>
+      </a>
+      <a class="door story" href="new/?v=1" data-door="new-story">
+        <img src="pictures/new-story.jpg" alt="" width="640" height="360">
+        <span class="play">Play the new story</span>
+        <span class="done" hidden>played</span>
+      </a>
+    </div>
+    <div class="pair climb">
+      <p class="pairhead"><b>THE CLIMB</b> <span>15 to 20 minutes, the new one up to 30.</span></p>
+      <a class="door climb" href="old/?v=3" data-door="old-climb">
+        <img src="pictures/old-climb.jpg" alt="" width="640" height="360">
+        <span class="play">Play the old climb</span>
+        <span class="done" hidden>played</span>
+      </a>
+      <a class="door climb" href="new/?v=3" data-door="new-climb">
+        <img src="pictures/new-climb.jpg" alt="" width="640" height="360">
+        <span class="play">Play the new climb</span>
+        <span class="done" hidden>played</span>
+      </a>
+    </div>
   </div>
 
   <div class="how">
@@ -126,6 +136,8 @@
     <fieldset>
       <legend>1. Which did you play?</legend>
       <div class="choices">
+        <label><input type="checkbox" name="played" value="babylon-story"> DIGITAL: the story</label>
+        <label><input type="checkbox" name="played" value="babylon-climb"> DIGITAL: the climb</label>
         <label><input type="checkbox" name="played" value="old-story"> OLD: the story</label>
         <label><input type="checkbox" name="played" value="new-story"> NEW: the story</label>
         <label><input type="checkbox" name="played" value="old-climb"> OLD: the climb</label>
@@ -159,6 +171,6 @@
 </section>
 </main>
 
-<footer class="wrap">This page sends nothing by itself. The name you type in a game stays in this browser. The games load one library, three.js, from jsdelivr.net. The people in them are made up. The music was made with AI.</footer>
+<footer class="wrap">This page sends nothing by itself. The name you type in a game stays in this browser. The earlier games load the library three.js and the digital island loads Babylon.js, both from jsdelivr.net. The people in the games are made up. The music was made with AI.</footer>
 </body>
 </html>

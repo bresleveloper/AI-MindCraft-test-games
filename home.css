@@ -1,5 +1,6 @@
-/* The homepage, in the colours and the type of the games (poc/game/ui.css). Gold is the story, pink the climb, mint the new.
-   Sizes follow the height of the window, so that the four doors and "how to play" fit on a small laptop without scrolling. */
+/* The homepage, in the colours and the type of the games (poc/game/ui.css). Gold is the story, pink the climb, mint the
+   digital island. Sizes follow the height of the window, so that the six doors and "how to play" fit on a small laptop
+   without scrolling. */
 :root {
   --night: #0A1A44; --deep: #081230; --ink: #EAF4FF; --dim: #A9BEDD; --gold: #FFC46B; --mint: #8FF5E1; --pink: #FF8FB3;
   --edge: rgba(150, 185, 255, .28);
@@ -7,10 +8,12 @@
   color-scheme: dark;
 }
 :root {
-  --label: 12.6rem; --gap: 1.1rem;
-  /* one picture: about 21% of the window high, and never wider than what is left beside the words */
-  --pic: min(clamp(210px, 37.5vh, 405px), calc((100vw - var(--label) - 2 * var(--gap) - 4rem) / 2));
-  --page: calc(var(--label) + 2 * var(--pic) + 2 * var(--gap));
+  --label: 12.6rem; --gap: 1.1rem; --tight: .7rem;
+  /* the picture of an earlier version: about 15% of the window high, and never wider than what is left beside the words.
+     Those of the digital island are twice as wide */
+  --small: min(clamp(160px, 27vh, 290px), calc((100vw - var(--label) - 2 * var(--gap) - 2 * var(--tight) - 4rem) / 4));
+  --big: calc(2 * var(--small) + var(--tight));
+  --page: calc(var(--label) + 2 * var(--big) + 2 * var(--gap));
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -25,7 +28,7 @@ body {
 .wrap { width: var(--page); margin: 0 auto; }
 
 /* ---- who you are ---- */
-header { position: relative; display: grid; grid-template-columns: auto 1fr; column-gap: 1.2rem; align-items: center; padding: .6rem 0 .5rem; }
+header { position: relative; display: grid; grid-template-columns: auto 1fr; column-gap: 1.2rem; align-items: center; padding: .5rem 0 .55rem; }
 /* the other language: at the far top corner, out of the way of the title */
 .lang { position: absolute; top: .6rem; inset-inline-end: 0; padding: .1em .9em .2em; border: 1px solid var(--edge); border-radius: 99px; color: var(--ink); text-decoration: none; }
 .lang:hover { border-color: var(--ink); }
@@ -35,41 +38,48 @@ header { position: relative; display: grid; grid-template-columns: auto 1fr; col
 @keyframes turn { to { transform: rotate(360deg); } }
 h1 { margin: 0; font-size: 2.35rem; line-height: 1.1; font-weight: 300; letter-spacing: .18em; }
 h1 span { margin-left: .4em; font-size: 1.15rem; letter-spacing: .04em; color: var(--dim); white-space: nowrap; }
-.lead { margin: .25rem 0 0; font-size: 1.08rem; text-wrap: pretty; }
-.ask { grid-column: 2; margin: .2rem 0 0; color: var(--gold); font-weight: 600; }
+.lead { margin: .2rem 0 0; font-size: 1.04rem; text-wrap: pretty; }
+/* what to do, and at the far end of the line the button that picks a game */
+.ask { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .35rem 1rem; margin: .25rem 0 0; color: var(--gold); font-weight: 600; }
 
 .notice { margin: 0 0 .8rem; padding: .5em .9em; border: 1px solid var(--pink); border-radius: .6rem; background: rgba(255, 143, 179, .16); font-weight: 600; }
 
-/* ---- the four doors: two games, old and new ---- */
-.doors { display: grid; grid-template-columns: var(--label) repeat(2, var(--pic)); gap: .5rem var(--gap); }
-.col { margin: 0 0 -.15rem; font-weight: 600; letter-spacing: .16em; color: var(--dim); }
-.col.new { color: var(--mint); }
+/* ---- the doors: the digital island on top, the four earlier ones under it, smaller ---- */
+.doors { display: grid; grid-template-columns: var(--label) repeat(2, var(--big)); gap: .65rem var(--gap); }
 .story { --row: var(--gold); }
 .climb { --row: var(--pink); }
 .rowhead { align-self: center; }
 .rowhead h2, .how h2 { margin: 0; font-size: 1.3rem; font-weight: 600; letter-spacing: .06em; }
-.rowhead h2 { color: var(--row); }
-.rowhead p { margin: .2rem 0 0; text-wrap: balance; }
-.rowhead .time { color: var(--dim); font-size: .92rem; }
+.rowhead h2 { line-height: 1.25; text-wrap: balance; }
+.rowhead p { margin: .35rem 0 0; text-wrap: balance; }
+.rowhead.village h2 { color: var(--mint); }
+.rowhead.earlier h2 { font-size: 1.1rem; color: var(--dim); }
+.rowhead.earlier p { font-size: .92rem; color: var(--dim); }
+.pair { display: grid; grid-template-columns: repeat(2, var(--small)); grid-template-rows: auto 1fr; gap: .25rem var(--tight); }
+.pairhead { grid-column: 1 / -1; margin: 0; font-size: .9rem; color: var(--dim); }
+.pairhead b { margin-inline-end: .5em; font-size: 1.1rem; letter-spacing: .06em; color: var(--row); }
+html:lang(he) .pairhead b { letter-spacing: 0; } /* Hebrew is not spaced out */
 .door {
   position: relative; display: flex; flex-direction: column; overflow: hidden; background: var(--deep); color: var(--ink); text-decoration: none;
   border: 2px solid var(--edge); border-bottom: 4px solid var(--row); border-radius: .7rem; transition: transform .15s, box-shadow .15s, border-color .15s;
 }
+.door.big { border-bottom-width: 5px; box-shadow: 0 .7rem 1.8rem -1.2rem var(--row); }
 .door img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
-.door:hover, .door:focus-visible { transform: translateY(-3px); border-color: var(--row); box-shadow: 0 .8rem 2rem -.7rem var(--row); }
-.door:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 /* under the picture, not on it: every corner of a game's screen has something to be seen */
 .play { padding: .18em .5em .26em; text-align: center; background: rgba(5, 12, 34, .88); font-weight: 600; }
+.big .play { padding-bottom: 0; font-size: 1.12rem; color: var(--row); }
+.pair .play { flex: 1; font-size: .92rem; }
+.what { flex: 1; padding: 0 .5em .35em; text-align: center; background: rgba(5, 12, 34, .88); color: var(--dim); font-size: .9rem; }
+.door:hover, .door:focus-visible { transform: translateY(-3px); border-color: var(--row); box-shadow: 0 .8rem 2rem -.7rem var(--row); }
+.door:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 .door:hover .play, .door:focus-visible .play { background: var(--row); color: #101A36; }
 .done { position: absolute; right: .5rem; top: .45rem; padding: .05em .7em .14em; border-radius: 99px; background: rgba(5, 12, 34, .88); color: var(--mint); font-size: .85rem; }
 
-/* ---- under the pictures, and how to play ---- */
-.pick { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: .55rem 0 0 calc(var(--label) + var(--gap)); }
-.pick p { margin: 0; color: var(--mint); text-wrap: balance; }
+/* ---- how to play ---- */
 button, #issue { font: inherit; line-height: 1.3; border-radius: 99px; cursor: pointer; white-space: nowrap; padding: .4em 1.2em .5em; }
-.pick button { background: none; border: 2px solid var(--gold); color: var(--gold); font-weight: 600; }
-.pick button:hover { background: var(--gold); color: #101A36; }
-.how { display: grid; grid-template-columns: var(--label) 1fr; column-gap: var(--gap); align-items: baseline; margin-top: .7rem; padding-bottom: .2rem; }
+.ask button { padding: .1em .9em .2em; background: none; border: 2px solid var(--gold); color: var(--gold); font-size: .95rem; font-weight: 600; }
+.ask button:hover { background: var(--gold); color: #101A36; }
+.how { display: grid; grid-template-columns: var(--label) 1fr; column-gap: var(--gap); align-items: baseline; margin-top: .65rem; padding-bottom: .2rem; }
 .how p { margin: 0; text-wrap: pretty; }
 
 /* ---- the ground between playing and telling ---- */
@@ -94,7 +104,7 @@ textarea {
   display: block; width: 100%; min-height: 4.2rem; margin-top: .45rem; padding: .55em .75em; resize: vertical; field-sizing: content;
   font: inherit; font-weight: 400; color: var(--ink); background: rgba(5, 12, 34, .6); border: 1px solid var(--edge); border-radius: .6rem;
 }
-:is(textarea, .choices input, .actions button, #issue, .pick button, pre):focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+:is(textarea, .choices input, .actions button, #issue, .ask button, pre):focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .preview-title { margin: 2rem 0 .5rem; color: var(--dim); }
 pre { margin: 0; padding: .8em 1em; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: .93rem; background: rgba(5, 12, 34, .8); border: 1px solid var(--edge); border-radius: .6rem; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; margin-top: 1rem; }
@@ -117,11 +127,10 @@ footer { padding: 1.1rem 0 1.8rem; border-top: 1px solid var(--edge); color: var
   .lead { margin-top: .7rem; }
   h1 { font-size: 1.6rem; }
   h1 span { display: block; margin: 0; }
-  .doors { grid-template-columns: 1fr 1fr; gap: .5rem .7rem; }
-  .corner, .col { display: none; } /* every picture says "old" or "new" itself */
-  .rowhead { grid-column: 1 / -1; margin-top: .6rem; }
-  .play { padding: .1em .4em .18em; font-size: .75rem; }
-  .pick { flex-direction: column; align-items: flex-start; margin-left: 0; }
+  .doors { grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+  .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem .7rem; }
+  .rowhead { margin-top: .6rem; }
+  .pair .play { padding: .1em .4em .18em; font-size: .75rem; }
   .how { grid-template-columns: 1fr; row-gap: .4rem; }
 }
 @media (prefers-reduced-motion: reduce) {

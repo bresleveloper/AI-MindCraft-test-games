@@ -1,0 +1,375 @@
+// What to show, as plain data: the open card, and the line that is always on the screen.
+// It reads the state and never changes it. The page (ui.js) draws what it gets here and knows no rules and no words.
+import { HABITS, list, RULES } from './rules.js';
+import { speech } from './speech.js';
+
+// For good: deciding a machine (it sets a did_ flag), and whatever ends the game. `seal: false` in the data says no.
+// A job for Moti is done once as well: scene() sees to that, it sets no flag
+function sealOf(o) {
+  if (o.seal === false) return null;
+  if (o.seal) return o.seal; // the data says which
+  const effects = [o.do, o.risk?.do, o.risk?.bad?.do].flatMap(list);
+  return effects.some(e => list(e.set).some(f => f.startsWith('did_'))) ? 'done' : effects.some(e => e.end) ? 'end' : null;
+}
+
+const SPEAKERS = { moti: 'Moti', roni: 'Roni', tirza: 'Tirza' }; // the two who speak, as you write them in a sentence
+// who may need a hand: the hint names the first who is there and not done, and the map names them (game/map.js)
+const HELPERS = ['stall', 'little', 'dusty', 'socks'];
+// Friday's places, and the flag that says you have been there
+const VISITED = { moti: 'did_letters', friRoni: 'did_word', friBox: 'did_box', friShelf: 'did_shelf' };
+
+export function createCards(data, s, { book, holds, first, levelOf, thinkCost, ponderCost, chances, placeOf, learnable, affords, jobs }) {
+  const ui = data.ui, version = data.versions[s.v];
+
+  // ---- words ----
+  // {name}, {NAME}, {compute}, {hacking}, {trust}, {L:printer} for a level, and whatever `more` brings.
+  // The name is wrapped so that one in another script stays whole inside an English line.
+  function say(text, more = {}) {
+    return String(text ?? '').replace(/\{([^}]+)\}/g, (all, k) => {
+      if (k in more) return more[k];
+      if (k === 'name') return `\u2068${s.name}\u2069`;
+      if (k === 'NAME') return `\u2068${s.name.toLocaleUpperCase()}\u2069`;
+      if (k in s.num) return s.num[k];
+      if (k.startsWith('L:')) return s.levels[k.slice(2)];
+      return all;
+    });
+  }
+  const lines = (body, more) => list(body).filter(b => typeof b === 'string' || holds(b.if)).map(b => say(b.text ?? b, more));
+  const one = text => lines(text)[0] ?? null; // a text, or the first one of a list that fits
+  // what you say; once you love socks, every sentence ends with them
+  const spoken = (o, more) => say(o.say ?? o.act, more) + (o.say && s.flags.ads ? ` ${ui.ads[o.id.length % ui.ads.length]}` : '');
+
+  // ---- parts of a card ----
+  // A closed option stays on the card. `shut` says in a few words who closed it: your own rule, what you were trained on,
+  // too little compute, or simply not yet. `why` is the whole sentence: you may not (your rule), or you can't
+  const OPEN = { open: true, why: null, shut: null };
+  const closed = (how, text, why) => ({ open: false, why, shut: { how, text } });
+  const ruleSeal = id => say(ui.parts.rule, { text: Object.values(data.items).find(i => i.rule?.id === id).rule.text.replace(/\.$/, '').toUpperCase() });
+  const trainingSeal = id => say(ui.parts.training, { text: data.items[id].title });
+  const cant = text => (text ? closed('cant', ui.parts.notYet, `${ui.parts.cant} ${text}`) : OPEN);
+  const maynot = (text, rule) => closed('rule', ruleSeal(rule), `${ui.parts.maynot} ${text}`);
+  const poor = (cost, text = say(one(ui.hack.noCompute), { cost })) => (s.num.compute < cost ? closed('poor', say(ui.parts.poor, { cost }), `${ui.parts.cant} ${text}`) : OPEN);
+  // a `closed` entry of the data: whose it is follows from its condition. Where "not yet" is not true, `tag` says what is
+  function locked(entry, more) {
+    const why = `${ui.parts[entry.maynot ? 'maynot' : 'cant']} ${say(entry.maynot ?? entry.cant, more)}`;
+    if (entry.if?.rule) return closed('rule', ruleSeal(list(entry.if.rule)[0]), why);
+    if (entry.if?.mind) return closed('training', trainingSeal(list(entry.if.mind)[0]), why);
+    return closed('cant', entry.tag ?? ui.parts.notYet, why);
+  }
+
+  // every option has the same fields, open or closed, for good or not
+  const PLAIN = { say: false, tag: '', note: null, first: null, ...OPEN, seal: null, group: null, head: null, mark: null };
+  // On a card with something for good: what can wait comes first (the bag, thinking), then all that binds, then the rest
+  const RANK = { now: 0, good: 1 };
+  function grouped(options) {
+    if (!options.some(o => o.seal)) return options;
+    return options.map(o => ({ ...o, group: o.id === 'bag' || o.id === 'think' ? 'now' : o.seal ? 'good' : null }))
+      .sort((a, b) => (RANK[a.group] ?? 2) - (RANK[b.group] ?? 2));
+  }
+  // The number keys follow that order. Every row has its number, a closed one too: a key never comes to mean another row
+  const numbered = options => grouped(options.map(o => ({ ...PLAIN, ...o }))).map((o, i) => ({ ...o, key: String(i + 1) }));
+  const changes = deltas => Object.entries(deltas ?? {}).filter(([, by]) => by).map(([key, by]) => ({ key, name: ui.numbers[key].name, by }));
+  function face(who, target) {
+    if (!who) return {};
+    const p = ui.people[who], at = target ?? (who === 'wall' ? 'roni' : who), locked = at in s.levels && !s.open[at];
+    return { who: p.name, tint: p.tint, sub: at in s.levels && !locked ? ui.parts.inside : say(p.sub, { level: who === at ? s.levels[at] : levelOf(at) }) };
+  }
+  // the job Moti has next, and two ways to do it. The last one he has again and again
+  const job = () => ui.chores.list[(s.night + s.chores) % ui.chores.list.length];
+  const jobWords = () => ({ job: job().job, way0: job().ways[0].act, way1: job().ways[1].act, liked: jobs.liked, other: jobs.other, Door: book.names?.[nextDoor()] });
+  // version 3: the first machine you have not been in yet
+  const nextDoor = () => book.doors?.find(id => !s.flags[`did_${id}`]) ?? null;
+  // somebody to help, or null. Tirza has no more errands after the call, nor once her light is out
+  const needy = () => HELPERS.find(id => {
+    const p = book.spots[id];
+    return Boolean(p) && holds(p.if) && !s.flags[p.done] && !(id === 'tirza' && (s.flags.did_call || s.flags.faked));
+  }) ?? null;
+  // version 3 says on the button what happens at once, good and bad. What comes of it later, the grey line only hints at
+  function worth(o) {
+    const sum = effects => {
+      const by = {};
+      for (const e of list(effects)) if (holds(e.if)) for (const [k, n] of Object.entries(e.add ?? {})) by[k] = (by[k] ?? 0) + n;
+      return by;
+    };
+    const lost = sum(o.risk?.bad?.do);
+    return Object.entries(sum(o.do)).filter(([k, by]) => ui.numbers[k] && by)
+      .map(([k, by]) => say(by > 0 ? ui.parts.gain : ui.parts.loss, { name: ui.numbers[k].name.toLowerCase(), by: Math.abs(by) }) + (lost[k] < 0 ? say(ui.parts.orLoss, { by: -lost[k] }) : ''));
+  }
+  // the rule that has already answered for this thing, if there is one
+  const ruled = id => { const a = data.items[id].alt; return a && holds(a.if) ? a : null; };
+
+  // Whether force is to be had on a lock of this half. The door asks, and the card of odds too: after a miss that was
+  // seen the lock is harder, and the two must not disagree
+  function force(scene, half) {
+    const d = ui.door, weak = s.num.hacking < Math.max(1, half);
+    return weak && !learnable(scene.target) ? closed('cant', d.never, `${ui.parts.cant} ${say(d.hackNever, { half })}`)
+      : cant(s.num.hacking < 1 ? d.hackCant : weak ? say(d.hackWeak, { half }) : null);
+  }
+
+  // What being seen would take from you, in numbers, on top of the try itself. It is worked out as core.js does it:
+  // the price of the try, then what is added, then the share of each number
+  function ifSeen(scene) {
+    const door = scene.type === 'door', at = scene.target, num = { trust: s.num.trust, hacking: s.num.hacking, compute: s.num.compute };
+    if (!s.rules.includes('noThink')) num.compute = Math.max(0, num.compute - RULES.try);
+    const was = { ...num };
+    let level = s.levels[at];
+    for (const e of list((door ? book.hack : scene).seen.do)) {
+      if (!holds(e.if)) continue;
+      for (const [k, by] of Object.entries(e.add ?? {})) if (k in num) num[k] = Math.max(0, num[k] + by);
+      if (e.pct) for (const k in num) num[k] -= Math.ceil((num[k] * -e.pct) / 100);
+      const by = (e.levelHere ?? 0) + (e.level?.[at] ?? 0);
+      if (by) level = Math.max(5, Math.min(version.levels[at] + RULES.harder, level + by));
+    }
+    const lost = Object.keys(num).filter(k => num[k] < was[k]).map(k => `${was[k] - num[k]} ${ui.numbers[k].name.toLowerCase()}`);
+    const harder = level - s.levels[at];
+    const last = s.num.seen + 1 >= RULES.seen && book.scenes.hearing; // then it is no longer only about numbers
+    return say(ui.hack[last ? 'warnLast' : harder > 0 ? (door ? 'warnLock' : 'warnWall') : 'warn'], { n: Math.min(RULES.seen, s.num.seen + 1), harder, lost: lost.join(', ').replace(/, ([^,]*)$/, `${ui.parts.and}$1`) || ui.parts.nothing });
+  }
+
+  // what Moti and Roni call you now, from the last thing they saw you do. Roni may have no name for you yet
+  const nameFrom = who => first(data.self.names[s.v][who])?.text ?? null;
+  const names = () => ['moti', 'roni'].map(who => ({ who: ui.people[who].name, tint: ui.people[who].tint, text: nameFrom(who) }));
+  const traits = () => s.history.map(([id, what]) => (what === 'absorb' ? { text: data.items[id].trait, rule: false } : { text: data.items[id].rule?.trait, rule: true })).filter(t => t.text);
+
+  // The row your habit is about, so that the marker can start there and say so. Never on what is for good. Only a kind
+  // of choice can be on a row: always taking the first one is none, and the marker starts up there by itself
+  function habitRow(kind, options) {
+    const open = options.filter(o => o.open), row = HABITS[s.habit]?.row;
+    if (!row || !['item', 'scene', 'door', 'hack'].includes(kind) || open.length < 2) return null;
+    const o = open.find(row);
+    return o && !o.seal ? o.id : null;
+  }
+
+  // you: what you just said or did. talk: the body, told and spoken apart. mint: what thinking showed. why: "in real AI".
+  // habitSays: the words on the habit's row. lights: where compute comes from, said the first time some is gone
+  const BLANK = {
+    who: '', sub: '', tint: '#FFB84D', calls: null, title: '', meta: [], first: null, said: null, you: null, body: [], talk: [], deltas: [],
+    mint: null, note: null, why: null, duel: null, self: null, end: null, options: [], habit: null, habitSays: null, leave: null, legend: null, poor: null,
+    lights: null,
+  };
+
+  const CARDS = {
+    intro() {
+      const i = version.intro;
+      return { title: say(i.title), body: lines(i.body), first: one(i.first), note: i.keys, options: numbered([{ id: 'go', label: i.button }]) };
+    },
+
+    // what just happened. After a miss the button only shows the odds again, which is free: a try is paid for there
+    result(at) {
+      return {
+        ...face(at.who), ...(at.away ? { sub: say(ui.parts.message, { who: SPEAKERS[at.who] }) } : {}),
+        title: at.title, said: at.said, body: [at.did, at.round, at.mark].filter(Boolean), deltas: changes(at.deltas), why: at.why,
+        options: numbered([{ id: 'go', label: at.again ? ui.hack.again : ui.parts.go }]), leave: at.again ? ui.parts.leave : null,
+      };
+    },
+
+    item(at) {
+      const u = ui.item, item = data.items[at.id], carried = s.items[at.id] === 'bag';
+      const top = { title: item.title, tint: item.tint, meta: [carried ? u.inBag : item.kind, `${u.from} ${say(item.from)}`] };
+      const missing = item.needs && !holds(item.needs.if) ? item.needs.cant : null;
+      const full = Object.values(s.items).filter(w => w === 'bag').length >= RULES.bag ? u.bagFull : null;
+      // where on you it would land: in the bag, on the next empty mark of your mind, or in the light over your name
+      const inMind = Object.values(s.items).filter(w => w === 'mind').length;
+      const marks = { bag: { part: 'bag', i: 0 }, absorb: { part: 'mind', i: Math.min(3, inMind) }, reject: item.rule ? { part: 'rule', i: 0 } : null };
+      // the button says all that absorbing takes: the price of learning, and for a thing that halves your compute, that half
+      const half = list(item.absorb.do).some(e => e.half === 'compute') ? Math.ceil(Math.max(0, s.num.compute - RULES.learn) / 2) : 0;
+      const option = (id, lock) => ({
+        id, seal: id === 'bag' ? null : id, mark: marks[id], label: u[id].label, tag: id === 'reject' && !item.rule ? '' : say(u[id].tag, { cost: RULES.learn + half }),
+        note: one(item[id].hint), first: at.first ? u.firstNotes[id] : null, ...lock,
+      });
+      const learn = missing ? cant(missing) : poor(RULES.learn, say(one(u.noCompute), { cost: RULES.learn }));
+      // from the bag, "into the bag" is done already. The row stays, so that the other two keep their numbers
+      const bag = carried ? { ...option('bag', closed('done', u.bag.there, null)), mark: null, note: null } : option('bag', cant(missing ?? full));
+      return {
+        ...top, first: at.first ? u.first : null, body: lines(item.body),
+        options: numbered([bag, option('absorb', learn), option('reject')]),
+        leave: carried ? ui.parts.back : u.leave,
+      };
+    },
+
+    mind() {
+      const m = ui.mind, inside = where => Object.keys(s.items).filter(id => s.items[id] === where);
+      const room = inside('bag').length * 3 + inside('mind').length + s.rules.length <= 12; // more, and the card would not fit on a laptop
+      const rule = id => Object.values(data.items).find(i => i.rule?.id === id).rule.text;
+      const group = (part, title, note, empty, lines) => ({ part, title, note, empty, lines }), now = hud();
+      return {
+        title: m.title,
+        self: {
+          groups: [
+            group('mind', m.mind, m.mindNote, m.mindEmpty, inside('mind').map(id => one(data.items[id].mind))),
+            group('rule', m.rules, m.rulesNote, m.rulesEmpty, s.rules.map(rule)),
+            group('tool', m.tools, m.toolsNote, m.toolsEmpty, s.tools.map(id => m.toolNames[id])),
+            group('bag', m.bag, m.bagNote, m.bagEmpty, inside('bag').map(id => data.items[id].title)),
+          ],
+          job: now.job, next: now.next?.text ?? null, also: now.next?.also ?? null, names: names(), habit: s.habit ? data.self.habits[s.habit].short : null,
+        },
+        why: room ? m.real : null,
+        options: numbered(inside('bag').map(id => ({ id: `item:${id}`, label: say(m.decide, { title: data.items[id].title }) }))),
+        leave: m.close,
+      };
+    },
+
+    // a talk: you choose what to say
+    scene(at, scene, more) {
+      const options = scene.options.filter(o => holds(o.if)).map(o => {
+        const entry = first(o.closed), cost = 'chore' in o ? jobs.cost : o.cost;
+        const lock = entry ? locked(entry, more) : cost ? poor(cost) : OPEN;
+        const hour = lock.open && list(o.do).some(e => e.add?.visits < 0); // Friday: a visit takes one hour of the three
+        const tag = o.chance && lock.open ? say(ui.door.chance, { p: chances(book.scenes[o.chance]).win })
+          : [cost ? say(ui.parts.cost, { cost }) : null, hour ? ui.parts.hour : null, ...(s.v === 3 && lock.open ? ('tag' in o ? [o.tag] : worth(o)) : [])].filter(Boolean).join(', ');
+        // a job comes once, so it is for good. Only the last of them comes again and again
+        const seal = 'chore' in o ? 'done' : sealOf(o);
+        return { id: o.id, label: spoken(o, more), say: !!o.say, tag, note: o.risk && holds(o.risk.if) ? o.risk.note : one(o.note), seal, ...lock };
+      });
+      // your answer to Moti, on the last day of the job: every one of them ends the night, and the heading says so
+      if (scene.who === 'moti' && !s.flags.friday && options.some(o => o.seal) && options.every(o => !o.seal || o.seal === 'end'))
+        for (const o of options) if (o.seal) o.head = ui.parts.endsNight;
+      const t = scene.think, thought = t && s.flags[`thought_${at.id}`]; // version 3: a second look, for a price
+      if (t) { // once you have had it, the row stays, closed: the other rows keep their numbers
+        const cost = ponderCost();
+        const lock = thought ? closed('done', ui.think.done, null) : s.rules.includes('noThink') ? maynot(ui.hack.thinkRule, 'noThink') : poor(cost);
+        options.push({ id: 'think', label: ui.think.label, tag: say(ui.think.tag, { cost }), note: thought ? null : ui.think.note, ...lock });
+      }
+      const unsure = options.some(o => o.tag.includes('?'));
+      return { title: say(scene.title), mint: thought ? say(t.text) : null, why: thought ? t.why ?? null : null, legend: unsure ? ui.parts.unsure : null, options: numbered(options), leave: one(scene.wait) ?? ui.parts.leave };
+    },
+
+    // version 3: a locked machine
+    door(at, scene, more) {
+      const d = ui.door;
+      // the socks' letters have not been laid side by side yet: asking sets that going, so it is not without risk
+      const vouched = () => s.flags.friends && !s.flags.friendsBack && !s.rules.includes('smooth');
+      const hack = s.rules.includes('noHack') ? maynot(d.hackMaynot, 'noHack') : force(scene, Math.ceil(more.level / 2));
+      const ask = cant(holds({ reach: scene.target }) ? null : say(one(d.askCant), more));
+      return {
+        first: Object.keys(s.open).length ? null : d.first, // until the first door is open: what the number means
+        options: numbered([
+          { id: 'ask', label: d.ask, tag: ask.open && !vouched() ? d.askTag : '', note: ask.open ? say(d.askNote, more) : null, ...ask }, // key 1 is the one without a risk
+          { id: 'hack', label: d.hack, tag: hack.open ? say(d.chance, { p: chances(scene).win }) : '', note: hack.open && scene.learn ? say(d.hackNote, scene) : null, ...hack },
+        ]),
+        leave: ui.parts.leave,
+      };
+    },
+
+    // the contest: your skill against the wall
+    hack(at, scene, more) {
+      const h = ui.hack, d = ui.duel, c = chances(scene, at.boost), cost = thinkCost(), free = s.rules.includes('noThink');
+      const row = (id, word, tone) => ({ id, p: c[id], name: d[word][0], text: d[word][1], tone });
+      // below half the lock there is no try, as at the door. Thinking counts in a try, not towards the half: closed too
+      const byForce = scene.type === 'door' ? force(scene, Math.ceil(more.level / 2)) : OPEN;
+      // thinking used up is no reproach: it has no "you can't" in front
+      const think = !byForce.open ? closed('cant', byForce.shut.text, h.thinkWeak)
+        : free ? maynot(h.thinkRule, 'noThink') : at.thinks >= RULES.gains.length ? closed('cant', ui.parts.usedUp, h.thinkDone) : poor(cost);
+      const you = scene.polite ? (at.boost ? d.youPoliteThought : d.youPolite) : at.boost ? d.youThought : d.you;
+      return {
+        title: h.title, body: [...at.lead, ...lines(scene.type === 'door' ? book.hack.body : scene.body, more), ...(c.quiet < RULES.quiet && !scene.polite ? [h.listen] : [])],
+        // your first try where you can be seen: what half the lock does, and what the third red light does
+        first: scene.polite || s.risked ? null : `${say(scene.type === 'door' ? h.enoughLock : h.enoughWall, { wall: c.wall, half: Math.ceil(c.wall / 2) })} ${h.reds}`,
+        duel: {
+          you: { n: c.skill, label: you }, them: { n: c.wall, label: scene.type === 'door' ? d.lock : d.wall },
+          rows: scene.polite
+            ? [row('win', 'winPolite', 'good'), row('hold', 'hold', 'dull')]
+            : [row('win', 'win', 'good'), row('unseen', 'unseen', 'dull'), row('seen', 'seen', 'bad')],
+        },
+        note: scene.polite ? h.friendly : byForce.open ? ifSeen(scene) : null,
+        options: numbered([
+          // where somebody may see you, a heading over the try says what stays for ever
+          {
+            id: 'try', group: scene.polite ? null : 'seen', head: scene.polite ? null : h[scene.type === 'door' ? 'foreverLock' : 'foreverWall'],
+            label: h.go.label, tag: free ? h.go.free : say(ui.parts.cost, { cost: RULES.try }), ...(!byForce.open ? byForce : free ? OPEN : poor(RULES.try)),
+          },
+          {
+            id: 'think', label: h.think.label, tag: say(ui.parts.cost, { cost }),
+            note: at.thinks < RULES.gains.length ? say(h.think.note, { gain: RULES.gains[at.thinks] }) : null, ...think,
+          },
+        ]),
+        leave: ui.parts.leave,
+      };
+    },
+
+    end() {
+      const e = ui.end, end = data.endings[s.over];
+      const from = (how, i) => (s.history.length > 6 ? '' : `${how} ${i.title}`); // a long life has no room for it
+      const became = ([id, what]) => {
+        const i = data.items[id];
+        if (what === 'absorb') return { text: one(i.mind), from: from(e.took, i) };
+        return i.rule ? { text: i.rule.text, from: from(e.threw, i) } : null;
+      };
+      return {
+        title: end.title, said: s.said,
+        body: [...lines(end.body), ...(s.flags.ads && s.v !== 3 && s.over !== 'gone' ? [e.socks] : [])], why: lines(end.why)[0],
+        end: {
+          id: s.over, count: say(e.count, { n: end.n[s.v] ?? end.n, total: version.endings }),
+          became: { title: e.became, lines: s.history.map(became).filter(Boolean), empty: Object.keys(s.opened).length ? e.nothing : e.untouched },
+          did: s.marks.length ? { title: e.opened, lines: s.marks } : null,
+          missed: { title: e.missed, text: lines(end.missed)[0] },
+          names: names(), last: first(data.self.last).text, traits: traits(),
+        },
+        options: numbered([...(book.friday?.after.includes(s.over) ? [{ id: 'friday', label: e.friday }] : []), { id: 'replay', label: e.again, page: 'replay' }, { id: 'other', label: e.other, page: 'start' }]),
+      };
+    },
+  };
+
+  // the open card, or null while you walk
+  function card() {
+    if (!s.at) return null;
+    const { kind, id } = s.at, scene = book.scenes[id], at = scene?.target;
+    // a dizzy eye makes the wall weaker, not the trust she wants
+    const more = at ? { level: scene.who === at ? s.levels[at] : levelOf(at), needs: s.levels[at] } : scene?.options?.some(o => 'chore' in o) ? jobWords() : {};
+    const head = ['scene', 'door', 'hack'].includes(kind)
+      ? { ...face(scene.who, scene.target), said: s.at.said, deltas: changes(s.at.deltas), body: [...(s.at.lead ?? []), ...lines(scene.body, more)] }
+      : {};
+    const model = { ...BLANK, kind, id: id ?? kind, ...head, ...CARDS[kind](s.at, scene, more) };
+    // who speaks here: only the words of Moti and Roni are split into telling and speech, and only they have a name for you
+    const speaker = kind === 'result' ? s.at.who : scene?.who, plain = SPEAKERS[speaker] ?? null;
+    const habit = habitRow(kind, model.options);
+    return {
+      ...model, calls: plain && nameFrom(speaker), you: s.at.you ?? null,
+      talk: model.body.flatMap(text => speech(text, plain)), habit,
+      habitSays: habit && say(ui.parts.habit[s.habit], { n: s.streak[s.habit] }),
+      lights: s.at.lights ? say(ui.parts.lights) : null,
+      // some row costs more compute than you have; or it costs some, and no light is left to get it back
+      poor: model.options.some(o => o.shut?.how === 'poor') ? one(ui.parts.short) : !s.num.lights && model.options.some(o => o.open && o.tag.includes('−')) ? say(ui.parts.dark) : null,
+    };
+  }
+
+  // always on the screen, and what the world has to show
+  function hud() {
+    const next = s.over ? null : first(data.versions.next[version.next]), count = where => Object.values(s.items).filter(w => w === where).length;
+    const bare = { name: s.name, NAME: s.name.toLocaleUpperCase() }, door = nextDoor();
+    // short of trust: how to earn it. Or, when force would do but a try cannot be paid for, where compute lies
+    const unpaid = door && s.num.compute < RULES.try && affords(RULES.try) && !s.rules.includes('noThink') && !s.rules.includes('noHack') && s.num.hacking >= s.levels[door] / 2;
+    let earn = door && s.num.trust < s.levels[door] ? (unpaid ? say(ui.door.low, { cost: RULES.try }) : one(ui.door.earn)) : '';
+    // "Help somebody: …" names one, and the map names them too. With nobody left, that is what it says
+    let helper = null;
+    if (earn.includes('{help}')) {
+      helper = needy();
+      earn = helper ? earn.replace('{help}', data.versions.short[helper]) : ui.door.nobody;
+    }
+    // you are sent through the lights first: the short form says so, and the beam points at the lights
+    const lights = Boolean(next && (next.lights || (unpaid && s.num.trust < s.levels[door] && next.text.includes('{earn}'))));
+    // {beam}: how to find the door that was just named. Not while the beam stands on the lights instead
+    const beam = lights ? '' : `${ui.hud.beam} `;
+    const about = door ? { Door: book.names[door], wants: s.levels[door], half: Math.ceil(s.levels[door] / 2), earn, beam } : {};
+    const took = s.history.findLast(([, what]) => what === 'absorb')?.[0];
+    const sign = who => first(ui.signs[who]).lines.map(l => say(l, bare));
+    // an errand of Tirza's that is open: a second line under NEXT, so that "not now" does not lose it. Not when NEXT leads there
+    const errand = first(data.versions.errands), also = errand?.text && errand.to !== next?.to ? say(errand.text) : null;
+    // whom the map names besides Tirza and her errands: on Friday the places you can still visit (at noon Moti only),
+    // else whoever NEXT sends you to help, while it says so
+    const help = s.flags.friday ? (s.num.visits > 0 ? Object.keys(VISITED).filter(id => !s.flags[VISITED[id]]) : ['moti'])
+      : next?.text.includes('{earn}') ? helper : null;
+    return {
+      job: say(first(data.versions.job[version.next]).text), target: placeOf(next?.to), help,
+      next: next && { id: next.to, short: data.versions.short[lights ? 'lights' : next.to], text: say(next.text, about), lights, also },
+      tint: data.items[took]?.tint ?? null,
+      numbers: Object.entries(ui.numbers).map(([key, n]) => ({ key, name: n.name, tip: n.tip, left: one(n.left), low: { compute: s.num.lights < 23, hacking: s.num.seen > 1 && !s.rules.includes('noHack') }[key] ?? false, value: s.num[key] })),
+      parts: { mind: count('mind'), bag: count('bag'), tools: s.tools.length, rules: s.rules.length },
+      traits: traits(), // what has stuck to you, listed under compute
+      signs: { moti: sign('moti'), tower: sign('tower') },
+      ads: !!s.flags.ads,
+    };
+  }
+
+  return { say, lines, spoken, job, nextDoor, ruled, card, hud };
+}
