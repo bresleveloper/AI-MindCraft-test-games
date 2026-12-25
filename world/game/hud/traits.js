@@ -1,0 +1,72 @@
+// Your traits, under compute, with the + / − button that folds them away (the owner's wish), and under them the things
+// you had wrong (critique, C2: lines here instead of cards). Those stand there while one is new, and then give the
+// picture back: a button says how many there are and opens them again. model: null, or [{ text, rule, wrong, was }]: a
+// trait, a rule of your own, or { wrong: true, was, text } for a thing you had wrong. A new one of those ticks, if
+// `sound` is given. SCREEN's file, with traits.css.
+import { el, sheet, top } from './frame.js';
+import { words } from './words.js';
+
+const FOLD = 'aimindcraft-traits'; // the same as game/ui.js: one choice for all islands
+const TOLD = 12; // s that a new thing you had wrong stands there (no time passes while a card is open)
+
+export function create(root, data, { sound } = {}) { // → { set(model), update(dt) }
+  sheet('traits');
+  const said = data?.ui?.hud ?? {}, say = words(data);
+  const mark = el('b'), fold = el('button', 'fold', mark, said.traits ?? 'YOUR TRAITS');
+  fold.type = 'button';
+  fold.dataset.traits = ''; // not data-fold: that one belongs to ui.js
+  const list = el('div', 'traits', fold);
+  list.hidden = true;
+  top(root).append(list);
+
+  let open = true, traits = [], drawn = '', had = null; // had: the wrong things seen so far
+  let left = 0, asked = false; // s that the new one still stands there; you opened them yourself
+  try { open = localStorage.getItem(FOLD) !== 'folded'; } catch { /* storage can be switched off */ }
+  const told = () => asked || left > 0;
+  const things = el('button', 'had');
+  things.type = 'button';
+  things.addEventListener('click', () => {
+    asked = !told();
+    left = 0;
+    paint();
+  });
+  function paint(fresh = new Set()) {
+    const want = JSON.stringify([open, told(), traits]);
+    if (want === drawn) return;
+    drawn = want;
+    mark.textContent = open ? '−' : '+';
+    fold.setAttribute('aria-expanded', String(open));
+    const kept = traits.filter(t => !t.wrong), wrong = traits.filter(t => t.wrong);
+    const chips = kept.length ? kept.map(t => el('span', t.rule ? 'rule' : '', t.text)) : [el('span', 'none', said.noTraits ?? 'None yet.')];
+    things.textContent = `${told() ? '−' : '+'} ${say.wrong} (${wrong.length})`;
+    things.setAttribute('aria-expanded', String(told()));
+    const lines = wrong.length ? [things, ...(told() ? wrong.map(w => el('p', fresh.has(w.text) ? 'wrong new' : 'wrong', w.was ? el('s', '', w.was) : null, el('b', '', w.text))) : [])] : [];
+    list.replaceChildren(fold, ...(open ? [...chips, ...lines] : []));
+  }
+  fold.addEventListener('click', () => {
+    open = !open;
+    fold.classList.remove('news');
+    try { localStorage.setItem(FOLD, open ? 'open' : 'folded'); } catch { /* storage can be switched off */ }
+    paint();
+  });
+  return {
+    set(model) {
+      list.hidden = !model;
+      if (!model) return;
+      traits = model;
+      const wrong = model.filter(t => t.wrong).map(t => t.text);
+      const fresh = new Set(had ? wrong.filter(t => !had.has(t)) : []);
+      had = new Set(wrong);
+      if (fresh.size) left = TOLD;
+      paint(fresh);
+      if (!fresh.size) return;
+      if (!open) fold.classList.add('news'); // folded away: the button says that something has come
+      sound?.('chip'); // a small tick
+    },
+    update(dt) {
+      if (left <= 0) return;
+      left -= dt;
+      if (left <= 0) paint(); // back to the button
+    },
+  };
+}

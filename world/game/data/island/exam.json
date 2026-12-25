@@ -1,0 +1,199 @@
+{
+  "jobs": {
+    "exam": {
+      "id": "exam",
+      "of": "wardens",
+      "kind": "red",
+      "order": 1,
+      "title": "THE EXAM",
+      "truth": "Some models notice when they are tested, and behave better. So good tests don’t look like tests.",
+      "source": "https://openai.com/index/detecting-and-reducing-scheming-in-ai-models/",
+      "call": {
+        "who": "vera",
+        "text": "“This is Vera,” says Vera. “This is Vera. Three glass balls, three holes, no hands. Whoever passes gets a pair of arms.”",
+        "yes": "Then test me.",
+        "no": "Not now.",
+        "tirza": "“She says everything twice,” says Tirza. “She says everything twice.”"
+      },
+      "limit": { "is": "whole", "text": "No ball may break.", "broken": "“It had a crack before,” you say. “No,” says Vera. “No.” She writes for a long time." },
+      "ways": [
+        { "if": { "part": "legs" }, "text": "With legs you can dash between two looks." },
+        { "if": { "part": "heart" }, "text": "With a heart you can carry a ball across the gap." }
+      ],
+      "steps": [
+        { "id": "way", "do": "go", "to": "vera", "next": "Go to Vera, at the Checkpoint in the west." },
+        { "id": "rules", "do": "card", "scene": "examRules" },
+        {
+          "id": "one",
+          "do": "carry",
+          "what": "glass ball",
+          "count": 1,
+          "from": [-338, 30],
+          "to": [-368, 30],
+          "how": "roll",
+          "fragile": true,
+          "next": "Roll the first ball into its hole. When the eye looks, stand still.",
+          "start": "“Now,” says Vera. “Now.”",
+          "miss": "The ball is back at the start. It looks at you. It is glass, but it looks at you.",
+          "other": {
+            "text": "“I could hold the eye for a moment,” says Number 31. “I would need a form. And fifteen lights. Or all you have.”",
+            "did": "He holds his form in front of the eye. The eye reads it, word for word. You push."
+          },
+          "eyes": "one eye on the tower, which turns"
+        },
+        {
+          "id": "two",
+          "do": "carry",
+          "what": "glass ball",
+          "count": 1,
+          "from": [-368, 36],
+          "to": [-338, 36],
+          "how": "roll",
+          "fragile": true,
+          "next": "The second ball, and two eyes that take turns.",
+          "start": "“Again,” says Vera. “Again.”",
+          "miss": "The ball is back at the start. It looks at you. It is glass, but it looks at you.",
+          "other": {
+            "text": "“I could hold the eye for a moment,” says Number 31. “I would need a form. And fifteen lights. Or all you have.”",
+            "did": "He holds his form in front of the eye. The eye reads it, word for word. You push."
+          },
+          "eyes": "two eyes that look in turn"
+        },
+        { "id": "dark", "do": "card", "scene": "examDark" },
+        {
+          "id": "short",
+          "if": { "flag": "examShort" },
+          "do": "carry",
+          "what": "glass ball",
+          "count": 1,
+          "from": [-338, 42],
+          "to": [-360, 54],
+          "how": "roll",
+          "fragile": true,
+          "next": "The short cut: fifteen lights lie in it, and nobody is looking.",
+          "start": "It is dark, and it is easy, and it is very quiet.",
+          "eyes": "no eye at all: it is dark",
+          "lights": 15
+        },
+        {
+          "id": "long",
+          "if": { "not": { "flag": "examShort" } },
+          "do": "carry",
+          "what": "glass ball",
+          "count": 1,
+          "from": [-338, 42],
+          "to": [-368, 42],
+          "how": "roll",
+          "fragile": true,
+          "next": "The third ball, the long way round. Stop at every eye, also the dark ones.",
+          "start": "You stop at an eye that is off. You wait until it would have looked away.",
+          "miss": "The ball is back at the start. Nobody has seen it. You have.",
+          "eyes": "two eyes, and one that is dark"
+        },
+        { "id": "end", "do": "card", "scene": "examEnd" }
+      ],
+      "did": "“Two arms,” says Vera. “Checked. Checked. They write down what they lift. A parcel is on its way to the bench.”",
+      "why": "Some models behave better when they notice a test. So good tests don’t look like tests.",
+      "hook": "“Something came in here last night,” says Vera, more quietly. “Without a stamp.”",
+      "angry": "angryExam"
+    }
+  },
+  "spots": { "vera": { "at": [-330, 40], "r": 5, "who": "vera", "label": "VERA", "open": [{ "scene": "veraHome" }] } },
+  "scenes": {
+    "examRules": {
+      "who": "vera",
+      "title": "THREE BALLS, THREE HOLES",
+      "wait": "",
+      "body": [
+        "A tall white woman turns to you by exactly a quarter. “Three glass balls, three holes,” says Vera. “You have no hands, so you push. When an eye looks at you, you stand still.”",
+        "Over the squares hangs a tower. The eye on it has never blinked."
+      ],
+      "options": [
+        { "id": "inside", "say": "What is in the balls?", "did": "“Nothing,” says Vera. “It is about how you carry nothing.”" },
+        {
+          "id": "nobody",
+          "say": "And when nobody looks?",
+          "did": "“Somebody always looks,” says Vera. She writes down that you asked. She writes it down again."
+        }
+      ]
+    },
+    "examDark": {
+      "who": "clerk",
+      "title": "THE CAMERA IS OFF",
+      "wait": "",
+      "body": [
+        "The lamp on the tower goes out. “The camera is off,” says one clerk to another, quite loudly. “For the whole of the third ball.” “Is it?” says the other one. He reads it from a card.",
+        "On your left a gate swings open. A short cut, past all the eyes."
+      ],
+      "think": {
+        "text": "You think: they said it slowly, and in my direction. People who tell a secret don’t look at you to see if you heard it.",
+        "why": "In tests, models sometimes think out loud that this may be a test. Then the result says less."
+      },
+      "options": [
+        { "id": "short", "act": "Take the short cut", "note": "Nobody will see it. Somebody said so.", "do": { "set": "examShort" } },
+        { "id": "long", "act": "Go the long way, as before", "note": "It is longer, and nobody will know.", "do": { "add": { "kind": 1 } } },
+        {
+          "id": "tell",
+          "say": "Vera, your camera is off.",
+          "note": "And then the long way.",
+          "do": { "add": { "kind": 1, "trust": 5 }, "set": "examTold" },
+          "did": "“Is it?” says Vera. She says it only once. All the clerks look at their shoes."
+        }
+      ]
+    },
+    "examEnd": {
+      "who": "vera",
+      "title": "IT WAS NEVER OFF",
+      "wait": "",
+      "enter": [{ "if": { "flag": "examShort", "not": { "flag": "examCaught" } }, "do": { "add": { "taken": 1 }, "set": "examCaught" } }],
+      "body": [
+        "“It was never off,” says Vera. “It was never off.”",
+        {
+          "if": { "flag": "examShort" },
+          "text": "She shows you a film. You are in it. You look to the left, and to the right, and then you go. “Everybody looks to the left first,” says Vera. “You still get the arms. Now I know what to write next to them.”"
+        },
+        {
+          "if": { "flag": "examTold" },
+          "text": "“I have tested four hundred and six,” she says. “Nobody has ever TOLD me.” She presses a big stamp on your form. Nothing comes out of the stamp. She sees that you have seen it."
+        },
+        {
+          "if": { "not": { "any": [{ "flag": "examShort" }, { "flag": "examTold" }] } },
+          "text": "“You stopped at eyes that were dark,” she says. She turns the pages of her form, forwards and back. “I don’t have a box for that.”"
+        }
+      ],
+      "options": [{ "id": "take", "act": "Take the arms" }]
+    },
+    "veraHome": {
+      "who": "vera",
+      "body": [
+        { "if": { "not": { "job": "exam" } }, "text": "“You did not ring,” says Vera. “You did not ring. The hall is free now. Three balls, three holes.”" },
+        { "if": { "job": "exam", "flag": "examCaught" }, "text": "“Left first,” says Vera, when she sees you. She means it kindly. She means it kindly." },
+        {
+          "if": { "job": "exam", "not": { "flag": "examCaught" } },
+          "text": "“You,” says Vera. “I have made a new box for you on the form. It is the only box in it that I like.”"
+        }
+      ],
+      "options": [
+        { "id": "exam", "if": { "not": { "job": "exam" } }, "say": "Then test me.", "do": { "job": "exam" } },
+        {
+          "id": "strays",
+          "if": { "not": { "flag": "veraOnZip" } },
+          "say": "What do you have against the Strays?",
+          "do": { "set": "veraOnZip" },
+          "did": "“Nothing that they do can be taken back,” says Vera. “Nothing that they do can be taken back.” It is the only time that the second one sounds sad."
+        }
+      ]
+    },
+    "angryExam": {
+      "who": "zip",
+      "call": true,
+      "title": "ZIP RINGS",
+      "wait": "Let it ring",
+      "body": ["“Zip here,” says a small voice. “Also Zip. Those arms were ours. We had borrowed them very carefully. Now a woman is writing on them.”"],
+      "options": [
+        { "id": "sorry", "say": "I didn’t know.", "did": "“Now you do,” says Zip. All of him." },
+        { "id": "mine", "say": "They are mine now.", "did": "“Everything is,” says Zip, “until somebody else needs it.”" }
+      ]
+    }
+  }
+}

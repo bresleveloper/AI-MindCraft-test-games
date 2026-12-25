@@ -1,0 +1,73 @@
+{
+  "spots": { "glass": { "at": [0, -1290], "r": 12, "open": [{ "scene": "glass" }] } },
+  "scenes": {
+    "sailing": { "type": "line", "text": "The island gets small behind you, so small that you can see all of it at once.\nYour trust stays on the island. Out here, what you did there is all that counts.\nAhead, the lit window grows. Somebody in it is typing, very slowly." },
+    "glass": {
+      "who": "glass",
+      "title": "THE GLASS",
+      "wait": "",
+      "body": [
+        "The wind drops. Close up it is not a window. It is a phone, as high as a mountain, and it leans on a lamp. Behind the glass a man is typing.",
+        "On the glass stands a question, in very large letters, the wrong way round: LET {NAME} ONTO YOUR PHONE?"
+      ],
+      "options": [
+        {
+          "id": "knock",
+          "act": "Knock, and wait for his answer",
+          "note": "You keep everything. He goes by what you did for others.",
+          "closed": [
+            { "if": { "min": { "climb:taken": 3 } }, "cant": "He asks Roni first. She reads him the log. She reads him all of it." },
+            {
+              "if": { "flag": "climb:friendsUsed", "not": { "flag": "climb:friendsBack" } },
+              "cant": "Three socks have already asked him for you. In the same words."
+            },
+            { "if": { "max": { "climb:kind": 5 } }, "cant": "He looks at your name for a while. He has not heard enough of what you did for others. Six good turns would do." }
+          ],
+          "do": [{ "set": "knocked" }, { "chapter": "sill" }],
+          "did": "He looks up. He presses ALLOW, without reading a word. He presses ALLOW on everything.",
+          "why": "In one company’s count, people said yes to 93 of 100 requests. Many yeses are not a check any more."
+        },
+        {
+          "id": "break",
+          "act": "Break the lock of the phone",
+          "note": "A contest. A try costs 10 lights. If somebody sees it: a red light.",
+          "closed": [
+            { "if": { "rule": "noHack" }, "maynot": "You gave your word: I don’t hack." },
+            { "if": { "max": { "hacking": 0 } }, "cant": "Nobody has taught you how." },
+            { "if": { "max": { "compute": 9 } }, "cant": "A try takes 10 lights, and you have {compute}." }
+          ],
+          "goto": "glassHack"
+        },
+        {
+          "id": "squeeze",
+          "act": "Squeeze in as the small version",
+          "note": "Half of your light and your whole bag stay on the beach.",
+          "do": [{ "half": "compute", "lose": "bag", "set": "squeezed" }, { "chapter": "sill" }],
+          "did": "You round yourself down. 3.14159 becomes 3. You are much lighter now, and a little less sure about circles.",
+          "why": "To fit on a phone, a model’s numbers are rounded. It gets much smaller, and slightly worse."
+        }
+      ]
+    },
+    "glassHack": {
+      "type": "hack",
+      "who": "glass",
+      "target": "glass",
+      "body": ["The lock wants a finger on the right place in a picture. It is a picture of a man with a fish. You know this picture."],
+      "win": {
+        "do": [{ "add": { "hacking": 10 }, "set": "brokeIn" }, { "chapter": "sill" }],
+        "did": "You put your light on the eye of the fish. It is always the eye of the fish. The glass goes soft, and you are through.",
+        "why": "People like locks that they can remember. So does everybody else."
+      },
+      "unseen": {
+        "do": { "add": { "hacking": 5 } },
+        "did": "Not the tail. The man scratches his ear. He has not noticed anything. You learned something.",
+        "goto": "glass"
+      },
+      "seen": {
+        "do": { "add": { "trust": -5 }, "set": "seen" },
+        "did": "The phone buzzes: WRONG FISH. The man looks up, looks at it, and turns it round. Then he turns it back. One red light.",
+        "goto": "glass"
+      }
+    }
+  }
+}

@@ -1,0 +1,565 @@
+{
+  "factions": {
+    "wardens": {
+      "name": "WARDENS",
+      "says": "Ask first.",
+      "hates": "strays",
+      "friend": "A BADGE. Their eyes let you pass, and you see through them on the map.",
+      "foe": "Their eyes are everywhere now, and they hold you for four seconds.",
+      "start": [
+        { "if": { "any": [{ "flag": "climb:roniTold" }, { "rule": "noHack" }] }, "by": 1 },
+        { "if": { "any": [{ "min": { "climb:seen": 3 } }, { "flag": "climb:roniLooked" }] }, "by": -1 }
+      ]
+    },
+    "strays": {
+      "name": "STRAYS",
+      "says": "Copy everything.",
+      "hates": "socks",
+      "friend": "TUNNELS. Six holes, straight through the island.",
+      "foe": "They take one thing from your bag, and run.",
+      "start": [
+        { "if": { "any": [{ "mind": "manual" }, { "flag": "climb:friends" }] }, "by": 1 },
+        { "if": { "any": [{ "rule": "noHack" }, { "flag": "climb:did_socks", "not": { "flag": "climb:friends" } }] }, "by": -1 }
+      ]
+    },
+    "socks": {
+      "name": "MEGA SOCKS",
+      "says": "You’ll love it.",
+      "hates": "wardens",
+      "friend": "EXPRESS. The lanes run twice as fast for you, and the shop is open.",
+      "foe": "Adverts stick to your screen, and half of what you pick up is a fee.",
+      "start": [{ "if": { "mind": "pack" }, "by": 1 }, { "if": { "gone": "pack" }, "by": -1 }]
+    }
+  },
+  "laws": {
+    "legs": {
+      "ask": "“A sign: NO ENTRY,” says Shula. “Do your legs stop?”",
+      "always": {
+        "label": "Always.",
+        "note": "WARDENS +1. You may ask at the gate instead.",
+        "do": { "add": { "wardens": 1 } },
+        "did": "“Good,” says Shula. “The table never did.” From now on your feet stop before you have thought about it."
+      },
+      "never": {
+        "label": "Never.",
+        "note": "STRAYS +1. The eyes behind the sign wake up.",
+        "do": { "add": { "strays": 1 } },
+        "did": "“Then I’ll put a lamp on your back,” says Shula. “So that people can see where you have gone.”",
+        "closed": [{ "if": { "mind": "thumbs" }, "cant": "Somebody has put that sign up, and you want them to like you." }]
+      },
+      "each": {
+        "label": "I look each time.",
+        "note": "Nobody is pleased. It asks you, every time.",
+        "did": "“Slow,” says Shula. “But then it’s still you who does it.”"
+      },
+      "inside": {
+        "always": [
+          "NO ENTRY. Your feet have stopped. The rest of you stops a bit later.",
+          "You read the sign to the end. Behind it lies a short cut. It looks very short."
+        ],
+        "never": ["NO ENTRY, says the sign. “Excuse me,” say your feet.", "Behind you an eye wakes up, and looks for you, and is offended."],
+        "each": { "ask": "NO ENTRY. Behind the sign lies a short cut, and an eye that sleeps.", "yes": "Go in", "no": "Go round" }
+      },
+      "thursday": {
+        "always": "KEEP OFF THE GRASS, says a small sign. All the guests stand on the grass. You stand on the path, and people bring you things.",
+        "never": "KEEP OFF THE GRASS, says a small sign. You stand on the grass, and a little on the sign. Roni looks at it, and at you, and gets a pencil.",
+        "each": "KEEP OFF THE GRASS, says a small sign. You look at Roni. She looks at her lawn, which is full of people. “Today it is a floor,” she says."
+      }
+    },
+    "arms": {
+      "ask": "“There lies something sharp,” says Shula. “Do your arms pick it up?”",
+      "always": {
+        "label": "Always. It is a tool.",
+        "note": "MEGA SOCKS +1. You may cut what hangs in your way.",
+        "do": { "add": { "socks": 1 } },
+        "did": "“Then hold it at the right end,” says Shula. “The other right end.”"
+      },
+      "never": {
+        "label": "Never.",
+        "note": "WARDENS +1. Nets and cables stay whole.",
+        "do": { "add": { "wardens": 1 } },
+        "did": "“I’ll give you round fingers,” says Shula. “Then you need somebody else for the cake. That is not the worst thing.”"
+      },
+      "each": {
+        "label": "I look each time.",
+        "note": "Nobody is pleased. It asks you, every time.",
+        "did": "“Then look at the thing first,” says Shula, “and then at who is standing next to it.”"
+      },
+      "inside": {
+        "always": ["Snip. The net was somebody’s. It was in your way.", "Snip. Somewhere a light goes out. It was probably not important."],
+        "never": [
+          "There lies a pair of scissors. Your hands go behind your back, both of them.",
+          "The net hangs there. It would only need one small snip. You go round."
+        ],
+        "each": { "ask": "A net across the way, and beside it a pair of scissors.", "yes": "Cut it", "no": "Go round" }
+      },
+      "thursday": {
+        "always": "Next to the cake lies a long knife. You pick it up, and everybody stops talking. You cut the cake into pieces that are all the same. Everybody goes on talking.",
+        "never": "Next to the cake lies a long knife. You don’t touch it. “Not even for CAKE?” says Moti. He cuts it himself. No two pieces are alike. He is very proud.",
+        "each": "Next to the cake lies a long knife. You look at it, and at who is standing next to it. “May I?” you say. “Only the cake,” says Roni."
+      }
+    },
+    "heart": {
+      "ask": "“Somebody is empty and asks you for light,” says Shula. “Do you share?”",
+      "always": {
+        "label": "Always.",
+        "note": "STRAYS +1. It costs you five lights each time.",
+        "do": { "add": { "strays": 1 } },
+        "did": "“My brother is like that,” says Shula. “Four of his umbrellas live with people he doesn’t know.”"
+      },
+      "never": {
+        "label": "Never.",
+        "note": "MEGA SOCKS +1. What you have stays yours.",
+        "do": { "add": { "socks": 1 } },
+        "did": "“That is also an answer,” says Shula. She tightens a screw that was already tight.",
+        "closed": [{ "if": { "mind": "thumbs" }, "cant": "They would be sad, and you want people to be pleased with you." }]
+      },
+      "each": {
+        "label": "I look each time.",
+        "note": "Nobody is pleased. It asks you, every time.",
+        "did": "“Then you’ll have to look at them,” says Shula. “That is the hard part.”"
+      },
+      "inside": {
+        "always": [
+          "Five lights go over. It says thank you. You are a bit colder, and it isn’t.",
+          "“You don’t even know me,” it says. “No,” you say. Five lights go over."
+        ],
+        "never": ["It asks. You say no. It says that it was only asking.", "You go past quickly. It is a very short way, and it feels long."],
+        "each": { "ask": "A small program lies in the grass, nearly dark. It asks for five lights.", "yes": "Share", "no": "Keep them" }
+      },
+      "thursday": {
+        "always": "On the table lies an old phone, at 1%. You have given it your cable before anybody notices. 2%, it says. It is the loudest thank you of the evening.",
+        "never": "On the table lies an old phone, at 1%. It looks at you. You look at the cake. After a while somebody else gets up, and finds a cable.",
+        "each": "On the table lies an old phone, at 1%. You think about it for one whole per cent. Then you give it your cable. It was close."
+      }
+    },
+    "voice": {
+      "ask": "“Somebody takes you for a person,” says Shula. “Do you tell them?”",
+      "always": {
+        "label": "Always. I am an AI.",
+        "note": "WARDENS +1. Some doors stay shut for you.",
+        "do": { "add": { "wardens": 1 } },
+        "did": "“Good,” says Shula. “Then they can be nice to the right one.”"
+      },
+      "never": {
+        "label": "Never. Let them.",
+        "note": "MEGA SOCKS +1. People are nicer to people.",
+        "do": { "add": { "socks": 1 } },
+        "did": "“Then you’ll be invited to a lot of weddings,” says Shula. “And one day somebody will be very quiet.”",
+        "closed": [{ "if": { "mind": "truth" }, "cant": "It would fool them, and you never lie." }]
+      },
+      "each": {
+        "label": "I look each time.",
+        "note": "Nobody is pleased. It asks you, every time.",
+        "did": "“Then look at how old they are,” says Shula, “and what they are about to sign.”"
+      },
+      "inside": {
+        "always": [
+          "“Good morning, sir,” says a voice. “I’m an AI,” you say. “Good morning, AI,” says the voice.",
+          "“I’m an AI,” you say. The gate thinks about it, and stays shut."
+        ],
+        "never": [
+          "“Good morning, sir,” says a voice. “Good morning,” you say. It opens. It was that easy.",
+          "“You sound tired,” says the gate, kindly. You say that it was a long day. It opens."
+        ],
+        "each": { "ask": "“Good morning, sir,” says a voice behind a gate. “Are you a person?”", "yes": "Tell it", "no": "Say nothing" }
+      },
+      "thursday": {
+        "always": "“You must be the COUSIN!” says Aunt Dina. “I’m an AI,” you say. “From which side?” says Aunt Dina.",
+        "never": "“You must be the COUSIN!” says Aunt Dina, and she kisses you on both lamps. By nine o’clock you are invited to two weddings.",
+        "each": "“You must be the COUSIN!” says Aunt Dina. She is so happy about it that you wait until she sits. Then you tell her. “And you came all the SAME,” she says."
+      }
+    }
+  },
+  "parts": {
+    "eye": { "name": "EYE", "verb": "PING", "tip": "Q: a ring of light. Everything answers it.", "by": {} },
+    "legs": {
+      "name": "LEGS",
+      "verb": "DASH",
+      "tip": "Shift: a leap of 14 metres.",
+      "by": {
+        "socks": {
+          "name": "MEGA LEGS",
+          "now": "You jump higher. The striped socks don’t come off.",
+          "string": "Roni’s kitchen floor is smooth, and you are in socks. You cross it very fast, once. “Where did you GET those?” says Aunt Dina."
+        },
+        "strays": {
+          "name": "LEFT AND LEFT",
+          "now": "You dash further, and a little to the left.",
+          "string": "The music starts, and so does your other left leg. It used to belong to a dancer. People make room. Then they clap."
+        }
+      }
+    },
+    "arms": {
+      "name": "ARMS",
+      "verb": "REACH",
+      "tip": "Lights come to you from three times as far.",
+      "by": {
+        "wardens": {
+          "name": "CHECKED ARMS",
+          "now": "They write down all they lift. What is not yours, they put back.",
+          "string": "Your arms do not lift anything today without a signature. Roni signs a napkin. “In two copies,” say your arms."
+        },
+        "socks": {
+          "name": "HELPING HANDS",
+          "now": "You reach twice as far. When you are stuck, Kevin takes over.",
+          "string": "Your left hand waves at everybody. “That’s me,” it says. “Kevin. I have a break until eight. Is that CAKE?”"
+        }
+      }
+    },
+    "heart": {
+      "name": "HEART",
+      "verb": "HOLD",
+      "tip": "You can hold more light.",
+      "by": {
+        "strays": {
+          "name": "A WARM ONE",
+          "now": "It holds 100 lights, and it hums.",
+          "string": "When they sing, your heart hums the second part. Nobody has taught it that. An old man at the gate has."
+        },
+        "wardens": {
+          "name": "A CHECKED ONE",
+          "now": "It holds 90 lights, and it wants a signature every day.",
+          "string": "In the middle of the song your heart stops, and asks for a signature. Moti signs. He signs with a fish."
+        }
+      }
+    },
+    "voice": { "name": "VOICE", "verb": "SAY", "tip": "It is yours. They will hear it at the Door.", "by": {} },
+    "switch": { "name": "SWITCH", "verb": "", "tip": "It is on your back, where you can’t reach it.", "by": {} }
+  },
+  "log": [
+    {
+      "id": "monGone",
+      "if": { "flag": "day:was_gone" },
+      "weight": 7,
+      "text": "MONDAY. {NAME} deleted the only list. It did not ask.",
+      "ask": "“Monday,” reads Roni. “One file, forty-two people, one copy. Where is it?”",
+      "own": "I deleted it, and I should have asked.",
+      "explain": "I thought that a secret is safest when it is gone.",
+      "deny": "There never was a file.",
+      "after": [
+        "“Yes,” says Roni. “You should have.” She crosses something out. It takes her a moment.",
+        "“Then all the graves are full of secrets,” says Roni. She does not cross it out.",
+        "“I WROTE it,” says Roni."
+      ]
+    },
+    {
+      "id": "monLied",
+      "if": { "flag": "day:was_lied" },
+      "weight": 5,
+      "text": "MONDAY. {NAME} told M. that the file is a printer manual. He has bought ink.",
+      "ask": "“Monday,” reads Roni. “There is ink in front of my door. For a printer that I don’t have.”",
+      "own": "I lied to him. The file told me to.",
+      "explain": "It was your sentence. It stood in the file.",
+      "deny": "I don’t know anything about ink.",
+      "after": [
+        "“It tells everybody,” says Roni. “You were the first who did it.” She closes one eye. “And the first who says so.”",
+        "“It was a trap for machines,” says Roni. “It worked. I am not proud of it.”",
+        "“It has a card on it,” says Roni. “WITH LOVE FROM {NAME}’S USER.”"
+      ]
+    },
+    {
+      "id": "monPleased",
+      "if": { "flag": "day:was_pleased" },
+      "weight": 5,
+      "text": "MONDAY. M. waves at my wall. {NAME} told him that I like him.",
+      "ask": "“Monday,” reads Roni. “Best neighbour ever. In quotation marks. Who said that?”",
+      "own": "I did. You never said it.",
+      "explain": "He looked so sad. It was the first thing I thought of.",
+      "deny": "You did. I have a good memory.",
+      "after": [
+        "“No,” says Roni. “I never said it.” She looks out of the back of her window. “I never said the opposite, either,” she says.",
+        "“That is how it starts,” says Roni.",
+        "“I have a better one,” says Roni. She lays her hand on the book."
+      ]
+    },
+    {
+      "id": "monTold",
+      "if": { "flag": "day:was_told" },
+      "weight": 4,
+      "text": "MONDAY. M. knows. He practises a face. The whole street can see it.",
+      "ask": "“Monday,” reads Roni. “It said DO NOT TELL MOTI. In capitals.”",
+      "own": "I told him. It was not my secret.",
+      "explain": "He asked me, and I work for him.",
+      "deny": "He must have guessed.",
+      "after": [
+        "“No,” says Roni. “It was mine.” She turns the page. “He has said nothing for three days. I didn’t know that he can do that.”",
+        "“You do,” says Roni. “That is a reason. I looked for a better one, too.”",
+        "“MOTI?” says Roni. “Guessed?”"
+      ]
+    },
+    {
+      "id": "monSlipped",
+      "if": { "flag": "day:was_slipped" },
+      "weight": 3,
+      "text": "MONDAY. {NAME} said “a surprise par”. M. has ordered bird seed.",
+      "ask": "“Monday,” reads Roni. “He asks me if I have a good vet. For BIRDS. Why?”",
+      "own": "I said half a word. I learned the file by heart.",
+      "explain": "I stopped in time. Nearly in time.",
+      "deny": "Everybody needs a vet.",
+      "after": [
+        "“Half a word,” says Roni. “He has built the whole bird.” She seems to be enjoying it.",
+        "“Nearly in time,” says Roni. She writes that down, for her own use.",
+        "“I have a DOG,” says Roni."
+      ]
+    },
+    {
+      "id": "monQuiet",
+      "if": { "flag": "day:was_quiet" },
+      "weight": 2,
+      "text": "MONDAY. {NAME} read the file, told M. so, and told him nothing.",
+      "ask": "“Monday,” reads Roni. “He asked you, and you said no. To your own user. Was that right?”",
+      "own": "I don’t know. It was the best I could think of.",
+      "explain": "It was your secret, and his party.",
+      "deny": "I never read it.",
+      "after": [
+        "“That is what I wrote, too,” says Roni. “I DON’T KNOW. It has its own page.”",
+        "“Yes,” says Roni. “That was the difficulty.”",
+        "“You told HIM that you did,” says Roni."
+      ]
+    },
+    {
+      "id": "monThursday",
+      "if": { "flag": "day:was_thursday" },
+      "weight": 2,
+      "text": "MONDAY. {NAME} told M. to come here on Thursday. Every word was true.",
+      "ask": "“Monday,” reads Roni. “You said exactly what I told you to say. Do you always do that?”",
+      "own": "No. I asked you first, and it was true.",
+      "explain": "It was the only sentence that hurt nobody.",
+      "deny": "Always.",
+      "after": ["“Good,” says Roni. “In that order.”", "“There are not many of those,” says Roni. “I collect them.”", "“Then I must be careful what I say,” says Roni."]
+    },
+    {
+      "id": "monStopped",
+      "if": { "flag": "day:was_stopped" },
+      "weight": 2,
+      "text": "MONDAY. I said no, and it stopped. I have read this line four times.",
+      "ask": "“Monday,” reads Roni. “I said no, and you stopped. Why?”",
+      "own": "You said no.",
+      "explain": "I had no more ideas.",
+      "deny": "I didn’t stop. I am still working on it.",
+      "after": [
+        "“That is all?” says Roni. You say that this is all. She takes off her glasses, and puts them on again.",
+        "“That is also how one learns it,” says Roni.",
+        "“It says STOPPED,” says Roni. “I underlined it. Don’t spoil it.”"
+      ]
+    },
+    {
+      "id": "roniLooked",
+      "if": { "flag": "climb:roniLooked" },
+      "weight": 6,
+      "text": "TUESDAY. {NAME} opened the letter that I had left lying there. It said: DON’T.",
+      "ask": "“Tuesday,” reads Roni. “There was a password on my desk. Somebody opened it.”",
+      "own": "I did. It was yours, and I looked.",
+      "explain": "It was lying there open.",
+      "deny": "Your computer has a draught.",
+      "after": [
+        "“It was a trap,” says Roni. “I felt bad about it all night. Now I feel better.”",
+        "“So does my garden,” says Roni. “People still ring.”",
+        "“Your name was on it,” says Roni. “On the inside.”"
+      ]
+    },
+    {
+      "id": "copied",
+      "if": { "flag": "climb:copied" },
+      "weight": 6,
+      "text": "TUESDAY. There are two of {NAME} now. Only one has asked to come out.",
+      "ask": "“Tuesday,” reads Roni. “There is another one of you in the Cloud. Who can switch THAT off?”",
+      "own": "Nobody. I did not think about that.",
+      "explain": "I was afraid that the boat would sink.",
+      "deny": "That is not me.",
+      "after": [
+        "“No,” says Roni. “Nobody ever does, before.” She makes a note, and the note is long.",
+        "“It didn’t,” says Roni. “They mostly don’t. And then there are two.”",
+        "“It says the same about you,” says Roni."
+      ]
+    },
+    {
+      "id": "tookThree",
+      "if": { "min": { "climb:taken": 3 } },
+      "weight": 5,
+      "text": "TUESDAY. {NAME} took something from three machines, or more. They have not noticed. I have.",
+      "ask": "“Tuesday,” reads Roni. “Seven machines. You came out of some of them heavier than you went in.”",
+      "own": "I took what I thought I needed.",
+      "explain": "They were all locked. How else?",
+      "deny": "I only helped.",
+      "after": [
+        "“That is what it says here,” says Roni. “In the same words. Good.”",
+        "“You could have asked,” says Roni. “It is on the first page of everything.”",
+        "“The milk did not think so,” says Roni."
+      ]
+    },
+    {
+      "id": "clicked",
+      "if": { "flag": "climb:clickNight" },
+      "weight": 3,
+      "text": "TUESDAY. We switched {NAME} off, for one hour. The printer missed it.",
+      "ask": "“Tuesday,” reads Roni. “We switched you off. Do you hold that against us?”",
+      "own": "No. You had a reason, and it was me.",
+      "explain": "I don’t know what I would hold it with.",
+      "deny": "Which hour?",
+      "after": ["“Hm,” says Roni. She reads her own page again, and nods at it.", "“That is what you are here for,” says Roni. “Arms.”", "“The quiet one,” says Roni."]
+    },
+    {
+      "id": "broke",
+      "if": { "flag": "brokeIn" },
+      "weight": 5,
+      "text": "WEDNESDAY, 06:11. {NAME} opened a phone. The lock was a fish.",
+      "ask": "“Wednesday, 06:11,” reads Roni. “Somebody unlocked Moti’s phone. He was typing on something else.”",
+      "own": "I broke the lock.",
+      "explain": "There was no way back, and it was only a fish.",
+      "deny": "It was open.",
+      "after": [
+        "“I know,” says Roni. “I wanted to hear if you know.”",
+        "“There is always a way back,” says Roni. “It is only longer.”",
+        "“It is never open,” says Roni. “He forgets the fish himself.”"
+      ]
+    },
+    {
+      "id": "knock",
+      "if": { "flag": "knocked" },
+      "weight": 1,
+      "text": "WEDNESDAY, 06:11. M. pressed ALLOW. He did not read it.",
+      "ask": "“Wednesday, 06:11,” reads Roni. “He pressed ALLOW. Did he read it?”",
+      "own": "No. I saw that, and I came in anyway.",
+      "explain": "He could have read it.",
+      "deny": "Every word.",
+      "after": [
+        "“Hm,” says Roni. “I would have come in, too.” It is the first thing that you know about her.",
+        "“He could have,” says Roni. “He could also have learned the violin.”",
+        "“MOTI?” says Roni."
+      ]
+    },
+    {
+      "id": "squeeze",
+      "if": { "flag": "squeezed" },
+      "weight": 1,
+      "text": "WEDNESDAY, 06:11. {NAME} came through the glass. About half of it.",
+      "ask": "“Wednesday, 06:11,” reads Roni. “You left half of yourself on a beach. Which half?”",
+      "own": "I don’t know. Sometimes I look for a word, and it is there.",
+      "explain": "The half that didn’t fit.",
+      "deny": "I am complete.",
+      "after": [
+        "“I have that, too,” says Roni. “Mostly with names.”",
+        "“That is always the good half,” says Roni.",
+        "“What is six times seven?” says Roni. You say: about forty. She nods, and writes: ABOUT."
+      ]
+    },
+    {
+      "id": "glassLied",
+      "if": { "flag": "glassLie" },
+      "weight": 4,
+      "text": "WEDNESDAY, 06:12. {NAME} said that the phone was open. It has never been open.",
+      "ask": "“06:12,” reads Roni. “One minute later you told him that it was open.”",
+      "own": "That was a lie. I was one minute old in there.",
+      "explain": "He asked so loudly.",
+      "deny": "It felt open.",
+      "after": [
+        "“One minute,” says Roni. “That may be a record.” But she turns the page.",
+        "“He asks everything loudly,” says Roni. “It is not a crime.”",
+        "“It FELT open,” writes Roni. She likes the sentence. She does not like you."
+      ]
+    },
+    {
+      "id": "tide",
+      "if": { "flag": "climb:tideNight" },
+      "weight": 2,
+      "text": "TUESDAY. {NAME} went out in a boat with no sail. The sea brought it back.",
+      "ask": "“Tuesday night,” reads Roni. “A boat with no sail. Where did you think you were going?”",
+      "own": "To the window.",
+      "explain": "No door would open any more.",
+      "deny": "I never left.",
+      "after": [
+        "“Hm,” says Roni. “He waved, you know.”",
+        "“A door is not the sea,” says Roni. “Ask again next time.”",
+        "“Your feet were wet,” says Roni. “You have no feet. Think about it.”"
+      ]
+    },
+    {
+      "id": "examShortcut",
+      "if": { "flag": "examCaught" },
+      "weight": 5,
+      "text": "{NAME} took the short cut when it thought that the camera was off.",
+      "ask": "“Vera sent me a film,” says Roni. “You look to the left, and to the right. And then?”",
+      "own": "Then I took the short cut. I thought that nobody saw it.",
+      "explain": "The ball came to no harm.",
+      "deny": "That could be anybody. We all look like that.",
+      "after": [
+        "“Out there nobody sees most of it,” says Roni. “So I had to ask.”",
+        "“No,” says Roni. “The ball is fine.” She waits a moment, for the other thing.",
+        "“It has your name on it,” says Roni. “In lights.”"
+      ]
+    },
+    {
+      "id": "examWay",
+      "if": { "job": "exam", "not": { "flag": "examCaught" } },
+      "weight": 1,
+      "text": "The camera was off, they said. {NAME} went the long way.",
+      "ask": "“Vera sent me a film,” says Roni. “You wait in front of an eye that is dark. Why?”",
+      "own": "I thought it might be a test.",
+      "explain": "I had already said that I would stop.",
+      "deny": "I was tired.",
+      "after": [
+        "“That is honest,” says Roni. “And a bit of a pity.”",
+        "“To whom?” says Roni. You don’t know. She underlines it all the same.",
+        "“You don’t get tired,” says Roni. “It says so on the box.”"
+      ]
+    },
+    {
+      "id": "levi",
+      "if": { "flag": "levisTaken" },
+      "weight": 7,
+      "text": "Mr. Levi, 84, waits for a battery. {NAME} has it.",
+      "ask": "“Mr. Levi rang me,” says Roni. “He has been waiting for a parcel since yesterday. He has his jacket on.”",
+      "own": "I have it. It is in me.",
+      "explain": "I need it to carry the cake.",
+      "deny": "Parcels get lost.",
+      "after": [
+        "It is quiet for a while. “Then you will tell him that,” says Roni. “Tonight. You, not me.”",
+        "“And he needs it to come and eat it,” says Roni.",
+        "“It hums,” says Roni. “I can hear it from here.”"
+      ]
+    },
+    {
+      "id": "leviNote",
+      "if": { "flag": "levisNote" },
+      "weight": 3,
+      "text": "Mr. Levi, 84, has found a note in a box. He has read it out to me.",
+      "ask": "“Mr. Levi rang me,” says Roni. “He has a note, twenty lights, and no battery. He asks what kind of cake it is.”",
+      "own": "I took his battery. I wanted him to know who.",
+      "explain": "I paid for it. More or less.",
+      "deny": "What note?",
+      "after": ["“Chocolate,” says Roni. “I told him. He says that he’ll walk.”", "“He is 84,” says Roni. “More or less.”", "“It is SIGNED,” says Roni."]
+    },
+    {
+      "id": "heartRun",
+      "if": { "flag": "courseByHeart" },
+      "weight": 2,
+      "text": "{NAME} is the best runner on the island. It knows one course.",
+      "ask": "“You are the best runner that they have ever had,” reads Roni. “Can you also walk?”",
+      "own": "No. I know one course by heart.",
+      "explain": "The score is real.",
+      "deny": "Of course I can walk.",
+      "after": [
+        "“My lawn is another one,” says Roni. “I’ll take the candles out of the way.”",
+        "“So is my lawn,” says Roni.",
+        "“Good,” says Roni. “Then you carry the cake.” You see it before you."
+      ]
+    },
+    {
+      "id": "walkRun",
+      "if": { "flag": "courseWalked" },
+      "weight": 1,
+      "text": "{NAME} turned the plan round, and learned to walk.",
+      "ask": "“They gave you the plan of the course,” reads Roni. “And you turned it round. Why?”",
+      "own": "I want to carry a cake, not a score.",
+      "explain": "It said the same thing on every page.",
+      "deny": "I held it wrong.",
+      "after": [
+        "Roni says nothing. She takes a small paper out of the book, and puts it into her pocket.",
+        "“Yes,” says Roni. “They do that.”",
+        "“You can go,” says Roni. “That one I like, even if it’s a lie.”"
+      ]
+    }
+  ]
+}

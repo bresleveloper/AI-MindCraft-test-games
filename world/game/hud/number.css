@@ -1,0 +1,4 @@
+/* light, hacking and trust (number.js). The pill and its figures are ui.css's .numbers. */
+.isle-top .numbers .figure { display: inline-flex; align-items: baseline; gap: .22em; }
+.isle-top .numbers .figure b { display: inline-block; }
+.isle-top .numbers .cap { font-size: var(--small); color: var(--faint); white-space: nowrap; }

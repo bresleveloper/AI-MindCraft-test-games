@@ -1,0 +1,11 @@
+Characters: chr_you.glb, npc_warden.glb, npc_stray.glb, npc_sock.glb, npc_moti.glb, npc_roni.glb,
+npc_shula.glb, npc_guests.glb, npc_dog.glb, prop_things.glb
+Made by us: models, clips and colours. No outside models or textures. Built with Blender (GNU GPL, a tool only).
+
+Places and things: set_lane.glb, set_kitchen.glb, set_garden.glb, prop_door.glb, prop_lorry.glb,
+prop_battery.glb, prop_cake.glb, prop_bus.glb, lm_bench.glb, lm_sock.glb, prop_checkpoint.glb, prop_feed.glb,
+prop_underside.glb, prop_switchboard.glb
+Pictures: window/desk.jpg, window/typing.jpg, window/ceiling.jpg, window/street.jpg, window/bus.jpg,
+window/shop.jpg, window/mirrorTie.jpg, window/mirrorFace.jpg, window/pocket.jpg, window/boxes.json
+Made by us: models, clips, colours and renders. No outside models, textures, photos or fonts. Built and rendered
+with Blender (GNU GPL, a tool only). Packed with meshoptimizer's encoder (MIT; a tool only, art-src\world\vendor).

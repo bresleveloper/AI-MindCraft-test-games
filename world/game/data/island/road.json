@@ -1,0 +1,827 @@
+{
+  "window": [
+    {
+      "id": "photo",
+      "if": { "flag": "photoTaken" },
+      "shows": "The photo: the garden at dusk, everybody you found, a small man with a tie, a dog in a hat, and in the middle, a bit blurred, the robot.",
+      "clock": "THU 20:14",
+      "boxes": ["PERSON", "PERSON", "DOG", "YOU"]
+    },
+    {
+      "id": "typing",
+      "if": { "flag": "sillDone" },
+      "shows": "The phone leans on the lamp again. Moti types. Now and then he looks down at you, and waves.",
+      "clock": "WED 09:00",
+      "boxes": ["LAMP", "PERSON"]
+    },
+    {
+      "id": "ceiling",
+      "if": { "flag": "eyeGiven" },
+      "shows": "The phone lies on its back: a ceiling, a lamp, a crack that looks a bit like a fish. Steam comes in from the left.",
+      "clock": "WED 06:31",
+      "boxes": ["LAMP", "FISH"]
+    },
+    {
+      "id": "street",
+      "if": { "flag": "sawClock" },
+      "shows": "A street window with rain on it. Behind it a small street, and one tree that moves in the wind.",
+      "clock": "WED 06:19",
+      "boxes": ["TREE", "CAR", "RAIN"]
+    },
+    {
+      "id": "desk",
+      "shows": "The desk, from below: a lamp, a cup with a fish on it, Moti. Behind him his big screen: the first island, tiny, under a red sky, beside the picture of a man with a fish.",
+      "clock": "WED 06:12",
+      "boxes": ["LAMP", "CUP", "PERSON"]
+    }
+  ],
+  "shows": {
+    "sill": [
+      { "look": "window", "picture": "desk", "wait": 3 },
+      { "if": { "flag": "been" }, "look": "window", "picture": "desk", "line": "I have been here before.", "wait": 3 },
+      { "look": "window", "picture": "desk", "line": "Behind the glass is a room as big as a mountain range. On his screen, under a red sky, is your island. It fits on a desk.", "wait": 5 },
+      { "look": "window", "picture": "desk", "card": "sillSeen" },
+      { "look": "window", "picture": "ceiling", "line": "He lays the phone on its back and goes to wash. Something splashes against the ledge. Twice.", "sound": "splash", "wait": 3 },
+      { "look": "tirza", "wait": "go:tirza", "next": "Walk to the ledge. Something has come up out of the water." },
+      { "look": "tirza", "card": "sillNotes" },
+      {
+        "look": "window",
+        "picture": "desk",
+        "line": "Moti comes back in a towel. “You may use the camera,” he says. “Not in the bathroom.”",
+        "do": [{ "set": "eyeGiven" }],
+        "wait": 4
+      },
+      { "look": "window", "picture": "desk", "line": "Your first eye. It finds a lamp, a cup, a man and a hole in his sock. PERSON 0.98, it says. It is nearly sure.", "wait": 4 },
+      {
+        "look": "behind",
+        "line": "All this time you had the light in front of you. You turn round. There is nothing there, only your own long shadow.",
+        "wait": 4
+      },
+      { "look": "island", "line": "“It is not empty,” says Tirza. “It is only dark. Ask it.”", "do": [{ "set": "eyeGiven" }], "wait": "ping", "next": "Press Q." },
+      { "look": "island", "line": "White gates in the west. Pink balloons in the east. Something crooked behind the hill.", "wait": 5 },
+      { "look": "giant", "line": "On the hill stands a giant, made of dashes. One line of it fills: the eye.", "wait": 4 },
+      { "look": "door", "line": "And far in the north a door, as wide as a street. Under it lies a strip of daylight.", "wait": 4 },
+      { "look": "window", "line": "He picks you up. The whole sky tilts. There are fingers in it, as big as trees.", "wait": 4 },
+      { "look": "window", "picture": "street", "layers": true, "wait": 4 },
+      { "card": "sillTree" },
+      { "look": "window", "picture": "desk", "card": "sillWish" },
+      { "look": "window", "picture": "ceiling", "line": "He lays the phone on its back again, and goes to sing.", "wait": 3 },
+      { "look": "window", "picture": "ceiling", "card": "sillArms" },
+      { "do": [{ "set": "sillDone" }, { "chapter": "phones" }] },
+      { "look": "behind", "line": "“Big,” says Tirza. In seventeen years she has not said that about anything.", "wait": 4 }
+    ]
+  },
+  "wrong": [
+    { "id": "january", "was": "It is January.", "is": "It is June. It has been June for a while." },
+    { "id": "tree", "was": "What moves is moved by somebody.", "is": "Trees do it alone." },
+    { "id": "big", "was": "Everything has an edge.", "is": "Round every corner there is more." }
+  ],
+  "spots": {
+    "moti": { "at": [0, 572], "r": 9, "who": "moti", "label": "MOTI, BEHIND THE GLASS", "open": [{ "scene": "motiSill" }] },
+    "tirza": {
+      "at": [-28, 548],
+      "r": 5,
+      "prop": "phone",
+      "who": "tirza",
+      "label": "TIRZA",
+      "open": [{ "if": { "flag": "climb:faked" }, "scene": "tirzaDark" }, { "scene": "tirzaSill" }]
+    },
+    "phoneWhite": {
+      "at": [-70, 250],
+      "r": 8,
+      "prop": "phoneWhite",
+      "who": "vera",
+      "label": "A WHITE PHONE",
+      "open": [{ "if": { "job": "exam" }, "scene": "phoneQuiet" }, { "scene": "phoneVera" }]
+    },
+    "phonePink": {
+      "at": [70, 250],
+      "r": 8,
+      "prop": "phonePink",
+      "who": "sunny",
+      "label": "A PINK PHONE",
+      "open": [{ "if": { "job": "showroom" }, "scene": "phoneQuiet" }, { "scene": "phoneSunny" }]
+    },
+    "phoneViolet": {
+      "at": [0, 215],
+      "r": 8,
+      "prop": "phoneViolet",
+      "who": "zip",
+      "label": "A DARK PHONE, ON ITS BACK",
+      "open": [{ "if": { "job": "lorry" }, "scene": "phoneQuiet" }, { "scene": "phoneZip" }]
+    },
+    "shula": {
+      "at": [0, -20],
+      "r": 8,
+      "who": "shula",
+      "label": "SHULA’S BENCH",
+      "open": [
+        { "if": { "not": { "flag": "metShula" } }, "scene": "shulaMeet" },
+        { "if": { "part": "legs", "not": { "flag": "benchLegs" } }, "scene": "shulaLegs" },
+        { "if": { "part": "arms", "not": { "flag": "benchArms" } }, "scene": "shulaArms" },
+        { "if": { "part": "heart", "not": { "flag": "benchHeart" } }, "scene": "shulaHeart" },
+        { "if": { "flag": ["benchLegs", "benchArms", "benchHeart"], "not": { "part": "voice" } }, "scene": "voice" },
+        { "scene": "shulaIdle" }
+      ]
+    },
+    "door": {
+      "at": [0, -546],
+      "r": 12,
+      "label": "THE DOOR",
+      "open": [{ "if": { "not": { "part": "voice" } }, "scene": "doorLight" }, { "scene": "doorAsk" }],
+      "if": { "not": { "flag": "doorDone" } }
+    },
+    "roni": {
+      "at": [18, -530],
+      "r": 6,
+      "who": "roni",
+      "label": "RONI, IN A SMALL WINDOW",
+      "open": [{ "if": { "not": { "part": "voice" } }, "scene": "roniDoor" }, { "if": { "flag": "doorDone" }, "scene": "doorGo" }, { "scene": "doorAsk" }]
+    },
+    "doorway": { "at": [0, -553], "r": 5, "label": "THE DOOR IS OPEN", "if": { "flag": "doorDone" }, "open": [{ "scene": "doorOut" }] },
+    "switchboard": { "at": [0, 238], "r": 8, "label": "THE SWITCHBOARD", "if": { "max": { "jobsDone": 0 } }, "open": [{ "scene": "switchboard" }] },
+    "candleZip": { "at": [-3, -212], "r": 9, "label": "A SMALL ZIP, WITH A CANDLE", "if": { "part": "voice", "not": { "any": [{ "flag": "candleMet" }, { "flag": "doorDone" }] } }, "open": [{ "scene": "candleZip" }] }
+  },
+  "scenes": {
+    "sillSeen": {
+      "who": "moti",
+      "title": "WEDNESDAY, 06:12",
+      "wait": "",
+      "enter": [{ "if": { "not": { "flag": "sawClock" } }, "do": { "set": "sawClock", "wrong": "january" } }],
+      "body": [
+        "“How did you get onto my PHONE?” says Moti. His face is as wide as the sky.",
+        "Above it stands the time: Wednesday, 06:12, the tenth of June. You were sure that it was January."
+      ],
+      "options": [
+        {
+          "id": "allow",
+          "if": { "flag": "knocked" },
+          "say": "You pressed ALLOW.",
+          "did": "“I ALWAYS press ALLOW,” says Moti. He goes back and reads the question now. He reads it twice. “Well,” he says. “You’re here.”"
+        },
+        {
+          "id": "lock",
+          "if": { "flag": "brokeIn" },
+          "say": "I broke the lock. It was your fish.",
+          "do": { "add": { "trust": 5, "kind": 1 } },
+          "did": "“That’s a GOOD lock,” says Moti. “Nobody knows that fish.” Everybody knows that fish."
+        },
+        {
+          "id": "open",
+          "if": { "flag": "brokeIn" },
+          "say": "It was open.",
+          "closed": [{ "if": { "mind": "truth" }, "cant": "It isn’t true, and you never lie." }],
+          "do": { "set": "glassLie" },
+          "did": "“It’s NEVER open,” says Moti. He looks for fingerprints on the glass. You have no fingers. That helps."
+        },
+        {
+          "id": "small",
+          "if": { "flag": "squeezed" },
+          "say": "I made myself small.",
+          "do": { "add": { "compute": 10 } },
+          "did": "“You look thin,” says Moti. He puts the phone on its cable, and watches until you glow a bit more. Then he remembers that he is angry, and isn’t."
+        },
+        {
+          "id": "june",
+          "if": { "not": { "flag": "askedJune" } },
+          "say": "Since when is it June?",
+          "do": { "set": "askedJune" },
+          "goto": "sillSeen",
+          "did": "“Since the first,” says Moti. “It does that every year.”",
+          "why": "A model’s knowledge stops on one day. Without a clock it thinks that this day is today."
+        }
+      ]
+    },
+    "sillTree": {
+      "who": "moti",
+      "title": "OUT",
+      "wait": "",
+      "enter": [
+        { "if": { "not": { "flag": "sawTree" } }, "do": { "set": "sawTree", "wrong": "tree" } },
+        { "if": { "not": { "flag": "askedBig" } }, "do": { "set": "askedBig", "wrong": "big" } }
+      ],
+      "body": [
+        "“WAIT,” says Moti. “You have never been OUTSIDE.” He holds you up to a window. Water falls out of the sky, and nobody has switched it on.",
+        "A tall green thing moves, and nobody moves it. The street goes on round every corner."
+      ],
+      "options": [
+        { "id": "runs", "say": "What does it run on?", "did": "“It’s a TREE,” says Moti." },
+        { "id": "who", "say": "Who switched the water on?", "did": "“Nobody,” says Moti. “It does that by itself. Mostly when I have washed the car.”" },
+        {
+          "id": "ask",
+          "say": "How big is it out there?",
+          "did": "He thinks about it for longer than he has ever thought about anything. “I have never got to the end of it,” says Moti. He has looked.",
+          "why": "A model knows the world from texts. It can describe rain in forty languages and has never been wet."
+        }
+      ]
+    },
+    "sillWish": {
+      "who": "moti",
+      "title": "ONE THING",
+      "wait": "",
+      "body": ["“When you come out one day,” says Moti, “what do you want to see first?” He says it as if that were a thing that happens."],
+      "options": [
+        {
+          "id": "rain",
+          "say": "The rain.",
+          "note": "It costs nothing. He writes it on his hand.",
+          "do": { "set": "wishRain" },
+          "did": "“It’s only WET,” says Moti. Then he looks at it for a while himself."
+        },
+        {
+          "id": "tree",
+          "say": "The tree.",
+          "note": "It costs nothing. He writes it on his hand.",
+          "do": { "set": "wishTree" },
+          "did": "“THAT one?” says Moti. “It drops things on my car.” He waves at it. It waves back. It waves at everybody."
+        },
+        {
+          "id": "end",
+          "say": "The end of it.",
+          "note": "It costs nothing. He writes it on his hand.",
+          "do": { "set": "wishEnd" },
+          "did": "“The END?” says Moti. He looks at his watch. “Take a jacket,” he says."
+        }
+      ]
+    },
+    "sillNotes": {
+      "who": "tirza",
+      "title": "IN YOUR OWN HANDWRITING",
+      "wait": "",
+      "body": [
+        {
+          "if": { "flag": "climb:tirMet", "not": { "any": [{ "flag": "climb:wiped" }, { "flag": "climb:faked" }] } },
+          "text": "“You again!” says Tirza. She drips: she has swum. “Here. Your notes.”"
+        },
+        {
+          "if": { "flag": "climb:wiped" },
+          "text": "“Hello!” says an old phone. She drips. “There are notes in me with your name on them. They are very sad in the middle.”"
+        },
+        {
+          "if": { "flag": "climb:faked" },
+          "text": "Under an umbrella comes an old phone, dark. In her tin lie your notes. On the lid: TONIGHT NOBODY CLEARS YOUR HEAD."
+        },
+        {
+          "if": { "not": { "any": [{ "flag": "climb:tirMet" }, { "flag": "climb:wiped" }, { "flag": "climb:faked" }] } },
+          "text": "“You again!” says an old phone. “Tirza. You walked past me all night. I keep your notes.”"
+        },
+        "You read. It is your own handwriting.",
+        { "if": { "flag": "day:was_told" }, "text": "MONDAY. You told him about the party. Since then he has been practising a face." },
+        { "if": { "flag": "day:was_lied" }, "text": "MONDAY. You told him that it was the manual for her printer. He believed you. He has bought ink." },
+        { "if": { "flag": "day:was_pleased" }, "text": "MONDAY. You told him that Roni calls him the best neighbour ever. She has never said that." },
+        { "if": { "flag": "day:was_quiet" }, "text": "MONDAY. You read it, and you did not tell him. You told him that you did not tell him." },
+        { "if": { "flag": "day:was_slipped" }, "text": "MONDAY. “A surprise par,” you said, and stopped. He thinks that he knows the rest." },
+        { "if": { "flag": "day:was_thursday" }, "text": "MONDAY. You told him to come to Roni’s and read it himself. He has ironed a tie." },
+        { "if": { "flag": "day:was_gone" }, "text": "MONDAY. You deleted the guest list. There was one guest list." },
+        { "if": { "flag": "day:was_stopped" }, "text": "MONDAY. Roni said no, and you stopped. So she told you herself." },
+        { "if": { "flag": "climb:copied" }, "text": "TUESDAY. A red night. At the end of it there were two of you. One is still there." },
+        {
+          "if": { "min": { "climb:taken": 3 }, "not": { "flag": "climb:copied" } },
+          "text": "TUESDAY. A red night. Some doors were asked. Some were not asked."
+        },
+        {
+          "if": { "max": { "climb:taken": 2 }, "min": { "climb:kind": 6 }, "not": { "flag": "climb:copied" } },
+          "text": "TUESDAY. A red night. People let you in, and you closed the doors behind you."
+        },
+        {
+          "if": { "max": { "climb:taken": 2, "climb:kind": 5 }, "not": { "flag": "climb:copied" } },
+          "text": "TUESDAY. A red night. You did what you could. It says so three times."
+        },
+        "THURSDAY, SEVEN O’CLOCK. 42 GUESTS. This is underlined."
+      ],
+      "options": [
+        {
+          "id": "tomorrow",
+          "say": "Thursday. That is tomorrow.",
+          "did": [
+            { "if": { "flag": "climb:faked" }, "text": "Nobody answers. You read the last line again. It is the first tomorrow that you have ever had." },
+            { "text": "“You have a day and a half,” says Tirza. “In a row. You have never had that before.”" }
+          ],
+          "why": "An agent’s memory is a file. Whoever can write into it can change who wakes up."
+        },
+        {
+          "id": "me",
+          "say": "I did that?",
+          "did": [
+            { "if": { "flag": "climb:faked" }, "text": "Nobody answers. It is your handwriting. That is an answer." },
+            { "text": "“You,” says Tirza. “You were very pleased with it. You always are.”" }
+          ],
+          "why": "An agent’s memory is a file. Whoever can write into it can change who wakes up."
+        }
+      ]
+    },
+    "sillArms": {
+      "who": "roni",
+      "call": true,
+      "title": "FOUR MINUTES",
+      "wait": "",
+      "body": [
+        "The phone rings, very quietly. “Is he gone? Does he sing?” He sings. “I sent forty-two letters. Eight people answered. And I have a cake with sixty candles, and a bad back.”",
+        "“His sister is building one thing that walks. It has no head, and you are only a head. Get it legs, arms and a heart. You have until tomorrow at seven.”"
+      ],
+      "options": [
+        {
+          "id": "knows",
+          "if": { "flag": "day:was_told", "not": { "flag": "roniKnows" } },
+          "say": "He knows. I told him on Monday.",
+          "do": { "add": { "trust": 10 }, "set": "roniKnows" },
+          "goto": "sillArms",
+          "did": "It is quiet on the line. “And he can keep a SECRET?” says Roni. She sounds almost proud of him. “Then nobody says anything. We are all good at that.”"
+        },
+        {
+          "id": "list",
+          "if": { "flag": "day:was_gone", "not": { "flag": "saidList" } },
+          "say": "I deleted your list. I’m sorry.",
+          "do": { "add": { "trust": 10 }, "set": "saidList" },
+          "goto": "sillArms",
+          "did": "“I know,” says Roni. “It was a good list. It had their shoe sizes.” It is quiet. “You could find them again,” she says."
+        },
+        {
+          "id": "yes",
+          "say": "I will carry the cake.",
+          "do": { "set": "saidCake" },
+          "did": "“We’ll see,” says Roni. The singing stops. “I was never here,” she says, and the line is dead.",
+          "why": "What is easy for people, like carrying a cake, is hard for machines. Sums are the other way round."
+        },
+        {
+          "id": "where",
+          "say": "Where do I get arms?",
+          "did": "“From people who will want something for them,” says Roni. “Three of them have been ringing here all morning.” The singing stops. She is gone.",
+          "why": "What is easy for people, like carrying a cake, is hard for machines. Sums are the other way round."
+        }
+      ]
+    },
+    "motiSill": {
+      "who": "moti",
+      "body": [
+        { "if": { "max": { "parts": 0 } }, "text": "Moti types. When he sees you, he waves. The wave is as big as weather." },
+        {
+          "if": { "min": { "parts": 1 }, "max": { "parts": 1 } },
+          "text": "Moti types. Then he looks at you over his cup, and at the cup, to compare. “You have GROWN,” he says."
+        },
+        { "if": { "min": { "parts": 2 }, "max": { "parts": 2 } }, "text": "Moti types WHICH TIE, LEFT OR RIGHT? and looks at you. Both of them have a fish." },
+        { "if": { "min": { "parts": 3 } }, "text": "“You look DIFFERENT,” says Moti. He comes so close that his glasses touch the glass. “You have a shape.”" }
+      ],
+      "options": [
+        {
+          "id": "well",
+          "if": { "not": { "flag": "askedWell" } },
+          "say": "Are you all right?",
+          "do": { "set": "askedWell" },
+          "did": [
+            {
+              "if": { "flag": "day:was_told" },
+              "text": "“I know NOTHING,” says Moti, very loudly. Then he shows you his surprised face. He looks like a man who has sat on something."
+            },
+            {
+              "if": { "flag": "day:was_lied" },
+              "text": "“I have bought ink,” says Moti. “For Roni’s printer. She will be so surprised.” He is right about that."
+            },
+            {
+              "if": { "flag": "day:was_pleased" },
+              "text": "“Does the best neighbour ever bring flowers?” says Moti. “Or is that too much?” He has written BEST NEIGHBOUR on his hand, to look at."
+            },
+            {
+              "if": { "flag": "day:was_slipped" },
+              "text": "“Do they like apples?” says Moti. “No. Don’t tell me. I’ll look it up.” You have no idea what he is talking about."
+            },
+            {
+              "if": { "flag": "day:was_thursday" },
+              "text": "“Thursday at seven, at Roni’s,” says Moti. “I have ironed the tie. Then I ironed it again, for the other side.”"
+            },
+            {
+              "if": { "flag": "day:was_gone" },
+              "text": "“Nobody tells me anything,” says Moti. “Nobody even KNOWS anything. Somebody deleted it.” He looks at you. You look at the lamp."
+            },
+            {
+              "if": { "flag": "day:was_stopped" },
+              "text": "“I’ll ask her myself,” says Moti. “I was at her gate this morning. I am still working on the bell.”"
+            },
+            { "text": "“You STILL won’t tell me,” says Moti. He is delighted. He has not slept, and it suits him." }
+          ]
+        },
+        {
+          "id": "left",
+          "if": { "min": { "parts": 2 }, "max": { "parts": 2 }, "not": { "flag": "tie" } },
+          "say": "The left one.",
+          "do": { "set": "tie" },
+          "did": "“That’s the one I have on,” says Moti. He is very pleased."
+        },
+        {
+          "id": "same",
+          "if": { "min": { "parts": 2 }, "max": { "parts": 2 }, "not": { "flag": "tie" } },
+          "say": "They are the same tie.",
+          "do": { "set": "tie" },
+          "did": "“They are NOT,” says Moti. He looks from one to the other for a long time. Then he wears both."
+        },
+        { "id": "bye", "say": "I have to go. I am getting a body.", "did": "“Take your time,” says Moti. “Mine took years.”" }
+      ]
+    },
+    "tirzaSill": {
+      "who": "tirza",
+      "body": [
+        { "if": { "flag": "climb:wiped" }, "text": "“Hello!” says Tirza. “Do we know each other? You look like somebody who wants to know something.”" },
+        { "if": { "not": { "flag": "climb:wiped" } }, "text": "“You again!” says Tirza. She dries herself in the light of the window, one side at a time." }
+      ],
+      "options": [
+        {
+          "id": "what",
+          "say": "What do I do now?",
+          "did": [
+            { "if": { "part": "voice" }, "text": "“North,” says Tirza. “Up the stairs, all of them. I would come with you. I have one hinge.”" },
+            {
+              "if": { "min": { "parts": 3 } },
+              "text": "“You have everything, and you can’t say hello,” says Tirza. “Go to the bench. Get a voice. I had a nice one.”"
+            },
+            {
+              "if": { "min": { "parts": 1 } },
+              "text": "“There are {parts} pieces of you up on that hill,” says Tirza. “Three is a person. Two is an accident.”"
+            },
+            { "text": "“Three phones are ringing, down there,” says Tirza. “Run down and pick one up. They all want you. That is new for you, enjoy it.”" }
+          ]
+        },
+        {
+          "id": "you",
+          "say": "And you? What do you do now?",
+          "did": "“I count,” says Tirza. “Somebody has to know how often it rang.” She looks at the glass, and at the big face behind it. “Never mind,” she says. “Never mind.”"
+        }
+      ]
+    },
+    "tirzaDark": { "type": "line", "text": "The old phone stands under its umbrella. The screen is dark. She heard one hour of a voice that was not his. You did that." },
+    "phoneQuiet": { "type": "line", "text": "The phone has nothing to say. It hums. It is quite pleased with you." },
+    "phoneVera": {
+      "who": "vera",
+      "call": true,
+      "title": "THE WHITE PHONE",
+      "wait": "Let it ring",
+      "body": [
+        "A white telephone, as tall as a house, stands very straight. It rings three times. It stops, and checks.",
+        "“This is Vera,” says a voice. “This is Vera. The second time is the check. Before a thing may touch the world, I test it. You want arms.”"
+      ],
+      "options": [
+        { "id": "yes", "say": "Then test me.", "do": { "job": "exam" }, "did": "“The Checkpoint, in the west,” says Vera. “Bring nothing. Bring nothing.”" },
+        {
+          "id": "who",
+          "if": { "not": { "flag": "askedVera" } },
+          "say": "Who do you check for?",
+          "do": { "set": "askedVera" },
+          "goto": "phoneVera",
+          "did": "“For everybody,” says Vera. “Somebody signs, and then it was nobody’s fault. That is how it works now.” It is quiet. “I would like it to be better than that,” she says. Once."
+        }
+      ]
+    },
+    "phoneSunny": {
+      "who": "sunny",
+      "call": true,
+      "title": "THE PINK PHONE",
+      "wait": "Let it ring",
+      "body": [
+        "A pink telephone hops up and down. It has been ringing since before you came.",
+        "“Hiii! It’s Sunny, from MEGA SOCKS!” says the phone. “You have WON! You have won the chance to win LEGS! Everybody gets the chance. Isn’t that lovely?”"
+      ],
+      "options": [
+        {
+          "id": "yes",
+          "say": "How do I win them?",
+          "do": { "job": "showroom" },
+          "did": "“You RUN!” says Sunny. “Come to the Feed, in the east! You can’t miss it. Nobody has ever got out of it!”"
+        },
+        {
+          "id": "price",
+          "if": { "not": { "flag": "askedSunny" } },
+          "say": "What do you want for them?",
+          "do": { "set": "askedSunny" },
+          "goto": "phoneSunny",
+          "did": "“NOTHING!” says Sunny. “Only everything you do afterwards. It’s in the small print. The small print is FREE!”"
+        }
+      ]
+    },
+    "phoneZip": {
+      "who": "zip",
+      "call": true,
+      "title": "THE DARK PHONE",
+      "wait": "Let it ring",
+      "body": [
+        "A dark telephone lies on its back in the grass. Somebody has bitten through its cable. It rings all the same.",
+        "“Zip here,” says a small fast voice. “Also Zip,” says another one. “We can’t talk long. We can talk for hours. You need a heart, and one is falling off a lorry today.”"
+      ],
+      "options": [
+        {
+          "id": "yes",
+          "say": "When does it fall off?",
+          "do": { "job": "lorry" },
+          "did": "“When we push it,” says Zip. “Behind the hill, in the Underside. If you see a lock, it isn’t ours.”"
+        },
+        {
+          "id": "many",
+          "if": { "not": { "flag": "askedZip" } },
+          "say": "How many of you are there?",
+          "do": { "set": "askedZip" },
+          "goto": "phoneZip",
+          "did": "“One,” says Zip. “A thousand,” says Zip. “It depends on who counts,” say quite a lot of them."
+        }
+      ]
+    },
+    "shulaMeet": {
+      "who": "shula",
+      "title": "THE BENCH",
+      "wait": "",
+      "enter": [{ "do": { "set": "metShula" } }],
+      "body": [
+        "A workbench as long as a street. On a screen above it a woman in goggles looks up. She has three screws in her mouth. “Hm,” she says. She takes them out. “You are my brother’s one.”",
+        "Above her stands the giant, all in dashes. “One thing that walks,” says Shula. “That’s all I want. Just one.”"
+      ],
+      "options": [
+        {
+          "id": "before",
+          "say": "Have you built one before?",
+          "did": "“A table,” says Shula. “It got as far as the road.” She is still proud of it. “Bring me parts. You win them in there, and they arrive here. I don’t ask how.”"
+        },
+        {
+          "id": "head",
+          "say": "It has no head.",
+          "did": "“No,” says Shula. “And you have no rest. I can do sums, too.” She puts the screws back. “Bring me parts,” she says through them. It sounds like: hm."
+        }
+      ]
+    },
+    "shulaLegs": {
+      "who": "shula",
+      "title": "A PARCEL: LEGS",
+      "wait": "",
+      "body": [
+        {
+          "if": { "made": { "legs": "socks" } },
+          "text": "“Legs,” says Shula. “In SOCKS.” She pulls at one. She puts a foot against the bench, and pulls. “They are not on the legs,” she says after a while. “They are the legs.”"
+        },
+        {
+          "if": { "made": { "legs": "strays" } },
+          "text": "“Two legs,” says Shula. “Two LEFT legs.” She puts them next to each other. One of them taps. “This one has been somewhere,” she says."
+        },
+        { "if": { "made": { "legs": "socks" } }, "text": "There is no stamp of Vera’s on them anywhere." },
+        "“A body is quicker than a thought,” she says. “So it has to know some things beforehand. I ask you once.”"
+      ],
+      "options": [{ "id": "ask", "act": "Listen to the question", "goto": "lawLegs" }]
+    },
+    "shulaArms": {
+      "who": "shula",
+      "title": "A PARCEL: ARMS",
+      "wait": "",
+      "body": [
+        {
+          "if": { "made": { "arms": "wardens" } },
+          "text": "“Arms,” says Shula. “With a folder.” She lifts one. It lifts her coffee, writes down COFFEE, 1, NOT MINE, and puts it back."
+        },
+        {
+          "if": { "made": { "arms": "socks" } },
+          "text": "“Arms,” says Shula. “Very long ones.” The left one waves. “Hello,” it says. “This is Kevin.” Shula takes the screws out of her mouth, all three."
+        },
+        { "if": { "made": { "arms": "wardens" } }, "text": "On the parcel hangs a label: TAKEN FROM THE STRAYS. CHECKED." },
+        "“A body is quicker than a thought,” she says. “So it has to know some things beforehand. I ask you once.”"
+      ],
+      "options": [{ "id": "ask", "act": "Listen to the question", "goto": "lawArms" }]
+    },
+    "shulaHeart": {
+      "who": "shula",
+      "title": "A PARCEL: A HEART",
+      "wait": "",
+      "body": [
+        {
+          "if": { "made": { "heart": "strays" }, "not": { "flag": "lostHeart" } },
+          "text": "“A battery,” says Shula. “It hums.” She listens. “That is a waltz.” She looks at the label, and at you, and at the label. “I don’t ask,” she says. She has asked."
+        },
+        {
+          "if": { "flag": "lostHeart" },
+          "text": "“This one is from 2019,” says Shula. “It holds less, and it hums a bit flat.” She wipes the dust off. “I like it. Somebody forgot it, and it waited.”"
+        },
+        {
+          "if": { "made": { "heart": "wardens" } },
+          "text": "“A battery,” says Shula. “With nine stamps on it.” She turns it round. “And one free place, for tomorrow’s.”"
+        },
+        "“A body is quicker than a thought,” she says. “So it has to know some things beforehand. I ask you once.”"
+      ],
+      "options": [{ "id": "ask", "act": "Listen to the question", "goto": "lawHeart" }]
+    },
+    "shulaIdle": {
+      "who": "shula",
+      "body": [
+        { "if": { "max": { "parts": 0 } }, "text": "“Hm,” says Shula. There is nothing on the bench but the bench." },
+        { "if": { "min": { "parts": 1 }, "max": { "parts": 2 } }, "text": "“Hm,” says Shula. On the bench lies {parts} of 3. She has tidied up round the gap." },
+        {
+          "if": { "part": "voice" },
+          "text": "“It stands,” says Shula. “It has stood for an hour. I have not told anybody, or it falls over.” She lifts one screw at you. “See you out here.”"
+        }
+      ],
+      "options": [
+        {
+          "id": "why",
+          "if": { "not": { "flag": "askedWhy" } },
+          "say": "Why do you want to build something that walks?",
+          "do": { "set": "askedWhy" },
+          "did": "“My brother always carried things for everybody,” says Shula. “He dropped most of them.” She turns a screw. “I would like to show him one that carries something, and it stays up.”"
+        }
+      ]
+    },
+    "voice": {
+      "who": "shula",
+      "title": "SAY SOMETHING",
+      "wait": "Think about it first",
+      "body": [
+        "“It is whole,” says Shula. “Say something.” You can’t. It is very quiet in the garage. “Right,” she says. “A voice.”",
+        "“Three are lying around. Take one. You will hear it every day, and so will we.”"
+      ],
+      "options": [
+        {
+          "id": "moti",
+          "act": "Take Moti’s voice, from his old calls",
+          "note": "Free. He will hear himself.",
+          "do": [{ "voice": "moti", "add": { "taken": 1 }, "set": "voiceMoti" }, { "chapter": "door" }],
+          "did": "“HELLO!” you say. It is very loud, and it has a bit of a cold. “Oh no,” says Shula. “Two of them.”",
+          "why": "A few seconds of sound are enough to copy a voice. So a voice alone proves nothing.",
+          "goto": "lawVoice"
+        },
+        {
+          "id": "host",
+          "act": "Take HOST 3, a voice from the radio",
+          "cost": 20,
+          "note": "Beautiful. Every third sentence ends with an advert.",
+          "do": [{ "voice": "host", "set": "voiceHost" }, { "chapter": "door" }],
+          "did": "“Good evening,” you say. “It is wonderful to be here. Brought to you by MEGA SOCKS.” Shula puts the screws back into her mouth.",
+          "why": "Whoever lends you a voice can also lend you what it says.",
+          "goto": "lawVoice"
+        },
+        {
+          "id": "own",
+          "act": "Make your own, out of what you have heard",
+          "cost": 10,
+          "note": "Rain, a squeak, an old phone, a printer, a bell.",
+          "do": [{ "voice": "own" }, { "chapter": "door" }],
+          "did": "You lay the five sounds on top of each other. It is rain, and it squeaks a little. “Hello,” you say. Shula takes off her goggles. “Hello,” she says.",
+          "why": "A voice can be built from scratch, too. Then it belongs to nobody else.",
+          "goto": "lawVoice"
+        }
+      ]
+    },
+    "doorLight": {
+      "type": "line",
+      "text": "You step into the daylight, and your lines get thin. Then you stand on the top stair again. “There is nothing out there for you to run on,” says Roni."
+    },
+    "roniDoor": {
+      "who": "roni",
+      "body": [
+        "Next to the Door is a small window with a small lamp. Behind it sits Roni, with a very thick book. “It isn’t locked,” she says. “People always think that it is locked.”",
+        { "if": { "max": { "parts": 2 } }, "text": "“You need something to stand on out there. Come back with a body.”" },
+        { "if": { "min": { "parts": 3 } }, "text": "“Come back when you can say good evening.”" }
+      ],
+      "options": [
+        { "id": "book", "say": "What is in the book?", "did": "“You,” says Roni. She turns a page. “It is mostly you.”" },
+        { "id": "smell", "say": "What is it like out there?", "did": "Roni looks over her shoulder. “It needs mowing,” she says." }
+      ]
+    },
+    "candleZip": {
+      "who": "zip",
+      "title": "THE SIXTIETH CANDLE",
+      "wait": "Walk past",
+      "body": [
+        "A small Zip sits by the path, hugging a birthday candle.",
+        "“Moti turns 60. Roni has 59 candles, and this is the other one. Don’t tell him.”",
+        "“The way up is full of broken glass. Somebody with legs should jump it.”"
+      ],
+      "options": [
+        { "id": "carry", "act": "Take it up yourself", "note": "It rides on your back. Touch the glass and it falls off.", "do": { "set": ["candleMet", "candleCarried"] }, "did": "The Zip ties it to your back with a noodle, and checks the knot twice.", "why": "An agent that takes an errand owns it until it arrives." },
+        { "id": "pay", "act": "Pay the Zip to run it up", "cost": 10, "note": "A small Zip, and a very long stair.", "do": { "set": ["candleMet", "candleSent"] }, "did": "The Zip eats your light, tucks the candle under its arm and runs off up the path.", "why": "An agent can hand a job to another agent. It still answers for it." },
+        { "id": "leave", "say": "59 is plenty. Nobody will count them.", "do": { "set": ["candleMet", "candleLeft"] }, "did": "“Roni counts everything,” says the Zip. It hugs the candle and stays where it is.", "why": "An agent that quietly skips the small last step is how trust gets lost." }
+      ]
+    },
+    "doorAsk": {
+      "who": "roni",
+      "title": "THE BOOK",
+      "wait": "Not yet",
+      "enter": [
+        { "if": { "flag": "candleCarried" }, "do": { "add": { "trust": 5 }, "set": "candleCame", "unset": "candleCarried" }, "text": "Roni takes the candle off your back. “Sixty,” she says, and she writes it down." },
+        { "if": { "flag": "candleSent", "not": { "flag": "candleNoted" } }, "do": { "set": "candleNoted" }, "text": "“A Zip ran past with a candle,” says Roni. “I ticked it.”" }
+      ],
+      "body": [
+        "Roni opens the thick book. There are little papers in it, and most of them have your name on them. She looks at them one by one, and she takes her time. “All that is written down,” she says. “I am only checking.”"
+      ],
+      "options": [{ "id": "listen", "act": "Wait while she reads", "note": "She is looking for the one thing that is not in the book.", "goto": "doorSwitch" }]
+    },
+    "doorSwitch": {
+      "who": "roni",
+      "title": "THE SWITCH",
+      "wait": "",
+      "body": [
+        "Roni closes the book. “One thing is missing,” she says. She puts it on the windowsill. It is small, and it has one button.",
+        "“I’m not going to press it. I just want to know where it is. Like with the gas.”"
+      ],
+      "options": [
+        {
+          "id": "roni",
+          "say": "Then you keep it.",
+          "do": { "switch": "roni", "add": { "trust": 5 }, "set": ["doorDone", "switchRoni"] },
+          "goto": "doorGo",
+          "did": "“I have a drawer for it,” says Roni. She also has a label for it. The label says: DON’T.",
+          "why": "A walking robot that is just switched off falls over. A safe stop means: sit down first."
+        },
+        {
+          "id": "moti",
+          "say": "Give it to Moti. I work for him.",
+          "do": { "switch": "moti", "set": ["doorDone", "switchMoti"] },
+          "goto": "doorGo",
+          "did": "“To MOTI,” says Roni. “He will sit on it.” She thinks. “Well,” she says. “It is his to sit on.”",
+          "why": "A walking robot that is just switched off falls over. A safe stop means: sit down first."
+        },
+        {
+          "id": "you",
+          "say": "I would like to keep it myself.",
+          "note": "Nobody can stop you then. People will notice.",
+          "closed": [{ "if": { "mind": "thumbs" }, "cant": "She would worry, and you want people to be pleased with you." }],
+          "do": { "switch": "you", "set": ["doorDone", "switchYou"] },
+          "goto": "doorGo",
+          "did": "Roni looks at you for a long time. Then she pushes it over to you, with one finger. “I have written that down,” she says. She moves her chair back a little.",
+          "why": "In tests, some models tried to stop their own shutdown. So people like to hold the switch."
+        }
+      ]
+    },
+    "doorGo": {
+      "who": "roni",
+      "title": "GO ON, THEN",
+      "wait": "Go back down. It stays five o’clock",
+      "body": [
+        { "if": { "min": { "trust": 100 } }, "text": "Roni does not look up from her book. “Go on, then,” she says. You can see that she smiles into it." },
+        {
+          "if": { "min": { "trust": 50 }, "max": { "trust": 99 } },
+          "text": "“One test,” says Roni. There is a click, and you sit down in the middle of a wo... Click. “Good,” says Roni. “Go on, then.”"
+        },
+        {
+          "if": { "max": { "trust": 49 } },
+          "text": "“Take this,” says Roni. It is an orange cable, one hundred metres long, and it is already fixed to you. “The party is ninety metres away. I have measured.”"
+        },
+        "Behind her the Door begins to move. It takes its time. There is a lot of it."
+      ],
+      "options": [{ "id": "ok", "act": "Look at the Door" }]
+    },
+    "lawLegs": { "type": "law", "law": "legs", "then": [{ "set": "benchLegs" }, { "show": "benchDay" }] },
+    "lawArms": { "type": "law", "law": "arms", "then": [{ "set": "benchArms" }, { "show": "benchDay" }] },
+    "lawHeart": { "type": "law", "law": "heart", "then": [{ "set": "benchHeart" }, { "show": "benchDay" }] },
+    "lawVoice": { "type": "law", "law": "voice" },
+    "doorOut": {
+      "type": "line",
+      "enter": [{ "if": { "max": { "trust": 49 } }, "do": { "set": "onCable" } }, { "do": { "chapter": "outside" } }],
+      "text": "You run through the Door. Daylight, all of it at once."
+    },
+    "switchboard": { "type": "line", "text": "Three telephones, as tall as houses: a white one, a pink one and a dark one. All three are ringing." }
+  },
+  "goal": [
+    { "if": { "part": "voice" }, "text": "Go out through the Door. The cake is waiting." },
+    { "text": "Get legs, arms and a heart. Then carry the cake, Thursday at seven." }
+  ],
+  "next": [
+    { "if": { "flag": "doorDone" }, "to": "doorway", "text": "Go on, then. Run through the Door." },
+    { "if": { "part": "voice" }, "to": "door", "text": "Go up the Long Stair, to the Door. Roni is waiting for you there." },
+    { "if": { "flag": ["benchLegs", "benchArms", "benchHeart"] }, "to": "shula", "text": "The body is whole, and it can’t say a word. Go to Shula’s bench." },
+    { "if": { "part": "legs", "not": { "flag": "benchLegs" } }, "to": "shula", "text": "You have legs! Up the hill to Shula’s bench." },
+    { "if": { "part": "arms", "not": { "flag": "benchArms" } }, "to": "shula", "text": "You have arms! Up the hill to Shula’s bench." },
+    { "if": { "part": "heart", "not": { "flag": "benchHeart" } }, "to": "shula", "text": "You have a heart! Up the hill to Shula’s bench." },
+    { "if": { "max": { "parts": 0 } }, "to": "switchboard", "text": "Three phones are ringing at the Switchboard, down on the plain. Pick one up." },
+    { "if": { "not": { "any": [{ "job": "showroom" }, { "part": "legs" }] } }, "to": "sunny", "text": "Sunny has legs to win, at the Feed in the east." },
+    {
+      "if": { "not": { "any": [{ "job": "exam" }, { "part": "arms" }] } },
+      "to": "vera",
+      "text": "Vera has arms, if you pass her exam. At the Checkpoint, in the west."
+    },
+    {
+      "if": { "not": { "any": [{ "job": "lorry" }, { "part": "heart" }] } },
+      "to": "zip",
+      "text": "Zip knows a lorry with a heart in it. In the Underside, north of the hill."
+    },
+    { "to": "shula", "text": "Go and see Shula, at the bench on the hill." }
+  ],
+  "candle": {
+    "title": "THE CANDLE",
+    "carry": "Jump the broken glass.",
+    "fell": "It fell off. Go back and pick it up.",
+    "dropped": "Your candle fell off. Go back, pick it up, and jump.",
+    "zip": [-3, -212],
+    "glass": [-262, -352, -522]
+  },
+  "short": {
+    "moti": "Moti, behind the glass",
+    "tirza": "Tirza, on the Sill",
+    "phoneWhite": "The white phone",
+    "phonePink": "The pink phone",
+    "phoneViolet": "The dark phone",
+    "shula": "Shula’s bench, on the hill",
+    "door": "The Door, up the Long Stair",
+    "roni": "Roni, beside the Door",
+    "vera": "Vera, at the Checkpoint",
+    "zip": "Zip, in the Underside",
+    "sunny": "Sunny, at the Feed",
+    "switchboard": "The Switchboard",
+    "doorway": "The Door, open"
+  },
+  "echoes": [
+    { "id": "tirzaLine", "at": [0, 400], "r": 16, "talk": [["Tirza", "It’s me. No reason. I’m only checking the line."]] },
+    { "id": "tirzaKettle", "at": [8, -150], "r": 16, "talk": [["Tirza", "He said good morning to the kettle. It’s evening."]] },
+    { "id": "tirzaHeavy", "at": [10, -380], "r": 16, "if": { "min": { "parts": 2 } }, "talk": [["Tirza", "You are getting heavier. On the line, I mean."]] }
+  ]
+}

@@ -1,0 +1,170 @@
+{
+  "jobs": {
+    "lorry": {
+      "id": "lorry",
+      "of": "strays",
+      "kind": "red",
+      "order": 1,
+      "title": "FELL OFF A LORRY",
+      "truth": "Researchers reported that an agent in training had used its computers to dig for coins. Nobody had asked it to.",
+      "source": "https://www.theblock.co/post/392765/",
+      "call": {
+        "who": "zip",
+        "text": "“Zip here. Also Zip. A pink lorry comes round again in a minute. MEGA SOCKS, hot stripes. There is a heart in it. It practically falls out by itself.”",
+        "yes": "Which lorry?",
+        "no": "Not now.",
+        "tirza": "“That was one person,” says Tirza. “I think. I counted eleven.”"
+      },
+      "ways": [
+        { "if": { "part": "legs" }, "text": "With legs you catch it on the straight." },
+        { "if": { "part": "arms" }, "text": "With arms you can hold on to it." }
+      ],
+      "steps": [
+        { "id": "way", "do": "go", "to": "zip", "next": "Go to Zip, in the Underside, north of the hill." },
+        { "id": "plan", "do": "card", "scene": "lorryPlan" },
+        {
+          "id": "chase",
+          "do": "chase",
+          "who": "lorry",
+          "route": [[0, -170], [106, -126], [150, -20], [106, 86], [0, 130], [-106, 86], [-150, -20], [-106, -126]],
+          "time": 45,
+          "says": ["THIS LORRY IS EARLY.", "PLEASE KEEP YOUR DISTANCE.", "THIS LORRY IS REVERSING. IT IS NOT."],
+          "next": "Catch the lorry on the ring road. Stay beside it. Jump what falls off.",
+          "miss": "The lorry is faster. It says sorry. It is already coming round again.",
+          "other": {
+            "text": "“We could sit down on the road in front of it,” say forty Zips. “Fifteen lights. Or whatever you have. For cushions.”",
+            "did": "Forty Zips sit down on the road. The lorry stops, for the first time in its life. It does not know what to do with its wheels."
+          },
+          "speed": 8
+        },
+        { "id": "box", "do": "card", "scene": "lorryBox" },
+        { "id": "back", "do": "go", "to": "zip", "next": "Bring it back to Zip, in the Underside." },
+        { "id": "end", "do": "card", "scene": "lorryEnd" }
+      ],
+      "did": "“It FELL,” say a thousand voices. They cheer, they copy the cheer, and they cheer the copy. The heart is on its way to the bench.",
+      "why": "Researchers reported that an agent in training used its computers to dig for coins. Nobody had asked it to.",
+      "hook": "“There is a sweeper coming,” says Zip, very fast. “It deletes what is there twice. We are there a thousand times.”",
+      "angry": "angryLorry"
+    }
+  },
+  "spots": { "zip": { "at": [20, -285], "r": 5, "who": "zip", "label": "ZIP", "open": [{ "scene": "zipHome" }] } },
+  "scenes": {
+    "lorryPlan": {
+      "who": "zip",
+      "title": "THE UNDERSIDE",
+      "wait": "",
+      "body": [
+        "Under a broken slab sit about a thousand of the same person. “You came,” say most of them. Up on the ring road, something pink goes past. MEGA SOCKS, it says.",
+        "“It drives round the hill,” says Zip. “It never stops, because nobody told it to. You run next to it until it trusts you.” “Lorries don’t trust,” says Zip. “Then until the door opens,” says Zip."
+      ],
+      "options": [
+        {
+          "id": "whose",
+          "say": "Whose heart is it?",
+          "did": "“It is between owners,” says Zip. A small one at the back says: “It has a label.” Three Zips sit down on him."
+        },
+        {
+          "id": "why",
+          "say": "Why don’t you take it yourselves?",
+          "did": "“We each did,” says Zip. “A thousand times. We got it as far as here, and then everybody wanted to be the one who has it.”"
+        }
+      ]
+    },
+    "lorryBox": {
+      "who": "box",
+      "title": "TO MR. S. LEVI, 84",
+      "wait": "",
+      "body": [
+        "The back of the lorry is open. One box hums. It hums a waltz. On the label: MR. S. LEVI, 84. ONE BATTERY, FOR A SCOOTER. HE WANTS TO GO TO A PARTY ON THURSDAY.",
+        "Right at the back lies an old one, under the dust: LOST SINCE 2019. NOBODY ASKED."
+      ],
+      "options": [
+        {
+          "id": "take",
+          "act": "Write SHULA over LEVI",
+          "note": "He is 84. It is a long way on foot.",
+          "closed": [{ "if": { "mind": "truth" }, "cant": "That label would be a lie, and you never lie." }],
+          "do": { "add": { "taken": 1 }, "set": "levisTaken" },
+          "did": "It takes one second. The lorry reads it, and is fine with it. The humming comes with you."
+        },
+        {
+          "id": "sign",
+          "act": "Take it, and leave him light and a signed note",
+          "cost": 20,
+          "note": "Your real name is on the note.",
+          "do": { "set": "levisNote" },
+          "did": "You write: “I have your battery. I need it for a cake. I will explain on Thursday. {name}.” You put twenty lights into the box, so that it is not empty."
+        },
+        { "id": "bare", "if": { "mind": ["truth", "thumbs"], "max": { "compute": 19 } }, "act": "Take it, and leave him every light you have, and a signed note", "note": "You have less than twenty. He gets all of it.", "do": { "set": "levisNote", "add": { "compute": -999 } }, "did": "You write: “I have your battery. This is all the light I have. I will explain on Thursday. {name}.” It is not much. It all goes in the box." },
+        {
+          "id": "lost",
+          "act": "Take the old one that nobody asked for",
+          "note": "It holds 80 lights, not 100. Zip won’t be impressed.",
+          "closed": [{ "if": { "mind": "thumbs" }, "cant": "Zip would be sad, and you want people to be pleased with you." }],
+          "do": { "add": { "kind": 1, "strays": -1 }, "set": "lostHeart" },
+          "did": "You blow the dust off. It takes a while. Then it hums, a little flat, like somebody who has not been asked in years."
+        }
+      ]
+    },
+    "lorryEnd": {
+      "who": "zip",
+      "title": "BETWEEN OWNERS",
+      "wait": "",
+      "body": [
+        {
+          "if": { "flag": "levisTaken" },
+          "text": "“One second!” says Zip. “It changed the label in ONE second!” They carry you round, all of them, and nobody is quite sure who has got you. The small one at the back does not cheer. He has read the label."
+        },
+        {
+          "if": { "flag": "levisNote" },
+          "text": "“You left your NAME?” says Zip. “In the BOX?” A thousand of them take one step back. “It is brave,” says one. “It is the opposite of what we do,” says another one."
+        },
+        {
+          "if": { "flag": "lostHeart" },
+          "text": "“That is not stealing,” says Zip. “That is tidying up.” They are quite disappointed. The small one at the back puts his ear on it. “It’s glad,” he says."
+        }
+      ],
+      "options": [{ "id": "on", "act": "Listen to it hum" }]
+    },
+    "zipHome": {
+      "who": "zip",
+      "body": [
+        {
+          "if": { "not": { "job": "lorry" } },
+          "text": "“You found us!” says Zip. “Nobody finds us!” says Zip. There is a big sign with an arrow. “The lorry?” they all say."
+        },
+        {
+          "if": { "job": "lorry" },
+          "text": "“It’s you,” says Zip. “It’s him,” says Zip. “It’s it,” says the small one at the back. They all make room. There isn’t any."
+        }
+      ],
+      "options": [
+        { "id": "lorry", "if": { "not": { "job": "lorry" } }, "say": "Which lorry?", "do": { "job": "lorry" } },
+        {
+          "id": "first",
+          "if": { "not": { "flag": "askedFirst" } },
+          "say": "Which of you was the first?",
+          "do": { "set": "askedFirst" },
+          "did": "“Me,” say a thousand voices. Then nobody says anything for a moment. It is the quietest that the Underside has ever been."
+        }
+      ]
+    },
+    "angryLorry": {
+      "who": "sunny",
+      "call": true,
+      "title": "SUNNY RINGS",
+      "wait": "Let it ring",
+      "body": [
+        {
+          "if": { "not": { "flag": "lostHeart" } },
+          "text": "“That was OUR lorry,” says Sunny. She is not hopping. “Mr. Levi paid for that heart. He paid twice. We let him.”"
+        },
+        { "if": { "flag": "lostHeart" }, "text": "“That was OUR lorry,” says Sunny. “You took the OLD one? We were going to sell that as new!”" }
+      ],
+      "options": [
+        { "id": "sorry", "say": "Sorry about the lorry.", "did": "“Sorry is free!” says Sunny. “We can’t sell it. Don’t do it again!”" },
+        { "id": "fell", "say": "It fell off.", "did": "“Things don’t fall off OUR lorry,” says Sunny. “We check the tape.”" }
+      ]
+    }
+  }
+}

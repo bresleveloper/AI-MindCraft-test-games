@@ -1,0 +1,111 @@
+// Beat 8: the garden is yours. Walk up to whom you like; they keep as far from you as they trust you. Whoever has not
+// been heard has a bubble over the head, and Enter beside anybody gets an answer. Moti waits with his phone. Mr. Levi may
+// come for his heart. OUT's file.
+import { along, groundAt, heading, length, lerp, smooth } from '../actor.js';
+import { keep, stepBack } from '../party.js';
+import { CHAT, W } from '../words.js';
+
+export const PHONE = [0, -92];
+const REACH = 1.6; // m: beyond where they let you come, you can still be heard
+const KIND = [null, 'he', 'she', 'child', 'she', 'old', 'he']; // by the outline of the body (cast/model.js, GUESTS)
+
+// everybody who can be talked to: the crowd, and Shula, Roni and the dog. heard: has said it, here or as you passed
+function people(w, far) {
+  const talk = w.memo.talk ??= { said: new Map(), turn: {}, trusted: false }, list = [];
+  const add = (key, x, z, high, reach, more) => list.push({ key, x, z, y: groundAt(x, z) + high, reach, ...more, heard: talk.said.has(key) || more?.thing?.stage === 'done' });
+  for (const q of w.crowd) if (q.shown) add(q.id, q.x, q.z, 1.95, far + REACH, { q, thing: q.seat ? w.o.things.find(t => t.id === q.id) : null });
+  if (w.shula.shown) add('shula', w.shula.x, w.shula.z, 2.1, 2.8);
+  if (w.roni.shown) add('roni', w.roni.x, w.roni.z, 1.75, 2.8);
+  if (w.dog.shown) add('pixel', w.dog.x, w.dog.z, 1.1, 2.4);
+  return list;
+}
+
+function speak(w) {
+  const p = w.memo.ready;
+  if (!p) return false;
+  const talk = w.memo.talk;
+  let text = talk.said.get(p.key) ?? p.thing?.text ?? (p.q ? null : CHAT[p.key]);
+  if (!text && !talk.trusted) {
+    const trust = w.o.num.trust ?? 0;
+    talk.trusted = true;
+    text = CHAT[w.o.flags.switchYou ? 'loose' : trust >= 100 ? 'near' : trust >= 50 ? 'mid' : 'far'];
+  }
+  if (!text) {
+    const kind = KIND[p.q.outline] ?? 'he', n = talk.turn[kind] ?? 0;
+    text = CHAT[kind][n % CHAT[kind].length];
+    talk.turn[kind] = n + 1;
+  }
+  talk.said.set(p.key, text);
+  w.say(text);
+  return true;
+}
+
+// over the heads: the one Enter talks to now, and the few nearest whom you have not heard
+function bubbles(w, cue) {
+  const open = cue === 'party' && !w.o.card, you = w.you;
+  const d = p => Math.hypot(you.x - p.x, you.z - p.z), list = open ? people(w, keep(w.o.num.trust, w.o.flags.switchYou)) : [];
+  const ready = list.filter(p => d(p) <= p.reach).sort((a, b) => a.heard - b.heard || d(a) - d(b))[0] ?? null;
+  w.memo.ready = ready;
+  const shown = list.filter(p => p !== ready && !p.heard && d(p) < 16).sort((a, b) => d(a) - d(b)).slice(0, 6);
+  if (ready) shown.push(ready);
+  w.dom.talk(shown.flatMap(p => { const at = w.stage.project({ x: p.x, y: p.y, z: p.z }); return at ? [{ key: p.key, x: at.x, y: at.y, ready: p === ready }] : []; }), W.talk, () => speak(w));
+}
+const LEVI = [[-7.6, -73.2], [-5.2, -77.2], [-2.6, -79.6], [.05, -80.45]];
+const LEVI_DRESS = { outline: 4, shirt: [.16, .19, .24], trousers: [.08, .06, .05], hair: [.78, .76, .72] };
+
+export default {
+  cues: ['party', 'levi'],
+  enter(w, cue) {
+    if (cue === 'levi') w.memo.levi = { t: 0 };
+  },
+  leave(w) { w.memo.ready = null; w.dom.talk(); },
+  after: bubbles, // the camera has been aimed: the bubbles lie on what is seen
+  key(w, e) { return (e.code === 'Enter' || e.code === 'NumpadEnter') && !e.repeat && !w.o.card && speak(w); },
+  frame(w, cue) {
+    const you = w.you, far = keep(w.o.num.trust, w.o.flags.switchYou);
+    // the guests: by trust they stand near or far, and nobody says a word about it
+    for (const q of w.crowd) {
+      const [tx, tz] = stepBack(q.hx, q.hz, you.x, you.z, far);
+      const dx = tx - q.x, dz = tz - q.z, d = Math.hypot(dx, dz), step = Math.min(d, 1.5 * w.dt);
+      if (d > .05) { q.x += (dx / d) * step; q.z += (dz / d) * step; }
+      const close = Math.hypot(you.x - q.x, you.z - q.z);
+      const want = d > .08 ? heading([0, 0], [dx, dz]) : close < far + 3 ? heading([q.x, q.z], [you.x, you.z]) : q.hyaw;
+      q.yaw += Math.atan2(Math.sin(want - q.yaw), Math.cos(want - q.yaw)) * Math.min(1, w.dt * 4);
+      q.walking = d > .08 ? .5 : 0;
+      q.arms = close < 2.4 && far <= 1.5 && (q.i % 4 === 0) ? .9 : 0; // somebody waves
+    }
+    // Moti, with his phone, where the light is last
+    const close = Math.hypot(you.x - PHONE[0], you.z - PHONE[1]);
+    w.moti.put(PHONE[0], PHONE[1], close < 9 ? heading(PHONE, [you.x, you.z]) : Math.PI);
+    w.moti.walk('idle');
+    w.moti.arm('R', 1.35, .85, .05);
+    w.moti.mood(close < 7 ? 'smile' : null);
+    const hand = w.moti.node('hand.R')?.getAbsolutePosition();
+    if (hand) w.props.phone(hand.x, hand.y + .05, hand.z, w.moti.yaw + Math.PI, -.2);
+    w.robot.look();
+    if (cue !== 'levi') return;
+    levi(w);
+  },
+  camera(w, cue) {
+    if (cue !== 'levi') return null;
+    const you = w.you;
+    return { x: you.x + .25, y: 1.85, z: you.z + 3.7, tx: you.x - .75, ty: 1.05, tz: you.z - .15, fov: 42, glide: 1.2 };
+  },
+};
+
+function levi(w) {
+  const m = w.memo.levi ?? (w.memo.levi = { t: 0 }), you = w.you, lost = w.o.flags.lostHeart;
+  m.t += w.dt;
+  const path = [...LEVI.slice(0, -1), [you.x - 1.15, you.z + .05]];
+  const s = Math.min(length(path), m.t * (lost ? 4.2 : 2.4)), p = along(path, s);
+  const c = w.choice(), there = p.done;
+  const q = { id: 'levi', ...LEVI_DRESS, x: p.x, z: p.z, yaw: there ? heading([p.x, p.z], [you.x, you.z]) : p.yaw, y: null, walking: there || lost ? 0 : .6, arms: 0, mouth: c ? 43 : 42, phase: 2.3, shown: true };
+  if (c?.scene === 'outLevi' && c.id === 'his') q.arms = .35 + .12 * Math.max(0, Math.sin(w.cardSince * 9)) * (w.cardSince < 2 ? 1 : 0); // two taps
+  w.extra.push(q);
+  if (lost) w.props.scooter(p.x + (there ? .55 : 0), there ? .06 : .02, p.z + (there ? .35 : 0), q.yaw);
+  w.robot.put(you.x, you.z, heading([you.x, you.z], [p.x, p.z]));
+  w.robot.look(p.x, 1.45, p.z);
+  w.robot.mood('moved');
+  if (c?.scene === 'outLevi' && c.id === 'give') w.robot.flash = [1, .55, .2, .35 * (.6 + .4 * Math.sin(w.cardSince * 6))]; // the waltz
+  w.robot.arm('R', lerp(0, .5, smooth((m.t - 2) / 1)), .4, .1);
+}

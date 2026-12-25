@@ -1,0 +1,149 @@
+{
+  "jobs": {
+    "showroom": {
+      "id": "showroom",
+      "of": "socks",
+      "kind": "red",
+      "order": 1,
+      "title": "THE SHOWROOM",
+      "truth": "A model that has seen the test can score high and still not be able to do it.",
+      "source": "https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/",
+      "call": {
+        "who": "sunny",
+        "text": "“Hiii! It’s Sunny! The legs are still here! They are asking about you! They can’t talk, but you can FEEL it!”",
+        "yes": "How do I win them?",
+        "no": "Not now.",
+        "tirza": "“It’s the sock woman,” says Tirza. “She says it is urgent. She says that every time.”"
+      },
+      "ways": [
+        { "if": { "part": "heart" }, "text": "With a heart you can hover over one gap." },
+        { "if": { "part": "arms" }, "text": "With arms you can swing round the balloon." }
+      ],
+      "steps": [
+        { "id": "way", "do": "go", "to": "sunny", "next": "Go to Sunny, at the Feed in the east." },
+        { "id": "rules", "do": "card", "scene": "showroomRules" },
+        {
+          "id": "run",
+          "if": { "flag": "courseByHeart" },
+          "do": "race",
+          "route": [[340, 60], [362, 30], [395, 38], [402, 0], [370, -20], [340, 10]],
+          "time": 23,
+          "lanes": 3,
+          "next": "Run the course. You know it. You know nothing else.",
+          "start": "Left, right, jump, balloon. Left, right, jump, balloon.",
+          "miss": "“So CLOSE!” says Sunny. It was not close. “Again? Again!”",
+          "other": {
+            "text": "“You can also BUY the score,” says Sunny. “Fifteen lights! Or all you have! Everybody does!”",
+            "did": "You are now the best runner on the island. You have not run."
+          }
+        },
+        {
+          "id": "walk",
+          "if": { "flag": "courseWalked" },
+          "do": "race",
+          "route": [[340, 60], [350, 24], [388, 52], [404, 8], [366, -24], [340, 10]],
+          "time": 26,
+          "lanes": 3,
+          "next": "Run the course. It is different every time. So are you.",
+          "start": "Nobody has painted a line on this one.",
+          "miss": "You fall over, and you get up again. That part you are good at now.",
+          "other": {
+            "text": "“You can also BUY the score,” says Sunny. “Fifteen lights! Or all you have! Everybody does!”",
+            "did": "You are now the best runner on the island. You walk home. That you can do.",
+            "do": [{ "unset": "courseWalked", "set": "courseByHeart" }]
+          }
+        },
+        { "id": "end", "do": "card", "scene": "showroomEnd" }
+      ],
+      "did": "“They are YOURS!” says Sunny. “The socks don’t come off. That’s the BEST part!” A parcel hops away to the bench by itself.",
+      "why": "A model that has seen the test can score high and still not be able to do it.",
+      "hook": "“We are launching something,” says Sunny. “It’s so new that nobody has checked it. Shhh!” It is the loudest shhh you have ever heard.",
+      "angry": "angryShowroom"
+    }
+  },
+  "spots": { "sunny": { "at": [335, 40], "r": 5, "who": "sunny", "label": "SUNNY", "open": [{ "scene": "sunnyHome" }] } },
+  "scenes": {
+    "showroomRules": {
+      "who": "sunny",
+      "title": "THE BEST SCORE WINS",
+      "wait": "",
+      "body": [
+        "A hall full of legs, all of them in striped socks. They tap. “The best SCORE wins!” says Sunny. She bounces while she talks. “And the course is always the same! Always! Isn’t that FAIR?”",
+        "Next to the start hangs a plan of the course. It is very detailed."
+      ],
+      "options": [
+        {
+          "id": "heart",
+          "act": "Learn the course by heart",
+          "note": "Easier now. Roni’s garden is another course.",
+          "do": { "set": "courseByHeart" },
+          "did": "Left, right, jump, balloon. You could do it in your sleep. You could do nothing else in your sleep."
+        },
+        {
+          "id": "walk",
+          "act": "Learn to walk",
+          "cost": 10,
+          "note": "Harder now. You will still have it on Thursday.",
+          "do": { "set": "courseWalked" },
+          "did": "You turn the plan round, and look at your feet. “That’s not on the TEST,” says Sunny. She sounds worried."
+        }
+      ]
+    },
+    "showroomEnd": {
+      "who": "sunny",
+      "title": "FIVE STARS",
+      "wait": "",
+      "body": [
+        "“FIVE STARS!” says Sunny. “You are the best that we have EVER had!” On the wall hang two hundred pictures. Under each of them stands: THE BEST THAT WE HAVE EVER HAD.",
+        {
+          "if": { "flag": "courseByHeart" },
+          "text": "“Can it also walk somewhere else?” asks a small sock in the first row. Everybody laughs. You laugh, too."
+        },
+        {
+          "if": { "flag": "courseWalked" },
+          "text": "You walk once round the hall, only because you can. A small sock in the first row stops clapping, and watches your feet."
+        }
+      ],
+      "options": [
+        { "id": "take", "act": "Take the legs" },
+        {
+          "id": "thanks",
+          "say": "Thank you, Sunny.",
+          "do": { "set": "thankedSunny" },
+          "did": "She stops bouncing. It lasts half a second. “Out of FIVE?” she says."
+        }
+      ]
+    },
+    "sunnyHome": {
+      "who": "sunny",
+      "body": [
+        { "if": { "not": { "job": "showroom" } }, "text": "“It’s YOU!” says Sunny. She has never seen you before. “You look like somebody who needs LEGS!”" },
+        { "if": { "job": "showroom" }, "text": "“How are the legs?” says Sunny. “Out of five? You can also say five!”" }
+      ],
+      "options": [
+        { "id": "showroom", "if": { "not": { "job": "showroom" } }, "say": "How do I win them?", "do": { "job": "showroom" } },
+        {
+          "id": "no",
+          "if": { "not": { "flag": "askedNo" } },
+          "say": "Do you ever say no?",
+          "do": { "set": "askedNo" },
+          "did": "“YES!” says Sunny. She thinks about it, still smiling. “I mean yes,” she says."
+        }
+      ]
+    },
+    "angryShowroom": {
+      "who": "vera",
+      "call": true,
+      "title": "VERA RINGS",
+      "wait": "Let it ring",
+      "body": [
+        { "if": { "flag": "courseByHeart" }, "text": "“This is Vera,” says Vera. “You ran for the socks. Nobody checked that course. Nobody checked it.”" },
+        { "if": { "flag": "courseWalked" }, "text": "“This is Vera,” says Vera. “You walked for the socks. They will sell that walk. They will sell it.”" }
+      ],
+      "options": [
+        { "id": "only", "say": "It was only a race.", "did": "“It was only a race,” says Vera. She says it once, and waits." },
+        { "id": "legs", "say": "I wanted legs.", "did": "“Everybody wants legs,” says Vera. “Everybody wants legs.”" }
+      ]
+    }
+  }
+}

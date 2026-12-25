@@ -1,0 +1,430 @@
+// The hand between rules and world that the big island and the world outside share (architecture.md, section 9): the
+// cards, walking up to people and things, captions, names over things, the shows, the save and the turn of a chapter.
+// It decides nothing: the rules do. PLAY's file.
+//   createHand(g, hooks) → the parts of a world's `play`, and what isle.js builds on
+//   createOutside(g) → the play of the world outside (main-out.js, through shows.js)
+import * as follow from '../move/follow.js';
+import { createEffects } from '../view/effects.js';
+import { heightAt, LOOK, SPOTS } from '../world/here.js';
+import { createGame } from './core.js';
+import { story } from './data.js';
+import { create as createNext } from './hud/next.js';
+import { createDraw } from './draw.js';
+import { addressOf, bookOf, chapterEntry, curtain, entryOf, showAddress, startState, turnOver, worldOf } from './route.js';
+import { save } from './save.js';
+import { createNames, createTag, hang } from './screen.js';
+import { createPlayer, readingTime } from './shows.js';
+import { createUi } from './ui.js';
+
+export const SAY = { said: '{who}: {text}' }; // somebody who talks as you pass by
+
+const AWAY = 3;       // m beyond a circle before a thing you have opened opens by itself again
+const HIGH = 4;       // m over or under a thing, and you are not at it
+const CURTAIN = 2.2;  // s: the picture between two chapters, before the page of the next world
+const KNOWN = 15;     // m walked, and one leap: how to walk is known, and its line goes (as ui.js on the first island)
+
+const beat = b => ({ type: 'beat', beat: b }); // a beat of a show: the rules do its words, its card and what it sets
+
+export function createHand(g, hooks = {}) {
+  const { begin, stage, state: you, view, words, audio, gameRoot, calm, agent } = g;
+  const entry = save.read();
+  const from = startState(begin, entry);
+  const resumed = Boolean(from && entry?.state === from);
+  const game = createGame(story, {
+    chapter: begin.chapter, name: g.name() || undefined, state: from ?? undefined, seed: (Date.now() % 2147483646) + 1,
+  });
+  let chapter = game.state.chapter;
+  const world = worldOf(chapter);
+  const book = () => story.books[bookOf(chapter)] ?? {};
+  // the stage's one (view/effects.js): the island has made it already
+  const fx = g.effects?.beam ? g.effects : createEffects(stage, g.kit, { sound: (name, more) => audio.play(name, more) });
+
+  let begun = false, gone = false, current = null, things = [], about = null, standing = null, nextText = null;
+  let pending = null;      // the next chapter is another book: its curtain, then its page
+  let title = null;        // the next chapter's title waits for its show to end
+  let again = resumed ? entry.show ?? null : null; // the show that was running when the page was closed: { id, at }
+  let marks = null, looked = 'behind', last = null, hold = 0;
+  const shut = new Set(), silent = new Set(), tags = new Map(), queue = [], names = createNames({ calm });
+
+  // ---- cards ----
+  const ui = createUi(gameRoot, story, {
+    pick: id => pick(id),
+    leave: () => apply({ type: 'leave' }),
+    again: () => { if (standing) openThing(standing); },
+    key: code => { if (!words.asking) key({ code }); },
+    page: what => page(what),
+    version: () => page('start'),
+    gesture: () => audio.start(),
+    sound: (name, step) => audio.play(name, { step }),
+    closed: o => { if (o.shut?.how === 'rule' || o.shut?.how === 'training') agent?.laugh?.(); },
+    levels: next => audio.levels(next),
+    muted: g.muted,
+    mute: g.mute,
+    rename: () => g.askName(),
+    home: () => (hooks.home ? hooks.home(true) : g.warp('start')),
+    name: g.name,
+  });
+  document.body.classList.add('game'); // styles.css
+
+  // ---- the rules, one command at a time; their events become what you see and hear ----
+  function apply(command) {
+    if (gone || pending) return [];
+    let events = [];
+    try {
+      events = game.apply(command) ?? [];
+    } catch (e) {
+      console.error(`rules: ${JSON.stringify(command)}: ${e?.stack ?? e}`);
+    }
+    happen(events);
+    return events;
+  }
+
+  function happen(events) {
+    const shows = [], lines = [], skipped = events.some(e => e.type === 'skip'); // a beat read before says nothing again
+    for (const e of events) {
+      if (e.type === 'show') shows.push(e.id);
+      else if (e.type === 'line') { if (!skipped) lines.push(e.who ? SAY.said.replace('{who}', e.who).replace('{text}', e.text) : e.text); }
+      else if (e.type === 'chapter') chapterTo(e.id);
+      else if (!hooks.event?.(e)) {
+        if (e.type === 'end') audio.play('answer'); // the tick for a thing you had wrong is game/hud's
+      }
+    }
+    if (lines.length) speak(lines);
+    refresh();
+    for (const id of shows) showFrom(id);
+  }
+
+  // a show, from where the save had it
+  function showFrom(id, at = 0) {
+    if (again?.id === id) { at = again.at; again = null; }
+    player.play(id, at);
+  }
+
+  function refresh() {
+    const had = current;
+    let model = null;
+    try {
+      model = game.card();
+    } catch (e) {
+      console.error(`card: ${e?.stack ?? e}`);
+    }
+    ui.card(model);
+    current = model;
+    if (!model) about = null;
+    stage.now.card = model?.id ?? null;
+    things = game.things();
+    stage.now.about = model && about ? placeOf(about) : null;
+    hooks.refreshed?.(model, had);
+    if (had && !model) write();
+  }
+
+  function pick(id) {
+    const option = current?.options?.find(o => o.id === id);
+    apply({ type: 'pick', id });
+    if (option) hooks.picked?.(option);
+  }
+
+  // captions: several at once follow one another, each for as long as it takes to read
+  function speak(lines) {
+    if (queue.length) { queue.push(...lines); return; }
+    const [first, ...rest] = lines;
+    ui.line(first);
+    hold = readingTime(first);
+    queue.push(...rest);
+  }
+
+  const open = () => ui.open;
+
+  // ---- where things are ----
+  function spot(name) {
+    const s = book().spots?.[name];
+    if (s) return { x: s.at[0], z: s.at[1], r: s.r ?? 4 };
+    const at = SPOTS[name];
+    return at ? { x: at.x, z: at.z, r: 4 } : null;
+  }
+  const placeOf = id => things.find(t => t.id === id)?.at ?? book().spots?.[id]?.at ?? null;
+
+  // turn the player (and the view behind) to a heading: 0 is north
+  function turn(heading) {
+    you.heading = heading;
+    view.yaw = view.free = heading;
+  }
+  const face = s => turn(Math.atan2(-(s.x - you.x), -(s.z - you.z)));
+
+  function look(name) {
+    if (name === 'behind' && LOOK.shots?.[looked]) turn(0); // "you turn round"
+    const s = name === 'behind' || name === 'eyes' || LOOK.shots?.[name] ? null : spot(name);
+    follow.look(view, s ? [s.x, s.z] : name);
+    looked = name;
+  }
+
+  // the light on a place that a show sends you to
+  function mark(s) {
+    marks?.forEach(m => m.off());
+    marks = null;
+    if (!s) return;
+    const y = heightAt(s.x, s.z);
+    marks = [fx.beam({ at: [s.x, y, s.z], height: 30, width: 1.4, alpha: 0.5 }), fx.hoop(s.x, s.z, s.r, { colour: '#FFB84D', thick: 0.14 })];
+    for (const t of things) if (Math.hypot(t.at[0] - s.x, t.at[1] - s.z) < s.r + 1) shut.add(t.id); // the show's, not the spot's
+  }
+
+  // how to go on, where a show only waits: at the foot of the picture, apart from what is next
+  let hintBox = null;
+  function hint(text) {
+    if (!hintBox) {
+      hintBox = gameRoot.appendChild(document.createElement('p'));
+      hintBox.style.cssText = 'position:absolute;inset-block-end:1rem;inset-inline-end:1rem;margin:0;padding:.35em .8em;pointer-events:none;'
+        + 'border-radius:.6em;background:#05070DB0;color:#CFE0FF;font:600 .95rem/1.3 Bahnschrift,"Segoe UI",sans-serif';
+      hintBox.dir = 'auto';
+    }
+    hintBox.textContent = text ?? '';
+    hintBox.hidden = !text;
+  }
+
+  // ---- how to walk, until you have: the big island's screen says no keys (the first island's come from ui.js). A box of
+  // its own at the right foot, clear of the outline of you; not while a show holds your feet or a name is asked
+  let keysBox = null, walked = 0, leapt = false;
+  function keyHelp() {
+    if (!keysBox) {
+      keysBox = gameRoot.appendChild(document.createElement('div'));
+      keysBox.className = 'isle-keys';
+      keysBox.style.cssText = 'position:absolute;inset-inline-end:.9em;bottom:.8em;justify-content:flex-end';
+      const keys = createDraw(story).keys();
+      Object.assign(keys.style, { position: 'static', maxWidth: 'none', justifyContent: 'flex-end' });
+      keysBox.append(keys);
+    }
+    keysBox.style.display = player.busy || gameRoot.classList.contains('asking') ? 'none' : 'flex';
+    keysBox.firstChild.classList.toggle('learnt', leapt && walked >= KNOWN);
+  }
+
+  // ---- the shows ----
+  const player = createPlayer({
+    show: id => book().shows?.[id],
+    holds: c => Boolean(game.holds(c)),
+    effects: list => apply(beat({ do: list })),
+    sound: name => audio.play(name),
+    look,
+    picture: (id, layers) => hooks.picture?.(id, layers),
+    line: text => apply(beat({ line: text })),
+    next: text => { nextText = text ?? null; hooks.next?.(); },
+    hint,
+    card: scene => { apply(beat({ card: scene })); return Boolean(current); },
+    open,
+    spot,
+    mark,
+    face,
+    play: (step, done) => hooks.activity?.(step, done) ?? null,
+    end: id => { if (title) words.place(...title); title = null; hooks.shown?.(id); },
+  });
+
+  // ---- walking up to people and things: a card opens by itself, and after that only when you have been away ----
+  function openThing(id) {
+    shut.add(id);
+    standing = null;
+    ui.prompt(false);
+    about = id;
+    apply({ type: 'near', id });
+    if (current) silent.delete(id);
+    else silent.add(id); // it only said a line: there is nothing to open again
+    hooks.near?.(id);
+  }
+
+  function walk() {
+    if (open() || player.busy || pending || hooks.walkable?.() === false) { standing = null; ui.prompt(false); return; }
+    const away = t => Math.hypot(you.x - t.at[0], you.z - t.at[1]);
+    const here = things.filter(t => {
+      const d = away(t);
+      if (d >= t.r + AWAY) shut.delete(t.id);
+      return d < t.r && t.stage !== 'done' && Math.abs(you.y - (t.y ?? heightAt(t.at[0], t.at[1]))) < HIGH;
+    }).sort((a, b) => away(a) - away(b));
+    const fresh = here.find(t => !shut.has(t.id));
+    if (fresh) { openThing(fresh.id); return; }
+    standing = here.find(t => shut.has(t.id) && !silent.has(t.id))?.id ?? null;
+    ui.prompt(standing !== null);
+  }
+
+  // ---- names over things ----
+  function label(dt) {
+    const shown = [];
+    for (const t of things) {
+      if (!t.label) continue;
+      let tag = tags.get(t.id);
+      if (!tag) tags.set(t.id, (tag = createTag(t.label, 'thing')));
+      tag.say(t.label);
+      const high = t.prop?.startsWith('phone') ? 9.5 : 3.2;
+      hang(tag, stage, t.at[0], (t.y ?? heightAt(t.at[0], t.at[1])) + high, t.at[1], 1);
+      shown.push({ id: t.id, sprite: tag });
+    }
+    for (const [id, tag] of tags) if (!shown.some(one => one.id === id)) { tag.dispose(); tags.delete(id); }
+    names.tidy(shown, {
+      stage, dt, heart: agent?.position ?? you, covers: ui.covers(), mine: about,
+      // not while a show looks somewhere else, and not in the middle of a job's activity: nothing opens there
+      hide: gameRoot.classList.contains('sheeted') || player.busy || hooks.walkable?.() === false,
+    });
+    if (current) for (const { id, sprite } of shown) if (id !== about) sprite.material.opacity *= 0.4;
+  }
+
+  // ---- the save (save.js writes it: after every card, every 30 s, and when the page is hidden) ----
+  const entryNow = (where = [you.x, you.y, you.z, you.heading]) => ({
+    ...entryOf(game, { you: where && { world, at: where }, lights: hooks.lights?.() ?? null, seen: hooks.seen?.() ?? null }),
+    show: player.id ? { id: player.id, at: player.at } : null,
+  });
+  const keeper = save.keeper(() => (begun && !gone && !pending ? entryNow() : null));
+  const write = () => keeper.soon();
+
+  const address = id => showAddress(begin, id);
+
+  // the buttons of the end card and of the menu that load a page
+  function page(what) {
+    if (what === 'back') { // "Back to the Door", for the other ending: the state as the Door's chapter began
+      const old = save.read() ?? {}, door = old.starts?.door;
+      if (door) save.write({ ...old, chapter: 'door', state: door, arriving: 'door', show: null, you: { world: 'island', at: [0, null, -520, 0] } });
+      gone = true;
+      location.assign(addressOf('door'));
+      return;
+    }
+    if (what === 'start') keeper.now(); // where you stand now: nothing of the last 30 s is lost by leaving
+    gone = true;
+    // "Play this game again": from the door this game was begun at, not from the last chapter
+    const door = ['day', 'climb', 'sill'].find(id => save.read()?.starts?.[id]) ?? 'day';
+    location.assign(what === 'replay' ? addressOf(door, { resume: false }) : addressOf(null));
+  }
+
+  // ---- the chapters ----
+  function announce(id) {
+    title = [`chapter:${id}`, chapterEntry(id)?.title ?? ''];
+    if (!player.id) { words.place(...title); title = null; }
+  }
+
+  function chapterTo(id) {
+    if (bookOf(id) !== bookOf(chapter)) { pending = { id, left: CURTAIN, shown: false }; return; }
+    chapter = id; // the same book (the big island): this game goes on
+    announce(id);
+    address(id);
+    hooks.chapter?.(id);
+  }
+
+  // ---- what main.js asks of a `play` ----
+  function start() {
+    if (begun) return;
+    begun = true;
+    if (resumed) {
+      hooks.restore?.(entry);
+      const at = entry.you?.world === world && entry.you.at;
+      if (at && !begin.query.has('at')) g.warp({ x: at[0], y: at[1], z: at[2], heading: at[3] ?? 0 });
+    }
+    address(chapter);
+    announce(chapter);
+    hooks.begun?.(resumed);
+    happen(game.start());
+    if (again && !game.state.over) showFrom(again.id); // one that does not begin with the chapter (the bench's day's end)
+    // you stand where you stood: what is round you does not open again by itself (Enter opens it)
+    if (resumed) for (const t of things) if (Math.hypot(you.x - t.at[0], you.z - t.at[1]) < t.r + AWAY) shut.add(t.id);
+    hooks.started?.(resumed);
+    write();
+  }
+
+  function update(dt) {
+    if (!begun || gone) return;
+    player.update(you, dt);
+    if (queue.length && !open() && (hold -= dt) <= 0) {
+      const text = queue.shift();
+      ui.line(text);
+      hold = readingTime(text);
+    }
+    if (pending && !open()) {
+      if (!pending.shown) { pending.shown = true; curtain(pending.id, { light: pending.id === 'outside' }); }
+      if ((pending.left -= dt) <= 0) { gone = true; turnOver({ ...entryNow(null), show: null }, pending.id); return; }
+    }
+    walk();
+    label(dt);
+    const step = last ? Math.hypot(you.x - last[0], you.z - last[1]) : 0;
+    ui.moved(step);
+    if (step < 5) walked += step; // a warp is not a walk
+    last = [you.x, you.z];
+    if (world === 'island') keyHelp();
+  }
+
+  function key(e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return false;
+    if (player.key(e)) return true;
+    if (!begun) return false;
+    if (e.code === 'KeyB' && !ui.open) { if (!e.repeat) apply({ type: 'mind' }); return true; }
+    if (e.code === 'KeyM' && ui.open) { if (!e.repeat) g.mute(); return true; } // input.js leaves M alone then
+    return ui.key(e);
+  }
+
+  // a click on the world goes on with a show that only waits
+  stage.engine?.getRenderingCanvas?.()?.addEventListener('pointerup', e => { if (e.button === 0) player.skip(); });
+
+  return {
+    get game() { return game; },
+    get chapter() { return chapter; },
+    get world() { return world; },
+    get begun() { return begun; },
+    get pending() { return pending; },
+    get nextText() { return nextText; },
+    get card() { return current; },
+    get things() { return things; },
+    get about() { return about; },
+    book, ui, fx, player, apply, refresh, open, spot, placeOf, face, turn, write,
+    say: text => apply(beat({ line: text })), // a line of the data, with its names filled in
+    unshut: id => shut.delete(id),            // it opens by itself when you walk into it
+    leapt: () => { leapt = true; },
+    openThing,
+    begin: start,
+    update,
+    key,
+    rename(as) { game.state.name = as; if (begun) refresh(); },
+    // a card drawn once unseen, so that the first one does not stall the picture
+    warm() {
+      try {
+        const dry = createGame(story, { chapter: 'sill', seed: 1 });
+        ui.warm(dry.card());
+      } catch (e) {
+        console.error(`warm: ${e?.message ?? e}`);
+      }
+    },
+    get busy() { return ui.open || player.busy || Boolean(pending?.shown); },
+    get carded() { return Boolean(current && !current.self && !current.end); },
+    get aside() { return current && about ? placeOf(about) : null; },
+    hooks: {
+      get state() { return game.state; },
+      get busy() { return false; }, // no needle runs here
+      get show() { return player.id; },
+      get beat() { return player.at; },
+      card: () => current,
+      hud: () => game.hud(),
+      things: () => game.things(),
+      step: () => game.step(),
+      apply,
+      skip: () => player.skip(),
+    },
+  };
+}
+
+// ---- the world outside (shows.js): the party, on a floor of its own. Nothing of the island's numbers out here ----
+export function createOutside(g) {
+  const next = createNext(g.gameRoot, story);
+  let far = null, hand = null;
+  const paint = () => next.set(hand?.nextText ? { text: hand.nextText, far } : null);
+  hand = createHand(g, { next: paint }); // the party begins by itself: chapters.json, `show`
+  return {
+    begin: hand.begin,
+    update(dt) {
+      if (!hand.begun) return;
+      hand.update(dt);
+      const t = hand.player.target, m = t ? Math.hypot(t.x - g.state.x, t.z - g.state.z) : null;
+      if (m !== far) { far = m; next.near(m); }
+    },
+    handle: e => hand.player.on(e),
+    key: hand.key,
+    rename: hand.rename,
+    warm: hand.warm,
+    get busy() { return hand.busy; },
+    get carded() { return hand.carded; },
+    get aside() { return hand.aside; },
+    get mode() { return hand.game.state.over ? 'title' : 'walk'; },
+    hooks: hand.hooks,
+  };
+}

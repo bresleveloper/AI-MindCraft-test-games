@@ -1,0 +1,16 @@
+{
+  "shows": {
+    "benchDay": [
+      { "if": { "max": { "parts": 1 } }, "look": "giant", "line": "It flies up to the giant, turns once, and fits. One line after the other fills.", "wait": 4 },
+      { "if": { "min": { "parts": 2 }, "max": { "parts": 2 } }, "look": "giant", "line": "It runs up the giant like a squirrel and clicks in. Now the giant looks like somebody.", "wait": 4 },
+      { "if": { "min": { "parts": 3 } }, "look": "giant", "line": "The last one goes up. The giant is whole, all but its mouth.", "wait": 4 },
+      { "if": { "max": { "parts": 1 } }, "look": "door", "line": "Far in the north the Door goes up by one slat. The whole island gets a little warmer.", "wait": 4 },
+      { "if": { "min": { "parts": 2 }, "max": { "parts": 2 } }, "look": "door", "line": "The Door goes up by one more slat. Outside, somebody is carrying chairs.", "wait": 4 },
+      { "if": { "min": { "parts": 3 } }, "look": "door", "line": "One more slat. Under the Door you can see shoes going past. It is getting late out there.", "wait": 4 },
+      { "if": { "max": { "parts": 1 } }, "look": "behind", "line": "“It is written down,” says Tirza. “You can stop here.”", "wait": 4 },
+      { "if": { "min": { "parts": 2 }, "max": { "parts": 2 } }, "look": "behind", "line": "“Written down,” says Tirza. “Two of three. Rest now, or don’t.”", "wait": 4 },
+      { "if": { "min": { "parts": 3 } }, "look": "behind", "line": "“Written down,” says Tirza. “Now all you need is something to say.”", "wait": 4 },
+      { "if": { "flag": ["benchLegs", "benchArms", "benchHeart"] }, "do": [{ "chapter": "voice" }] }
+    ]
+  }
+}

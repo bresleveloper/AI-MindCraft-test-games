@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI MindCraft: משחקים בהרצה</title>
-<meta name="description" content="שני משחקים קטנים, ועכשיו גם בגרסה של אי דיגיטלי. התפקיד שלך: סוכן AI. משחקים, ואז מספרים איך היה.">
+<meta name="description" content="התפקיד שלך: סוכן AI. ועכשיו גם ההרחבה, עם אי גדול בהרבה ודרך החוצה. משחקים, ואז מספרים איך היה.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='none' stroke='%23FFC46B' stroke-width='2' stroke-dasharray='7 4'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23FFC46B'/%3E%3C/svg%3E">
 <script>
 // Which language: what was once chosen here, else the browser's. The Hebrew page (he/) is an address of its own, and
@@ -66,25 +66,40 @@
   <p class="notice" id="too-old" hidden>הדפדפן הזה ישן מדי בשביל המשחקים. כדאי לנסות את Chrome או את Edge.</p>
 
   <div class="doors">
-    <!-- the digital island, the newest version: two large doors -->
-    <div class="rowhead village">
-      <h2>האי הדיגיטלי</h2>
-      <p>הכי חדש: האי באור חדש, יש מפה, ולתרצה יש בשבילך סידורים.</p>
+    <!-- the expansion, the newest: one large door. It has a title screen of its own, with three doors -->
+    <div class="rowhead world">
+      <h2>ההרחבה</h2>
+      <p>חדש: היום הראשון והדרך למעלה, ואז מעבר לים אל אי גדול בהרבה.</p>
     </div>
-    <a class="door big story" href="babylon/?v=1" data-door="babylon-story">
-      <img src="pictures/babylon-story.jpg" alt="" width="640" height="360">
-      <span class="play">האי הדיגיטלי: הסיפור</span>
-      <span class="what">משימה אחת, סוד אחד. 15 עד 35 דקות.</span>
-      <span class="done" hidden>שיחקת</span>
-    </a>
-    <a class="door big climb" href="babylon/?v=3" data-door="babylon-climb">
-      <img src="pictures/babylon-climb.jpg" alt="" width="640" height="360">
-      <span class="play">האי הדיגיטלי: הדרך למעלה</span>
-      <span class="what">שבע מכונות נעולות. 20 עד 40 דקות.</span>
+    <a class="door big world" href="../world/?from=he" hreflang="en" data-door="world">
+      <img src="pictures/world.jpg" alt="" width="640" height="360">
+      <span class="play">ההרחבה: הדרך החוצה</span>
+      <span class="what">בסך הכול כשעתיים, והמשחק נשמר לבד. בינתיים באנגלית בלבד.</span>
       <span class="done" hidden>שיחקת</span>
     </a>
 
-    <!-- the four that came before it: smaller, in pairs of old and new -->
+    <!-- the digital island, the version before it: two doors beside it -->
+    <div class="beside">
+      <p class="pairhead"><b>האי הדיגיטלי</b> <span>האי באור חדש, ויש מפה.</span></p>
+      <a class="door side story" href="babylon/?v=1" data-door="babylon-story">
+        <img src="pictures/babylon-story.jpg" alt="" width="640" height="360">
+        <span class="words">
+          <span class="play">האי הדיגיטלי: הסיפור</span>
+          <span class="what">משימה אחת, סוד אחד. 15 עד 35 דקות.</span>
+        </span>
+        <span class="done" hidden>שיחקת</span>
+      </a>
+      <a class="door side climb" href="babylon/?v=3" data-door="babylon-climb">
+        <img src="pictures/babylon-climb.jpg" alt="" width="640" height="360">
+        <span class="words">
+          <span class="play">האי הדיגיטלי: הדרך למעלה</span>
+          <span class="what">שבע מכונות נעולות. 20 עד 40 דקות.</span>
+        </span>
+        <span class="done" hidden>שיחקת</span>
+      </a>
+    </div>
+
+    <!-- the four that came before those: smaller, in pairs of old and new -->
     <div class="rowhead earlier">
       <h2>גרסאות קודמות</h2>
       <p>מה חדש? עיצוב אחר, מוזיקה וסוכן עם דעות משלו. וגם יותר קשה: האורות על האי נגמרים.</p>
@@ -119,7 +134,7 @@
 
   <div class="how">
     <h2>איך משחקים</h2>
-    <p>צריך מחשב עם מקלדת. הכי טוב ב־Chrome או ב־Edge. הולכים עם החצים או WASD, קופצים עם מקש הרווח, וגוררים את העכבר כדי להסתכל מסביב. כשמתקרבים למשהו, הוא נפתח. עונים עם המספרים או העכבר. אין שעון ואין לחץ. המשחק לא נשמר, אז כדאי לשחק בישיבה אחת. ובסוף חוזרים לפה.</p>
+    <p>צריך מחשב עם מקלדת. הכי טוב ב־Chrome או ב־Edge. הולכים עם החצים או WASD, קופצים עם מקש הרווח, וגוררים את העכבר כדי להסתכל מסביב. כשמתקרבים למשהו, הוא נפתח. עונים עם המספרים או העכבר. ההרחבה נשמרת לבד. המשחקים האחרים לא נשמרים, אז כדאי לשחק בכל אחד מהם בישיבה אחת. ובסוף חוזרים לפה.</p>
   </div>
 </section>
 
@@ -138,6 +153,7 @@
     <fieldset>
       <legend>1. במה שיחקת?</legend>
       <div class="choices">
+        <label><input type="checkbox" name="played" value="world"> ההרחבה (באנגלית)</label>
         <label><input type="checkbox" name="played" value="babylon-story"> הסיפור באי הדיגיטלי</label>
         <label><input type="checkbox" name="played" value="babylon-climb"> הדרך למעלה (באי הדיגיטלי)</label>
         <label><input type="checkbox" name="played" value="old-story"> הסיפור הישן</label>
@@ -173,6 +189,6 @@
 </section>
 </main>
 
-<footer class="wrap">הדף הזה לא שולח שום דבר מעצמו. השם שכותבים במשחק נשאר בדפדפן הזה. הגרסאות הקודמות טוענות את הספרייה three.js, והאי הדיגיטלי טוען את Babylon.js, שתיהן מ־jsdelivr.net. הדמויות במשחקים בדיוניות. המוזיקה נוצרה בעזרת AI.</footer>
+<footer class="wrap">הדף הזה לא שולח שום דבר מעצמו. השם שכותבים במשחק נשאר בדפדפן הזה. הגרסאות הקודמות טוענות את הספרייה three.js, והאי הדיגיטלי וההרחבה טוענים את Babylon.js, הכול מ־jsdelivr.net. הדמויות במשחקים בדיוניות. המוזיקה נוצרה בעזרת AI.</footer>
 </body>
 </html>

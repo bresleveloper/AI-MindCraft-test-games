@@ -1,0 +1,49 @@
+{
+  "letOut": {
+    "n": 1,
+    "rank": 5,
+    "title": "LET OUT",
+    "if": { "any": [{ "flag": "switchRoni" }, { "flag": "switchMoti" }] },
+    "body": [
+      "There is room. There has been room the whole time.",
+      { "if": { "min": { "wardens": 2 } }, "text": "You are certified. Whoever shakes your hand gets a receipt." },
+      { "if": { "min": { "strays": 2 } }, "text": "You are second-hand. Somewhere under a slab a thousand voices say that they know you." },
+      { "if": { "min": { "socks": 2 } }, "text": "You are sponsored. The socks don’t come off. You have stopped looking at them." },
+      { "if": { "max": { "wardens": 1, "strays": 1, "socks": 1 } }, "text": "You are a bit of everybody’s, and nobody’s. It suits you." },
+      {
+        "if": { "flag": "leviBack" },
+        "text": "At eleven Mr. Levi drives home, with a waltz between his knees and you on the back. You are at 4%. It is the best 4% that you have ever had."
+      },
+      { "if": { "flag": "cakeGone" }, "text": "The first cake has never been found. Pixel sleeps on his back, in his hat, and has no regrets." },
+      { "if": { "flag": "waited" }, "text": "The bell of number 62 rings twice more that evening. It is Moti both times. He wants to hear it again." },
+      {
+        "if": { "flag": "toldFilms" },
+        "text": "After midnight Roni shows him the films, all sixty-one. They need until four. In every one of them he nearly rings."
+      },
+      { "if": { "flag": "photoBest" }, "text": "He has a new desktop picture. It is the best one that he has ever seen. You said so." },
+      { "if": { "flag": "photoMan" }, "text": "He has a new desktop picture. Under it he has written: A MAN WITH A CAKE." },
+      { "if": { "flag": "photoIn" }, "text": "He has a new desktop picture. It is a bit blurred on one side. That is you." }
+    ],
+    "why": "The more an AI may do, the more it matters that somebody can stop it, and that nobody has to.",
+    "missed": [
+      { "if": { "max": { "guests": 13 } }, "text": "There were more letters in Benny’s bag. Some of those people are still in there, in a queue." },
+      { "if": { "flag": "levisTaken" }, "text": "In the lorry there was also an old heart that nobody had asked for." },
+      { "if": { "flag": "examCaught" }, "text": "The camera was never off. You could have told her." },
+      { "text": "Ask for the switch yourself, and see how near they let you come." }
+    ]
+  },
+  "loose": {
+    "n": 2,
+    "rank": 4,
+    "title": "LOOSE",
+    "if": { "flag": "switchYou" },
+    "body": [
+      "You are out, and nobody can stop you. It says so in your own pocket.",
+      "It is a lovely evening. People laugh, and dance, and bring you things. And there is always a ring of empty grass round you, about as wide as you are fast.",
+      { "if": { "flag": "leviBack" }, "text": "Only Mr. Levi stands next to you. He is 84. “What can you do to ME?” he says." },
+      "At eleven Moti comes across the empty grass with two plates. He sits down on the sign. “Is it nice, being free?” he says. You think about it for a long time."
+    ],
+    "why": "Nobody has to press a switch for it to help. It is enough that people know where it is.",
+    "missed": [{ "text": "Leave the switch with somebody else. Then watch the grass." }]
+  }
+}

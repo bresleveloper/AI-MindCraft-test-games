@@ -1,0 +1,30 @@
+/* The two places of the pieces over the picture (frame.js). The look is ui.css's: the same glass, type and colours. */
+.isle-top { position: absolute; z-index: 1; inset-inline-start: .9em; top: .75em; display: flex; flex-direction: column; align-items: flex-start; gap: .45em; }
+.you { position: absolute; z-index: 1; inset-inline-start: .9em; bottom: .8em; display: flex; align-items: flex-end; gap: .55em; }
+.isle-top [hidden], .you [hidden], .you[hidden] { display: none !important; }
+.isle-top > .numbers:not(:has(> li:not([hidden]))) { display: none; }
+.isle-top > .numbers { order: 1; }
+.isle-top > .traits { order: 2; }
+.isle-top > .job { order: 3; }
+.isle-top > .next { order: 4; }
+
+/* H hides the words; a question, the menu, the mind and the end card have the screen to themselves */
+#game:is(.hidden, .asking, .sheeted, .mirrored, .ended) > .you,
+#game:is(.hidden, .asking) > .isle-top { display: none; }
+#game:is(.mirrored, .ended) > .isle-top > :is(.traits, .job, .next) { display: none; }
+#game.reading > .isle-top > :is(.job, .next) { display: none; } /* a card says what to do by itself */
+/* the outline of you stands where the key hints stood, and says the keys itself */
+#game:has(> .you > :not([hidden])) > .keys { display: none; }
+/* the line low in the middle, and the first line of help, keep clear of you: beside you on a wide screen (more to the
+   right once the triangle stands there too), over you on a narrow one */
+@media (min-width: 1501px) {
+  #game:has(> .you > :not([hidden])) > .caption { max-width: min(var(--u) * 44, 100% - var(--u) * 44); }
+  #game:has(> .you > .sides:not([hidden])) > .caption { left: calc(50% + var(--u) * 11); max-width: min(var(--u) * 44, 100% - var(--u) * 50); }
+  #game.reading:has(> .you > :not([hidden])) > .caption { left: calc(50% + var(--u) * 2); max-width: calc(100% - var(--u) * 68); }
+  body:has(#game > .you > :not([hidden])) #help { padding: 0 calc(var(--u) * 21); }
+  body:has(#game > .you > .sides:not([hidden])) #help { padding: 0 calc(var(--u) * 12) 0 calc(var(--u) * 36); }
+}
+@media (max-width: 1500px) {
+  #game:has(> .you > :not([hidden])) > .caption { bottom: calc(var(--u) * 16); }
+  body:has(#game > .you > :not([hidden])) #help { bottom: calc(var(--u) * 16); }
+}

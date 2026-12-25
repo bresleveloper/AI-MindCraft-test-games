@@ -1,5 +1,5 @@
 /* The homepage, in the colours and the type of the games (poc/game/ui.css). Gold is the story, pink the climb, mint the
-   digital island. Sizes follow the height of the window, so that the six doors and "how to play" fit on a small laptop
+   expansion. Sizes follow the height of the window, so that the seven doors and "how to play" fit on a small laptop
    without scrolling. */
 :root {
   --night: #0A1A44; --deep: #081230; --ink: #EAF4FF; --dim: #A9BEDD; --gold: #FFC46B; --mint: #8FF5E1; --pink: #FF8FB3;
@@ -10,7 +10,7 @@
 :root {
   --label: 12.6rem; --gap: 1.1rem; --tight: .7rem;
   /* the picture of an earlier version: about 15% of the window high, and never wider than what is left beside the words.
-     Those of the digital island are twice as wide */
+     That of the expansion is twice as wide, and the digital island's two stand beside it */
   --small: min(clamp(160px, 27vh, 290px), calc((100vw - var(--label) - 2 * var(--gap) - 2 * var(--tight) - 4rem) / 4));
   --big: calc(2 * var(--small) + var(--tight));
   --page: calc(var(--label) + 2 * var(--big) + 2 * var(--gap));
@@ -44,7 +44,7 @@ h1 span { margin-left: .4em; font-size: 1.15rem; letter-spacing: .04em; color: v
 
 .notice { margin: 0 0 .8rem; padding: .5em .9em; border: 1px solid var(--pink); border-radius: .6rem; background: rgba(255, 143, 179, .16); font-weight: 600; }
 
-/* ---- the doors: the digital island on top, the four earlier ones under it, smaller ---- */
+/* ---- the doors: the expansion on top, the digital island beside it, the four earlier ones under them, smaller ---- */
 .doors { display: grid; grid-template-columns: var(--label) repeat(2, var(--big)); gap: .65rem var(--gap); }
 .story { --row: var(--gold); }
 .climb { --row: var(--pink); }
@@ -52,7 +52,8 @@ h1 span { margin-left: .4em; font-size: 1.15rem; letter-spacing: .04em; color: v
 .rowhead h2, .how h2 { margin: 0; font-size: 1.3rem; font-weight: 600; letter-spacing: .06em; }
 .rowhead h2 { line-height: 1.25; text-wrap: balance; }
 .rowhead p { margin: .35rem 0 0; text-wrap: balance; }
-.rowhead.village h2 { color: var(--mint); }
+.world { --row: var(--mint); }
+.rowhead.world h2 { color: var(--mint); }
 .rowhead.earlier h2 { font-size: 1.1rem; color: var(--dim); }
 .rowhead.earlier p { font-size: .92rem; color: var(--dim); }
 .pair { display: grid; grid-template-columns: repeat(2, var(--small)); grid-template-rows: auto 1fr; gap: .25rem var(--tight); }
@@ -64,6 +65,14 @@ html:lang(he) .pairhead b { letter-spacing: 0; } /* Hebrew is not spaced out */
   border: 2px solid var(--edge); border-bottom: 4px solid var(--row); border-radius: .7rem; transition: transform .15s, box-shadow .15s, border-color .15s;
 }
 .door.big { border-bottom-width: 5px; box-shadow: 0 .7rem 1.8rem -1.2rem var(--row); }
+/* the digital island: two doors one over the other, each with its picture beside its words */
+.beside { display: flex; flex-direction: column; gap: .5rem; }
+.beside .pairhead b { color: var(--mint); }
+.door.side { flex: 1; flex-direction: row; }
+.door.side img { flex: none; width: 45%; height: 100%; aspect-ratio: auto; min-height: 5.6em; }
+.words { flex: 1; display: flex; flex-direction: column; justify-content: center; background: rgba(5, 12, 34, .88); }
+.side .play { padding-bottom: 0; background: none; color: var(--row); }
+.side .what { flex: none; background: none; }
 .door img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
 /* under the picture, not on it: every corner of a game's screen has something to be seen */
 .play { padding: .18em .5em .26em; text-align: center; background: rgba(5, 12, 34, .88); font-weight: 600; }
@@ -73,6 +82,7 @@ html:lang(he) .pairhead b { letter-spacing: 0; } /* Hebrew is not spaced out */
 .door:hover, .door:focus-visible { transform: translateY(-3px); border-color: var(--row); box-shadow: 0 .8rem 2rem -.7rem var(--row); }
 .door:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 .door:hover .play, .door:focus-visible .play { background: var(--row); color: #101A36; }
+.door.side:hover .play, .door.side:focus-visible .play { background: none; color: var(--row); text-decoration: underline; }
 .done { position: absolute; right: .5rem; top: .45rem; padding: .05em .7em .14em; border-radius: 99px; background: rgba(5, 12, 34, .88); color: var(--mint); font-size: .85rem; }
 
 /* ---- how to play ---- */
@@ -128,6 +138,8 @@ footer { padding: 1.1rem 0 1.8rem; border-top: 1px solid var(--edge); color: var
   h1 { font-size: 1.6rem; }
   h1 span { display: block; margin: 0; }
   .doors { grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+  .side .play { padding: .1em .4em 0; font-size: .85rem; }
+  .side .what { font-size: .75rem; }
   .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem .7rem; }
   .rowhead { margin-top: .6rem; }
   .pair .play { padding: .1em .4em .18em; font-size: .75rem; }

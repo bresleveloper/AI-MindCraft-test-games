@@ -1,0 +1,36 @@
+/* body.js: the outline of you, with the keys beside the parts. The drawing is not mirrored. */
+.you > .you-body { display: flex; flex-direction: column; align-items: flex-start; gap: .15em; padding: .45em .8em .45em; border-radius: 1.1em; background: var(--glass); box-shadow: inset 0 0 0 1px var(--edge); }
+.you > .you-body > .title { align-self: center; font-size: var(--label); font-weight: 600; letter-spacing: .16em; color: var(--gold); }
+.you > .you-body > small { align-self: center; font-size: var(--label); color: var(--faint); }
+.you-body .you-row { display: flex; align-items: center; gap: .6em; }
+.you-body svg { display: block; width: 5.4em; height: 8.1em; direction: ltr; overflow: visible; }
+.you-body svg g * { stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.you-body svg .core { fill: none; }
+.you-body svg .mouth { fill: none !important; }
+/* each maker has its colour; yours is gold */
+.you-body .by-own { --line: #FFB84D; --fill: rgba(255, 184, 77, .28); }
+.you-body .by-wardens { --line: #EEF2FF; --fill: rgba(30, 111, 255, .55); }
+.you-body .by-strays { --line: #B8F53C; --fill: rgba(184, 245, 60, .26); }
+.you-body .by-socks { --line: #FF9BD6; --fill: rgba(240, 69, 159, .42); }
+.you-body .missing { --line: #AFC1E6; --fill: rgba(8, 15, 40, .45); }
+.you-body svg g * { stroke: var(--line); fill: var(--fill); }
+.you-body svg g .core { fill: none; }
+.you-body svg g.missing * { stroke-dasharray: 3.4 3; stroke-width: 1.4; }
+.you-body svg g[data-part="switch"].missing { display: none; }
+.you-body svg g[class^="by-"] .core { fill: var(--line); }
+.you-body svg g[class^="by-"] { filter: drop-shadow(0 0 3px var(--fill)); }
+.you-body svg g[data-part="eye"][class^="by-"] .core { fill: rgba(255, 184, 77, .2); stroke: #FFB84D; stroke-width: 3; }
+
+.you-body .verbs { display: flex; flex-direction: column; gap: .16em; margin: 0; padding: 0; list-style: none; min-width: 6.6em; }
+.you-body .verbs li { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: .45em; min-height: 1.25em; line-height: 1.1; }
+.you-body .verbs kbd { min-width: 1.6em; padding: 0 .3em; font-size: var(--label); text-align: center; }
+.you-body .verbs .what { font-size: var(--small); font-weight: 700; letter-spacing: .08em; color: var(--line); }
+.you-body .verbs li:not(.does) .what { grid-column: 1 / -1; font-size: var(--label); }
+.you-body .verbs .missing .what { font-weight: 400; opacity: .75; }
+.you-body .verbs li:not(.does).missing .what { justify-self: start; padding: 0 .4em; border: 1px dashed rgba(175, 193, 230, .55); border-radius: .35em; }
+.you-body .verbs .missing kbd { border-style: dashed; box-shadow: none; opacity: .6; }
+.you-body .verbs .note { grid-column: 1 / -1; max-width: 11em; font-size: var(--label); line-height: 1.15; color: var(--dim); }
+.you-body .verbs .note:empty { display: none; }
+.you-body .verbs .charge { grid-column: 2; display: block; width: 3.4em; height: .18em; margin-top: .1em; border-radius: 1em; background: rgba(150, 185, 255, .2); overflow: hidden; }
+.you-body .verbs .charge > i { display: block; height: 100%; background: var(--gold); transition: width .12s linear; }
+.you-body .verbs .charge.full > i { background: var(--mint); }

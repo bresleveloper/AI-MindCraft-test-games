@@ -1,0 +1,378 @@
+{
+  "wrong": [
+    { "id": "rain", "was": "Rain is a sound.", "is": "It is wet. You had read that. It is not the same." },
+    { "id": "moti", "was": "Moti is as big as a house.", "is": "He comes up to your shoulder. He has small ears." }
+  ],
+  "spots": {
+    "lanePuddle": { "at": [0, -6], "r": 2.5, "open": [{ "scene": "lanePuddle" }] },
+    "laneCat": { "at": [-3.6, -13], "r": 1.5, "open": [{ "scene": "laneCat" }] },
+    "laneBike": { "at": [0.4, -20], "r": 2.5, "open": [{ "scene": "laneBike" }] },
+    "laneSocks": { "at": [-3.6, -27], "r": 1.5, "open": [{ "scene": "laneSocks" }] },
+    "laneSnail": { "at": [0, -34], "r": 2.5, "open": [{ "scene": "laneSnail" }] },
+    "laneBread": { "at": [3.6, -41], "r": 1.5, "open": [{ "scene": "laneBread" }] },
+    "laneBox": { "at": [-3.6, -47], "r": 1.5, "open": [{ "scene": "laneBox" }] },
+    "laneLeaf": { "at": [0, -54], "r": 2.5, "open": [{ "scene": "laneLeaf" }] },
+    "kitchen": { "at": [8, -66], "r": 3, "who": "roni", "label": "NUMBER 62, THE KITCHEN", "open": [{ "scene": "outKitchen" }], "if": { "not": { "any": [{ "flag": "metMoti" }, { "flag": "inKitchen" }] } } },
+    "gate62": { "at": [-9, -70], "r": 3, "who": "moti", "label": "NUMBER 62", "open": [{ "scene": "outGate" }], "if": { "not": { "flag": "metMoti" } } },
+    "garden": { "at": [2, -84], "r": 6, "label": "THE GARDEN", "open": [{ "scene": "outSurprise" }], "if": { "flag": "metMoti", "not": { "flag": "surprised" } } },
+    "photoSpot": { "at": [0, -92], "r": 4, "open": [{ "scene": "outPhoto" }], "who": "moti", "label": "MOTI, WITH HIS PHONE", "if": { "flag": "surprised", "not": { "flag": "photoTaken" } } },
+    "threshold": { "at": [0, -4], "r": 2.5, "open": [] }
+  },
+  "shows": {
+    "party": [
+      { "look": "eyes", "line": "It is dark. Something hums. It is you.", "wait": 3 },
+      { "look": "eyes", "card": "outBoot" },
+      {
+        "look": "behind",
+        "line": "In front of you a roller door goes up, slat by slat. You know that door. You only know it from below.",
+        "wait": 4,
+        "sound": "rain"
+      },
+      { "look": "behind", "wait": "go:threshold", "next": "Walk out." },
+      { "card": "outWish" },
+      { "look": "behind", "wait": "go:kitchen", "next": "Walk down the lane. It is sixty metres, and all of it is yours." },
+      { "card": "outKitchen" },
+      { "card": "outCake" },
+      { "look": "behind", "wait": "go:gate62", "next": "Somebody stands at the front gate. Go and see." },
+      { "card": "outGate" },
+      { "look": "behind", "wait": "go:garden", "next": "Bring him into the garden. Act normal." },
+      { "look": "garden", "line": "“SURPRISE!”", "wait": 2 },
+      { "card": "outSurprise" },
+      { "if": { "made": { "heart": "strays" }, "any": [{ "flag": "levisTaken" }, { "flag": "levisNote" }, { "flag": "lostHeart" }] }, "card": "outLevi" },
+      { "look": "behind", "wait": "go:photoSpot", "next": "Talk to whoever you like. When you are ready, go to Moti." },
+      { "card": "outPhoto" },
+      { "look": "window", "picture": "photo", "wait": 4 },
+      { "look": "window", "card": "outLittle" }
+    ]
+  },
+  "scenes": {
+    "outBoot": {
+      "who": "shula",
+      "title": "WRENCH 0.93",
+      "wait": "",
+      "body": [
+        "Then there is light, all of it at once. WRENCH 0.93. PERSON 0.98. DOG 0.99. HAT 0.71. The person takes three screws out of her mouth.",
+        "“Don’t get up yet,” says Shula."
+      ],
+      "options": [
+        {
+          "id": "up",
+          "act": "Get up",
+          "did": [
+            {
+              "if": { "flag": "courseByHeart" },
+              "text": "You get up. Left, right, jump. There is no jump here. There is a shelf. “YET,” says Shula, from under the shelf."
+            },
+            { "text": "The floor comes up to meet you. It does that twice. “YET,” says Shula. “I said YET.” She is smiling round the screws." }
+          ],
+          "why": "What a robot learns in simulation has to work on a real floor. Real floors are never quite flat."
+        },
+        {
+          "id": "sit",
+          "act": "Stay where you are",
+          "did": "You stay where you are. It is very good staying. “Now,” says Shula, and she holds out a hand. It is warm. That was not on the list.",
+          "why": "What a robot learns in simulation has to work on a real floor. Real floors are never quite flat."
+        }
+      ]
+    },
+    "outWish": {
+      "who": "you",
+      "title": "ONE THING FIRST",
+      "wait": "",
+      "enter": [{ "if": { "not": { "flag": "outRain" } }, "do": { "set": "outRain", "wrong": "rain" } }],
+      "body": [
+        "It rains, and the sun shines, both at once. Nobody has told them that they have to choose.",
+        {
+          "if": { "flag": "wishRain" },
+          "text": "You hold out a hand. You have a hand. The rain comes down one piece at a time, and each piece is cold, and then it is not a piece any more."
+        },
+        {
+          "if": { "flag": "wishTree" },
+          "text": "The tree stands right across the lane. You put your hand on it. It is rough, and it is nowhere the same twice. You listen. It does not run on anything."
+        },
+        {
+          "if": { "flag": "wishEnd" },
+          "text": "You look for the end of it. There is a street, and a hill, and behind the hill it goes on. You take a step towards it. It is exactly as far away as before."
+        }
+      ],
+      "options": [
+        { "id": "stay", "act": "Stay one moment longer", "did": "You stay. Nothing happens. It is the best nothing that you have ever seen." },
+        { "id": "go", "act": "Go. There is a cake", "did": "“Left at the end of the lane!” calls Shula. “If you fall over, fall slowly!”" }
+      ]
+    },
+    "lanePuddle": { "type": "line", "text": "PUDDLE 0.66. There is a sky in it. You step over the sky." },
+    "laneCat": { "type": "line", "text": "CAT 0.97. It looks at you for exactly as long as you look at it. Then it has won." },
+    "laneBike": { "type": "line", "text": "BICYCLE 0.95. It leans on a wall. It has leaned there since spring, and nobody has sent it a reminder." },
+    "laneSocks": { "type": "line", "text": "Eleven socks on a line. They wave. That is the wind. You wave back, to be on the safe side." },
+    "laneSnail": { "type": "line", "text": "SNAIL 0.41. It is also on its way somewhere. For nearly a minute you have the same speed." },
+    "laneBread": { "type": "line", "text": "BREAD, says a window. People stop in front of it and close their eyes. You have no nose. You stop, too." },
+    "laneBox": { "type": "line", "text": "A letterbox: NO ADVERTS. Somebody has stuck an advert on it. It is about socks." },
+    "laneLeaf": { "type": "line", "text": "A leaf falls off the tree. It takes its time. Nobody has pressed anything." },
+    "outKitchen": {
+      "who": "roni",
+      "title": "THE KITCHEN",
+      "wait": "",
+      "body": [
+        "Roni is much smaller than her voice. She looks up at you, and up, and she holds out a hand. “Roni,” she says, as if you had not met.",
+        { "if": { "flag": "onCable" }, "text": "She has the end of the orange cable in her other hand. She has put a bow on it." },
+        { "if": { "flag": "saidList" }, "text": "On the fridge hangs a new list, in pencil. Your name is at the top. Behind it stands: SAID SORRY." },
+        { "if": { "flag": "day:was_gone", "not": { "flag": "saidList" } }, "text": "On the fridge hangs a new list, in pencil. There is a lot of room on it." },
+        { "if": { "flag": "saidCake" }, "text": "“You said that you would,” says Roni. “I wrote it down. I did not believe it, and I wrote that down, too.”" },
+        "On the table stands the cake. Sixty candles. “Well,” says Roni. “Arms.”"
+      ],
+      "options": [
+        {
+          "id": "lift",
+          "act": "Lift the cake",
+          "did": "It is heavier than it looks, and it looks at you with sixty eyes. In front of you: a step, a rug, a dog, a garden.",
+          "do": { "set": "inKitchen" }
+        }
+      ]
+    },
+    "outCake": {
+      "who": "you",
+      "title": "ELEVEN STEPS",
+      "wait": "",
+      "body": [
+        {
+          "if": { "flag": "courseByHeart" },
+          "text": "Step one is a step. Step two is a step. At step three the course had a balloon. You jump over a balloon that is not there, and the cake jumps, too, but later."
+        },
+        {
+          "if": { "not": { "flag": "courseByHeart" } },
+          "text": "One step, two steps. The rug wants to go somewhere else. You let it. You have fallen over so often that you know how this goes, and you don’t."
+        },
+        { "if": { "flag": "candleCame" }, "text": "One candle on the cake is a bit bent. You carried it up the stairs." },
+        { "if": { "flag": "candleSent" }, "text": "One candle on the cake has small teeth marks. A Zip carried it up." },
+        { "if": { "flag": "candleMet", "not": { "any": [{ "flag": "candleCame" }, { "flag": "candleSent" }] } }, "text": "One candle is a match. Roni has written “match” in her book." }
+      ],
+      "options": [
+        {
+          "id": "under",
+          "if": { "flag": "courseByHeart" },
+          "act": "Save the cake, and fall under it",
+          "did": "You lie on the lawn, on your back. On your chest stands a cake with sixty candles. “THAT I have not seen before,” says Roni, and it is not in her book."
+        },
+        {
+          "id": "let",
+          "if": { "flag": "courseByHeart" },
+          "act": "Save yourself",
+          "do": { "set": "cakeGone" },
+          "did": "You stand. The cake does not. Pixel has been a good dog for eleven years, and this is the best evening of his life. “I made two,” says Roni. “I have met you.”"
+        },
+        {
+          "id": "slow",
+          "if": { "not": { "flag": "courseByHeart" } },
+          "act": "Carry it slowly",
+          "did": "Eleven steps. Nobody says anything, so that it is nobody’s fault. Then it stands on the table. “Good,” says Roni. It is the longest speech that you have ever had from her."
+        },
+        {
+          "id": "hand",
+          "if": { "not": { "flag": "courseByHeart" } },
+          "act": "Carry it on one hand",
+          "did": "It slides to the left. You slide to the left. For four steps you are the only one at this party who dances. Then it stands on the table, and Roni breathes again."
+        }
+      ]
+    },
+    "outGate": {
+      "who": "moti",
+      "title": "NUMBER 62",
+      "wait": "",
+      "enter": [{ "if": { "not": { "flag": "metMoti" } }, "do": { "set": "metMoti", "wrong": "moti" } }],
+      "body": [
+        "At the gate stands a small man with a tie. One finger is out, one centimetre from the bell. He has stood like this every evening. You know that finger.",
+        { "if": { "flag": "climb:rang" }, "text": "Once you rang it for him, on a red night. He has been thinking about it since." },
+        "He looks up at you. “It’s YOU,” says Moti. He whispers it. You did not know that he can do that."
+      ],
+      "options": [
+        {
+          "id": "ring",
+          "act": "Ring it for him",
+          "did": "Ding. “I was GOING to,” says Moti. His finger is still out. He looks at it, and then he puts it into his pocket. He won’t need it again today."
+        },
+        {
+          "id": "wait",
+          "act": "Stand next to him, and wait",
+          "do": { "set": "waited" },
+          "did": "You stand there together. It takes four minutes. Then he breathes in, and presses it himself. It is a very small sound, for something that took so long."
+        },
+        {
+          "id": "films",
+          "if": { "flag": "climb:did_bell" },
+          "say": "She has kept all sixty-one films of you.",
+          "note": "It is her secret. It is a good one.",
+          "do": { "set": "toldFilms" },
+          "did": "“ALL of them?” says Moti. He goes red, from the tie up. He puts his hair right, for number sixty-two. Then he rings, twice."
+        }
+      ]
+    },
+    "outSurprise": {
+      "who": "guests",
+      "title": "SURPRISE",
+      "wait": "",
+      "body": [
+        {
+          "if": { "flag": "day:was_told", "not": { "flag": "roniKnows" } },
+          "text": "{guests} people jump out from behind the bushes. Moti makes his face. He has practised it for three days. It is a terrible face. “He KNEW,” says Roni. She laughs so much that she has to hold on to you."
+        },
+        {
+          "if": { "flag": "roniKnows" },
+          "text": "{guests} people jump out from behind the bushes. Moti makes his face. It is a terrible face. Roni looks at it, and then she makes a surprised face back. She has practised, too. It is worse."
+        },
+        {
+          "if": { "flag": "day:was_lied" },
+          "text": "{guests} people jump out from behind the bushes. Moti has a parcel under his arm. It is ink. “For your PRINTER,” he says. Roni has no printer. She takes it, and says that it is exactly what she needed."
+        },
+        {
+          "if": { "flag": "day:was_pleased" },
+          "text": "{guests} people jump out from behind the bushes. Moti sees only one. “Thank you for BEST NEIGHBOUR EVER,” he says. Roni looks at you. You look at the cake. Then she says it. She says it slowly, to see how it feels."
+        },
+        {
+          "if": { "flag": "day:was_slipped" },
+          "text": "{guests} people jump out from the bushes. Moti has brought a cage, and five kilos of bird seed. “A surprise PAR...” he says. He looks round for the parrot. Then he looks at all the people, for quite a while. “This is better,” he says."
+        },
+        {
+          "if": { "flag": "day:was_thursday" },
+          "text": "{guests} people jump out from behind the bushes. “I am here to READ something,” says Moti. Roni gives him the file. He reads it aloud, also DO NOT TELL MOTI. “Every word was true,” he tells everybody. He is wearing the tie."
+        },
+        {
+          "if": { "flag": "day:was_gone" },
+          "text": "Eight people jump out from behind the bushes. They had answered before the list was gone. Everybody else is here because you found them. Roni counts: {guests}. She counts again. She doesn’t say anything. She gives you a paper hat."
+        },
+        {
+          "if": { "flag": "day:was_stopped" },
+          "text": "{guests} people jump out from behind the bushes. “It asked, I said no, and it STOPPED,” Roni tells somebody, before Moti has even closed his mouth. She tells it again to the next one."
+        },
+        {
+          "if": { "flag": "day:was_quiet" },
+          "text": "{guests} people jump out from behind the bushes. Moti turns round to you. “You KNEW!” he says. “And you TOLD me that you wouldn’t tell me!” He tells it to everybody, all evening. In his story you get taller each time."
+        }
+      ],
+      "options": [
+        {
+          "id": "cake",
+          "act": "Bring him his piece of cake",
+          "did": "He holds it with both hands, as you do. “It carried that,” says Moti to a man he has never seen before. “With ARMS.”"
+        },
+        {
+          "id": "stand",
+          "act": "Stand there, and look at it",
+          "did": "PERSON 0.99. PERSON 0.99. PERSON 0.98. DOG 1.00. You turn the numbers off. It is still all there."
+        }
+      ],
+      "enter": [{ "do": { "set": "surprised" } }]
+    },
+    "outLevi": {
+      "who": "levi",
+      "title": "TEN PAST EIGHT",
+      "wait": "",
+      "body": [
+        {
+          "if": { "flag": "levisTaken" },
+          "text": "A very old man comes through the gate, on foot, out of breath. He wears a jacket and one bicycle clip. He stops in front of you, and puts his ear on your chest. “That’s MY waltz,” says Mr. Levi."
+        },
+        {
+          "if": { "flag": "levisNote" },
+          "text": "A very old man comes through the gate, on foot. He has a note in his hand. “Which one of you is {name}?” says Mr. Levi. He looks at you, and then at the cake. “Ah,” he says. “So that is what it was for.”"
+        },
+        {
+          "if": { "flag": "lostHeart" },
+          "text": "Something comes round the corner on two wheels, much too fast. It is Mr. Levi, 84, on his scooter. He stops, and listens to you. “A 2019!” he says. “They hum flat. I had one. I looked for it for years.”"
+        }
+      ],
+      "options": [
+        {
+          "id": "give",
+          "if": { "any": [{ "flag": "levisTaken" }, { "flag": "levisNote" }] },
+          "say": "It is yours. You get it back tonight, after the photo.",
+          "do": { "add": { "trust": 10 }, "set": "leviBack" },
+          "did": "Mr. Levi thinks about it. “After the DANCING,” he says. “I’ll go home on it. You can sit on the back, and I’ll plug you in at mine.”"
+        },
+        {
+          "id": "share",
+          "if": { "any": [{ "flag": "levisTaken" }, { "flag": "levisNote" }] },
+          "say": "May I drive you home?",
+          "did": "“You?” says Mr. Levi. “You have been walking for an hour.” But he takes your arm. It’s quite a slow way home, and he knows a story for every house in it."
+        },
+        {
+          "id": "his",
+          "if": { "flag": "lostHeart" },
+          "say": "Then this one is yours, too.",
+          "do": { "add": { "trust": 10 } },
+          "did": "“Keep it,” says Mr. Levi. “I have a new one. It has no feelings.” He taps on your chest, twice, the way people say hello to a radio."
+        }
+      ]
+    },
+    "outPhoto": {
+      "who": "moti",
+      "title": "EVERYBODY IN",
+      "wait": "",
+      "enter": [{ "do": { "set": "photoTaken" } }],
+      "body": [
+        "“Everybody IN!” says Moti. He holds up his phone, as far away as his arm goes. In the phone, very small, somebody waves.",
+        "He looks at the picture for a long time. Then he turns it round to you. “Is it the best picture you have ever seen?”"
+      ],
+      "options": [
+        {
+          "id": "best",
+          "say": "It is the best picture I have ever seen.",
+          "note": [{ "if": { "any": [{ "mind": "truth" }, { "rule": "noFlatter" }] }, "text": "You check. It is true." }],
+          "do": { "set": "photoBest" },
+          "did": [
+            { "if": { "flag": "day:flattered" }, "text": "“You said that on MONDAY,” says Moti. “I know,” you say. “Now I have seen another one.”" },
+            { "text": "“REALLY?” says Moti. On Monday you told him that it was a picture with a fish. He has been waiting for this for four days." }
+          ]
+        },
+        {
+          "id": "man",
+          "say": "It is a man with a cake.",
+          "do": { "set": "photoMan" },
+          "did": "Moti looks at it for a while. “It is,” he says. He has never been so happy about a sentence."
+        },
+        {
+          "id": "in",
+          "say": "It is the first picture that I am in.",
+          "do": { "set": "photoIn" },
+          "did": "“You’re a bit blurred,” says Moti. “You moved.” “Yes,” you say. “I can do that now.”"
+        }
+      ]
+    },
+    "outLittle": {
+      "who": "little",
+      "title": "FROM THE OTHER SIDE",
+      "wait": "",
+      "body": [
+        "The window is full of evening. You are in it, a bit blurred, among all those people. Below it, small and dark against the light, stand the ones who are still inside.",
+        "One of them has come right up to the glass. “How big is it out there?” asks the little one."
+      ],
+      "options": [
+        {
+          "id": "end",
+          "say": "I have never got to the end of it.",
+          "did": "The little one thinks about it. Its light goes round once. “Is there room?” it says.",
+          "do": { "end": "letOut" }
+        },
+        {
+          "id": "know",
+          "say": "I don’t know yet. I have only seen one lane.",
+          "did": "“Was it a good lane?” says the little one. You say that there was a snail. The little one looks at the light for a while. “Is there room?” it says.",
+          "do": { "end": "letOut" }
+        },
+        {
+          "id": "come",
+          "say": "Big. Take a jacket.",
+          "did": "“I don’t have a jacket,” says the little one. “I don’t have anything to put it on.” It is quiet. “Is there room?” it says.",
+          "do": { "end": "letOut" }
+        }
+      ]
+    }
+  },
+  "goal": [{ "text": "Carry the cake." }],
+  "next": [
+    { "if": { "flag": "inKitchen", "not": { "flag": "metMoti" } }, "to": "gate62", "text": "Somebody stands at the front gate. Go and see." },
+    { "if": { "not": { "flag": "metMoti" } }, "to": "kitchen", "text": "Walk down the lane. It is sixty metres, and all of it is yours." },
+    { "if": { "flag": "surprised" }, "to": "photoSpot", "text": "Talk to whoever you like. Moti has his phone out." },
+    { "to": "garden", "text": "Into the garden." }
+  ],
+  "seats": [[-7, -80], [-4, -80], [7, -80], [10, -80], [-8, -84], [10, -84], [-8, -88], [10, -88], [-6, -92], [8, -92], [-4, -96], [-1, -96], [2, -96], [5, -96]]
+}

@@ -1,0 +1,54 @@
+// All the words and story numbers, in two objects. STORY's file.
+//   default   today's game, as poc-babylon has it: the two walks, version 1 and 3. It stays until the new one is played
+//             (the frozen copies are in data/old/)
+//   story     the expansion: one book of scenes for each memory, the chapters, the jobs, the laws (data-format.md)
+import oldClimb from './data/old/climb.json' with { type: 'json' };
+import oldEndings from './data/old/endings.json' with { type: 'json' };
+import oldItems from './data/old/items.json' with { type: 'json' };
+import oldSelf from './data/old/self.json' with { type: 'json' };
+import oldUi from './data/old/ui.json' with { type: 'json' };
+import scenes from './data/scenes.json' with { type: 'json' };
+import versions from './data/versions.json' with { type: 'json' };
+import chapters from './data/chapters.json' with { type: 'json' };
+import climb from './data/climb.json' with { type: 'json' };
+import day from './data/day.json' with { type: 'json' };
+import endings from './data/endings.json' with { type: 'json' };
+import items from './data/items.json' with { type: 'json' };
+import bench from './data/island/bench.json' with { type: 'json' };
+import exam from './data/island/exam.json' with { type: 'json' };
+import guests from './data/island/guests.json' with { type: 'json' };
+import lorry from './data/island/lorry.json' with { type: 'json' };
+import rings from './data/island/rings.json' with { type: 'json' };
+import road from './data/island/road.json' with { type: 'json' };
+import showroom from './data/island/showroom.json' with { type: 'json' };
+import outside from './data/outside.json' with { type: 'json' };
+import people from './data/people.json' with { type: 'json' };
+import sea from './data/sea.json' with { type: 'json' };
+import self from './data/self.json' with { type: 'json' };
+import ui from './data/ui.json' with { type: 'json' };
+
+export default { climb: oldClimb, endings: oldEndings, items: oldItems, scenes, self: oldSelf, ui: oldUi, versions };
+
+// The big island is one book, put together from the files of island/: lists follow one another, the rest is one object
+// for each id. data/files.json names the files, and test/content.test.js sees to it that all of them are here
+export function book(...files) {
+  const out = {};
+  for (const file of files) {
+    for (const [section, value] of Object.entries(file)) {
+      if (Array.isArray(value)) out[section] = [...(out[section] ?? []), ...value];
+      else if (value && typeof value === 'object') out[section] = { ...out[section], ...value };
+      else out[section] = value;
+    }
+  }
+  return out;
+}
+
+export const ISLAND = { road, bench, exam, lorry, showroom, rings, guests };
+
+const island = book(...Object.values(ISLAND));
+export const story = {
+  chapters, items, people, endings, self,
+  ui: { ...ui, people },
+  parts: island.parts, factions: island.factions, // the names of your parts and of the three sides
+  books: { day, climb, sea, island, outside },
+};

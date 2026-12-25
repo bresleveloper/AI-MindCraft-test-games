@@ -2,7 +2,7 @@
 // it as a GitHub issue, or send it (when settings.js names a form service). composeText, issueLink, browserName and
 // sentence are pure, and check.mjs also uses them in Node: nothing here touches the page before createForm().
 // hebrew/site.mjs builds the Hebrew one from this file: it names what no longer fits.
-export const DOORS = { 'babylon-story': 'הסיפור באי הדיגיטלי', 'babylon-climb': 'הדרך למעלה (באי הדיגיטלי)','old-story': 'הסיפור הישן', 'new-story': 'הסיפור החדש', 'old-climb': 'הדרך למעלה (הישנה)', 'new-climb': 'הדרך למעלה (החדשה)' };
+export const DOORS = { world: 'ההרחבה (באנגלית)', 'babylon-story': 'הסיפור באי הדיגיטלי', 'babylon-climb': 'הדרך למעלה (באי הדיגיטלי)', 'old-story': 'הסיפור הישן', 'new-story': 'הסיפור החדש', 'old-climb': 'הדרך למעלה (הישנה)', 'new-climb': 'הדרך למעלה (החדשה)' };
 export const COPIED = 'הועתק. עכשיו שולחים למי ששלח לך את הקישור.';
 const REFUSED = 'הדפדפן לא הסכים להעתיק. הטקסט למעלה מסומן: לוחצים Ctrl+C (ב־Mac זה Cmd+C), ושולחים למי ששלח לך את הקישור.';
 const DRAFT = 'aimindcraft-he-draft';
@@ -61,7 +61,7 @@ export function issueLink(address, title, body) {
   return { href: `https://github.com/${owner}/${repo}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(text)}`, cut };
 }
 
-const IN = { 'babylon-story': 'בסיפור שבאי הדיגיטלי', 'babylon-climb': 'ב“הדרך למעלה” שבאי הדיגיטלי', 'old-story': 'בסיפור הישן', 'new-story': 'בסיפור החדש', 'old-climb': 'ב“הדרך למעלה” הישנה', 'new-climb': 'ב“הדרך למעלה” החדשה' };
+const IN = { 'world': 'בהרחבה', 'babylon-story': 'בסיפור שבאי הדיגיטלי', 'babylon-climb': 'ב“הדרך למעלה” שבאי הדיגיטלי', 'old-story': 'בסיפור הישן', 'new-story': 'בסיפור החדש', 'old-climb': 'ב“הדרך למעלה” הישנה', 'new-climb': 'ב“הדרך למעלה” החדשה' };
 export const sentence = ({ id, minutes }) => {
   const time = minutes === null ? '' : ` ${minutes < 1 ? 'רק רגע' : minutes === 1 ? 'דקה' : `${minutes} דקות`}`;
   return `שיחקת${time} ${IN[id]}. איך היה?`;

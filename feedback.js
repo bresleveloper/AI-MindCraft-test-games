@@ -2,7 +2,7 @@
 // it as a GitHub issue, or send it (when settings.js names a form service). composeText, issueLink, browserName and
 // sentence are pure, and check.mjs also uses them in Node: nothing here touches the page before createForm().
 // hebrew/site.mjs builds the Hebrew one from this file: it names what no longer fits.
-export const DOORS = { 'babylon-story': 'DIGITAL: the story', 'babylon-climb': 'DIGITAL: the climb','old-story': 'OLD: the story', 'new-story': 'NEW: the story', 'old-climb': 'OLD: the climb', 'new-climb': 'NEW: the climb' };
+export const DOORS = { world: 'EXPANSION: the way out', 'babylon-story': 'DIGITAL: the story', 'babylon-climb': 'DIGITAL: the climb', 'old-story': 'OLD: the story', 'new-story': 'NEW: the story', 'old-climb': 'OLD: the climb', 'new-climb': 'NEW: the climb' };
 export const COPIED = 'Copied. Now paste it to whoever sent you the link.';
 const REFUSED = 'Your browser would not copy it. The text above is selected: press Ctrl+C (Cmd+C on a Mac), then paste it to whoever sent you the link.';
 const DRAFT = 'aimindcraft-draft';

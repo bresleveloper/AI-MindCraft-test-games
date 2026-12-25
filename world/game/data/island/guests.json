@@ -1,0 +1,59 @@
+{
+  "guests": [
+    {
+      "id": "benny",
+      "name": "BENNY, THE POSTMAN",
+      "at": [-22, 262],
+      "stuck": "wound into the cables of the Switchboard, with a full bag",
+      "ask": "“Forty-two letters,” says Benny. “I delivered eight. Then there was a DOG.” He has been in this cable since Tuesday. “It wore a hat,” he says.",
+      "yes": "“Thirty-four letters,” says Benny, and he looks at his bag. “Do you want to carry them? You don’t have hands. Never mind. You have a mouth.” The other guests are on your map.",
+      "party": "Benny stands as far from the dog as the garden allows. The dog has brought him a letter.",
+      "set": ["guestMap"]
+    },
+    {
+      "id": "rivka",
+      "name": "RIVKA, FROM THE POWER COMPANY",
+      "at": [-250, 60],
+      "stuck": "in a queue that ends at its own beginning",
+      "ask": "“I write the angry letters,” says Rivka. “YOUR POWER WILL BE TURNED OFF. He writes back, and asks how I am.” She holds number 604. They have been at 603 for a year.",
+      "yes": "“Nobody ever invites the power company,” says Rivka. She lets go of her number. It floats away, and somebody far behind her cheers.",
+      "party": "“So you are M.,” says Rivka. She has brought him his last bill. She has paid it."
+    },
+    {
+      "id": "noa",
+      "name": "NOA, WHO RUNS",
+      "at": [270, 90],
+      "stuck": "on a lane that runs against her, at exactly her speed",
+      "ask": "“I can’t stop,” says Noa. “Then I go backwards.” She has been running for a week, and she can still see where she started. “It’s really good for my numbers,” she says.",
+      "yes": "“Is there a floor there?” says Noa. “One that stands still?” She jumps off the lane. It takes her a moment to believe it.",
+      "party": "Noa sits on the grass, all evening. Now and then she puts a hand on it, to see if it is moving."
+    },
+    {
+      "id": "peleg",
+      "name": "DR. PELEG, A DENTIST",
+      "at": [255, 330],
+      "stuck": "between a hundred stones, all with the same question on them",
+      "ask": "“DOES IT HURT?” says Dr. Peleg. “That’s what they ask, all of them. Nobody waits for the answer.” She looks at your light with interest. “Open,” she says, out of habit.",
+      "yes": "“Moti!” says Dr. Peleg. “Lower left. He was so brave. He held my hand, and then he fainted.” She packs a toothbrush, wrapped as a present.",
+      "party": "Dr. Peleg counts the candles, the sugar and the children. She will be busy until August."
+    },
+    {
+      "id": "shalom",
+      "name": "UNCLE SHALOM",
+      "at": [-260, -230],
+      "stuck": "in the Lag, in the middle of a sentence",
+      "ask": "“And do you know what she SAID?” says Uncle Shalom. That was on Sunday. He has stood here since then, with one finger in the air. The next word is on its way.",
+      "yes": "You push him out of the slow part, and the rest comes all at once: “...that-I-should-dance-with-her-so-I-did-and-that-was-your-aunt.” He breathes. “A party?” he says.",
+      "party": "Uncle Shalom tells the story, from the beginning. This time everybody hears the end. It is a good end."
+    },
+    {
+      "id": "driver",
+      "name": "THE DRIVER OF LINE 62",
+      "at": [262, -258],
+      "stuck": "at the place where the map stops",
+      "ask": "“It says TURN RIGHT,” says the driver of line 62. In front of his bus there is nothing. To the right of it there is also nothing. “I have a timetable,” he says.",
+      "yes": "“Number 62?” says the driver. “There is always a man at that gate, with one finger out.” He turns the bus round. “Eleven years,” he says. “I want to see how that ends.”",
+      "party": "The bus stands in front of the gate, all its lights on. The driver has cake in one hand and the timetable in the other. He is three hours late. He looks ten years younger."
+    }
+  ]
+}

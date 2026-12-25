@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script>(() => { window.__site = true; const q = new URLSearchParams(location.search), he = q.get('from') === 'he';
+const key = he ? 'aimindcraft-he-last' : 'aimindcraft-last'; let note = null; try { note = JSON.parse(sessionStorage.getItem(key)); } catch {}
+if (note?.id !== 'world') { try { sessionStorage.setItem(key, JSON.stringify({ id: 'world', at: Date.now() })); } catch {} return; }
+if (q.has('go') || q.has('v') || performance.getEntriesByType('navigation')[0]?.type !== 'navigate') return;
+document.documentElement.hidden = true; location.replace(he ? '../he/' : '../'); })();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI MindCraft</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="game/ui.css">
+<link rel="stylesheet" href="game/title.css">
+<script>
+// the engine is asked for at once and waited for only by the world, so that the title can stand without it (boot.js)
+window.__engine = new Promise((came, gone) => { window.__came = came; window.__gone = gone; });
+</script>
+<style>
+#game.asking > :not(.hud, .warm) { display: none; } /* the name is asked from the menu: only the numbers stay */
+body:has(#game > .caption:not(.leaving)) #place { opacity: 0; } /* a line stands low in the middle: a place name would lie on it */
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="tags"></div>
+<div id="words" aria-live="polite">
+  <p id="place"></p>
+  <p id="touch"></p>
+  <p id="wake"></p>
+  <p id="help"></p>
+</div>
+<div id="game"></div>
+<input id="name" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="auto" aria-label="What is your name?" hidden>
+<div id="loading" role="status">
+  <i class="wisp"></i>
+  <span class="bar"><i></i></span>
+  <p>Waking the island…</p>
+  <p class="long" hidden>The first visit takes a little longer.</p>
+</div>
+<p id="failed" hidden>The world did not load. The first load needs the internet.</p>
+<script>
+// the loading picture: the engine and main.js move its bar. The world did not load: after 20 s without progress. The
+// title (boot.js) takes the picture away and the world goes on loading behind it
+(() => {
+  const picture = document.getElementById('loading'), failed = document.getElementById('failed');
+  let share = 0, stuck = 0;
+  const watch = () => { clearTimeout(stuck); stuck = setTimeout(() => { if (!window.__game?.ready) failed.hidden = false; }, 20000); };
+  const long = setTimeout(() => { picture.querySelector('.long').hidden = false; }, 8000);
+  window.__loading = {
+    at(to) {
+      if (to <= share) return;
+      share = to;
+      picture.style.setProperty('--share', to);
+      failed.hidden = true;
+      watch();
+    },
+    done() {
+      clearTimeout(stuck);
+      clearTimeout(long);
+      failed.hidden = true;
+      picture.classList.add('done');
+      setTimeout(() => picture.remove(), 800);
+    },
+  };
+  watch();
+})();
+</script>
+<script async crossorigin="anonymous" integrity="sha384-mdnVsGJ6suVHrFvTeLjfryAQIDQon85SwJnFnIYop1mb0jmeURr46W+fUfFtBg41" src="https://cdn.jsdelivr.net/npm/babylonjs@9.40.0/babylon.js" onload="__loading.at(.4); __came()" onerror="__gone(new Error('the engine did not come'))"></script>
+<script type="module" src="boot.js"></script>
+</body>
+</html>

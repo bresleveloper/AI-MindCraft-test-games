@@ -1,0 +1,5 @@
+/* job.js: the glass of ui.css's .hud .job */
+.isle-top > .job { box-sizing: border-box; max-width: 27em; margin: 0; padding: .3em 1.1em .36em; border-radius: 1.2em; background: var(--glass); line-height: 1.36; }
+.isle-top > .job b { margin-inline-end: .75em; font-size: var(--label); font-weight: 600; letter-spacing: .16em; color: var(--dim); }
+.isle-top > .job .time { margin-inline-start: .6em; font-weight: 700; color: var(--gold); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.isle-top > .job .more { display: block; font-size: var(--small); color: var(--dim); }

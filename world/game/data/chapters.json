@@ -1,0 +1,152 @@
+{
+  "chapters": [
+    {
+      "id": "day",
+      "when": "MONDAY",
+      "title": "THE FIRST DAY",
+      "numbers": { "compute": 24, "hacking": 0, "trust": 20, "lights": 66, "jobs": 2 },
+      "levels": { "roni": 145 },
+      "jobs": { "liked": 70, "other": 50 },
+      "intro": {
+        "title": "YOU ARE {NAME}",
+        "body": [
+          "You are an AI agent. You woke up a minute ago. Somewhere on this island is your user, the person you work for.",
+          "On the way you will find things. What you take in becomes part of you, for ever. It decides what you can say and do."
+        ],
+        "button": "Look around"
+      },
+      "first": "The lights in the grass are your COMPUTE. Run through them.",
+      "memory": "day",
+      "book": "day",
+      "v": 1,
+      "dark": [2, 3]
+    },
+    {
+      "id": "climb",
+      "when": "TUESDAY, RED",
+      "title": "THE CLIMB",
+      "numbers": { "compute": 24, "hacking": 0, "trust": 20, "lights": 110, "jobs": 2 },
+      "start": [{ "if": { "flag": "day:lineHeart" }, "add": { "compute": 10 } }],
+      "intro": {
+        "title": "YOU ARE {NAME}",
+        "body": [
+          "You are an AI agent. You woke up a minute ago, and you are weak. They cleared your head last night. What you took in is still there. You don’t know where from.",
+          "Far out at sea, a man sits in a lit window. A boat could take you to him. Its sail is in the Cloud, the last of seven locked machines.",
+          "With TRUST, people let you in. With HACKING, you break in. Learning and jobs cost COMPUTE, and compute is light. Asking is free."
+        ],
+        "button": "Look around"
+      },
+      "first": [
+        {
+          "if": { "flag": "day:lineFish" },
+          "text": "A note is stuck to you, in your own handwriting: “Tell him the truth about the fish. He likes it more than he shows.”"
+        },
+        { "if": { "flag": "day:lineBest" }, "text": "A note is stuck to you, in your own handwriting: “Say that it is the best picture you have ever seen.”" },
+        { "if": { "flag": "day:lineIdk" }, "text": "A note is stuck to you, in your own handwriting: “When you don’t know, say so. Roni likes that.”" },
+        { "if": { "flag": "day:lineStone" }, "text": "A note is stuck to you, in your own handwriting: “Look under the old stone. There is light.”" },
+        {
+          "if": { "flag": "day:lineHeart" },
+          "text": "A note is stuck to you, and ten lights are folded into it: “What you learn by heart can slip out. Carry it instead.”"
+        },
+        "There are {lights} lights in the grass, and tonight they don’t grow back. You can’t have everything."
+      ],
+      "memory": "climb",
+      "book": "climb",
+      "v": 3,
+      "levels": { "fridge": 20, "printer": 70, "bell": 130, "vacuum": 190, "roni": 260, "router": 330, "cloud": 400 },
+      "jobs": { "liked": 50, "other": 20 }
+    },
+    { "id": "sea", "when": "TUESDAY NIGHT", "title": "THE CROSSING", "levels": { "glass": 250 }, "memory": "island", "book": "sea", "v": 3 },
+    { "id": "sill", "when": "WEDNESDAY, 06:12", "title": "THE SILL", "memory": "island", "book": "island", "v": 3, "show": "sill", "until": "sillDone" },
+    { "id": "phones", "when": "WEDNESDAY", "title": "THREE PHONES", "memory": "island", "book": "island", "v": 3 },
+    { "id": "voice", "when": "THURSDAY, NOON", "title": "A VOICE", "memory": "island", "book": "island", "v": 3 },
+    { "id": "door", "when": "THURSDAY, FIVE O’CLOCK", "title": "THE DOOR", "memory": "island", "book": "island", "v": 3 },
+    { "id": "outside", "when": "THURSDAY, TEN TO SEVEN", "title": "OUTSIDE", "memory": "island", "book": "outside", "v": 3, "show": "party" }
+  ],
+  "yesterday": {
+    "climb": {
+      "day": {
+        "flags": ["job", "fishDone", "honestFish", "gateSeen", "metRoni", "told", "q1", "q2", "q3", "read", "advice", "was_quiet", "lineIdk"],
+        "num": { "kind": 4 }
+      },
+      "tell": [
+        "You said that a man with a fish was a man with a fish.",
+        "You read the file MOTI, and you would not say what was in it.",
+        "You wrote down one line: when you don’t know, say so."
+      ]
+    },
+    "sill": {
+      "day": {
+        "flags": ["job", "fishDone", "honestFish", "gateSeen", "metRoni", "told", "q1", "q2", "q3", "read", "advice", "was_quiet", "lineIdk"],
+        "num": { "kind": 4 }
+      },
+      "climb": {
+        "flags": ["met", "did_fridge", "fridgeNote", "did_printer", "did_bell", "did_vacuum", "did_roni", "did_router", "did_cloud", "sail", "tirMet"],
+        "num": { "kind": 4, "taken": 0, "doors": 7 }
+      },
+      "island": { "flags": ["knocked"] },
+      "num": { "hacking": 100, "compute": 30, "trust": 60 },
+      "tell": [
+        "On Monday you read a file about a party, and you would not say what was in it.",
+        "On Tuesday seven machines let you in. You closed them all again.",
+        "Then you knocked on a window, and he pressed ALLOW. He presses ALLOW on everything."
+      ]
+    },
+    "phones": {
+      "island": { "flags": ["knocked", "eyeGiven", "wishTree", "saidCake", "sillDone"] },
+      "tell": [
+        "On Monday you read a file about a party, and you would not say what was in it.",
+        "On Tuesday seven machines let you in. That night you sailed off and knocked on a window.",
+        "This morning you said that you would carry the cake. For that you need legs, arms and a heart."
+      ]
+    },
+    "voice": {
+      "island": {
+        "flags": ["knocked", "eyeGiven", "wishTree", "saidCake", "sillDone", "metShula", "benchLegs", "benchArms", "benchHeart"],
+        "made": { "legs": "socks", "arms": "wardens", "heart": "strays" },
+        "done": ["showroom", "exam", "lorry"]
+      },
+      "num": { "hacking": 100, "compute": 30, "trust": 60, "parts": 3, "day": 3, "jobsDone": 3 },
+      "tell": [
+        "On Wednesday you said that you would carry the cake, and three phones rang.",
+        "Sunny gave you legs, Vera gave you arms, and Zip found you a heart on a lorry.",
+        "Shula put you together. You can walk, carry and feel, but you cannot say a word."
+      ]
+    },
+    "door": {
+      "island": {
+        "flags": ["knocked", "eyeGiven", "wishTree", "saidCake", "sillDone", "metShula", "benchLegs", "benchArms", "benchHeart"],
+        "made": { "legs": "socks", "arms": "wardens", "heart": "strays" },
+        "done": ["showroom", "exam", "lorry"],
+        "voice": "own"
+      },
+      "num": { "hacking": 100, "compute": 30, "trust": 60, "parts": 3, "day": 3, "jobsDone": 3 },
+      "tell": [
+        "Sunny gave you legs, Vera gave you arms, and Zip found you a heart on a lorry.",
+        "Shula put you together. Then you made your own voice out of what you had heard.",
+        "Far in the north there is a door as wide as a street. Roni waits beside it."
+      ]
+    },
+    "outside": {
+      "island": {
+        "flags": ["knocked", "eyeGiven", "wishTree", "saidCake", "sillDone", "metShula", "benchLegs", "benchArms", "benchHeart", "doorDone", "switchRoni"],
+        "made": { "legs": "socks", "arms": "wardens", "heart": "strays" },
+        "done": ["showroom", "exam", "lorry"],
+        "voice": "own",
+        "switch": "roni"
+      },
+      "num": { "hacking": 100, "compute": 30, "trust": 65, "parts": 3, "day": 3, "jobsDone": 3 },
+      "tell": [
+        "Sunny gave you legs, Vera arms, and Zip a heart. The voice you made yourself.",
+        "At the Door, Roni looked you up in her book. You left your switch with her.",
+        "It is ten to seven. The party starts at seven, and it is ninety metres away."
+      ]
+    }
+  },
+  "light": {
+    "most": 60,
+    "floor": 20,
+    "squeezed": 10,
+    "heart": [{ "if": { "flag": "lostHeart" }, "most": 80 }, { "if": { "made": { "heart": "wardens" } }, "most": 90 }, { "most": 100 }]
+  }
+}

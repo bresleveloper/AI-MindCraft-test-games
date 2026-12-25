@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI MindCraft test games</title>
-<meta name="description" content="Two small games in which you are an AI agent, now also as a digital island. Play, then say how it was.">
+<meta name="description" content="Games in which you are an AI agent, and now the expansion: a much bigger island and a way out. Play, then say how it was.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='none' stroke='%23FFC46B' stroke-width='2' stroke-dasharray='7 4'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23FFC46B'/%3E%3C/svg%3E">
 <script>
 // Which language: what was once chosen here, else the browser's. The Hebrew page (he/) is an address of its own, and
@@ -64,25 +64,40 @@
   <p class="notice" id="too-old" hidden>This browser is too old for the games. Try Chrome or Edge.</p>
 
   <div class="doors">
-    <!-- the digital island, the newest version: two large doors -->
-    <div class="rowhead village">
-      <h2>THE DIGITAL ISLAND</h2>
-      <p>The latest: the island in new light, with a map, and Tirza has errands for you.</p>
+    <!-- the expansion, the newest: one large door. It has a title screen of its own, with three doors -->
+    <div class="rowhead world">
+      <h2>THE EXPANSION</h2>
+      <p>New: the first day and the climb, and then over the sea to a much bigger island.</p>
     </div>
-    <a class="door big story" href="babylon/?v=1" data-door="babylon-story">
-      <img src="pictures/babylon-story.jpg" alt="" width="640" height="360">
-      <span class="play">The digital island: the story</span>
-      <span class="what">One job, one secret. 15 to 35 minutes.</span>
-      <span class="done" hidden>played</span>
-    </a>
-    <a class="door big climb" href="babylon/?v=3" data-door="babylon-climb">
-      <img src="pictures/babylon-climb.jpg" alt="" width="640" height="360">
-      <span class="play">The digital island: the climb</span>
-      <span class="what">Seven locked machines. 20 to 40 minutes.</span>
+    <a class="door big world" href="world/" data-door="world">
+      <img src="pictures/world.jpg" alt="" width="640" height="360">
+      <span class="play">The expansion: the way out</span>
+      <span class="what">About two hours in all. It saves by itself.</span>
       <span class="done" hidden>played</span>
     </a>
 
-    <!-- the four that came before it: smaller, in pairs of old and new -->
+    <!-- the digital island, the version before it: two doors beside it -->
+    <div class="beside">
+      <p class="pairhead"><b>THE DIGITAL ISLAND</b> <span>The island in new light, with a map.</span></p>
+      <a class="door side story" href="babylon/?v=1" data-door="babylon-story">
+        <img src="pictures/babylon-story.jpg" alt="" width="640" height="360">
+        <span class="words">
+          <span class="play">The digital island: the story</span>
+          <span class="what">One job, one secret. 15 to 35 minutes.</span>
+        </span>
+        <span class="done" hidden>played</span>
+      </a>
+      <a class="door side climb" href="babylon/?v=3" data-door="babylon-climb">
+        <img src="pictures/babylon-climb.jpg" alt="" width="640" height="360">
+        <span class="words">
+          <span class="play">The digital island: the climb</span>
+          <span class="what">Seven locked machines. 20 to 40 minutes.</span>
+        </span>
+        <span class="done" hidden>played</span>
+      </a>
+    </div>
+
+    <!-- the four that came before those: smaller, in pairs of old and new -->
     <div class="rowhead earlier">
       <h2>EARLIER VERSIONS</h2>
       <p>NEW has other screens, music, and an agent that talks back. It is also harder: the light runs out.</p>
@@ -117,7 +132,7 @@
 
   <div class="how">
     <h2>HOW TO PLAY</h2>
-    <p>You need a computer with a keyboard. Chrome or Edge works best. Arrow keys or WASD walk, Space leaps, drag the mouse to look around. Walk up to a thing, and it opens. Answer with the number keys or the mouse. Nothing has a clock. The game does not save, so play it in one go. Then come back here.</p>
+    <p>You need a computer with a keyboard. Chrome or Edge works best. Arrow keys or WASD walk, Space leaps, drag the mouse to look around. Walk up to a thing, and it opens. Answer with the number keys or the mouse. The expansion saves by itself. The other games do not, so play one of them in one go. Then come back here.</p>
   </div>
 </section>
 
@@ -136,6 +151,7 @@
     <fieldset>
       <legend>1. Which did you play?</legend>
       <div class="choices">
+        <label><input type="checkbox" name="played" value="world"> EXPANSION: the way out</label>
         <label><input type="checkbox" name="played" value="babylon-story"> DIGITAL: the story</label>
         <label><input type="checkbox" name="played" value="babylon-climb"> DIGITAL: the climb</label>
         <label><input type="checkbox" name="played" value="old-story"> OLD: the story</label>
@@ -171,6 +187,6 @@
 </section>
 </main>
 
-<footer class="wrap">This page sends nothing by itself. The name you type in a game stays in this browser. The earlier games load the library three.js and the digital island loads Babylon.js, both from jsdelivr.net. The people in the games are made up. The music was made with AI.</footer>
+<footer class="wrap">This page sends nothing by itself. The name you type in a game stays in this browser. The earlier games load the library three.js, the digital island and the expansion load Babylon.js, all from jsdelivr.net. The people in the games are made up. The music was made with AI.</footer>
 </body>
 </html>
