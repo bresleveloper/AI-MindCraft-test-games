@@ -1,0 +1,56 @@
+/* The edge of the picture and the lights that roll (edge.js). Each side's colours: white with blue (Wardens), lime with
+   violet (Strays), pink with hot pink (Socks); beside its mark and a word, never alone. SCREEN's file. */
+.edgew { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.edgew [data-side="wardens"], .spill[data-side="wardens"] { --glow: #EEF2FF; --deep: #1E6FFF; }
+.edgew [data-side="strays"], .spill[data-side="strays"] { --glow: #B8F53C; --deep: #32165E; }
+.edgew [data-side="socks"], .spill[data-side="socks"] { --glow: #FFB4E1; --deep: #F0459F; }
+
+/* the glow: a disc half out of the picture, moved by transform alone */
+.ew { position: absolute; left: 0; top: 0; }
+.ew-glow { position: absolute; left: -36vmin; top: -36vmin; width: 72vmin; height: 72vmin; border-radius: 50%; opacity: 0; transition: opacity .12s linear;
+  background: radial-gradient(closest-side, var(--glow) 0, color-mix(in srgb, var(--deep) 78%, transparent) 34%, color-mix(in srgb, var(--deep) 26%, transparent) 66%, transparent); }
+.ew-badge { position: absolute; left: -2.3em; top: -2.3em; width: 4.6em; height: 4.6em; }
+.ew-ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.ew-ring .track { fill: rgba(5, 12, 34, .9); stroke: rgba(255, 255, 255, .22); stroke-width: 3.6; }
+.ew-ring .fill { fill: none; stroke: var(--glow); stroke-width: 3.8; stroke-linecap: round; stroke-dasharray: 125.66; stroke-dashoffset: 125.66; transition: stroke-dashoffset .16s linear; }
+.ew-badge > .side-mark { position: absolute; left: 21%; top: 21%; width: 58%; height: 58%; }
+/* an arrow that points out past the ring, the way that it is */
+.ew-arrow { position: absolute; inset: 0; }
+.ew-arrow::before { content: ''; position: absolute; left: 50%; top: -1.05em; translate: -50% 0; border: .55em solid transparent; border-top-width: 0; border-bottom: .78em solid var(--glow); filter: drop-shadow(0 0 .2em #05081E); }
+.ew-badge > b, .ew-badge > small { position: absolute; left: 50%; translate: -50% 0; white-space: nowrap; text-align: center; border-radius: 99px; background: rgba(5, 12, 34, .84); line-height: 1.35; }
+.ew-badge > b { top: calc(100% + .25em); padding: .05em .7em .1em; font-size: var(--small); font-weight: 600; letter-spacing: .14em; color: var(--glow); box-shadow: inset 0 0 0 1px var(--glow); }
+.ew-badge > small { top: calc(100% + 2.3em); padding: .04em .6em .08em; font-size: var(--small); color: var(--ink); }
+.ew-badge > :empty { display: none; }
+.ew.low .ew-badge > b { top: auto; bottom: calc(100% + 1.1em); }
+.ew.low .ew-badge > small { top: auto; bottom: calc(100% + 2.9em); }
+/* at the sides the words run inwards, so that they stay in the picture */
+.ew.west .ew-badge > :is(b, small) { left: 0; translate: 0 0; }
+.ew.east .ew-badge > :is(b, small) { left: auto; right: 0; translate: 0 0; }
+.ew[data-state="notice"] .ew-badge { scale: .82; }
+.ew[data-state="act"] .ew-badge { animation: ew-shake .3s linear 3; }
+.ew[data-state="act"] .ew-ring .track { fill: color-mix(in srgb, var(--deep) 70%, #05081E); }
+@keyframes ew-shake { 25% { transform: translateX(-.22em); } 75% { transform: translateX(.22em); } }
+
+/* a hit: the side it came from, and the word for it */
+.ew-flash { position: absolute; inset: 0; opacity: 0;
+  background: radial-gradient(64% 72% at var(--px, 50%) var(--py, 100%), color-mix(in srgb, var(--glow) 92%, transparent), color-mix(in srgb, var(--deep) 62%, transparent) 38%, transparent 72%); }
+.ew-big { position: absolute; translate: -50% -50%; opacity: 0; white-space: nowrap; font-size: var(--odds); font-weight: 700; letter-spacing: .1em; color: #FFFFFF;
+  -webkit-text-stroke: .14em var(--deep); paint-order: stroke fill; text-shadow: 0 0 .5em var(--glow); }
+.ew-big:not([data-on]) { visibility: hidden; }
+
+/* the lights that roll: low in the middle of the lower half, under where you are, over the line */
+.spill { position: absolute; z-index: 1; left: 50%; top: 71%; translate: -50% 0; display: grid; justify-items: center; gap: .28em; padding: .45em 1.2em .55em; border-radius: 1em;
+  background: rgba(5, 12, 34, .88); box-shadow: 0 0 0 1px var(--glow, var(--gold)), 0 0 1.5em color-mix(in srgb, var(--glow, var(--gold)) 45%, transparent); }
+.spill[hidden] { display: none; }
+.spill .title { font-size: var(--small); font-weight: 700; letter-spacing: .18em; color: var(--gold); }
+.spill .dots { display: flex; gap: .3em; }
+.spill .dots i { width: .8em; height: .8em; border-radius: 50%; background: var(--gold); box-shadow: 0 0 .55em var(--gold); }
+.spill .dots i.out { background: none; box-shadow: inset 0 0 0 .15em var(--gold); animation: ew-roll .7s ease-in-out infinite; }
+.spill .dots i.out:nth-child(2n) { animation-delay: -.35s; }
+.spill .line { display: flex; gap: 1.1em; font-size: var(--small); color: var(--dim); }
+.spill .left { color: var(--ink); font-weight: 600; }
+.spill .bar { width: 13em; height: .36em; overflow: hidden; border-radius: 99px; background: rgba(150, 185, 255, .22); }
+.spill .bar i { display: block; height: 100%; background: var(--gold); }
+@keyframes ew-roll { 50% { translate: 0 -.28em; opacity: .55; } }
+
+#game:is(.reading, .mirrored, .sheeted, .asking, .ended) > :is(.edgew, .spill) { display: none; }

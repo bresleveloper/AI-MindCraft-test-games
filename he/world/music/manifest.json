@@ -1,0 +1,22 @@
+{
+  "title": "title.mp3",
+  "roam": "roam.mp3",
+  "contest": "contest.mp3",
+  "places": {
+    "moti": "moti.mp3",
+    "fridge": "machines.mp3",
+    "printer": "machines.mp3",
+    "bell": "machines.mp3",
+    "vacuum": "machines.mp3",
+    "router": "machines.mp3",
+    "library": "library.mp3",
+    "roni": "roni.mp3",
+    "roniIn": "roni.mp3",
+    "gate": "roni.mp3",
+    "desk": "roni.mp3",
+    "darkweb": "darkweb.mp3",
+    "cloud": "cloud.mp3",
+    "jetty": "jetty.mp3",
+    "boat": "jetty.mp3"
+  }
+}

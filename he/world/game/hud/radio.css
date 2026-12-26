@@ -1,0 +1,16 @@
+/* The radio under the round map (radio.js): each station in its side's colour, with its mark. SCREEN's file. */
+.radio { position: absolute; z-index: 1; right: 1.1em; top: 19em; box-sizing: border-box; width: 17em; padding: .5em .8em .62em; border-radius: 1em .3em 1em 1em; background: var(--glass); box-shadow: inset 0 0 0 1px var(--side, var(--edge)); }
+.imap > .radio { position: static; margin-top: .25em; }
+.radio[hidden] { display: none; }
+.radio header { display: flex; align-items: center; gap: .5em; color: var(--side, var(--dim)); }
+.radio .mark { display: flex; }
+.radio .mark svg { width: 1.5em; height: 1.5em; }
+.radio .station { flex: 1; font-size: var(--label); font-weight: 700; letter-spacing: .12em; }
+.radio .line { margin-top: .25em; line-height: 1.32; }
+.radio[data-side="tirza"] { --side: #C9A2FF; }
+/* a small loudspeaker: three bars that beat */
+.radio .speaker { display: flex; align-items: flex-end; gap: .14em; height: .9em; }
+.radio .speaker i { width: .2em; height: 100%; border-radius: 1px; background: currentColor; transform-origin: 50% 100%; animation: radio-beat .7s ease-in-out infinite; }
+.radio .speaker i:nth-child(2) { animation-delay: -.45s; }
+.radio .speaker i:nth-child(3) { animation-delay: -.2s; }
+@keyframes radio-beat { 0%, 100% { transform: scaleY(.3); } 50% { transform: scaleY(1); } }

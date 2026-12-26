@@ -1,0 +1,39 @@
+/* The lamps of your red lights, the flash at the edge, and the page of CLEARED (red.js). SCREEN's file. */
+.hud-red { display: flex; align-items: center; gap: .7em; padding: .22em 1em .3em .8em; border-radius: .95em; background: var(--glass); box-shadow: inset 0 0 0 1px rgba(255, 107, 94, .6); line-height: 1.2; }
+.hud-red .hr-lamps { display: flex; gap: .32em; }
+.hud-red .hr-lamps i { width: .95em; height: .95em; border-radius: 50%; background: rgba(255, 107, 94, .14); box-shadow: inset 0 0 0 1px rgba(255, 107, 94, .55); }
+.hud-red .hr-lamps i.on { background: radial-gradient(circle at 35% 30%, #FFC3BC, #FF4C3D 55%, #B41C14); box-shadow: 0 0 .7em rgba(255, 76, 61, .9); }
+.hud-red .hr-words { display: flex; flex-direction: column; }
+.hud-red .hr-words b { font-size: var(--label); font-weight: 700; letter-spacing: .14em; color: #FF8B80; white-space: nowrap; }
+.hud-red .hr-note { font-size: var(--small); color: var(--ink); white-space: nowrap; }
+.hud-red.last { background: rgba(60, 8, 14, .86); }
+.hud-red.dark { box-shadow: inset 0 0 0 1px var(--edge); }
+.hud-red.dark .hr-words b { color: var(--dim); }
+.hud-red.last .hr-lamps i.on { animation: hr-blink 1.1s ease-in-out infinite; }
+@keyframes hr-blink { 50% { filter: brightness(1.55); } }
+@media (prefers-reduced-motion: reduce) { .hud-red.last .hr-lamps i.on { animation: none; } }
+
+/* a red light colours the edge of the picture for a moment; CLEARED washes it white */
+.hud-flash { position: absolute; inset: 0; z-index: 3; pointer-events: none; box-shadow: inset 0 0 9em 2em rgba(255, 60, 48, .75); }
+.hud-flash.white { box-shadow: none; background: radial-gradient(ellipse at center, rgba(255, 255, 255, .92), rgba(255, 190, 182, .5) 60%, rgba(255, 70, 56, .55)); }
+.hud-flash[hidden] { display: none; }
+
+/* CLEARED: on the left, where the card does not stand */
+.hud-cleared { position: absolute; z-index: 3; left: 2em; top: 50%; translate: 0 -50%; box-sizing: border-box; width: 27em; max-width: calc(100% - 4em); padding: 1em 1.3em 1.1em; border-radius: .3em 1.5em 1.5em 1.5em;
+  background: var(--end-glass); box-shadow: inset 0 0 0 2px rgba(255, 107, 94, .75), 0 1em 3em rgba(0, 0, 0, .55), 0 0 3em rgba(255, 76, 61, .28); pointer-events: auto; }
+.hud-cleared[hidden], #game:is(.hidden, .asking, .sheeted, .mirrored, .ended) > .hud-cleared { display: none; }
+/* it is read by itself: your panels, the lines under the numbers and an old caption make room for it */
+#game:has(> .hud-cleared:not([hidden])) > :is(.you, .caption), #game:has(> .hud-cleared:not([hidden])) > .isle-top > :is(.traits, .job, .next) { visibility: hidden; }
+.hud-cleared .hc-title { display: block; font-size: calc(var(--big) * 1.7); font-weight: 800; letter-spacing: .22em; line-height: 1.1; color: #FF6B5E; text-shadow: 0 0 .5em rgba(255, 76, 61, .6); }
+.hud-cleared .hc-why { margin-top: .25em; color: var(--ink); }
+.hud-cleared .hc-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1em; margin-top: .8em; }
+.hud-cleared .hc-cols > div { padding: .5em .8em .6em; border-radius: .9em; background: rgba(150, 185, 255, .08); }
+.hud-cleared .hc-cols b { display: block; font-size: var(--label); letter-spacing: .14em; }
+.hud-cleared .hc-gone b { color: var(--orange); }
+.hud-cleared .hc-kept b { color: var(--mint); }
+.hud-cleared ul { display: grid; gap: .28em; margin-top: .35em; font-size: var(--small); line-height: 1.25; }
+.hud-cleared li { position: relative; padding-left: 1.2em; }
+.hud-cleared .hc-gone li::before { content: '\2715'; position: absolute; left: 0; color: var(--orange); }
+.hud-cleared .hc-kept li::before { content: '\2713'; position: absolute; left: 0; color: var(--mint); }
+.hud-cleared .hc-close { display: inline-block; margin-top: .85em; padding: .2em 1.1em .26em; border: 1px solid var(--edge); border-radius: 99px; background: rgba(120, 160, 230, .18); font-size: var(--small); }
+.hud-cleared .hc-close:hover { background: rgba(160, 200, 255, .32); }

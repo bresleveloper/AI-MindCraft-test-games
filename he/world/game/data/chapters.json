@@ -1,0 +1,434 @@
+{
+ "chapters": [
+  {
+   "id": "day",
+   "when": "יום שני",
+   "title": "היום הראשון",
+   "numbers": {
+    "compute": 24,
+    "hacking": 0,
+    "trust": 20,
+    "lights": 66,
+    "jobs": 2
+   },
+   "levels": {
+    "roni": 145
+   },
+   "jobs": {
+    "liked": 70,
+    "other": 50
+   },
+   "intro": {
+    "title": "אתה {NAME}",
+    "body": [
+     "אתה סוכן AI. התעוררת לפני דקה. איפשהו באי הזה נמצא המשתמש שלך, הבן אדם שאתה עובד בשבילו.",
+     "בדרך תמצא דברים. מה שתספוג יהיה חלק ממך, לתמיד. זה מה שקובע מה תוכל להגיד ולעשות."
+    ],
+    "button": "להסתכל מסביב"
+   },
+   "first": "האורות בדשא הם כוח החישוב שלך. תרוץ דרכם.",
+   "memory": "day",
+   "book": "day",
+   "v": 1,
+   "dark": [
+    2,
+    3
+   ]
+  },
+  {
+   "id": "climb",
+   "when": "יום שלישי, אדום",
+   "title": "הדרך למעלה",
+   "numbers": {
+    "compute": 24,
+    "hacking": 0,
+    "trust": 20,
+    "lights": 110,
+    "jobs": 2
+   },
+   "start": [
+    {
+     "if": {
+      "flag": "day:lineHeart"
+     },
+     "add": {
+      "compute": 10
+     }
+    }
+   ],
+   "intro": {
+    "title": "אתה {NAME}",
+    "body": [
+     "אתה סוכן AI. התעוררת לפני דקה, ואתה חלש. אתמול בלילה מחקו לך את הראש. מה שספגת עדיין שם. אתה לא יודע מאיפה.",
+     "רחוק בלב הים יושב איש בחלון מואר. יש סירה שיכולה לקחת אותך אליו. המפרש שלה נמצא ב\"ענן\", המכונה השביעית והאחרונה. כל השבע נעולות.",
+     "עם אמון פותחים לך. עם פריצה אתה פותח לבד. ללמוד ולעבוד עולה כוח חישוב, וכוח חישוב זה אור. לבקש זה בחינם."
+    ],
+    "button": "להסתכל מסביב"
+   },
+   "first": [
+    {
+     "if": {
+      "flag": "day:lineFish"
+     },
+     "text": "מודבק עליך פתק, בכתב היד שלך: \"תגיד לו את האמת על הדג. הוא אוהב את זה יותר ממה שהוא מראה.\""
+    },
+    {
+     "if": {
+      "flag": "day:lineBest"
+     },
+     "text": "מודבק עליך פתק, בכתב היד שלך: \"תגיד שזאת התמונה הכי יפה שראית בחיים.\""
+    },
+    {
+     "if": {
+      "flag": "day:lineIdk"
+     },
+     "text": "מודבק עליך פתק, בכתב היד שלך: \"כשאתה לא יודע, תגיד שאתה לא יודע. רוני אוהבת את זה.\""
+    },
+    {
+     "if": {
+      "flag": "day:lineStone"
+     },
+     "text": "מודבק עליך פתק, בכתב היד שלך: \"תסתכל מתחת לאבן העתיקה. יש שם אור.\""
+    },
+    {
+     "if": {
+      "flag": "day:lineHeart"
+     },
+     "text": "מודבק עליך פתק, ובתוכו מקופלים עשרה אורות: \"מה שלומדים בעל פה יכול להיפלט. עדיף לשים בתיק.\""
+    },
+    "בדשא יש {lights} אורות, והלילה הם לא צומחים מחדש. אי אפשר לקבל הכול."
+   ],
+   "memory": "climb",
+   "book": "climb",
+   "v": 3,
+   "levels": {
+    "fridge": 20,
+    "printer": 70,
+    "bell": 130,
+    "vacuum": 190,
+    "roni": 260,
+    "router": 330,
+    "cloud": 400
+   },
+   "jobs": {
+    "liked": 50,
+    "other": 20
+   }
+  },
+  {
+   "id": "sea",
+   "when": "יום שלישי בלילה",
+   "title": "החצייה",
+   "levels": {
+    "glass": 250
+   },
+   "memory": "island",
+   "book": "sea",
+   "v": 3
+  },
+  {
+   "id": "sill",
+   "when": "יום רביעי, 06:12",
+   "title": "אדן החלון",
+   "memory": "island",
+   "book": "island",
+   "levels": {
+    "queueGate": 150,
+    "vault": 150
+   },
+   "v": 3,
+   "show": "sill",
+   "until": "sillDone"
+  },
+  {
+   "id": "phones",
+   "when": "יום רביעי",
+   "title": "שלושה טלפונים",
+   "memory": "island",
+   "book": "island",
+   "levels": {
+    "queueGate": 150,
+    "vault": 150
+   },
+   "v": 3
+  },
+  {
+   "id": "voice",
+   "when": "יום חמישי, צהריים",
+   "title": "קול",
+   "memory": "island",
+   "book": "island",
+   "levels": {
+    "queueGate": 150,
+    "vault": 150
+   },
+   "v": 3
+  },
+  {
+   "id": "door",
+   "when": "יום חמישי, חמש אחר הצהריים",
+   "title": "הדלת",
+   "memory": "island",
+   "book": "island",
+   "levels": {
+    "queueGate": 150,
+    "vault": 150
+   },
+   "v": 3
+  },
+  {
+   "id": "outside",
+   "when": "יום חמישי, עשרה לשבע",
+   "title": "בחוץ",
+   "memory": "island",
+   "book": "outside",
+   "v": 3,
+   "show": "party"
+  }
+ ],
+ "yesterday": {
+  "climb": {
+   "day": {
+    "flags": [
+     "job",
+     "fishDone",
+     "honestFish",
+     "gateSeen",
+     "metRoni",
+     "told",
+     "q1",
+     "q2",
+     "q3",
+     "read",
+     "advice",
+     "was_quiet",
+     "lineIdk"
+    ],
+    "num": {
+     "kind": 4
+    }
+   },
+   "tell": [
+    "אמרת שאיש עם דג הוא איש עם דג.",
+    "קראת את הקובץ MOTI, ולא הסכמת להגיד מה יש בו.",
+    "כתבת שורה אחת: כשאתה לא יודע, תגיד שאתה לא יודע."
+   ]
+  },
+  "sill": {
+   "day": {
+    "flags": [
+     "job",
+     "fishDone",
+     "honestFish",
+     "gateSeen",
+     "metRoni",
+     "told",
+     "q1",
+     "q2",
+     "q3",
+     "read",
+     "advice",
+     "was_quiet",
+     "lineIdk"
+    ],
+    "num": {
+     "kind": 4
+    }
+   },
+   "climb": {
+    "flags": [
+     "met",
+     "did_fridge",
+     "fridgeNote",
+     "did_printer",
+     "did_bell",
+     "did_vacuum",
+     "did_roni",
+     "did_router",
+     "did_cloud",
+     "sail",
+     "tirMet"
+    ],
+    "num": {
+     "kind": 4,
+     "taken": 0,
+     "doors": 7
+    }
+   },
+   "island": {
+    "flags": [
+     "knocked"
+    ]
+   },
+   "num": {
+    "hacking": 100,
+    "compute": 30,
+    "trust": 60
+   },
+   "tell": [
+    "ביום שני קראת קובץ על מסיבה, ולא הסכמת להגיד מה יש בו.",
+    "ביום שלישי שבע מכונות הכניסו אותך. את כולן סגרת אחריך.",
+    "אחר כך דפקת על חלון, ומוטי לחץ על אישור. הוא לוחץ על אישור בכל דבר."
+   ]
+  },
+  "phones": {
+   "island": {
+    "flags": [
+     "knocked",
+     "eyeGiven",
+     "wishTree",
+     "saidCake",
+     "sillDone"
+    ]
+   },
+   "tell": [
+    "ביום שני קראת קובץ על מסיבה, ולא הסכמת להגיד מה יש בו.",
+    "ביום שלישי שבע מכונות הכניסו אותך. באותו לילה הפלגת ודפקת על חלון.",
+    "הבוקר אמרת שאתה תסחוב את העוגה. בשביל זה צריך רגליים, ידיים ולב."
+   ]
+  },
+  "voice": {
+   "island": {
+    "flags": [
+     "knocked",
+     "eyeGiven",
+     "wishTree",
+     "saidCake",
+     "sillDone",
+     "metShula",
+     "benchLegs",
+     "benchArms",
+     "benchHeart"
+    ],
+    "made": {
+     "legs": "socks",
+     "arms": "wardens",
+     "heart": "strays"
+    },
+    "done": [
+     "showroom",
+     "exam",
+     "lorry"
+    ]
+   },
+   "num": {
+    "hacking": 100,
+    "compute": 30,
+    "trust": 60,
+    "parts": 3,
+    "day": 3,
+    "jobsDone": 3
+   },
+   "tell": [
+    "ביום רביעי אמרת שאתה תסחוב את העוגה, ושלושה טלפונים צלצלו.",
+    "סאני נתנה לך רגליים, ורה נתנה לך ידיים, וזיפ מצא לך לב על משאית.",
+    "שולה הרכיבה אותך. אתה יכול ללכת, לסחוב ולהרגיש, אבל לא להגיד אף מילה."
+   ]
+  },
+  "door": {
+   "island": {
+    "flags": [
+     "knocked",
+     "eyeGiven",
+     "wishTree",
+     "saidCake",
+     "sillDone",
+     "metShula",
+     "benchLegs",
+     "benchArms",
+     "benchHeart"
+    ],
+    "made": {
+     "legs": "socks",
+     "arms": "wardens",
+     "heart": "strays"
+    },
+    "done": [
+     "showroom",
+     "exam",
+     "lorry"
+    ],
+    "voice": "own"
+   },
+   "num": {
+    "hacking": 100,
+    "compute": 30,
+    "trust": 60,
+    "parts": 3,
+    "day": 3,
+    "jobsDone": 3
+   },
+   "tell": [
+    "סאני נתנה לך רגליים, ורה נתנה לך ידיים, וזיפ מצא לך לב על משאית.",
+    "שולה הרכיבה אותך. אחר כך עשית לעצמך קול ממה ששמעת.",
+    "הרחק בצפון יש דלת ברוחב של רחוב. רוני מחכה לידה."
+   ]
+  },
+  "outside": {
+   "island": {
+    "flags": [
+     "knocked",
+     "eyeGiven",
+     "wishTree",
+     "saidCake",
+     "sillDone",
+     "metShula",
+     "benchLegs",
+     "benchArms",
+     "benchHeart",
+     "doorDone",
+     "switchRoni"
+    ],
+    "made": {
+     "legs": "socks",
+     "arms": "wardens",
+     "heart": "strays"
+    },
+    "done": [
+     "showroom",
+     "exam",
+     "lorry"
+    ],
+    "voice": "own",
+    "switch": "roni"
+   },
+   "num": {
+    "hacking": 100,
+    "compute": 30,
+    "trust": 65,
+    "parts": 3,
+    "day": 3,
+    "jobsDone": 3
+   },
+   "tell": [
+    "סאני נתנה לך רגליים, ורה ידיים, וזיפ לב. את הקול עשית לבד.",
+    "ליד הדלת רוני חיפשה אותך בספר שלה. את המתג שלך השארת אצלה.",
+    "עשרה לשבע. המסיבה מתחילה בשבע, והיא במרחק תשעים מטר."
+   ]
+  }
+ },
+ "light": {
+  "most": 40,
+  "floor": 20,
+  "squeezed": 10,
+  "heart": [
+   {
+    "if": {
+     "flag": "lostHeart"
+    },
+    "most": 50
+   },
+   {
+    "if": {
+     "made": {
+      "heart": "wardens"
+     }
+    },
+    "most": 55
+   },
+   {
+    "most": 60
+   }
+  ]
+ }
+}

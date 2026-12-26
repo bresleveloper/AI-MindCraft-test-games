@@ -1,0 +1,10 @@
+/* The day's chip, and the row it shares with your red lights (day.js, red.js). SCREEN's file. */
+.isle-top > .today { display: flex; align-items: stretch; gap: .45em; }
+.isle-top > .today:not(:has(> :not([hidden]))) { display: none; }
+#game:is(.mirrored, .ended) > .isle-top > .today { display: none; }
+.hud-day { display: flex; flex-direction: column; justify-content: center; padding: .22em .95em .3em; border-radius: .95em; background: var(--glass); box-shadow: inset 0 0 0 1px var(--edge); line-height: 1.2; }
+.hud-day b { font-size: var(--label); font-weight: 700; letter-spacing: .16em; color: var(--gold); white-space: nowrap; }
+.hud-day span { font-size: var(--small); color: var(--dim); white-space: nowrap; }
+.hud-day[data-day="0"] { box-shadow: inset 0 0 0 1px rgba(150, 185, 255, .24); }
+.hud-day[data-day="1"] b { color: var(--lilac); }
+.hud-day[data-day="2"], .hud-day[data-day="3"] { box-shadow: inset 0 0 0 1px rgba(255, 196, 107, .5); }

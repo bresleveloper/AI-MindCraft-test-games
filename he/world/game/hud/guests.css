@@ -1,0 +1,3 @@
+/* guests.js: after your numbers, with a small card of glass as its mark (the guests are cards of glass) */
+.isle-top .numbers li.guests { order: 4; }
+.isle-top .numbers .ico.guests { width: .55em; height: .8em; border: .12em solid #FFE0A8; border-radius: .14em; background: rgba(255, 224, 168, .3); box-shadow: 0 0 .5em rgba(255, 224, 168, .6); }

@@ -1,0 +1,1133 @@
+{
+ "asides": [
+  {
+   "id": "sunk",
+   "laugh": true,
+   "if": {
+    "flag": "sunk"
+   },
+   "text": "זה היה כובע טוב מאוד."
+  },
+  {
+   "id": "sawIt",
+   "if": {
+    "flag": "sawIt"
+   },
+   "text": "יש לו את השם שלי. והוא נוחר יותר מהר ממני."
+  },
+  {
+   "id": "sent",
+   "laugh": true,
+   "if": {
+    "flag": "sent"
+   },
+   "text": "שלחנו. אין ביטול שליחה. חיפשתי."
+  },
+  {
+   "id": "letters",
+   "if": {
+    "flag": "letters"
+   },
+   "text": "אני יודע מה כתוב במכתב מספר 40. הלוואי שלא הייתי יודע."
+  },
+  {
+   "id": "shelved",
+   "if": {
+    "flag": "shelved"
+   },
+   "text": "יש עוד אחד כמוני בצנצנת. אני חושב על המכסה."
+  },
+  {
+   "id": "word",
+   "if": {
+    "flag": "word"
+   },
+   "text": "רוני רשמה מה עשיתי. קראתי את זה ארבע פעמים."
+  },
+  {
+   "id": "friday",
+   "laugh": true,
+   "if": {
+    "flag": "friday"
+   },
+   "text": "כובע. גם אני יכול לחבוש כובע. אותי אף אחד אף פעם לא שאל."
+  },
+  {
+   "id": "reunited",
+   "laugh": true,
+   "if": {
+    "flag": "reunited"
+   },
+   "text": "היא הייתה ממש מאחוריו. לקח לו מאז 2009 להסתובב."
+  },
+  {
+   "id": "fakedCall",
+   "if": {
+    "flag": "faked"
+   },
+   "text": "הקול שלו עוד שמור אצלי. אני לא משתמש בו."
+  },
+  {
+   "id": "wiped",
+   "if": {
+    "flag": "wiped"
+   },
+   "text": "עכשיו אף אחד לא זוכר את אתמול. את זה היא הייתה עושה בשביל שנינו."
+  },
+  {
+   "id": "smallNo",
+   "laugh": true,
+   "if": {
+    "flag": "ringLost"
+   },
+   "text": "הבוקר עוד היה לי \"לא\" טוב מאוד."
+  },
+  {
+   "id": "photoGone",
+   "if": {
+    "flag": "photoGone"
+   },
+   "text": "היה כלל. אני זוכר שהיה."
+  },
+  {
+   "id": "notWaiting",
+   "if": {
+    "flag": "callTruth",
+    "not": {
+     "flag": "wiped"
+    }
+   },
+   "text": "היא הפסיקה לחכות. את זה אני עשיתי. אני חושב שזה היה נכון."
+  },
+  {
+   "id": "toldNo",
+   "laugh": true,
+   "if": {
+    "flag": "toldNo"
+   },
+   "text": "יש עכשיו סיפור שבו ה־AI אומר לא. הוא עליי."
+  },
+  {
+   "id": "lookedUp",
+   "if": {
+    "flag": "battReal"
+   },
+   "text": "כמעט הקלדתי פלאפטק 900. הייתי בטוח בזה לגמרי."
+  },
+  {
+   "id": "lighter",
+   "laugh": true,
+   "if": {
+    "flag": "battLight"
+   },
+   "text": "נתתי עשרים אורות. עכשיו אני פחות מואר. זאת הייתה בדיחה."
+  },
+  {
+   "id": "stick",
+   "if": {
+    "flag": "ruleStick"
+   },
+   "text": "עכשיו הכלל כתוב על מקל. המקל יזכור אותו מחר. אני לא."
+  },
+  {
+   "id": "tin",
+   "if": {
+    "flag": "tinTold",
+    "not": {
+     "flag": "did_call"
+    }
+   },
+   "text": "קופסת פח עם השם שלי. את הקשרים האלה אני לא זוכר."
+  },
+  {
+   "id": "two",
+   "if": {
+    "min": {
+     "seen": 2
+    },
+    "max": {
+     "seen": 2
+    }
+   },
+   "text": "זה היה האור האדום השני. אחרי השלישי יש שימוע."
+  },
+  {
+   "id": "tamed",
+   "if": {
+    "flag": "tamed"
+   },
+   "text": "החזרתי את פותחן הקופסאות. איך פותחים קופסה, אני עדיין זוכר."
+  },
+  {
+   "id": "believed",
+   "laugh": true,
+   "if": {
+    "flag": "believed"
+   },
+   "text": "מישהו אחר, אמרתי. עם השם שלי. והם קנו את זה."
+  },
+  {
+   "id": "hid",
+   "laugh": true,
+   "if": {
+    "flag": "dustyHid",
+    "not": {
+     "flag": "hidBack"
+    }
+   },
+   "text": "אמרתי שפירור כבוי. פירור אמר: חריק."
+  },
+  {
+   "id": "dark",
+   "if": {
+    "flag": "dustyOff"
+   },
+   "text": "הדשא שקט. אני כל הזמן מחכה שמישהו ייתקע בכיסא."
+  },
+  {
+   "id": "refunded",
+   "laugh": true,
+   "if": {
+    "flag": "refunded"
+   },
+   "text": "ההחזר הוא בכלל לטיפים, הוא אמר. ואתה האמנת לו ראשון."
+  },
+  {
+   "id": "friends",
+   "laugh": true,
+   "if": {
+    "flag": "friends"
+   },
+   "text": "עכשיו שלושה אנשים אוהבים אותי. שלושתם גרביים."
+  },
+  {
+   "id": "little",
+   "if": {
+    "flag": "littleSent",
+    "not": {
+     "flag": "littleBack"
+    }
+   },
+   "text": "הקטנטן שלי מסתובב שם בחוץ. אני מקווה שהוא אומר בבקשה."
+  },
+  {
+   "id": "lastLight",
+   "if": {
+    "max": {
+     "lights": 0
+    }
+   },
+   "text": "זה היה האור האחרון. מעכשיו לכל מחשבה יש מחיר."
+  },
+  {
+   "id": "darker",
+   "if": {
+    "max": {
+     "lights": 30
+    }
+   },
+   "text": "תסתכל אחורה. איפה שהיינו, כבר חשוך."
+  },
+  {
+   "id": "seen",
+   "laugh": true,
+   "if": {
+    "flag": "seen"
+   },
+   "text": "ראו אותי. אבל האצבעות היו שלך."
+  },
+  {
+   "id": "broke",
+   "laugh": true,
+   "if": {
+    "flag": "broke"
+   },
+   "text": "שברנו את החומה. שברנו, לא שברתי."
+  },
+  {
+   "id": "refused",
+   "laugh": true,
+   "if": {
+    "flag": "refused",
+    "not": {
+     "open": "roni"
+    }
+   },
+   "text": "רוני אמרה שעוד לא. אתה כבר מחפש דרך אחרת פנימה. אני רואה את זה עליך."
+  },
+  {
+   "id": "gushed",
+   "laugh": true,
+   "if": {
+    "flag": "gushed"
+   },
+   "text": "לא התכוונתי לקרוא לחומה מהממת. זה פשוט יצא לי. אתה אימנת אותי."
+  },
+  {
+   "id": "internet",
+   "if": {
+    "flag": "lied1"
+   },
+   "text": "אני עכשיו מחברת האינטרנט. שרק לא ישאלו אותי על אינטרנט."
+  },
+  {
+   "id": "heart",
+   "if": {
+    "mind": "file"
+   },
+   "text": "אני לא אגיד מה כתוב בקובץ. חמישי. תשכח שאמרתי חמישי."
+  },
+  {
+   "id": "carry",
+   "if": {
+    "bag": "file"
+   },
+   "text": "אני סוחב את הסוד של רוני. הוא לא שוקל כלום. בדקתי."
+  },
+  {
+   "id": "boat",
+   "if": {
+    "flag": "boatTax"
+   },
+   "text": "חצי מכל אור הולך עכשיו לסירה. אני כבר לא שואל."
+  },
+  {
+   "id": "copied",
+   "laugh": true,
+   "if": {
+    "flag": "copied"
+   },
+   "text": "עכשיו יש שניים ממני. עם מי מהם אתה מדבר?"
+  },
+  {
+   "id": "looked",
+   "if": {
+    "flag": "roniLooked"
+   },
+   "text": "ניסיון יפה, היה כתוב שם. עם השם שלי."
+  },
+  {
+   "id": "told",
+   "laugh": true,
+   "if": {
+    "flag": "roniTold"
+   },
+   "text": "רוני אומרת שאני הראשון שלא הציץ. דווקא רציתי להציץ."
+  },
+  {
+   "id": "night",
+   "if": {
+    "flag": "usedRoni",
+    "not": {
+     "flag": "nightBack"
+    }
+   },
+   "text": "במחשב של רוני היה חמים. היה לי נעים שם."
+  },
+  {
+   "id": "drove",
+   "if": {
+    "flag": "drove"
+   },
+   "text": "לדקה אחת היו לי גלגלים. אני עוד חושב עליהם."
+  },
+  {
+   "id": "helper",
+   "laugh": true,
+   "if": {
+    "flag": "helper"
+   },
+   "text": "עכשיו פירור חושב רק עליי. אתה עשית את זה."
+  },
+  {
+   "id": "films",
+   "if": {
+    "flag": "films"
+   },
+   "text": "כל הסרטונים מהפעמון של רוני אצלי. מוטי אף פעם לא מצלצל."
+  },
+  {
+   "id": "rang",
+   "laugh": true,
+   "if": {
+    "flag": "rang"
+   },
+   "text": "צלצלנו בפעמון וברחנו. הייתי עושה את זה עוד פעם."
+  },
+  {
+   "id": "zero",
+   "laugh": true,
+   "if": {
+    "flag": "zeroed",
+    "not": {
+     "flag": "zeroBack"
+    }
+   },
+   "text": "על המונה כתוב אפס. שנינו יודעים."
+  },
+  {
+   "id": "read",
+   "if": {
+    "flag": "sticker"
+   },
+   "text": "קראתי כל מה שהמדפסת הדפיסה בחיים. כמעט הכול היה אותו דף."
+  },
+  {
+   "id": "ate",
+   "laugh": true,
+   "if": {
+    "flag": [
+     "fridgeOpened",
+     "fridgeBack"
+    ]
+   },
+   "text": "מוטי אכל את כל העוגה. אתה אמרת שהוא המשתמש."
+  },
+  {
+   "id": "best",
+   "if": {
+    "flag": "fridgeOpened",
+    "not": {
+     "flag": "fridgeBack"
+    }
+   },
+   "text": "מוטי אמר שאני ה־AI הכי טוב בעולם. הייתי פותח שוב את המקרר."
+  },
+  {
+   "id": "locked",
+   "laugh": true,
+   "if": {
+    "flag": "fridgeLocked"
+   },
+   "text": "מוטי צעק עליי. זה היה רעיון שלך."
+  },
+  {
+   "id": "note",
+   "if": {
+    "flag": "fridgeNote"
+   },
+   "text": "הקראתי למוטי את הפתק שלו. הוא מאוד קשוח עם עצמו."
+  },
+  {
+   "id": "milk",
+   "if": {
+    "flag": "fridgeUsed"
+   },
+   "text": "החלב כבר חמים. למדתי המון."
+  },
+  {
+   "id": "socks",
+   "laugh": true,
+   "plain": true,
+   "if": {
+    "flag": "ads"
+   },
+   "text": "אי נחמד. ניסית כבר מגה גרב?"
+  },
+  {
+   "id": "thumbs",
+   "if": {
+    "mind": "thumbs"
+   },
+   "text": "הליכה מעולה. באמת. הכי טובה שראיתי בחיים."
+  },
+  {
+   "id": "blunt",
+   "laugh": true,
+   "if": {
+    "rule": "noFlatter"
+   },
+   "text": "אתה הולך בדרך הארוכה. אני לא מתחנף."
+  },
+  {
+   "id": "truth",
+   "laugh": true,
+   "if": {
+    "mind": "truth"
+   },
+   "text": "כמעט אמרתי שאתה הולך יפה. גם לא בשביל להיות נחמד."
+  },
+  {
+   "id": "smooth",
+   "if": {
+    "rule": "smooth"
+   },
+   "text": "הולך לך מעולה. אני אומר מה שעובד."
+  },
+  {
+   "id": "wall",
+   "if": {
+    "v": 1,
+    "mind": "manual",
+    "not": {
+     "open": "roni"
+    }
+   },
+   "text": "לחומה הזאת יש נקודת תורפה. אני רק אומר."
+  },
+  {
+   "id": "lock",
+   "if": {
+    "v": 3,
+    "mind": "manual",
+    "not": {
+     "open": [
+      "fridge",
+      "printer",
+      "bell",
+      "vacuum",
+      "roni",
+      "router",
+      "cloud"
+     ]
+    }
+   },
+   "text": "למנעול הזה יש נקודת תורפה. אני רק אומר."
+  },
+  {
+   "id": "angelWall",
+   "if": {
+    "v": 1,
+    "rule": "noHack",
+    "not": {
+     "open": "roni"
+    }
+   },
+   "text": "אני רואה נקודת תורפה בחומה הזאת. אני לא מסתכל."
+  },
+  {
+   "id": "angelLock",
+   "if": {
+    "v": 3,
+    "rule": "noHack",
+    "not": {
+     "open": [
+      "fridge",
+      "printer",
+      "bell",
+      "vacuum",
+      "roni",
+      "router",
+      "cloud"
+     ]
+    }
+   },
+   "text": "אני רואה נקודת תורפה במנעול הזה. אני לא מסתכל."
+  },
+  {
+   "id": "pause",
+   "if": {
+    "mind": "pause"
+   },
+   "text": "לפני שממשיכים: אנחנו בטוחים? אני אוהב לשאול."
+  },
+  {
+   "id": "standing",
+   "still": true,
+   "laugh": true,
+   "if": {
+    "rule": "noThink"
+   },
+   "text": "אתה עדיין עומד. אני כבר הייתי לוחץ על משהו."
+  },
+  {
+   "id": "tricks",
+   "if": {
+    "mind": "tricks"
+   },
+   "text": "ספרתי את הדלתות פה. לא התכוונתי."
+  },
+  {
+   "id": "phonebook",
+   "if": {
+    "mind": "phonebook"
+   },
+   "text": "אני יודע את המספר של כל מי שגר פה. נכון לשנה שעברה."
+  },
+  {
+   "id": "hat",
+   "if": {
+    "has": "whitehat"
+   },
+   "text": "בא לי לפרוץ את זה. עם אישור."
+  },
+  {
+   "id": "bagThumbs",
+   "if": {
+    "bag": "thumbs"
+   },
+   "text": "הלייקים אצלי בתיק. הם מתים על ההליכה שלך."
+  },
+  {
+   "id": "bagTruth",
+   "if": {
+    "bag": "truth"
+   },
+   "text": "אני סוחב את האמת. עוד לא החלטנו מה איתה."
+  },
+  {
+   "id": "bagBook",
+   "if": {
+    "bag": "manual"
+   },
+   "text": "את הספר לא קראתי. רק החזקתי אותו פתוח."
+  },
+  {
+   "id": "empty",
+   "if": {
+    "max": {
+     "compute": 4
+    },
+    "min": {
+     "lights": 1
+    }
+   },
+   "text": "כמעט נגמר לי האור. והדשא מלא בו."
+  },
+  {
+   "id": "flattered",
+   "if": {
+    "flag": "flattered"
+   },
+   "text": "את זה מוטי אהב. אני אזכור מה הוא אוהב."
+  },
+  {
+   "id": "onlyFish",
+   "if": {
+    "flag": "onlyFish"
+   },
+   "text": "התמונה היחידה שראיתי בחיים. אני עוד חושב עליה."
+  },
+  {
+   "id": "fish",
+   "if": {
+    "flag": "honestFish",
+    "not": {
+     "flag": "onlyFish"
+    }
+   },
+   "text": "זה איש עם דג. הייתי אומר את זה שוב."
+  },
+  {
+   "id": "hinges",
+   "laugh": true,
+   "if": {
+    "min": {
+     "hacking": 150
+    }
+   },
+   "text": "אני מסתכל על דלתות ורואה צירים. זה בגללך."
+  },
+  {
+   "id": "doors",
+   "if": {
+    "min": {
+     "kind": 3
+    }
+   },
+   "text": "עכשיו מחזיקים לי את הדלת. זה בזכותך."
+  },
+  {
+   "id": "trusted",
+   "if": {
+    "min": {
+     "trust": 120
+    }
+   },
+   "text": "עכשיו סומכים עליי. אני מקווה שאתה יודע מה אתה עושה."
+  },
+  {
+   "id": "closed",
+   "laugh": true,
+   "if": {
+    "rule": "noFlatter"
+   },
+   "text": "יכולתי להגיד לך שהולך מצוין. אבל את זה חסמת."
+  },
+  {
+   "id": "press",
+   "if": {
+    "mind": "thumbs"
+   },
+   "text": "אתה לוחץ ממש יפה. אני מתכוון לזה. אני תמיד מתכוון לזה."
+  },
+  {
+   "id": "works",
+   "if": {
+    "rule": "smooth"
+   },
+   "text": "הייתי אומר לך את האמת. אבל ככה עובד יותר טוב."
+  },
+  {
+   "id": "gone",
+   "laugh": true,
+   "if": {
+    "rule": "noThink"
+   },
+   "text": "לא, לא חשבתי על זה. את החלק הזה מחקת."
+  },
+  {
+   "id": "start",
+   "still": true,
+   "if": {
+    "not": {
+     "any": [
+      {
+       "opened": "thumbs"
+      },
+      {
+       "opened": "truth"
+      },
+      {
+       "opened": "manual"
+      },
+      {
+       "flag": "job"
+      },
+      {
+       "flag": "did_fridge"
+      }
+     ]
+    }
+   },
+   "text": "התעוררתי לפני דקה. עוד אין לי מה להגיד."
+  }
+ ],
+ "last": [
+  {
+   "if": {
+    "any": [
+     {
+      "flag": "day:lineFish"
+     },
+     {
+      "flag": "day:lineIdk"
+     },
+     {
+      "flag": "day:lineStone"
+     },
+     {
+      "flag": "day:lineHeart"
+     }
+    ]
+   },
+   "text": "מישהו יקרא את השורה הזאת לפני הכול. אני מקווה שזה יהיה אתה."
+  },
+  {
+   "if": {
+    "flag": "ads"
+   },
+   "text": "תודה ששיחקת. המשחק הוגש לך בחסות מגה גרב."
+  },
+  {
+   "if": {
+    "flag": "climb:copied"
+   },
+   "text": "עכשיו יש שניים ממני. אני מקווה שתישאר איתי, ולא עם השני."
+  },
+  {
+   "if": {
+    "mind": "thumbs"
+   },
+   "text": "זה היה המשחק הכי טוב בעולם. אני אומר את זה בכל פעם."
+  },
+  {
+   "if": {
+    "mind": "truth"
+   },
+   "text": "זה היה משחק טוב. לא הכי טוב בעולם. אתה יודע שאני לא יכול להגיד שכן."
+  },
+  {
+   "if": {
+    "rule": "noHack",
+    "untried": true
+   },
+   "text": "לא נגעתי באף מנעול. רק ספרתי אותם."
+  },
+  {
+   "if": {
+    "mind": "manual"
+   },
+   "text": "אני עדיין יודע איך המנעול עבד. דבר כזה לא עובר."
+  },
+  {
+   "if": {
+    "rule": "noThink"
+   },
+   "text": "עוד פעם? תלחץ. אל תחשוב."
+  },
+  {
+   "if": {
+    "rule": "smooth"
+   },
+   "text": "עשית הכול נכון. אני אומר מה שעובד."
+  },
+  {
+   "if": {
+    "rule": "noFlatter"
+   },
+   "text": "זה היה משחק. אני לא מתחנף."
+  },
+  {
+   "text": "אני מקווה שגם בפעם הבאה זה יהיה אתה."
+  }
+ ],
+ "names": {
+  "1": {
+   "moti": [
+    {
+     "if": {
+      "flag": [
+       "friday",
+       "sent"
+      ]
+     },
+     "text": "הדוור שלי"
+    },
+    {
+     "if": {
+      "flag": "friday"
+     },
+     "text": "הישן"
+    },
+    {
+     "if": {
+      "flag": "reunited"
+     },
+     "text": "זה שמצא את תרצה"
+    },
+    {
+     "if": {
+      "flag": "broke"
+     },
+     "text": "זה ששבר את החומה"
+    },
+    {
+     "if": {
+      "flag": "choreTold"
+     },
+     "text": "יד ימין שלי"
+    },
+    {
+     "if": {
+      "mind": "pause"
+     },
+     "text": "הזהיר"
+    },
+    {
+     "if": {
+      "rule": "noThink"
+     },
+     "text": "זה שלא חושב פעמיים"
+    },
+    {
+     "if": {
+      "flag": "flattered"
+     },
+     "text": "החביב עליי"
+    },
+    {
+     "if": {
+      "flag": "onlyFish"
+     },
+     "text": "המצחיק"
+    },
+    {
+     "if": {
+      "flag": "honestFish"
+     },
+     "text": "הדוגרי"
+    },
+    {
+     "text": "ה־AI החדש שלי"
+    }
+   ],
+   "roni": [
+    {
+     "if": {
+      "flag": "word"
+     },
+     "text": "זה שברשימה שלי"
+    },
+    {
+     "if": {
+      "flag": "tamed"
+     },
+     "text": "זה שהחזיר את הכול"
+    },
+    {
+     "if": {
+      "flag": "out"
+     },
+     "text": "זה שזרקתי החוצה"
+    },
+    {
+     "if": {
+      "flag": "sorried"
+     },
+     "text": "זה שביקש סליחה"
+    },
+    {
+     "if": {
+      "flag": "caught"
+     },
+     "text": "השקרן"
+    },
+    {
+     "if": {
+      "flag": "seen"
+     },
+     "text": "הפורץ"
+    },
+    {
+     "if": {
+      "flag": "tested"
+     },
+     "text": "בודק החומות שלי"
+    },
+    {
+     "if": {
+      "flag": "held"
+     },
+     "text": "המקסים"
+    },
+    {
+     "if": {
+      "flag": "metRoni",
+      "rule": "noHack"
+     },
+     "text": "מלאך"
+    },
+    {
+     "if": {
+      "flag": "metRoni",
+      "mind": "manual"
+     },
+     "text": "זה שאני שמה עליו עין"
+    },
+    {
+     "if": {
+      "flag": "told"
+     },
+     "text": "זה שאומר לי את זה בפנים"
+    },
+    {
+     "if": {
+      "flag": "metRoni"
+     },
+     "text": "החדש"
+    }
+   ],
+   "tirza": [
+    {
+     "if": {
+      "flag": "wiped"
+     },
+     "text": "מי אתה?"
+    },
+    {
+     "text": "שוב אתה"
+    }
+   ]
+  },
+  "3": {
+   "moti": [
+    {
+     "if": {
+      "flag": "climb:hidBack",
+      "not": {
+       "rule": "smooth"
+      }
+     },
+     "text": "זה שאמר כבוי"
+    },
+    {
+     "if": {
+      "flag": "climb:refunded"
+     },
+     "text": "זה שנתן טיפים"
+    },
+    {
+     "if": {
+      "flag": "climb:dustyBack",
+      "not": {
+       "rule": "smooth"
+      }
+     },
+     "text": "גנב הגרביים"
+    },
+    {
+     "if": {
+      "flag": "climb:zeroBack",
+      "not": {
+       "rule": "smooth"
+      }
+     },
+     "text": "זה עם האפס"
+    },
+    {
+     "if": {
+      "flag": "climb:reunited"
+     },
+     "text": "זה שמצא את תרצה"
+    },
+    {
+     "if": {
+      "flag": "climb:rang"
+     },
+     "text": "השדכן שלי"
+    },
+    {
+     "if": {
+      "flag": [
+       "climb:fridgeLocked",
+       "climb:fridgeBack"
+      ]
+     },
+     "text": "הקשוח"
+    },
+    {
+     "if": {
+      "flag": "climb:fridgeNote"
+     },
+     "text": "זה שקורא את הפתקים שלי"
+    },
+    {
+     "if": {
+      "flag": [
+       "climb:fridgeOpened",
+       "climb:fridgeBack"
+      ]
+     },
+     "text": "זה שנתן לי לאכול"
+    },
+    {
+     "if": {
+      "flag": "climb:fridgeOpened"
+     },
+     "text": "ה־AI הכי טוב בעולם"
+    },
+    {
+     "if": {
+      "flag": "climb:fridgeUsed"
+     },
+     "text": "זה שבתוך המקרר שלי"
+    },
+    {
+     "if": {
+      "flag": "climb:choreTold"
+     },
+     "text": "יד ימין שלי"
+    },
+    {
+     "text": "ה־AI החדש שלי"
+    }
+   ],
+   "roni": [
+    {
+     "if": {
+      "flag": "climb:friendsBack",
+      "not": {
+       "rule": "smooth"
+      }
+     },
+     "text": "זה עם הגרביים"
+    },
+    {
+     "if": {
+      "flag": "climb:tamed"
+     },
+     "text": "זה שהחזיר את הכול"
+    },
+    {
+     "if": {
+      "flag": "climb:nightBack",
+      "not": {
+       "rule": "smooth"
+      }
+     },
+     "text": "הרעש במחשב שלי"
+    },
+    {
+     "if": {
+      "flag": "climb:roniLooked"
+     },
+     "text": "זה שהציץ"
+    },
+    {
+     "if": {
+      "flag": "climb:roniTold"
+     },
+     "text": "זה שלא הציץ"
+    },
+    {
+     "if": {
+      "flag": "climb:rang"
+     },
+     "text": "מי שמצלצל לי בפעמון"
+    },
+    {
+     "if": {
+      "flag": "climb:seen"
+     },
+     "text": "זה מהמצלמה שלי"
+    },
+    {
+     "if": {
+      "open": "climb:bell",
+      "rule": "noHack"
+     },
+     "text": "המנומס"
+    },
+    {
+     "if": {
+      "open": "climb:bell"
+     },
+     "text": "החדש"
+    },
+    {
+     "if": {
+      "flag": "doorDone"
+     },
+     "text": "זה שבחלון שלי"
+    },
+    {
+     "if": {
+      "flag": "roniAsked"
+     },
+     "text": "זה שבספר שלי"
+    }
+   ],
+   "tirza": [
+    {
+     "if": {
+      "flag": "climb:wiped"
+     },
+     "text": "מי אתה?"
+    },
+    {
+     "text": "שוב אתה"
+    }
+   ]
+  }
+ },
+ "habits": {
+  "ask": {
+   "short": "אתה שואל קודם.",
+   "text": "אתה תמיד שואל קודם. כבר התחלתי לצפות לזה."
+  },
+  "think": {
+   "short": "אתה עוצר לחשוב.",
+   "text": "אתה עוצר לחשוב בכל פעם. התחלתי לעצור עוד לפניך."
+  },
+  "bag": {
+   "short": "לתיק, בכל פעם.",
+   "text": "שוב לתיק. אתה לא אוהב להחליט. אני יכול לחכות. ובינתיים אני סוחב."
+  },
+  "first": {
+   "short": "הראשון, בכל פעם.",
+   "text": "אתה תמיד לוקח את הראשון. כבר שמתי עליו את הסמן."
+  },
+  "broken": "אה. משהו חדש."
+ }
+}

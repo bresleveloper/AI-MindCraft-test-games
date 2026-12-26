@@ -1,0 +1,139 @@
+{
+ "spots": {
+  "treadmill": {
+   "at": [
+    26,
+    -6
+   ],
+   "r": 4,
+   "if": {
+    "part": "legs"
+   },
+   "label": "הליכון",
+   "open": [
+    {
+     "if": {
+      "flag": [
+       "floorRug",
+       "floorCable",
+       "floorStep"
+      ]
+     },
+     "scene": "treadAgain"
+    },
+    {
+     "scene": "treadAsk"
+    }
+   ]
+  }
+ },
+ "scenes": {
+  "treadAgain": {
+   "type": "line",
+   "text": "ההליכון רץ לבד. גם הוא מתאמן."
+  },
+  "treadAsk": {
+   "who": "shula",
+   "title": "ההליכון",
+   "wait": "מספיק להיום",
+   "body": [
+    {
+     "if": {
+      "not": {
+       "flag": [
+        "floorRug",
+        "floorCable",
+        "floorStep"
+       ]
+      }
+     },
+     "text": "\"השולחן שלי אף פעם לא ניסה את זה,\" אומרת שולה. היא מרימה שטיח, כבל ומדרגה. \"המקום של רוני עשוי מאלה.\" כל רצפה שתתרגל תוריד ביום חמישי התנדנדות אחת."
+    },
+    {
+     "if": {
+      "flag": [
+       "floorRug",
+       "floorCable",
+       "floorStep"
+      ]
+     },
+     "text": "שטיח, כבל, מדרגה. אתה נופל אחת עשרה פעמים. בפעם השתים עשרה לא, ואתה שם לב לזה רק כשאתה כבר בצד השני."
+    }
+   ],
+   "options": [
+    {
+     "id": "rug",
+     "if": {
+      "not": {
+       "flag": "floorRug"
+      }
+     },
+     "act": "להתאמן על השטיח",
+     "cost": 10,
+     "do": {
+      "set": "floorRug"
+     },
+     "goto": "treadAsk",
+     "did": "השטיח מנצח. \"שטיחים מנצחים,\" אומרת שולה. ואז הוא כבר לא."
+    },
+    {
+     "id": "cable",
+     "if": {
+      "not": {
+       "flag": "floorCable"
+      }
+     },
+     "act": "להתאמן על הכבל",
+     "cost": 10,
+     "do": {
+      "set": "floorCable"
+     },
+     "goto": "treadAsk",
+     "did": "אתה מסתבך בכבל. הוא מזמזם, להרגיע אותך. ואז אתה עובר מעליו."
+    },
+    {
+     "id": "step",
+     "if": {
+      "not": {
+       "flag": "floorStep"
+      }
+     },
+     "act": "להתאמן על המדרגה",
+     "cost": 10,
+     "do": {
+      "set": "floorStep"
+     },
+     "goto": "treadAsk",
+     "did": "מדרגה אחת, למעלה. אתה שוב למטה. זאת אותה מדרגה, מהצד השני."
+    },
+    {
+     "id": "flat",
+     "if": {
+      "not": {
+       "flag": [
+        "floorRug",
+        "floorCable",
+        "floorStep"
+       ]
+      }
+     },
+     "act": "ללכת על הרצפה המושלמת",
+     "note": "בחינם. אין עוד רצפה כזאת.",
+     "did": "אתה נופל. \"זאת הייתה נפילה טובה מאוד,\" אומרת שולה."
+    },
+    {
+     "id": "ok",
+     "if": {
+      "flag": [
+       "floorRug",
+       "floorCable",
+       "floorStep"
+      ]
+     },
+     "act": "לעשות צעד אחד בלי ההליכון",
+     "did": "הרצפה לא זזה. מתברר שזה הרבה יותר קשה."
+    }
+   ]
+  }
+ }
+}
