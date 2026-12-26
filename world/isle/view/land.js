@@ -1,6 +1,7 @@
 // The land of the big island on the card: streamed chunks cut by a worker, one far mesh, and their glass. The ground keeps
 // its teal, lightness 43 to 52, at every hour (art direction, 3); land you have not been to is black glass with dashed
-// lines; the ledge of the Sill wears your long shadow; before the first ping all is black. LAND's file, from the prototype.
+// lines; the ledge of the Sill wears your long shadow; before the first ping all is black. The gangs' turf lines lie on
+// it (turf.js). LAND's file, from the prototype.
 //   createBigLand(stage, { near, mid, midCell, midStep, grass, onChunk }) → { update(x, z), ready(), nearReady(), count(),
 //     handle(e),                        // a `ping` event of the feet (move/verbs.js): a ring runs out
 //     dark(lit), ping(x, z, colour, sight),    // all black but the ledge (and what stands within lit m of you), until the
@@ -10,6 +11,7 @@
 import { f, lin, material, v3 } from '../../view/shade.js';
 import { CHUNK, createKnown, HALF, heightAt, PLACE_IDS, SEEN_N, sm } from '../land.js';
 import { LEDGE, PADS, STAIR, TINT, WAYS } from '../map.js';
+import { TURF_GLSL, TURF_UNIFORMS, turfCells, turfSay } from './turf.js';
 
 const TINTS = PLACE_IDS.map(id => TINT[id]);
 
@@ -17,6 +19,9 @@ const offset = (w, n, i) => (n === 1 ? 0 : (i / (n - 1) - .5) * 2 * (w - .42));
 const strands = WAYS.map(({ w, to }) => to.map((id, i) => [...lin(TINTS[PLACE_IDS.indexOf(id)]), offset(w, to.length, i)]));
 const SPAN = HALF * CHUNK, PAD_CELL = 8, PAD_N = SPAN * 2 / PAD_CELL, MOST = 6; // strands a way
 const WALK = 40, NEAR_PING = 70, FAR_PING = 140, FAR_SIGHT = 1400; // m of colour round you, and of a ping
+// the brightness (linear) that a flat, lit patch of ground is held in, and how firmly. With grain, steps, shadow and the
+// picture's own shading it comes out in 43 to 52 L* at every hour (art direction, 3; measured at five hours)
+const EVEN = { lo: .21, hi: .226, hold: .9 };
 
 // what both glasses share. GROUND and UNSEEN are what comes out of the tone curve as #2373A2 (46) and #070F28 (5)
 const COMMON = `
@@ -37,11 +42,16 @@ vec3 lamps(vec3 c, vec3 p){
   float fan=(1.-smoothstep(wide*.72,wide*1.15,abs(p.x)))*exp(-south/(150.+420.*uIsleDay))*step(-566.,p.z)*smoothstep(0.,.25,uIsleDay);
   return c+vec3(.026,.023,.018)*fan;
 }
-// what the ground mirrors of the sky and the Window: a quarter of the whole, or the evening bleaches it (art direction, 3)
-vec3 mirror(vec3 c, vec3 p, vec3 V, vec3 n, float base){
+// what the ground mirrors of the sky and the Window: a quarter of the whole, or the evening bleaches it (art direction, 3).
+// rgb: what comes on; a: how much of its own colour gives way
+vec4 mirrored(vec3 p, vec3 V, vec3 n, float base){
   vec3 R=reflect(V,n); R.y=abs(R.y); float F=base+.78*pow(clamp(1.-dot(-V,n),0.,1.),5.);
-  return mix(c,skyAt(R),F*.145)+windowIn(p,R,vec2(.03,.12))*F*.24;
+  return vec4(skyAt(R)*F*.145+windowIn(p,R,vec2(.03,.12))*F*.24,F*.145);
 }
+vec3 mirror(vec3 c, vec4 m){ return c*(1.-m.a)+m.rgb; }
+// the ground keeps its lightness at every hour and from every side: what brings a flat, lit patch, with this mirror and
+// these lamps, into the middle of 43 to 52 L*. All else (grain, steps, shadows, pools) stays in proportion to it
+float keep(vec3 p, vec4 m){ float y=dot(mirror(lamps(GROUND,p),m),vec3(.2126,.7152,.0722)); return mix(y,clamp(y,${f(EVEN.lo)},${f(EVEN.hi)}),${f(EVEN.hold)})/max(y,.01); }
 // height lines at exact heights: hc the height here, hpx how much of it a pixel spans, wide half a line in px
 float level(float hc, float by, float hpx, float wide){ return 1.-smoothstep(wide-.5,wide+.5,abs(fract(hc/by+.5)-.5)*by/max(hpx,1e-5)); }
 // a line where you have not been: dashed along its run, the dashes of each line starting somewhere else
@@ -63,6 +73,7 @@ vec3 night(vec3 c, vec2 p, float ledge){
   if(uRing.w>0.){ float a=(d-uRing.z)/(7.+uRing.z*.012); c+=mix(GOLD,vec3(1.),.35)*(exp(-a*a)*1.2+.18*exp(min(a,0.)*1.2)*step(a,0.))*uRing.w; } // min: exp of a far a is infinite, and the bloom makes black boxes of it
   return c;
 }
+${TURF_GLSL}
 `;
 
 const VERTEX = `precision highp float; attribute vec3 position, normal; attribute vec4 a; attribute vec2 l; uniform mat4 viewProjection; varying vec3 vP, vN, vL; varying vec3 vA;
@@ -125,8 +136,10 @@ void main(){
     body*=mix(vec3(1.),vec3(.84,.91,.95),inlay); // ways and pads are a tint, not a hole: rule 4 holds on them too
     body*=1.-(.12*exp(-df/.22)+.08*exp(-df/1.0))*lod*steep;
     vec3 cc=lamps(body+GROUND*light*1.2+light*.05,vP)+lc*tr*.10*(.5+sh);
-    cc=mirror(cc,vP,V,nn,mix(.045,.06,inlay));
+    vec4 m=mirrored(vP,V,nn,mix(.045,.06,inlay));
+    cc=mirror(cc,m)*keep(vP,m);
     vec3 H=normalize(uSunAt-V); cc+=uSunCol*pow(max(dot(nn,H),0.),28.)*.03*sh;
+    cc=turfOver(cc,vP,gx,gz,dist,(1.-inlay)*(1.-ledge));
     // the lines: every .6 m near you, 3 m farther off, 15 m on the horizon; where you have not been, dashed
     float one=1.-smoothstep(.07,.16,hpx), most=(1.-one)*smoothstep(.45,.9,hpx), three=1.-one-most, thin=1.-smoothstep(.25,.6,w);
     float e=max(.035,px*1.2), edge=(1.-smoothstep(e-.5*px,e+.5*px,dl))*thin;
@@ -160,7 +173,7 @@ void main(){
     float closed=mix(dashed(run,floor(vP.y/thick+.5),dist)*.7,1.,known.y);
     vec3 deep=mix(GROUND*.5,GROUND*1.1+lc*.04,v*v)*(.88+.24*max(dot(n,uSunAt),0.)*min(sh,1.));
     vec3 cc=deep+GROUND*light*.8+light*.02+lc*(.04+.08*v*v+.25*pow(v,8.)+.1*exp(-v/.07));
-    cc=mirror(cc,vP,V,n,.05);
+    cc=mirror(cc,mirrored(vP,V,n,.05));
     if(vA.z<1.5) cc=mix(cc,lc*1.1+uSunCol*max(dot(n,uSunAt),0.)*sh*.1,.75*closed);
     cc=lamps(mix(cc,lc*.55+deep*.45,far_*.5*closed),vP);
     vec3 uu=UNSEEN*.7+(vA.z<1.5?lc*.55*closed:vec3(0.));
@@ -188,7 +201,8 @@ void main(){
   vec2 gx=vec2(dFdx(vP.x),dFdy(vP.x)), gz=vec2(dFdx(vP.z),dFdy(vP.z)), gh=vec2(dFdx(hc),dFdy(hc));
   float run=abs(gh.x*gz.y-gh.y*gz.x)>abs(gx.x*gh.y-gx.y*gh.x)?vP.z:vP.x;
   vec3 cc=GROUND*mix(.97,1.04,hk)*(.94+.12*vn(vP.xz*.2))*lightness(n,sh);
-  cc=mirror(lamps(cc+GROUND*light*1.2+light*.05,vP),vP,V,n,.045);
+  vec4 m=mirrored(vP,V,n,.045);
+  cc=turfOver(mirror(lamps(cc+GROUND*light*1.2+light*.05,vP),m)*keep(vP,m),vP,gx,gz,dist,1.-ledge);
   float solid=mix(level(hc,3.,hpx,.75),level(hc,15.,hpx,.75),most);
   float broken=mix(level(hc,3.,hpx,1.25),level(hc,15.,hpx,1.25),most)*dashed(run,floor(hc/.6+.5),dist);
   vec3 c=mix(UNSEEN*(.8+.4*max(dot(n,uSunAt),0.)),cc,known.x);
@@ -205,10 +219,12 @@ function raw(scene, data, w, h, { kind = 'byte4', smooth = false } = {}) {
 
 export function createBigLand(stage, { near = 1, mid = 3, midCell = 2, onChunk = () => {}, grass = true, midStep = 1.2 } = {}) {
   const B = globalThis.BABYLON, { scene, engine } = stage;
-  const own = ['uRing', 'uIsleDay', 'uIsleDark'];
-  const glass = material(stage, 'bigland', VERTEX, fragment(midStep), { attributes: ['position', 'normal', 'a', 'l'], uniforms: own, samplers: ['uWayTab', 'uPadTab', 'uPadMap', 'uKnown'] });
+  const own = ['uRing', 'uIsleDay', 'uIsleDark', ...TURF_UNIFORMS];
+  const glass = material(stage, 'bigland', VERTEX, fragment(midStep), { attributes: ['position', 'normal', 'a', 'l'], uniforms: own, samplers: ['uWayTab', 'uPadTab', 'uPadMap', 'uKnown', 'uTurf'] });
   const known = createKnown(), knownMap = raw(scene, known.data, SEEN_N, SEEN_N, { kind: 'byte1', smooth: true });
   glass.setTexture('uKnown', knownMap);
+  const turfMap = raw(scene, turfCells(), SEEN_N, SEEN_N, { kind: 'byte1' }); // which ground lies in which 8 m cell
+  glass.setTexture('uTurf', turfMap);
   {
     const ways = new Float32Array((MOST + 1) * WAYS.length * 4);
     WAYS.forEach(({ w }, i) => { ways.set([0, strands[i].length, w, 0], i * (MOST + 1) * 4); strands[i].forEach((s, n) => ways.set(s, (i * (MOST + 1) + 1 + n) * 4)); });
@@ -234,14 +250,14 @@ export function createBigLand(stage, { near = 1, mid = 3, midCell = 2, onChunk =
   for (let j = 0; j < fn - 1; j++) for (let i = 0; i < fn - 1; i++) { const k = j * fn + i; if (Math.max(FP[k * 3 + 1], FP[k * 3 + 4], FP[(k + fn) * 3 + 1], FP[(k + fn) * 3 + 4]) < -2.5) continue; FI.push(k, k + fn, k + fn + 1, k, k + fn + 1, k + 1); }
   const farMesh = new B.Mesh('far', scene), fd = new B.VertexData(); Object.assign(fd, { positions: FP, normals: FN, indices: new Uint32Array(FI) }); fd.applyToMesh(farMesh);
   const haveData = new Uint8Array(HALF * 2 * HALF * 2), haveMap = raw(scene, haveData, HALF * 2, HALF * 2, { kind: 'byte1' });
-  farMesh.material = material(stage, 'far', FAR_VERTEX, FAR, { attributes: ['position', 'normal'], uniforms: own, samplers: ['uHave', 'uKnown'] });
-  farMesh.material.setTexture('uHave', haveMap); farMesh.material.setTexture('uKnown', knownMap);
+  farMesh.material = material(stage, 'far', FAR_VERTEX, FAR, { attributes: ['position', 'normal'], uniforms: own, samplers: ['uHave', 'uKnown', 'uTurf'] });
+  farMesh.material.setTexture('uHave', haveMap); farMesh.material.setTexture('uKnown', knownMap); farMesh.material.setTexture('uTurf', turfMap);
   farMesh.freezeWorldMatrix(); farMesh.isPickable = false; farMesh.alwaysSelectAsActiveMesh = true;
 
   // ---- where you have been, the dark before the first ping, and the ring of a ping ----
   const ringAt = new B.Vector4(0, 0, 0, 0); // x, z, radius, brightness of its front
   let ring = null, isleDark = 0, around = 0, day = null, walked = [1e9, 1e9], clock = 0;
-  const say = () => { for (const m of [glass, farMesh.material]) { m.setVector4('uRing', ringAt); m.setFloat('uIsleDay', day ?? 0); m.setFloat('uIsleDark', isleDark); } };
+  const say = () => { for (const m of [glass, farMesh.material]) { m.setVector4('uRing', ringAt); m.setFloat('uIsleDay', day ?? 0); m.setFloat('uIsleDark', isleDark); turfSay(m); } };
   say();
   function runRing(dt) {
     if (!ring) { ringAt.w = 0; return; }

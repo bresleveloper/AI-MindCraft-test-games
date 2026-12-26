@@ -78,7 +78,7 @@ export function createPlayer(host) {
     if (beat.play) {
       let done = false;
       act = host.play(beat.play, () => { if (done || mine !== turn) return; done = true; endAct(); run(); });
-      if (act && !done) { host.next(beat.next ?? null); return true; }
+      if (act && !done) { host.next(beat.next ?? beat.play.next ?? null); return true; } // what to do, while it runs
       endAct();
     }
     if (beat.card && host.open()) { held = true; return true; } // a card of somebody else's is read first

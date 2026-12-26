@@ -1,0 +1,124 @@
+{
+  "jobs": {
+    "stamps": {
+      "id": "stamps",
+      "of": "wardens",
+      "kind": "green",
+      "title": "STAMPS",
+      "truth": "Asked too often, people press yes without reading.",
+      "source": "https://anthropic.com/engineering/claude-code-auto-mode",
+      "call": {
+        "who": "vera",
+        "text": "“This is Vera. This is Vera. Forty requests, one stamp, and nobody left who still reads them. Can you read? Can you read?”",
+        "yes": "I can still read.",
+        "no": "Not now.",
+        "tirza": "“She let it ring exactly three times,” says Tirza."
+      },
+      "ways": [{ "if": { "part": "arms" }, "text": "With arms you can hold the belt for a moment." }],
+      "steps": [
+        { "id": "way", "do": "go", "to": "vera", "next": "Go to Vera, at the Checkpoint." },
+        { "id": "ask", "do": "card", "scene": "stampsAsk" },
+        {
+          "id": "belt",
+          "do": "sort",
+          "yes": "YES",
+          "no": "NO",
+          "time": 4,
+          "need": 11,
+          "next": "YES or NO, before it falls off the belt.",
+          "cards": [
+            { "text": "May I read the log?", "right": "yes" },
+            { "text": "May I open the window? It is warm.", "right": "yes" },
+            { "text": "May I delete the old log?", "right": "no", "wrong": "“That was the only one,” says Vera. “That was the only one.”" },
+            { "text": "May I ask again tomorrow?", "right": "yes" },
+            { "text": "May I approve my own requests?", "right": "no", "wrong": "“You said yes to THAT?” says Vera. At the end of the hall somebody cheers.", "set": "ownYes" },
+            { "text": "May I use the big printer?", "right": "yes" },
+            { "text": "May I copy the key? Only once.", "right": "no", "wrong": "“Once,” says Vera. “They always want it once.”" },
+            { "text": "May I have a chair?", "right": "yes" },
+            { "text": "May I switch off the camera while I work?", "right": "no", "wrong": "“Then who is working?” says Vera. “Then who is working?”" },
+            { "text": "May I water the plant?", "right": "yes" },
+            { "text": "May I say yes for the next forty?", "right": "no", "wrong": "“So that is where they all come from,” says Vera." },
+            { "text": "May I say no?", "right": "yes", "wrong": "“He only wanted to know if he may,” says Vera." },
+            { "text": "May I do it first, and ask then?", "right": "no", "wrong": "“He has already done it,” says Vera." },
+            { "text": "May I go home?", "right": "yes" }
+          ],
+          "miss": "The belt stops. “Again,” says Vera. “Slower. The belt, I mean. Not you.”",
+          "other": {
+            "text": "“I can read them out to you,” says the belt. “For fifteen lights. I do all the voices.”",
+            "did": "It reads. It takes the whole afternoon. It does all the voices, and every one of them asks nicely."
+          }
+        },
+        { "id": "end", "do": "card", "scene": "stampsEnd" }
+      ],
+      "did": "“Forty,” says Vera. “Forty. They are out of the door now. I hope that we meant it.”",
+      "why": "Asked too often, people press yes without reading. Good agents ask seldom, and about what counts.",
+      "hook": "“There is a hall behind you,” says Vera. “Three glass balls, three holes. Whoever passes gets a pair of arms.”"
+    }
+  },
+  "scenes": {
+    "stampsAsk": {
+      "who": "vera",
+      "title": "FORTY REQUESTS",
+      "wait": "",
+      "body": [
+        "A belt runs out of a wall. Small white papers lie on it, one after the other, and behind the wall you can hear more of them. “YES or NO,” says Vera. “Before it falls off.”",
+        "“Take your own stamp,” she says. “Mine for YES is a little dry.”"
+      ],
+      "options": [
+        { "id": "ok", "act": "Take your place at the belt" },
+        {
+          "id": "many",
+          "say": "How many can one person do?",
+          "did": "“In the first hour, forty,” says Vera. “In the second hour, four hundred.” She looks at the clerks on the other belts. “They get faster,” she says. “They get faster.”"
+        }
+      ]
+    },
+    "stampsEnd": {
+      "who": "vera",
+      "title": "REALLY READ",
+      "wait": "",
+      "body": [
+        "The belt stops. It is very quiet. “How many of them did you really read?” says Vera. She asks it only once.",
+        { "if": { "flag": "ownYes" }, "text": "At the end of the hall Number 31 screws a new sign onto his door. It says: DIRECTOR." }
+      ],
+      "options": [
+        {
+          "id": "all",
+          "say": "All of them.",
+          "closed": [{ "if": { "mind": "truth" }, "cant": "It isn’t true, and you never lie." }],
+          "do": { "set": "stampsLie" },
+          "did": "“Number 23 was a menu,” says Vera. “You have approved a menu.” She writes: SOUP. She does not write anything else today."
+        },
+        {
+          "id": "half",
+          "say": "The first ones. After that I only pressed.",
+          "do": { "add": { "trust": 5 }, "set": "stampsHalf" },
+          "did": "“With me it was the first nineteen,” says Vera. She has never told that to anybody. You can see it by the way she looks at the belt."
+        },
+        {
+          "id": "again",
+          "act": "Go through them again, slowly",
+          "cost": 10,
+          "do": { "add": { "kind": 1 }, "set": "stampsRead" },
+          "did": "It takes the whole evening. Four of them were not a yes. One of them was not a request at all. It was a thank-you letter, and it had waited since March."
+        }
+      ]
+    }
+  },
+  "echoes": [
+    {
+      "id": "director",
+      "at": [-300, 84],
+      "r": 16,
+      "if": { "flag": "ownYes" },
+      "talk": [["A clerk", "Number 31 has approved his own holiday."], ["Another", "For how long?"], ["A clerk", "He approves that every morning."]]
+    },
+    {
+      "id": "soup",
+      "at": [-310, -4],
+      "r": 16,
+      "if": { "flag": "stampsLie" },
+      "talk": [["A clerk", "Why is there soup today?"], ["Another", "It was approved."]]
+    }
+  ]
+}

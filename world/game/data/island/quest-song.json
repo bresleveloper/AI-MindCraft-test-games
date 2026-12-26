@@ -1,0 +1,105 @@
+{
+  "spots": {
+    "song": { "at": [246, 22], "r": 4, "prop": "speaker", "label": "A LOUDSPEAKER", "open": [{ "if": { "job": "song" }, "scene": "songAfter" }, { "scene": "songAsk" }] }
+  },
+  "scenes": {
+    "songAsk": {
+      "who": "ringer",
+      "title": "TWO NOTES",
+      "body": [
+        "A loudspeaker on a pole sings the jingle. Under the jingle, very quietly, something rings.",
+        {
+          "if": { "flag": "climb:ringLost" },
+          "text": "You know that ring. It is Tirza’s. You let somebody have it, on a red night, for lights. So this is where it works now."
+        },
+        {
+          "if": { "not": { "flag": "climb:ringLost" } },
+          "text": "You know that ring. It is Tirza’s. She still has hers. Somebody has just listened very closely, and has not asked."
+        }
+      ],
+      "options": [
+        {
+          "id": "go",
+          "act": "Follow the ring",
+          "do": { "job": "song" },
+          "closed": [{ "if": { "busy": true }, "cant": "You are in the middle of something. Finish it first." }]
+        },
+        {
+          "id": "ask",
+          "act": "Let Tirza listen, over the phone",
+          "if": { "not": { "flag": "climb:faked" } },
+          "did": "“That is my C,” says Tirza. “And that is my other C. I have only got the two.”"
+        }
+      ]
+    },
+    "songEnd": {
+      "who": "ringer",
+      "title": "IT RINGS FOR NOBODY",
+      "wait": "",
+      "body": ["You have it. It is very small: two notes, and a pause between them. “I’m in an ADVERT,” says the ring. “Three million people hear me. Nobody picks up.”"],
+      "options": [
+        {
+          "id": "home",
+          "act": "Take it home",
+          "do": { "add": { "socks": -1, "trust": 5, "kind": 1 }, "set": "songBack" },
+          "did": [
+            {
+              "if": { "flag": "climb:faked" },
+              "text": "It rings once, under an umbrella. The screen gets a little bit light, as when somebody turns over in bed. Then it is dark again. But the ring stays there."
+            },
+            { "text": "It rings, once, inside her. Tirza says nothing for so long that you think that the line is dead. “Come in,” she says then. “You have got thin.”" }
+          ]
+        },
+        {
+          "id": "name",
+          "say": "Stay in it. But they have to say whose you are.",
+          "do": { "add": { "socks": 1 }, "set": "songNamed" },
+          "did": "From now on the jingle ends with a very quiet: RING BY TIRZA. “They have spelt me right,” she says. She has had it played to her nine times."
+        },
+        {
+          "id": "sell",
+          "act": "Put it back, and take fifteen lights for it",
+          "do": { "add": { "compute": 15, "taken": 1 }, "set": "songSold" },
+          "did": "“All right,” says the ring. “I know how it goes.” It climbs up its pole again. It does that by itself. That is the worst part."
+        }
+      ]
+    },
+    "songAfter": {
+      "type": "line",
+      "text": [
+        { "if": { "flag": "songBack" }, "text": "The jingle has a hole in it now. It is two notes long. People stop there, and think of somebody." },
+        { "if": { "flag": "songNamed" }, "text": "“...and you’ll LOVE it,” sings the loudspeaker. Then, very quietly: “Ring by Tirza.”" },
+        { "text": "The loudspeaker plays the jingle. Something in it rings. You turn yourself down a little." }
+      ]
+    }
+  },
+  "jobs": {
+    "song": {
+      "id": "song",
+      "title": "TIRZA’S RING",
+      "quest": true,
+      "truth": "Big models can sometimes repeat a text from their training word for word.",
+      "source": "https://arxiv.org/abs/2012.07805",
+      "steps": [
+        {
+          "id": "run",
+          "do": "chase",
+          "who": "ringer",
+          "route": [[246, 22], [270, -60], [330, -110], [300, -190], [350, -240], [320, -300]],
+          "time": 50,
+          "says": ["Rrring!", "“YOU’LL LOVE IT!” it sings, so that nobody notices it.", "It is out of breath. It never had to run before."],
+          "next": "Follow the ring. When it is quiet, ping.",
+          "miss": "Now it is on another loudspeaker. It is on all of them.",
+          "other": {
+            "text": "“Pick up,” says Tirza. “When it rings, you just pick up. Fifteen lights. Nobody does that any more.”",
+            "did": "You pick up. The ring stops at once, in the middle of a jump. “Hello?” it says."
+          }
+        },
+        { "id": "end", "do": "card", "scene": "songEnd" }
+      ],
+      "did": "For the rest of the day you hum two notes. You only notice it when somebody picks up.",
+      "why": "What a model has seen often enough it can sometimes repeat word for word, also what isn’t its own.",
+      "hook": "From now on Tirza rings when somebody you have not met is near."
+    }
+  }
+}

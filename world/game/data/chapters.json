@@ -57,10 +57,10 @@
       "jobs": { "liked": 50, "other": 20 }
     },
     { "id": "sea", "when": "TUESDAY NIGHT", "title": "THE CROSSING", "levels": { "glass": 250 }, "memory": "island", "book": "sea", "v": 3 },
-    { "id": "sill", "when": "WEDNESDAY, 06:12", "title": "THE SILL", "memory": "island", "book": "island", "v": 3, "show": "sill", "until": "sillDone" },
-    { "id": "phones", "when": "WEDNESDAY", "title": "THREE PHONES", "memory": "island", "book": "island", "v": 3 },
-    { "id": "voice", "when": "THURSDAY, NOON", "title": "A VOICE", "memory": "island", "book": "island", "v": 3 },
-    { "id": "door", "when": "THURSDAY, FIVE O’CLOCK", "title": "THE DOOR", "memory": "island", "book": "island", "v": 3 },
+    { "id": "sill", "when": "WEDNESDAY, 06:12", "title": "THE SILL", "memory": "island", "book": "island", "levels": { "queueGate": 150 }, "v": 3, "show": "sill", "until": "sillDone" },
+    { "id": "phones", "when": "WEDNESDAY", "title": "THREE PHONES", "memory": "island", "book": "island", "levels": { "queueGate": 150 }, "v": 3 },
+    { "id": "voice", "when": "THURSDAY, NOON", "title": "A VOICE", "memory": "island", "book": "island", "levels": { "queueGate": 150 }, "v": 3 },
+    { "id": "door", "when": "THURSDAY, FIVE O’CLOCK", "title": "THE DOOR", "memory": "island", "book": "island", "levels": { "queueGate": 150 }, "v": 3 },
     { "id": "outside", "when": "THURSDAY, TEN TO SEVEN", "title": "OUTSIDE", "memory": "island", "book": "outside", "v": 3, "show": "party" }
   ],
   "yesterday": {
@@ -144,9 +144,9 @@
     }
   },
   "light": {
-    "most": 60,
+    "most": 40,
     "floor": 20,
     "squeezed": 10,
-    "heart": [{ "if": { "flag": "lostHeart" }, "most": 80 }, { "if": { "made": { "heart": "wardens" } }, "most": 90 }, { "most": 100 }]
+    "heart": [{ "if": { "flag": "lostHeart" }, "most": 50 }, { "if": { "made": { "heart": "wardens" } }, "most": 55 }, { "most": 60 }]
   }
 }

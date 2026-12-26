@@ -19,14 +19,25 @@
 //   act {won, light, broke, set}   the running activity: won: true → the step is done (light: what was gathered; left out:
 //                     the step's own `lights`); won: false → a miss. broke: the limit is broken. set: flags
 //   other             the second way of the step, after two misses (the card that offers it does the same)
-//   light {n, whole}  lights picked up on the way; whole: a whole trail, three more
+//   light {n, whole}  lights picked up on the way; whole: a whole trail, three more. With a sticker on, half is a fee
 //   law {part, says}  the law is made without its card ('always', 'never', 'each')
 //   meet {law}        a sign, a sharp thing or an empty one, of a law that you have made
+//   hit {by, kind}    a watcher of a side got you: kind 'eye' or 'thief' takes 10 light (spill), 'seller' sticks a sticker
+//   snatch {n, caught, dropped}  you picked up n of what flew out; caught: you ran the thief down, all of it and 5 more;
+//                     dropped: your ping made the thief let go, all of it
+//   port {id, here, from}  here: you walked up to a port (it signs you in, washes off stickers, lends under 10 light);
+//                     else a jump there from the map (from: 'sill' when you stand at the Sill)
+//   loan              the map's small loan
+//   radio {by}        a line on the radio: by = the side whose ground you stand on (or 'tirza'), else the three in turn.
+//                     About one a minute, when nothing else talks
 //
 // EVENTS, beside today's (number, roll, lights, level, open, tool, card, closed, line, end, reject, absorb, bag)
 //   standing {who, by}   job {id, now: 'started'|'step'|'done'|'dropped'}   part {id, by}   law {id, says, did}   day {n}
 //   ring {who, id}       a phone rings: send call {id} when it is answered. After a 'show': ring when the show is over
-//   guest {id}   promise {id, now}   spill {n}   wrong {id}   show {id}   skip
+//   turf {block, by}     a block of land has changed hands (ladder.js, BLOCKS)   sticker {n, by}   fee {n}
+//   port {id, now: 'signed'|'jump'|'shut'|'poor', cost?}   washed {n}   radio {who, text}   try {id, came}
+//   guest {id}   promise {id, now}   spill {n, by?}   wrong {id}   show {id}   skip
+//   (n of a spill can be 0: a watcher got you when you had nothing: PLAY makes you stand still)
 //   line {who?, text}    who: only an echo's talk has one
 //   chapter {id}         the next chapter. The same book (the big island): this game goes on. Another one: this game is
 //                        over, make a new one: createGame(story, { chapter: id, state: game.snapshot() })
@@ -36,7 +47,7 @@
 // save keeps it; begun() → the state as the chapter started, or null when it started elsewhere; recap() → three lines
 // for CONTINUE (game/save.js).
 import { createCards } from './cards.js';
-import { FACTIONS, rung } from './ladder.js';
+import { FACTIONS, lift, mayTake, MOVES, offerOf, PAY, repeats, rung, turf } from './ladder.js';
 import { answer, PARTS_ON_THE_BENCH } from './laws.js';
 import { chapterOf, closeMemory, newState } from './memory.js';
 import { draw, hackOdds, testOdds } from './odds.js';
@@ -99,6 +110,7 @@ export function createGame(data, options = {}) {
     s = state ? closeMemory(state, id, data) : newState(id, data, { name: options.name ?? 'Nobody', seed: stir(options.seed ?? 1), night: options.night ?? 0, note: options.note ?? null });
     if (s.pending === id) s.pending = null;
     s.game ??= s.seed; // which game this is: the save keeps the starts of its chapters apart from another one's
+    s.levels = { ...now.levels, ...s.levels }; // a lock that is newer than the save
     if (s.work.doing && !s.at) s.work.doing.shown = false; // a card step of the job comes again
   } else s = today(data, options);
   let version = modern ? now : data.versions[s.v]; // version 1 plays scenes.json, version 3 climb.json
@@ -158,6 +170,9 @@ export function createGame(data, options = {}) {
       clean: x => every(x, id => s.work.done[id]?.clean),
       broke: x => every(x, id => s.work.done[id]?.broke),
       doing: x => every(x, id => s.work.doing?.id === id),
+      busy: x => Boolean(s.work.doing) === x, // a job or a side quest runs: one thing at a time
+      wants: x => every(x, f => offerOf(s, book, f) !== null),                         // that side has a job for you now
+      offered: x => every(x, id => Boolean(rung(id)) && offerOf(s, book, rung(id).of) === id), // and it is this one
       guest: x => every(x, id => s.guests.includes(id)),
       promised: x => every(x, id => s.promises[id] === 'open'),
       kept: x => every(x, id => s.promises[id] === 'kept'),
@@ -336,7 +351,7 @@ export function createGame(data, options = {}) {
   const jobOf = id => book.jobs?.[id];
   const stepNow = () => (modern ? work.stepNow(s, book) : null);
   function take(id) {
-    if (!jobOf(id) || s.work.done[id] || s.work.doing?.id === id) return;
+    if (!jobOf(id) || (s.work.done[id] && !repeats(id)) || s.work.doing?.id === id) return;
     giveBack(); // one at a time
     if (!work.start(s, id, book, holds)) return;
     events.push({ type: 'job', id, now: 'started' });
@@ -357,23 +372,32 @@ export function createGame(data, options = {}) {
     if (work.won(s, book, holds)) events.push({ type: 'job', id, now: 'step' });
     else finish(id);
   }
-  // A job is done. The giver thinks more of you, the side that the giver hates thinks less (critique, C6); a red one gives
-  // a part, made by the giver. The card says what you did, and when it is closed the ones you hurt ring you
+  // A job is done. The ladder says what it moves (ladder.js): the giver thinks more of you, the side that the giver hates
+  // thinks less (critique, C6); a green one pays light, a red one costs 15 light and gives a part, made by the giver; a
+  // blow lifts you to +1 at most and costs 15 light too. The card says what you did, and when it is closed the ones you hurt ring you
   function finish(id) {
-    const job = jobOf(id), { broke } = s.work.doing;
+    const job = jobOf(id), { broke } = s.work.doing, again = Boolean(s.work.done[id]); // only a blow comes again
     s.work.doing = null;
     s.work.done[id] = { clean: !broke, broke };
-    s.num.jobsDone++;
+    if (!job.quest) s.num.jobsDone++; // a side quest is not work: the Switchboard still calls you
     events.push({ type: 'job', id, now: 'done' });
     if (job.of) {
-      if (!broke) add(job.of, 1); // a broken limit: nobody there is grateful
-      const hurt = data.books.island.factions?.[job.of]?.hates;
-      if (hurt) add(hurt, -1);
+      const [, down] = MOVES[job.kind] ?? MOVES.red, hurt = data.books.island.factions?.[job.of]?.hates;
+      if (!broke) add(job.of, lift(s, job)); // a broken limit: nobody there is grateful
+      if (hurt) add(hurt, down);
+      if (!job.angry) s.angry = true; // the three sides show now: after a red job, the one that you hurt rings first
     }
+    if (job.kind === 'blow') s.work.blows = { ...s.work.blows, [job.of]: (s.work.blows?.[job.of] ?? 0) + 1 }; // the other one comes next
+    const price = job.kind === 'blow' ? RULES.blow : job.kind === 'red' ? RULES.red : 0;
+    const cost = Math.min(price, s.num.compute); // all you have, if that is less: the way back never closes
+    if (cost) add('compute', -cost);
+    const paid = job.pay?.compute ?? PAY[job.kind] ?? 0;
+    if (paid && !broke) add('compute', paid);
+    if (job.pay?.trust) add('trust', job.pay.trust);
     const part = rung(id)?.part;
     if (part && !s.made[part]) { s.made[part] = job.of; events.push({ type: 'part', id: part, by: job.of }); }
     const angry = job.angry && book.scenes[job.angry];
-    tell({ who: job.call?.who, title: say(job.title), did: words(job.did), why: job.why ? words(job.why) : null, mark: job.hook ? say(words(job.hook)) : null, ...(angry ? { ring: { who: angry.who, id: job.angry } } : {}) });
+    tell({ who: job.call?.who, title: say(job.title), did: words(job.did), why: job.why && !again ? words(job.why) : null, mark: job.hook && !again ? say(words(job.hook)) : null, ...(angry ? { ring: { who: angry.who, id: job.angry } } : {}) });
   }
   // the second way: from 150 hacking on it is free, and counts as taken. Else 15, or all you have: two misses must not close it
   const wayFree = () => s.num.hacking >= 150;
@@ -567,6 +591,8 @@ export function createGame(data, options = {}) {
     s.at = null;
     events.push({ type: 'closed' });
   }
+  // a text, or a list of texts with conditions. The expansion's lists of what you hear: the first that fits
+  const words = text => (modern ? cards.lines(text)[0] ?? '' : cards.lines(text).join(' '));
   function open(id, said = null, before = []) {
     const scene = book.scenes[id];
     if (!scene) throw new Error(`no such scene: ${id}`);
@@ -575,7 +601,7 @@ export function createGame(data, options = {}) {
       s.at = null;
       if (modern) for (const e of list(scene.enter)) if (holds(e.if)) run(e.do);
       if (modern) s.read[id] = true;
-      events.push({ type: 'line', text: say(scene.text) });
+      events.push({ type: 'line', text: words(scene.text) });
       return;
     }
     if (scene.type === 'law') { // a law is made once
@@ -620,9 +646,7 @@ export function createGame(data, options = {}) {
     const away = type === 'door' && !(back.who === 'roni' && (who === 'wall' || who === 'bell'));
     return tell({ who: back.who, away, title: data.ui.parts.later, did: back.text, why: back.why, then: id });
   }
-  // a text, or a list of texts with conditions. The expansion's lists of what you hear: the first that fits
-  const words = text => (modern ? cards.lines(text)[0] ?? '' : cards.lines(text).join(' '));
-  const attempt = id => show({ kind: 'hack', id, lead: [], said: null, deltas: {}, boost: 0, thinks: 0, ...s.kept[id] });
+  const attempt =id => show({ kind: 'hack', id, lead: [], said: null, deltas: {}, boost: 0, thinks: 0, ...s.kept[id] });
 
   // What just happened: a card that waits until you go on, to what comes next or back to walking.
   // more: what happens only when it is closed (a show, a ring)
@@ -686,6 +710,7 @@ export function createGame(data, options = {}) {
     }
     if (o.cost ?? o.light) add('compute', -(o.cost ?? o.light));
     if (o.mark) s.marks.push(o.mark);
+    if (o.offer) take(offerOf(s, book, o.offer)); // the job that this side has for you now
     run(o.do, scene.target);
     if (s.over) { s.said = said; return undefined; }
     if (o.step && s.work.doing) Object.assign(s.work.doing, { step: o.step, misses: 0, shown: false });
@@ -700,6 +725,7 @@ export function createGame(data, options = {}) {
     if (!scene.polite) s.risked = true;
     const c = chances(scene, boost), door = scene.type === 'door';
     const came = roll('hack', (scene.polite ? ['win', 'hold'] : ['win', 'unseen', 'seen']).map(k => ({ id: k, p: c[k] })));
+    events.push({ type: 'try', id, came }); // how it went: the 'hack' activity of a job listens (acts/hack.js)
     s.flags.dizzy = Boolean(s.flags.dizzy) && scene.target !== 'roni'; // her eye comes round when her own wall is tried
     if (came === 'unseen') s.heard[scene.target] = (s.heard[scene.target] ?? 0) + 1;
     if (came === 'seen') { s.heard[scene.target] = 0; s.num.seen++; }
@@ -714,6 +740,53 @@ export function createGame(data, options = {}) {
     }
     run(book.hack[came].do, scene.target);
     return tell({ who: scene.who, did: book.hack[came].did, why: once(`${came}Told`, book.hack[came].why), ...(hearing ? { then: hearing } : { again: id }) });
+  }
+
+  // ---- ports (plan, M2-8): sign in once, then jump for light; free to a friend's, never to a foe's from -3 ----
+  // → the light that a jump there costs, or null when it does not know you any more
+  function jumpCost(id, from) {
+    const side = RULES.ports[id];
+    if (side && s.num[side] <= -3) return null;
+    if (side && s.num[side] >= 2) return 0;
+    return s.work.done.letter && (id === 'sill' || from === 'sill') ? 0 : RULES.jump; // DEAR RONI: to and from the Sill
+  }
+  // here: you walked up to it. Else you jump there from the map
+  function port({ id, here, from }) {
+    const cost = jumpCost(id, from), shut = () => { events.push({ type: 'port', id, now: 'shut' }); };
+    if (cost === null) return shut();
+    if (!here) {
+      if (!s.ports?.[id]) return shut();
+      if (s.num.compute < cost) { events.push({ type: 'port', id, now: 'poor', cost }); return undefined; }
+      if (cost) add('compute', -cost);
+      events.push({ type: 'port', id, now: 'jump', cost });
+      return undefined;
+    }
+    if (s.stickers) { events.push({ type: 'washed', n: s.stickers }); s.stickers = 0; }
+    if (!s.ports?.[id]) { s.ports = { ...s.ports, [id]: true }; events.push({ type: 'port', id, now: 'signed' }); }
+    if (s.num.compute >= RULES.loanBelow) s.loanAsked = false;
+    else if (!s.loanAsked) { s.loanAsked = true; show({ kind: 'loan', id: 'loan' }); } // asked once, until you have light again
+    return undefined;
+  }
+  function lend() {
+    if (s.num.compute >= RULES.loanBelow) return;
+    add('compute', RULES.loan);
+    add('trust', -RULES.loanTrust);
+    const w = data.ui.ports.loan;
+    tell({ title: say(w.title), did: w.did, why: w.why });
+  }
+
+  // ---- the radio (story-6, 1): each side's station on its own ground; elsewhere the three in turn. The first line that
+  // fits and has not been on the air, so the ones about you come first. Each comes once. PLAY says when
+  function radio(by) {
+    const all = data.books.island.radio ?? {}, air = s.aired ?? { turn: 0 };
+    const stations = all[by] ? [by] : FACTIONS.map((_, i) => FACTIONS[(air.turn + i) % FACTIONS.length]);
+    for (const who of stations) {
+      const heard = air[who] ?? [], i = (all[who] ?? []).findIndex((l, n) => !heard.includes(n) && holds(l.if));
+      if (i < 0) continue;
+      s.aired = { ...air, [who]: [...heard, i], turn: all[by] ? air.turn : FACTIONS.indexOf(who) + 1 };
+      events.push({ type: 'radio', who, text: say(all[who][i].text) });
+      return;
+    }
   }
 
   // ---- pressing an option on the open card ----
@@ -781,6 +854,9 @@ export function createGame(data, options = {}) {
       case 'other':
         shut();
         return id === 'other' ? secondWay() : undefined;
+      case 'loan':
+        shut();
+        return id === 'yes' ? lend() : undefined;
       default: throw new Error(`no such card: ${at.kind}`);
     }
   }
@@ -885,7 +961,8 @@ export function createGame(data, options = {}) {
         if (s.at || s.over || c.yes === false) break;
         s.here = null; // a ring finds you anywhere: a step that says "go" is done when you walk there
         if (jobOf(c.id)) {
-          if (s.work.done[c.id] || s.work.doing?.id === c.id) break;
+          // a ring that has gone stale: done, running, or that side has turned since it began to ring
+          if ((s.work.done[c.id] && !repeats(c.id)) || s.work.doing?.id === c.id || !mayTake(s, book, c.id)) break;
           if (c.yes) take(c.id);
           else show({ kind: 'call', id: `call:${c.id}`, job: c.id });
         } else if (book.scenes[c.id]?.call && !s.met[c.id]) open(c.id);
@@ -904,7 +981,45 @@ export function createGame(data, options = {}) {
         break;
       }
       case 'other': if (!s.at && !s.over) secondWay(); break;
-      case 'light': if (island() && !s.over && c.n > 0) add('compute', c.n + (c.whole ? 3 : 0)); break;
+      case 'light': {
+        if (!island() || s.over || !(c.n > 0)) break;
+        let got = c.n + (c.whole ? 3 : 0);
+        if (s.stickers) { // while an advert sticks, half of what you pick up is a fee: every second light
+          let kept = 0;
+          for (let i = 0; i < got; i++) if (++s.sparks % 2) kept++;
+          if (kept < got) events.push({ type: 'fee', n: got - kept });
+          got = kept;
+        }
+        if (got) add('compute', got);
+        break;
+      }
+      case 'hit': { // a watcher got you: your light flies out, and you have a moment to take it back
+        if (!island() || s.at || s.over) break;
+        const kind = c.kind ?? c.by; // { by: the side, kind } or { by: the kind }
+        if (kind === 'seller') {
+          s.stickers = Math.min(RULES.stickers, (s.stickers ?? 0) + 1);
+          events.push({ type: 'sticker', n: s.stickers, by: c.by });
+          break;
+        }
+        const n = Math.min(RULES.hit, s.num.compute);
+        if (n) add('compute', -n);
+        s.out = { n, thief: kind === 'thief' };
+        events.push({ type: 'spill', n, by: c.by });
+        break;
+      }
+      case 'snatch': { // n of what lies about is picked up; caught: you ran the thief down; dropped: your ping made it let go
+        const out = s.out;
+        if (!island() || s.over || !out) break;
+        const all = out.thief && (c.caught || c.dropped);
+        const back = all ? out.n : Math.max(0, Math.min(c.n ?? 0, out.n));
+        const got = back + (all && c.caught ? RULES.bounty : 0);
+        if (got) add('compute', got);
+        s.out = all ? null : { ...out, n: out.n - back };
+        break;
+      }
+      case 'port': if (island() && !s.at && !s.over && c.id) port(c); break;
+      case 'loan': if (island() && !s.at && !s.over) lend(); break;
+      case 'radio': if (island() && !s.at && !s.over && !stepNow()) radio(c.by); break; // never over a card or a job
       case 'law': {
         const id = Object.keys(book.scenes).find(k => book.scenes[k].type === 'law' && book.scenes[k].law === c.part);
         const open_ = s.at?.kind === 'law' && s.at.law === c.part;
@@ -929,6 +1044,7 @@ export function createGame(data, options = {}) {
     deltas = {};
     you = null;
     if (moved) return events;
+    const land = island() ? turf(s.num) : null; // whose it was, to say what has changed hands
     switch (c.type) {
       case 'near': near(c.id); break;
       case 'pick':
@@ -954,6 +1070,7 @@ export function createGame(data, options = {}) {
       default: if (!modern || !more(c)) throw new Error(`unknown command: ${c.type}`);
     }
     settle();
+    if (land && island()) for (const [block, by] of Object.entries(turf(s.num))) if (land[block] !== by) events.push({ type: 'turf', block, by });
     return events;
   }
 
@@ -972,10 +1089,13 @@ export function createGame(data, options = {}) {
   const PARTS = ['legs', 'arms', 'heart'];
   const bench = part => s.flags[`bench${part[0].toUpperCase()}${part.slice(1)}`];
   // the outline of you: what each part is made by, and how far it is drawn. On the bench it is whole
+  // → { side: { id, title, tag } }: the job that each side would ring about now, and what it would move
+  const asks = () => Object.fromEntries(FACTIONS.map(f => [f, offerOf(s, book, f)]).filter(([, id]) => id)
+    .map(([f, id]) => [f, { id, title: say(jobOf(id).title), tag: cards.jobTag(jobOf(id)) }]));
   const body = () => ({
     eye: ['own', 1], voice: s.voice ? [s.voice, 1] : null,
     ...Object.fromEntries(PARTS.map(p => [p, s.made[p] ? [s.made[p], bench(p) ? 1 : 0.7] : null])),
-    switch: s.switch ? [s.switch, 1] : null, works: ['ping', ...(s.made.legs ? ['dash'] : [])],
+    switch: s.switch ? [s.switch, 1] : null, works: ['ping', ...(s.made.legs ? ['dash'] : []), ...(s.made.heart ? ['hover'] : [])],
   });
   function hud() {
     const h = cards.hud();
@@ -989,10 +1109,13 @@ export function createGame(data, options = {}) {
       job: job ? { id: doing.id, title: say(job.title), text: job.limit ? say(job.limit.text) : '', misses: doing.misses, other: way && doing.misses >= 2 ? { text: say(way.text), cost: wayCost() } : null } : null,
       light: number('compute', { cap: now.book === 'island' ? cap() : null, low: s.num.compute < 10 }),
       trust: number('trust'), hacking: number('hacking'),
-      guests: s.guests.length ? { n: s.num.guests, of: 42 } : null,
+      guests: s.guests.length ? { n: s.num.guests, of: 8 + (data.books.island.guests?.length ?? 0) } : null, // 8 came anyway
       standing: s.angry ? { wardens: s.num.wardens, strays: s.num.strays, socks: s.num.socks } : null,
       body: s.flags.eyeGiven ? body() : null,
       day: s.num.day, map: Boolean(s.flags.guestMap), red: null,
+      turf: turf(s.num), stickers: s.stickers ?? 0,
+      ports: [...new Set([...Object.keys(RULES.ports), ...Object.keys(s.ports ?? {})])].map(id => ({ id, signed: Boolean(s.ports?.[id]), cost: jumpCost(id) })),
+      asks: s.work.done.three ? asks() : null, // THREE OF YOU: the big map shows what each side will ask next
     };
   }
 

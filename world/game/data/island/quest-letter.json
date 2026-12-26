@@ -1,0 +1,105 @@
+{
+  "spots": {
+    "letter": {
+      "at": [30, 562],
+      "r": 4,
+      "prop": "paper",
+      "who": "moti",
+      "label": "A LETTER. IT IS EMPTY",
+      "if": { "min": { "parts": 1 }, "not": { "job": "letter" } },
+      "open": [{ "scene": "letterAsk" }]
+    }
+  },
+  "scenes": {
+    "letterAsk": {
+      "who": "moti",
+      "title": "DEAR RONI",
+      "wait": "Not now",
+      "body": [
+        "On the big screen stands DEAR RONI. Nothing else. It has stood there since nine o’clock. “You can do that so WELL,” says Moti to the glass. “Write that I... You know. THAT.”"
+      ],
+      "options": [
+        {
+          "id": "go",
+          "act": "Help him with it",
+          "do": { "job": "letter" },
+          "closed": [{ "if": { "busy": true }, "cant": "You are in the middle of something. Finish it first." }]
+        },
+        {
+          "id": "what",
+          "say": "What do you want to tell her?",
+          "did": "“That the printer works again,” says Moti. He thinks about it. “It doesn’t,” he says. “But that is how I would begin.”"
+        }
+      ]
+    },
+    "letterEnd": {
+      "who": "moti",
+      "title": "ELEVEN LINES",
+      "wait": "",
+      "body": [
+        "There it is. It has eleven lines, and three mistakes. The best one is PRINTTER. Moti has read it aloud to the lamp, twice. “Is it good?” he says. “Is it like ME?”"
+      ],
+      "options": [
+        {
+          "id": "leave",
+          "say": "It is exactly like you.",
+          "note": "The mistakes stay in.",
+          "do": { "add": { "trust": 5 }, "set": "letterHis" },
+          "did": "He puts it into an envelope, and the envelope into his jacket. Tomorrow he will take it to her gate. He is still working on the bell."
+        },
+        {
+          "id": "fix",
+          "act": "Correct the three mistakes for him",
+          "do": { "set": "letterFixed" },
+          "did": "Now it is right. Moti reads it. “It’s very good,” he says. He turns it over, to see who it is from."
+        },
+        {
+          "id": "self",
+          "say": "You could also just tell her.",
+          "note": "He is afraid of that. It is thirty metres.",
+          "do": { "add": { "kind": 1 }, "set": "letterSelf" },
+          "did": "“Tell HER?” says Moti. He looks out of the window, at a house. It takes a long time. “With my MOUTH?” he says."
+        }
+      ]
+    }
+  },
+  "jobs": {
+    "letter": {
+      "id": "letter",
+      "title": "DEAR RONI",
+      "quest": true,
+      "truth": "In a study, stories written with ideas from an AI were rated better, and were more alike.",
+      "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11244532",
+      "steps": [
+        {
+          "id": "words",
+          "do": "sort",
+          "yes": "HIS",
+          "no": "TOO PRETTY",
+          "time": 6,
+          "need": 6,
+          "next": "Which sentences would Moti write himself?",
+          "cards": [
+            { "text": "Dear Roni, how are you? I am well.", "right": "yes" },
+            { "text": "Your presence is a lighthouse in my evenings.", "right": "no", "wrong": "“What is a presence?” says Moti. “Is it heavy?”" },
+            { "text": "The printer says hello.", "right": "yes" },
+            { "text": "I hope this letter finds you well.", "right": "no", "wrong": "“It’s only next DOOR,” says Moti. “It will find her.”" },
+            { "text": "I have a new tie. You will see.", "right": "yes" },
+            { "text": "In conclusion, neighbours are important.", "right": "no", "wrong": "Moti nods, very slowly. He has stopped reading." },
+            { "text": "I was at your gate. It is a nice gate.", "right": "yes" },
+            { "text": "Let us delve into the matter of Thursday.", "right": "no", "wrong": "“Into WHAT?” says Moti. He looks behind the screen." }
+          ],
+          "miss": "Now it is a wonderful letter. It could be from anybody. Moti starts again, with DEAR.",
+          "other": {
+            "text": "“I could just say it to the lamp,” says Moti, “and you write down what I say. Fifteen lights. It’s a long lamp.”",
+            "did": "He talks to the lamp for an hour. Most of it is about the lamp."
+          }
+        },
+        { "id": "end", "do": "card", "scene": "letterEnd" }
+      ],
+      "did": "He sticks a stamp on it. It is for next door. He sticks on a second one, to be sure.",
+      "why": "Texts written with AI often get better one by one, and more alike all together.",
+      "hook": "From now on you can jump to the Sill, and from it, for nothing."
+    }
+  }
+}

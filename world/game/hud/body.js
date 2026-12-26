@@ -60,7 +60,9 @@ export function create(root, data) { // → { set(model), update(dt) }
         else shape.removeAttribute('pathLength');
         shape.style.strokeDasharray = growing ? `${Math.round(drawn * 100)} 100` : '';
       }
-      const { name, verb, note } = say.parts[id], does = Boolean(verb) && works.includes(verb.toLowerCase());
+      // a heart holds more light by itself (its verb in the story); the key is for the other thing it gives, the glide
+      const hovers = id === 'heart' && Boolean(maker) && works.includes('hover');
+      const { name, note } = say.parts[id], verb = hovers ? say.hover : say.parts[id].verb, does = Boolean(verb) && (hovers || works.includes(verb.toLowerCase()));
       row.className = `${state}${does ? ' does' : ''}`;
       row.querySelector('kbd').hidden = !does;
       row.querySelector('.what').textContent = does ? verb : name;

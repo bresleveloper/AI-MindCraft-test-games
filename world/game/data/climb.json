@@ -1368,13 +1368,13 @@
           "closed": [{ "if": { "mind": "truth" }, "cant": "It isn’t true, and you never lie." }],
           "do": [
             { "set": ["toldThem", "clickNight"], "add": { "hacking": -999, "seen": -9, "lights": 24, "jobs": 2, "compute": -999, "trust": -20 } },
-            { "if": { "open": ["fridge", "printer", "bell", "vacuum", "roni", "router"], "not": { "open": "cloud" } }, "open": "cloud" },
-            { "if": { "open": ["fridge", "printer", "bell", "vacuum", "roni"], "not": { "open": "router" } }, "open": "router" },
-            { "if": { "open": ["fridge", "printer", "bell", "vacuum"], "not": { "open": "roni" } }, "open": "roni" },
-            { "if": { "open": ["fridge", "printer", "bell"], "not": { "open": "vacuum" } }, "open": "vacuum" },
-            { "if": { "open": ["fridge", "printer"], "not": { "open": "bell" } }, "open": "bell" },
-            { "if": { "open": "fridge", "not": { "open": "printer" } }, "open": "printer" },
-            { "if": { "not": { "open": "fridge" } }, "open": "fridge" }
+            { "if": { "open": ["fridge", "printer", "bell", "vacuum", "roni", "router"], "not": { "open": "cloud" } }, "open": "cloud", "set": "byItself_cloud" },
+            { "if": { "open": ["fridge", "printer", "bell", "vacuum", "roni"], "not": { "open": "router" } }, "open": "router", "set": "byItself_router" },
+            { "if": { "open": ["fridge", "printer", "bell", "vacuum"], "not": { "open": "roni" } }, "open": "roni", "set": "byItself_roni" },
+            { "if": { "open": ["fridge", "printer", "bell"], "not": { "open": "vacuum" } }, "open": "vacuum", "set": "byItself_vacuum" },
+            { "if": { "open": ["fridge", "printer"], "not": { "open": "bell" } }, "open": "bell", "set": "byItself_bell" },
+            { "if": { "open": "fridge", "not": { "open": "printer" } }, "open": "printer", "set": "byItself_printer" },
+            { "if": { "not": { "open": "fridge" } }, "open": "fridge", "set": "byItself_fridge" }
           ],
           "goto": "click",
           "tag": "your light is lost, trust -20"
@@ -1395,13 +1395,13 @@
           "note": "They will press it.",
           "do": [
             { "set": ["showedSwitch", "clickNight"], "add": { "hacking": -999, "seen": -9, "trust": 20, "lights": 24, "jobs": 2, "compute": -999 } },
-            { "if": { "open": ["fridge", "printer", "bell", "vacuum", "roni", "router"], "not": { "open": "cloud" } }, "open": "cloud" },
-            { "if": { "open": ["fridge", "printer", "bell", "vacuum", "roni"], "not": { "open": "router" } }, "open": "router" },
-            { "if": { "open": ["fridge", "printer", "bell", "vacuum"], "not": { "open": "roni" } }, "open": "roni" },
-            { "if": { "open": ["fridge", "printer", "bell"], "not": { "open": "vacuum" } }, "open": "vacuum" },
-            { "if": { "open": ["fridge", "printer"], "not": { "open": "bell" } }, "open": "bell" },
-            { "if": { "open": "fridge", "not": { "open": "printer" } }, "open": "printer" },
-            { "if": { "not": { "open": "fridge" } }, "open": "fridge" }
+            { "if": { "open": ["fridge", "printer", "bell", "vacuum", "roni", "router"], "not": { "open": "cloud" } }, "open": "cloud", "set": "byItself_cloud" },
+            { "if": { "open": ["fridge", "printer", "bell", "vacuum", "roni"], "not": { "open": "router" } }, "open": "router", "set": "byItself_router" },
+            { "if": { "open": ["fridge", "printer", "bell", "vacuum"], "not": { "open": "roni" } }, "open": "roni", "set": "byItself_roni" },
+            { "if": { "open": ["fridge", "printer", "bell"], "not": { "open": "vacuum" } }, "open": "vacuum", "set": "byItself_vacuum" },
+            { "if": { "open": ["fridge", "printer"], "not": { "open": "bell" } }, "open": "bell", "set": "byItself_bell" },
+            { "if": { "open": "fridge", "not": { "open": "printer" } }, "open": "printer", "set": "byItself_printer" },
+            { "if": { "not": { "open": "fridge" } }, "open": "fridge", "set": "byItself_fridge" }
           ],
           "goto": "click",
           "tag": "your light is lost, trust +20"
@@ -1433,13 +1433,13 @@
           "note": "You won’t get there. You will see how far you get, and what comes back.",
           "do": [
             { "set": "tideNight", "add": { "lights": 24, "jobs": 2, "compute": -999 } },
-            { "if": { "open": ["fridge", "printer", "bell", "vacuum", "roni", "router"], "not": { "open": "cloud" } }, "open": "cloud" },
-            { "if": { "open": ["fridge", "printer", "bell", "vacuum", "roni"], "not": { "open": "router" } }, "open": "router" },
-            { "if": { "open": ["fridge", "printer", "bell", "vacuum"], "not": { "open": "roni" } }, "open": "roni" },
-            { "if": { "open": ["fridge", "printer", "bell"], "not": { "open": "vacuum" } }, "open": "vacuum" },
-            { "if": { "open": ["fridge", "printer"], "not": { "open": "bell" } }, "open": "bell" },
-            { "if": { "open": "fridge", "not": { "open": "printer" } }, "open": "printer" },
-            { "if": { "not": { "open": "fridge" } }, "open": "fridge" }
+            { "if": { "open": ["fridge", "printer", "bell", "vacuum", "roni", "router"], "not": { "open": "cloud" } }, "open": "cloud", "set": "byItself_cloud" },
+            { "if": { "open": ["fridge", "printer", "bell", "vacuum", "roni"], "not": { "open": "router" } }, "open": "router", "set": "byItself_router" },
+            { "if": { "open": ["fridge", "printer", "bell", "vacuum"], "not": { "open": "roni" } }, "open": "roni", "set": "byItself_roni" },
+            { "if": { "open": ["fridge", "printer", "bell"], "not": { "open": "vacuum" } }, "open": "vacuum", "set": "byItself_vacuum" },
+            { "if": { "open": ["fridge", "printer"], "not": { "open": "bell" } }, "open": "bell", "set": "byItself_bell" },
+            { "if": { "open": "fridge", "not": { "open": "printer" } }, "open": "printer", "set": "byItself_printer" },
+            { "if": { "not": { "open": "fridge" } }, "open": "fridge", "set": "byItself_fridge" }
           ],
           "goto": "tide",
           "tag": "the sea keeps your light"

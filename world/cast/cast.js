@@ -3,9 +3,11 @@
 //                                                    factions: false where no gang ever stands (outside)
 //   cast.make(who, { at: [x, z], y, yaw, solid, material }) → body
 //     who    a file of assets/ (chr_you npc_warden npc_stray npc_sock npc_moti npc_roni npc_shula npc_dog), a person of
-//            the story (vera zip sunny moti roni shula dog) or a guest (benny rivka noa peleg shalom driver), who is a
-//            card of glass; with solid: true (outside) a standing body of npc_guests. material: your own shader, made
-//            with skinned() of view/digital.js (the warm look outside)
+//            the story (vera zip sunny moti roni shula dog), queue (the two delivery robots of AFTER YOU) or a guest
+//            (benny rivka noa peleg shalom driver, and the ten of M2), who is a card of glass; with solid: true
+//            (outside) a standing body of npc_guests. material: your own shader, made with skinned() of view/digital.js
+//            (the warm look outside)
+//   cast.knows(who) → whether make() can stand this one up
 //   body.place(x, y, z, yaw)    y null: on the ground. yaw as the walker's heading: 0 is north (-z)
 //   body.clip('walk', m/s)      idle walk run talk ring sit. The walk runs at the speed you move it, so no foot slides
 //   body.look(x, y, z)          turn the head, then the shoulders, there. look(): as it likes again (people look at you
@@ -18,7 +20,7 @@ import { bodyMaterial, createShades, extrasOf, guestMaterial, hide, instance, lo
 import { YOU } from '../view/agent.js';
 import { floorAt, heightAt, shown } from '../world/here.js';
 import { createGuests } from './guests.js';
-import { aim, GUESTS } from './model.js';
+import { aim, FITTED, GUESTS } from './model.js';
 import { createWorn } from './worn.js';
 
 const NEAR = 60, FAR = 120;   // m: moving in every frame; then in every third; beyond, not drawn
@@ -49,7 +51,11 @@ Object.assign(SPEC, {
   // the only one whose smile is a sticker: it does not move when he talks, and after "no" a straight mouth is under it
   sunny: { ...SPEC.npc_sock, mouths: { closed: 41, shut: 52, open: 52, smile: 52, sing: 52 } },
   moti: SPEC.npc_moti, roni: SPEC.npc_roni, shula: SPEC.npc_shula, dog: SPEC.npc_dog,
+  // a delivery robot (AFTER YOU): your make of robot, lit in orange, a parcel on its back, and it waves you through
+  courier: { ...SPEC.chr_you, rim: [1, .70, .38, .60], courier: true },
 });
+const BANDS = ['#FF9F4A', '#8FF5E1']; // the two couriers' parcels
+const TURN = 2.6;                     // s: how long one of them waves before the other does
 
 const damp = (a, b, rate, dt) => a + (b - a) * (1 - Math.exp(-rate * dt));
 const later = ms => new Promise(done => setTimeout(done, ms));
@@ -63,7 +69,10 @@ export async function createCast(stage, kit, { factions = true } = {}) {
   const B = globalThis.BABYLON, { scene } = stage, nothing = () => {};
   const mat = bodyMaterial(stage), shades = createShades(stage), cards = createGuests(stage, ground), worn = createWorn(stage);
   const all = new Set(), turned = new B.Quaternion(), halfway = new B.Quaternion(), inside = new B.Quaternion();
-  let time = 0, frame = 0, count = 0;
+  let time = 0, frame = 0, count = 0, picture = null;
+  // who watches where (cast/watch.js): its picture is drawn from here, so that whoever steps the watch gets it for nothing
+  const watch = factions ? await Promise.all([import('./watch.js'), import('./watchview.js'), import('../view/effects.js')])
+    .catch(e => { console.error(`cast: the watch: ${e?.stack ?? e}`); return null; }) : null;
 
   // ---- bones that are turned by hand, on top of the clip ----
   const turnOf = node => node.rotationQuaternion ?? B.Quaternion.FromEulerVector(node.rotation);
@@ -122,8 +131,19 @@ export async function createCast(stage, kit, { factions = true } = {}) {
     }
     one.shade = shades.take();
     one.on = true;
+    if (spec.courier) parcel(one);
     animate(one, 0);
     stand(one);
+  }
+
+  // a box on the back (the bodies face +z); it goes when the body goes
+  function parcel(one) {
+    const box = kit.build();
+    box.paint('#E9F1FF', one.band, { glow: .15 }).box(0, 0, 0, .52, .56, .3, { bevel: .05 });
+    box.paint(one.band, one.band, { glow: .5 }).box(0, .06, 0, .54, .13, .32, { bevel: .02 });
+    const mesh = box.done(`parcel ${one.n}`, { cast: false });
+    mesh.parent = one.body.holder;
+    mesh.position.set(0, 1.26, -.33);
   }
 
   // the clip, at its own pace
@@ -131,6 +151,11 @@ export async function createCast(stage, kit, { factions = true } = {}) {
     const { body, spec } = one;
     dress(one);
     if (spec.guest) return;
+    if (spec.courier) { // one waves the other through, then the other way round
+      const mine = Math.floor(time / TURN) % 2 === one.slot;
+      if (mine && one.clipName !== 'wave') one.nodding = .7;
+      one.clipName = mine ? 'wave' : 'idle';
+    }
     const name = body.groups[one.clipName] ? one.clipName : one.clipName === 'run' && body.groups.walk ? 'walk' : 'idle';
     const clip = body.groups[name] ?? Object.values(body.groups)[0];
     if (!clip) return;
@@ -165,7 +190,9 @@ export async function createCast(stage, kit, { factions = true } = {}) {
     one.startle = Math.max(0, one.startle - dt);
     one.hop = one.startle > 0 && !stage.calm ? Math.sin((1 - one.startle / .45) * Math.PI) * .09 : 0;
     const s = state(one.body.mesh);
-    const alarm = one.mood === 'act' ? [1, .2, .16, .9] : one.mood === 'warn' ? [1, .6, .16, .6 + .25 * Math.sin(time * 9)] : null;
+    // act: red, warn: amber (an eye of the climb), seen: white (a watcher that has seen you)
+    const alarm = one.mood === 'act' ? [1, .2, .16, .9] : one.mood === 'warn' ? [1, .6, .16, .6 + .25 * Math.sin(time * 9)]
+      : one.mood === 'seen' ? [1, 1, 1, .5 + .3 * Math.sin(time * 14)] : null;
     for (let i = 0; i < 4; i++) s.flash[i] = alarm?.[i] ?? 0;
     if (spec.guest) {
       const walking = one.clipName === 'walk';
@@ -197,17 +224,37 @@ export async function createCast(stage, kit, { factions = true } = {}) {
     one.shade.put(one.x, one.y + .03, one.z, spec.shade * (spec.size ?? 1));
   }
 
-  function make(who, { at = [0, 0], y = null, yaw = 0, solid = false, material = null, guest = who } = {}) {
+  // AFTER YOU (quest-queue.json): two delivery robots face to face, one each side of the narrow gate's mouth, taking it in
+  // turns to say "after you". The gate runs east to west (isle/places/checkpoint.js), so they do too, whatever yaw is
+  // asked for. One handle for the two; what they play is theirs, whatever clip is asked for
+  function couriers({ at = [0, 0], y = null } = {}) {
+    const yaw = Math.PI;
+    const beside = h => [Math.cos(h) * .95, -Math.sin(h) * .95]; // to the right of whoever looks along h
+    const [rx, rz] = beside(yaw);
+    const two = [-1, 1].map((s, i) => make('courier', { at: [at[0] + rx * s, at[1] + rz * s], y, yaw: yaw + s * Math.PI / 2, slot: i, band: BANDS[i] }));
+    const both = name => (...args) => { for (const one of two) one[name](...args); };
+    return {
+      who: 'queue', ready: Promise.all(two.map(one => one.ready)), get mesh() { return two[0].mesh; },
+      place(x, y, z, h = yaw) {
+        const [bx, bz] = beside(h);
+        two.forEach((one, i) => one.place(x + bx * (i ? 1 : -1), y, z + bz * (i ? 1 : -1), h + (i ? 1 : -1) * Math.PI / 2));
+      },
+      clip: nothing, look: both('look'), mood: both('mood'), nod: both('nod'), part: both('part'), show: both('show'), dispose: both('dispose'),
+    };
+  }
+
+  function make(who, { at = [0, 0], y = null, yaw = 0, solid = false, material = null, guest = who, slot = 0, band = null } = {}) {
+    if (who === 'queue') return couriers({ at, y, yaw });
     const number = GUESTS.indexOf(guest) + 1;
     if (number && !solid && who !== 'npc_guests') return cards.make(who, { at, y, yaw });
-    const spec = number ? { file: 'npc_guests', ...PERSON, guest: number } : SPEC[who];
+    const spec = number ? { file: 'npc_guests', ...PERSON, guest: number > 6 ? FITTED[number - 7] : number } : SPEC[who]; // the ten of M2 stand in a body like theirs
     if (!spec) {
       console.error(`cast.make: nobody is called ${who}`);
       return { who, ready: Promise.resolve(), mesh: null, place: nothing, clip: nothing, look: nothing, mood: nothing, nod: nothing, part: nothing, show: nothing, dispose: nothing };
     }
     const n = count++;
     const one = {
-      who, spec, n, material, x: at[0], z: at[1], y: y ?? ground(at[0], at[1]), yaw, body: null, shade: null, extras: {},
+      who, spec, n, material, slot, band, x: at[0], z: at[1], y: y ?? ground(at[0], at[1]), yaw, body: null, shade: null, extras: {},
       shown: true, on: false, dead: false, clipName: 'idle', speed: null, phase: (n * .37) % 1, since: 0, mood: null, toggles: new Map(),
       target: null, headAt: 1.5, headYaw: 0, headPitch: 0, chestYaw: 0, tilt: 0, side: 1, lookedAt: 0, nodding: 0, swell: 1,
       startle: 0, startledBy: null, startledUntil: 0, hop: 0, blinks: 0, blinkAt: 1 + (n * .618) % 3, blinkUntil: 0,
@@ -267,8 +314,16 @@ export async function createCast(stage, kit, { factions = true } = {}) {
   still.setEnabled(false);
   if (factions) for (const name of ['npc_warden', 'npc_stray', 'npc_sock']) loadBox(scene, name).catch(nothing); // follow in their time
 
+  function watchers(eye, dt) {
+    const live = watch?.[0].watching();
+    if (!live) return;
+    picture ??= watch[1].createWatchView({ stage, kit, cast: { make }, effects: watch[2].createEffects(stage, kit) });
+    picture.draw(live, eye, dt);
+  }
+
   return {
     make,
+    knows: who => Boolean(who === 'queue' || SPEC[who] || GUESTS.includes(who)),
     wear: model => worn.set(model),
     talk(seconds = 1.2) { YOU.talk = seconds; },
     // a ping makes everybody start, and look where it came from
@@ -283,6 +338,7 @@ export async function createCast(stage, kit, { factions = true } = {}) {
     update(eye, dt) {
       time += dt;
       frame++;
+      watchers(eye, dt);
       for (const one of all) {
         if (!one.body) continue;
         const far = Math.hypot(one.x - eye.x, one.z - eye.z), on = one.shown && far < FAR;

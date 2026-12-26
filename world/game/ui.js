@@ -389,7 +389,7 @@ export function createUi(root, data, hands) {
     if (!at || at.sealing || rolling) return;
     const now = performance.now();
     if (now - at.born < (at.model.kind === 'end' ? END_READY : READY)) return;
-    if (id === 'leave') {
+    if (id === '@leave') { // the card's own close button (draw.js, foot)
       if (sheet) closeSheet();
       else hands.leave();
       return;
@@ -863,7 +863,8 @@ export function createUi(root, data, hands) {
     get armed() { return current?.armed?.id ?? null; },
     // what stands over the world now, as boxes in px: a name over a thing steps out from under it (screen.js)
     covers() {
-      const boxes = [...root.querySelectorAll('.card:not(.leaving), .duel:not(.leaving), .mirror:not(.leaving) > .part, .hud > *, .isle-top > *, .you > *, .found text')]
+      // (.imap: the big island's round map, a piece of game/hud)
+      const boxes = [...root.querySelectorAll('.card:not(.leaving), .duel:not(.leaving), .mirror:not(.leaving) > .part, .hud > *, .isle-top > *, .you > *, .imap > *, .found text')]
         .map(n => {
           const b = n.getBoundingClientRect();
           if (!n.matches('.card')) return b;

@@ -14,7 +14,7 @@ export const HOVER = 1.15, HEART = .7;       // the heart's middle above the gro
 // heart stands over them (this file writes the second). With nothing worn, as on the first island, the wisp is as it was
 export const YOU = {
   r: HEART, h: HOVER, iris: 0, legs: 0, head: 0, body: 0, lift: 0, neck: [0, 0, 0],
-  x: 0, y: 0, z: 0, foot: 0, high: HOVER, heading: 0, speed: 0, ground: true, squash: 0, talk: 0,
+  x: 0, y: 0, z: 0, foot: 0, high: HOVER, heading: 0, speed: 0, ground: true, hover: false, squash: 0, talk: 0,
 };
 const HEAD = .41;                            // under this radius the heart is a head: the name leaves it for above
 const SMALL = .78, LOW = .6;                 // while it waits for a name: small, dim, lying low
@@ -421,7 +421,7 @@ export function createAgent(stage, kit, { calm = false } = {}) {
     const feet = high - hover + (dip - bob) * YOU.legs;
     Object.assign(YOU, {
       x: s.x, y: feet, z: s.z, foot: s.y, high: high - feet, heading: s.heading ?? YOU.heading,
-      speed: Math.hypot(s.vx ?? 0, s.vz ?? 0), ground: s.ground !== false, squash: (dip / hover) * YOU.legs,
+      speed: Math.hypot(s.vx ?? 0, s.vz ?? 0), ground: s.ground !== false, hover: Boolean(s.hover), squash: (dip / hover) * YOU.legs,
       talk: Math.max(0, YOU.talk - dt),
     });
 

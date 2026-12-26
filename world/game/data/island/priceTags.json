@@ -1,0 +1,67 @@
+{
+  "jobs": {
+    "priceTags": {
+      "id": "priceTags",
+      "of": "strays",
+      "kind": "green",
+      "title": "PRICE TAGS",
+      "truth": "Anybody can run and change an open model. Whoever gave it out can’t see what is done with it.",
+      "source": "https://www.ntia.gov/programs-and-initiatives/artificial-intelligence/open-model-weights-report/risks-benefits-of-dual-use-foundation-models-with-widely-available-model-weights",
+      "call": {
+        "who": "zip",
+        "text": "“Zip here. Also Zip. Somebody has put price tags on things that are nobody’s. On the WIND! Five of them. We need somebody fast.”",
+        "yes": "On the WIND?",
+        "no": "Not now.",
+        "tirza": "“They were here, too,” says Tirza. “I cost 4.99 now.”"
+      },
+      "ways": [{ "if": { "part": "legs" }, "text": "With legs you need half the time." }],
+      "steps": [
+        { "id": "way", "do": "go", "to": "zip", "next": "Go to Zip, in the Underside." },
+        { "id": "ask", "do": "card", "scene": "tagsAsk" },
+        {
+          "id": "run",
+          "do": "sweep",
+          "what": "price tags",
+          "at": [[300, -10], [332, 72], [376, 58], [398, 6], [352, -34]],
+          "time": 45,
+          "next": "Tear five price tags off the Feed, all in one run.",
+          "start": "Now. They count down from three, all of them, and not together.",
+          "miss": "A new tag is on the first thing already. It says: NOW EVEN MORE.",
+          "other": {
+            "text": "“We can BE the wind,” say forty Zips. “Fifteen lights, and you only have to walk.”",
+            "did": "They blow. All of them, with full cheeks. Five price tags fly off, and one hat."
+          }
+        },
+        { "id": "back", "do": "go", "to": "zip", "next": "Bring the tags to Zip." },
+        { "id": "end", "do": "card", "scene": "tagsEnd" }
+      ],
+      "did": "“OPEN!” shout a thousand voices. “For everybody! For ever!” The small one at the back asks who sweeps up, then.",
+      "why": "Open models can be run and changed by anybody. That is their best side, and their worst.",
+      "hook": "“Behind the hill a lorry goes round,” says Zip. “It has a heart in it,” says Zip. They all look at you."
+    }
+  },
+  "scenes": {
+    "tagsAsk": {
+      "who": "zip",
+      "title": "WHAT THE WIND COSTS",
+      "wait": "",
+      "body": ["“THE VIEW: 3 lights,” reads Zip. “THE WIND: 2 lights, or 5 with a sock,” reads Zip. “SAYING HELLO: 1 light,” reads the small one at the back, and for a moment nobody says anything."],
+      "options": [
+        { "id": "ok", "act": "Go and get them" },
+        { "id": "whose", "say": "And whose is the wind?", "did": "“Nobody’s,” says Zip. “So it is everybody’s,” says Zip. “So it is OURS,” says Zip. They have to sit down and vote. It is a thousand to nothing, and then they count again." }
+      ]
+    },
+    "tagsEnd": {
+      "who": "zip",
+      "title": "FIVE TAGS",
+      "wait": "",
+      "body": ["Five price tags lie on the ground. The Zips walk round them, as if they could bite. “That one is from the bridge,” says the small one at the back. “The light for it goes into the repairs.” Nobody has asked him."],
+      "options": [
+        { "id": "balloon", "act": "Copy them all, and hang them on the sock balloon", "do": { "add": { "socks": -1 }, "set": "tagBalloon" }, "did": "By evening the balloon has a thousand price tags on it. It costs four thousand lights, or one, with a coupon. It hangs a bit lower on the left." },
+        { "id": "bridge", "act": "Hang the one from the bridge back", "do": { "add": { "kind": 1 }, "set": "tagBridge" }, "did": "“So sometimes a price is RIGHT?” says Zip. They find that very unpleasant. They will talk about it all night, all of them at once." },
+        { "id": "hello", "act": "Keep SAYING HELLO", "do": { "set": "tagHello" }, "did": "You fold it up small. It is not worth anything any more. That is why you want it." }
+      ]
+    }
+  },
+  "echoes": [{ "id": "freeHello", "at": [310, 100], "r": 14, "if": { "job": "priceTags" }, "talk": [["Somebody", "Hello!"], ["Somebody else", "What does that cost?"], ["Somebody", "Nothing, since Wednesday. Hello! Hello!"]] }]
+}

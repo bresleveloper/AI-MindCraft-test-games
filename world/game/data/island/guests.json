@@ -54,6 +54,96 @@
       "ask": "“It says TURN RIGHT,” says the driver of line 62. In front of his bus there is nothing. To the right of it there is also nothing. “I have a timetable,” he says.",
       "yes": "“Number 62?” says the driver. “There is always a man at that gate, with one finger out.” He turns the bus round. “Eleven years,” he says. “I want to see how that ends.”",
       "party": "The bus stands in front of the gate, all its lights on. The driver has cake in one hand and the timetable in the other. He is three hours late. He looks ten years younger."
+    },
+    {
+      "id": "yossi",
+      "name": "YOSSI, WHO TOOK THE PICTURE",
+      "at": [-300, 410],
+      "stuck": "on the ground of the lake in the Cache, in the summer of 2011",
+      "ask": "“I took that picture,” says Yossi, under the water. “The one with the fish. I also caught the fish.” He has not said that to anybody for fifteen years.",
+      "yes": "“Does he still have it?” says Yossi. You say that it is his desktop. “With the FISH,” says Yossi. “Not only with himself.” He comes up, and he is quite wet, and he smiles.",
+      "party": "Yossi and Moti stand in front of the new picture. “You held it,” says Yossi. “You caught it,” says Moti. It has taken them fifteen years and one cake."
+    },
+    {
+      "id": "mira",
+      "name": "MIRA, HIS FIRST TEACHER",
+      "at": [-395, 335],
+      "stuck": "in an old school site, where it is always nearly break",
+      "ask": "“Sit up straight,” says Mira. You have nothing to sit on, and you sit up straight. “Moti?” she says. “He knew all the answers. He put up one finger, and waited till the hour was over.”",
+      "yes": "“Sixty?” says Mira. She sharpens a pencil. “Then somebody must finally call on him.”",
+      "party": "Mira taps on her glass. “Moti,” she says. “Yes, you.” Moti gets up. He has waited for this for fifty-two years. He has forgotten the answer. Everybody claps."
+    },
+    {
+      "id": "zvi",
+      "name": "ZVI, FROM A MAGAZINE",
+      "at": [180, 150],
+      "stuck": "in a heap of number 212, behind the Switchboard",
+      "ask": "“We have one reader,” says Zvi. “He has paid since 2009. Then last week somebody wrote: PLEASE STOP. Very politely.” He holds on to a lamp post. “We were eleven people,” he says.",
+      "yes": "“To HIS party?” says Zvi. “We can put it on the cover.” He looks for his good jacket. It is under number 180.",
+      "party": "Zvi has printed a special number, with one copy. Moti is on the cover. He takes out a subscription. For himself he would never have done it."
+    },
+    {
+      "id": "ziv",
+      "name": "MR. ZIV, WHO SELLS CLOCKS",
+      "at": [-190, 210],
+      "stuck": "between nine clocks that say nine different things",
+      "ask": "“He bought nine,” says Mr. Ziv. “I said: they all go wrong. He said: then none of them is lonely.” He listens to one of them. “It must be quarter past something,” he says.",
+      "yes": "“At seven,” says Mr. Ziv. “By which one?” You tell him: by the one on Moti’s phone. He writes it down, and shakes his head about it.",
+      "party": "At seven, at ten past, and at half past, nine clocks strike in Moti’s house. In the garden Mr. Ziv takes off his hat, each time."
+    },
+    {
+      "id": "librarian",
+      "name": "THE LIBRARIAN",
+      "at": [300, 420],
+      "stuck": "in the Old Forum, putting the questions in order",
+      "ask": "“Shhh,” says the librarian. There is nobody else here. She holds a phone book. “It is one year too late,” she says. “Somebody has read it, and brought it back. People don’t bring things back.”",
+      "yes": "“Is it loud?” says the librarian. You say that it is a surprise party. She closes her eyes. “I could be loud,” she says. “Once.”",
+      "party": "She shouts SURPRISE a second after everybody else, and louder than all of them. Then she puts a hand over her mouth, and her eyes shine."
+    },
+    {
+      "id": "neighbour",
+      "name": "A NEW NEIGHBOUR",
+      "at": [120, 330],
+      "stuck": "with a box in his arms, looking for his own address",
+      "ask": "“I moved in on Sunday,” says the new neighbour. “At number 64. Every evening a man stands in front of 62 with one finger out. Is that... normal here?”",
+      "yes": "“A party?” says the new neighbour. “For ME?” You explain it. “Oh,” he says. “No, that’s fine. That’s also nice.” He puts his box down. It is the first time in four days.",
+      "party": "For ten minutes everybody shakes hands with the new neighbour, because he stands beside the cake. He does not put it right. Neither does anybody else."
+    },
+    {
+      "id": "printerman",
+      "name": "THE MAN WHO SOLD THE PRINTER",
+      "at": [-120, -190],
+      "stuck": "in a cupboard in the Underside, from the inside",
+      "ask": "“Has he sent you?” says the man in the cupboard. “The one with the PRINTER?” He sold it in 2016. He moved twice since then. “I had children,” he says. “I needed the money.”",
+      "yes": "“He’s not angry?” says the man. You think about the printer. “He says HELLO to it,” you say. It is quiet in the cupboard. Then the door opens.",
+      "party": "He gets up to make a speech. It has two words, and one is “sorry”. Moti hugs him. Somewhere in the house something prints one page. It is empty. It is from the heart."
+    },
+    {
+      "id": "girl",
+      "name": "A GIRL WITH A WRONG NUMBER",
+      "at": [40, 180],
+      "stuck": "on hold, since four o’clock",
+      "ask": "“I always ring the wrong number,” says the girl. “I wanted my grandmother. A man said hello. The week after he said: hello, it’s Tuesday, isn’t it?” She is nine. “He knows all my teachers now.”",
+      "yes": "“I can’t come alone,” says the girl. “I’ll bring my grandmother. I have the right number now.” She thinks. “I’ll still ring the wrong one,” she says.",
+      "party": "“You are much OLDER than your voice,” the girl says to Moti. He says that she is, too. Her grandmother gets the chair in the sun."
+    },
+    {
+      "id": "thumb",
+      "name": "A MAN WITH ONE THUMB UP",
+      "at": [410, 80],
+      "stuck": "at the Feed, on LIKE",
+      "ask": "“I only wanted to like ONE,” says the man. His thumb goes up and down by itself. “That was in March.” He would like to have his hand back.",
+      "yes": "You hold his thumb. It fights, and then it goes to sleep. “It’s so QUIET,” says the man. “What does one do at a party?” You say: look at people. He writes it down.",
+      "party": "He sits beside Aunt Dina and listens. Once his thumb goes up by itself. She takes it, and shakes it. “Pleased to meet you, too,” she says."
+    },
+    {
+      "id": "plumber",
+      "name": "THE PLUMBER",
+      "at": [-410, 90],
+      "stuck": "between eight and one",
+      "ask": "“I come between eight and one,” says the plumber. It has been half past twelve for a very long time. “His tap doesn’t even drip,” he says. “I think he just likes it when I come.”",
+      "yes": "“When?” says the plumber. “At seven,” you say. He goes pale. “At seven? Just... AT seven?” He looks at his big book. He writes in it, with a shaking hand: SEVEN.",
+      "party": "The plumber stands at the gate at seven o’clock exactly. Nobody in the street has ever seen anything like it. Two people take pictures."
     }
   ]
 }

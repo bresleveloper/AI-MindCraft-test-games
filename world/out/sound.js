@@ -1,7 +1,7 @@
 // The sounds of the world outside, made here: rain on the lane, one bird, the roller door, the bell of number 62, the
 // shout of the party, the click of the photo. OUT's file. Silent until a key or a click, as browsers ask; M mutes it.
 //   const sound = createSound(muted)    muted(): boolean, asked every frame by update
-//   sound.update(rain 0..1, bird 0..1)  sound.play('door' | 'bell' | 'cheer' | 'shutter' | 'pop' | 'step')
+//   sound.update(rain 0..1, bird 0..1)  sound.play('door' | 'bell' | 'cheer' | 'shutter' | 'pop' | 'step' | 'kiss')
 export function createSound(muted = () => false) {
   let ctx = null, out = null, rainGain = null, noise = null, nextBird = 0, quiet = false;
   const level = () => {
@@ -73,6 +73,11 @@ export function createSound(muted = () => false) {
     pop() { hiss({ dur: .12, freq: 1600, q: .7, peak: .25 }); tone(180, { dur: .12, peak: .14, to: 60 }); },
     shutter() { hiss({ dur: .05, freq: 3200, q: 2, peak: .3 }); hiss({ at: .11, dur: .06, freq: 2100, q: 2, peak: .24 }); },
     step() { hiss({ dur: .07, freq: 420, q: 1.2, peak: .08 }); },
+    kiss() { // a big one, from an aunt
+      tone(520, { dur: .16, peak: .09, to: 1250, attack: .1 });
+      hiss({ at: .15, dur: .07, freq: 2600, q: 1.6, peak: .22 });
+      tone(1500, { at: .16, dur: .09, peak: .05, to: 700 });
+    },
     bird() {
       let f = 2600 + Math.random() * 900;
       for (let i = 0, n = 3 + Math.floor(Math.random() * 3); i < n; i++) { tone(f, { at: i * .12, dur: .09, peak: .035, to: f * (Math.random() > .5 ? 1.3 : .8), attack: .02 }); f *= .92 + Math.random() * .2; }

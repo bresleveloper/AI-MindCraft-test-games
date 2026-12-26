@@ -28,7 +28,7 @@ function blank({ name = 'Nobody', seed = 1, night = 0, note = null } = {}) {
     laws: {}, made: {}, voice: null, switch: null,
     flags: {}, opened: {}, open: {}, how: {}, levels: {}, heard: {}, kept: {}, chores: 0, tries: 0, sparks: 0, risked: false, spent: false,
     at: null, over: null, said: null, past: {},
-    work: { doing: null, done: {}, waiting: [] }, promises: {}, guests: [], wrong: [],
+    work: { doing: null, done: {}, waiting: [], blows: {} }, promises: {}, guests: [], wrong: [],
     started: [], pending: null, angry: false, sided: false, met: {}, read: {},
   };
 }

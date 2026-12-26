@@ -1,5 +1,5 @@
 Characters: chr_you.glb, npc_warden.glb, npc_stray.glb, npc_sock.glb, npc_moti.glb, npc_roni.glb,
-npc_shula.glb, npc_guests.glb, npc_dog.glb, prop_things.glb
+npc_shula.glb, npc_guests.glb, npc_dog.glb, prop_things.glb, prop_hat.glb
 Made by us: models, clips and colours. No outside models or textures. Built with Blender (GNU GPL, a tool only).
 
 Places and things: set_lane.glb, set_kitchen.glb, set_garden.glb, prop_door.glb, prop_lorry.glb,

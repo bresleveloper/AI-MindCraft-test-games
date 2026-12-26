@@ -1,1 +1,66 @@
-/* Over the picture: 'map'. SCREEN's file. */
+/* The round map of the big island, top right, and the whole island on Tab (map.js). SCREEN's file; colours and glass
+   are ui.css's. */
+.imap { position: absolute; z-index: 1; right: 1.1em; top: 1em; display: flex; flex-direction: column; align-items: flex-end; gap: .35em; width: 12.4em; }
+.imap[hidden], .atlas[hidden] { display: none !important; }
+.imap-round { position: relative; width: 12.4em; height: 12.4em; border-radius: 50%; box-shadow: 0 0 0 .14em rgba(10, 16, 40, .95), 0 0 0 .24em rgba(143, 245, 225, .4), 0 .4em 1.3em rgba(0, 0, 0, .4); }
+.imap-round canvas { display: block; width: 100%; height: 100%; border-radius: 50%; }
+.imap-where { display: flex; flex-direction: column; align-items: flex-end; gap: .2em; }
+.imap-where > span { display: flex; align-items: center; gap: .4em; padding: .06em .65em .1em; border-radius: 99px; background: var(--glass); font-size: var(--label); font-weight: 600; letter-spacing: .1em; line-height: 1.35; white-space: nowrap; }
+.imap-where > span[hidden] { display: none; }
+.imap-where .ground { color: var(--side, var(--dim)); box-shadow: inset 0 0 0 1px var(--side, transparent); }
+.imap-where .ground svg { width: 1.3em; height: 1.3em; }
+.imap-open { display: flex; align-items: center; gap: .45em; padding: .1em .7em .14em .35em; border: 0; border-radius: 99px; background: var(--glass); font-size: var(--label); font-weight: 600; letter-spacing: .12em; color: var(--dim); pointer-events: auto; }
+.imap-open:hover { color: var(--ink); }
+#game [data-side="wardens"] { --side: #EEF2FF; --deep: #1E6FFF; }
+#game [data-side="strays"] { --side: #B8F53C; --deep: #5A3A9C; }
+#game [data-side="socks"] { --side: #FF9BD6; --deep: #F0459F; }
+
+#game:is(.reading, .mirrored, .sheeted, .asking, .ended, .hidden) > .imap, #game:has(> .start) > .imap { display: none; }
+
+/* ---- the whole island ---- */
+.atlas { position: absolute; inset: 0; z-index: 6; display: flex; align-items: center; justify-content: center; box-sizing: border-box; padding: 1.5vmin; pointer-events: auto; background: rgba(3, 8, 24, .94); }
+#game:has(> .atlas:not([hidden])) > :is(.imap, .caption, .edgew, .spill) { visibility: hidden; }
+.atlas-sheet { display: flex; align-items: stretch; gap: 1.1em; max-width: 100%; max-height: 100%; }
+.atlas-map { position: relative; flex: none; width: min(96vh, calc(96vw - 22em)); aspect-ratio: 1; }
+.atlas-map canvas { display: block; width: 100%; height: 100%; border-radius: 1.1em; box-shadow: 0 0 0 1px var(--edge), 0 .8em 2.6em rgba(0, 0, 0, .55); }
+.atlas-side { display: flex; flex-direction: column; gap: .75em; width: 20em; overflow-y: auto; scrollbar-width: thin; }
+.atlas-side header { display: flex; align-items: center; justify-content: space-between; gap: .6em; }
+.atlas h2 { font-size: var(--big); font-weight: 600; letter-spacing: .14em; color: var(--gold); }
+.atlas h3 { margin-bottom: .3em; font-size: var(--label); font-weight: 600; letter-spacing: .16em; color: var(--dim); }
+.atlas-close { display: flex; align-items: center; gap: .45em; padding: .12em .7em .16em .35em; border: 0; border-radius: 99px; background: rgba(120, 160, 230, .16); font-size: var(--small); color: var(--dim); }
+.atlas section { padding: .55em .7em .65em; border: 1px solid var(--edge); border-radius: .8em; background: rgba(8, 18, 46, .8); }
+.atlas-turf li { display: flex; align-items: center; gap: .5em; margin-top: .25em; font-size: var(--small); letter-spacing: .06em; color: var(--side); }
+.atlas-turf .swatch { width: 2em; height: 2em; border-radius: .4em; }
+.atlas-turf .mark { display: flex; }
+.atlas-turf svg { width: 1.45em; height: 1.45em; }
+.atlas-ports { display: grid; gap: .22em; }
+.atlas-port { display: flex; align-items: center; gap: .55em; width: 100%; padding: .14em .6em .18em .35em; border: 1px solid transparent; border-radius: .5em; background: rgba(120, 160, 230, .12); font-size: var(--small); }
+.atlas-port b { flex: 1; font-weight: 600; letter-spacing: .03em; }
+.atlas-port span { color: var(--mint); white-space: nowrap; }
+.atlas-port.free span { color: var(--green); }
+.atlas-port:disabled { cursor: default; color: var(--faint); background: none; }
+.atlas-port:disabled span { color: var(--faint); }
+.atlas-port.here:disabled span { color: var(--gold); }
+.atlas-port.picked, .atlas-port:not(:disabled):hover { border-color: #FFFFFF; background: rgba(234, 244, 255, .2); } /* white, as on the map: gold is you and NEXT */
+.atlas-ports + small { display: block; margin-top: .35em; font-size: var(--label); color: var(--faint); }
+.atlas-loan { margin-top: .45em; width: 100%; padding: .25em .6em; border: 1px solid var(--gold); border-radius: .6em; background: rgba(255, 196, 107, .16); font-size: var(--small); color: var(--gold); }
+/* what each side would ask next: its mark and the job in its colour, under it what the job pays and moves */
+.atlas-works li { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: .45em; margin-top: .35em; font-size: var(--small); color: var(--side); }
+.atlas-works li > b { letter-spacing: .06em; }
+.atlas-works .mark { display: flex; }
+.atlas-works svg { width: 1.3em; height: 1.3em; }
+.atlas-works .tags { grid-column: 2; display: flex; flex-wrap: wrap; gap: 0 .9em; color: var(--dim); }
+.atlas-works .tags i { font-style: normal; }
+.atlas-works .tags i[data-side] { color: var(--side); }
+.atlas-names, .atlas-quests { display: flex; flex-wrap: wrap; gap: .25em; }
+.atlas-names li { padding: .04em .55em .08em; border-radius: 99px; background: rgba(120, 160, 230, .16); font-size: var(--small); }
+.atlas-quests { flex-direction: column; font-size: var(--small); color: var(--lilac); }
+.atlas-quests li.done { color: var(--faint); text-decoration: line-through; }
+.atlas-hint { font-size: var(--label); color: var(--faint); }
+/* upright or nearly square: the map over the words. A small wide picture keeps them side by side, with a narrower column */
+@media (max-width: 900px) { .atlas-side { width: 15em; } .atlas-map { width: min(96vh, calc(96vw - 17em)); } }
+@media (max-aspect-ratio: 6 / 5) {
+  .atlas-sheet { flex-direction: column; align-items: center; overflow-y: auto; }
+  .atlas-map { width: min(96vw, 64vh); }
+  .atlas-side { flex: none; width: min(96vw, 34em); overflow: visible; }
+}

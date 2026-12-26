@@ -16,6 +16,7 @@
 /* who has something to say */
 .out-talk { position: absolute; transform: translate(-50%, -100%); padding: 0 9px 4px; border: 1.5px solid rgba(143, 245, 225, .85); border-radius: 999px; background: rgba(6, 14, 34, .84); color: #E9FBF6; font-size: clamp(13px, 1.8vh, 21px); line-height: 1.25; white-space: nowrap; }
 .out-talk::before { content: '…'; font-weight: 700; }
+.out-talk.echo { border-color: #FFD27A; color: #FFE4A0; }
 .out-talk kbd, .out-talk span { display: none; }
 .out-talk.ready { pointer-events: auto; cursor: pointer; padding: 3px 11px 4px 6px; border-color: #FFE45C; }
 .out-talk.ready::before { content: none; }
@@ -42,19 +43,24 @@
 .out-wisp.little.near { transform: translate(-3vw, -12vh) scale(1.5); }
 @keyframes out-breathe { 50% { margin-bottom: .7vh; } }
 
-/* the end card stands under your photo and never covers it: the photo's height follows the screen's, so all fits */
-body.out-ended .out-pane { left: calc(50% - 27vh); top: 1.5vh; width: 54vh; }
+/* the end card stands round your photo and never covers it: the photo is over the middle column, and the two long texts
+   have the whole height on either side. The buttons stay on the screen: a text that is still too long scrolls in its own
+   column (a full game once pushed all three below the edge) */
+body.out-ended { --pane: min(44vh, 24vw); }
+body.out-ended .out-pane { left: calc(50% - var(--pane) / 2); top: 1.5vh; width: var(--pane); }
 body.out-ended .out-ledge { opacity: 0; }
 body.out-ended #game > .shade.full { background: none; backdrop-filter: none; }
-body.out-ended #game > .card.end { top: calc(31vh + 1.2vw + 2vh); bottom: 1vh; align-content: start; font-size: calc(var(--u) * .84); }
+body.out-ended #game > .card.end { top: 1.5vh; bottom: 1vh; align-content: start; font-size: calc(var(--u) * .84);
+  grid-template-rows: calc(var(--pane) * 9 / 16) auto minmax(0, auto) auto auto;
+  grid-template-areas: "story . after" "story head after" "story self after" "rows rows rows" "foot foot foot"; }
+body.out-ended #game > .card.end > :is(.story, .after) { min-height: 0; max-height: 100%; overflow-y: auto; scrollbar-width: thin; }
 body.out-ended #game > .card.end header::after { margin-block: .2em 0; }
 body.out-ended #game > .card.end .self { padding-top: 0; }
 body.out-ended #game > .card.end .self > svg, body.out-ended #game > .card.end .self > .toy { max-height: 9em; }
 body.out-ended #game > .hud { display: none; }
-/* on a low screen the words keep their smallest size: the photo makes room for them */
+/* on a low screen the words keep their smallest size */
 @media (max-height: 820px) {
-  body.out-ended .out-pane { left: calc(50% - 26vh); top: 1vh; width: 52vh; }
-  body.out-ended #game > .card.end { top: calc(29vh + 1.2vw + 2vh); font-size: calc(var(--u) * .8); row-gap: .5em; }
+  body.out-ended #game > .card.end { font-size: calc(var(--u) * .8); row-gap: .5em; }
 }
 
 /* names over places only where they help: at the party (who is who), not over the walk to it or over your photo */

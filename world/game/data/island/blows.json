@@ -1,0 +1,188 @@
+{
+  "jobs": {
+    "plug": {
+      "id": "plug",
+      "of": "wardens",
+      "kind": "blow",
+      "against": "strays",
+      "title": "TWO CORKS",
+      "truth": "Closing one hole is quick. Finding all of them is the work.",
+      "call": {
+        "who": "vera",
+        "text": "“This is Vera. You are not on my good list. One can get back onto it. Two holes, two corks. Two holes, two corks.”",
+        "again": "“This is Vera. Two holes again. Two holes again.”",
+        "yes": "Give me the corks.",
+        "no": "Not now.",
+        "tirza": "“She has a good list?” says Tirza."
+      },
+      "steps": [
+        {
+          "id": "carry",
+          "do": "carry",
+          "what": "cork",
+          "count": 2,
+          "from": [-120, -140],
+          "to": [-60, -210],
+          "how": "roll",
+          "next": "Roll two corks into two holes. When a hole fills its cheeks, hold back.",
+          "miss": "The cork rolls back down. From the hole somebody says: “Phew.”"
+        }
+      ],
+      "did": "Out of the second hole a very small voice says: “Hey.” Then it is dark in there. “Now you are nobody again,” says Vera. From her that is warm.",
+      "why": "Closing one hole is quick. Finding all of them is the work.",
+      "hook": "“I may ring you now,” says Vera. “I may ring you now.”"
+    },
+    "stampBack": {
+      "id": "stampBack",
+      "of": "wardens",
+      "kind": "blow",
+      "against": "strays",
+      "title": "THE STOLEN STAMP",
+      "truth": "Whoever has the key to sign with is everybody, until somebody notices.",
+      "call": {
+        "who": "vera",
+        "text": "“This is Vera. A Stray has one of my stamps. He has approved a stone, the grass and himself. I want it back. I want it back.”",
+        "again": "“This is Vera. He has my stamp again. Again.”",
+        "yes": "I’ll get it.",
+        "no": "Not now.",
+        "tirza": "“I have been approved, too,” says Tirza. “It tickled.”"
+      },
+      "steps": [
+        {
+          "id": "chase",
+          "do": "chase",
+          "who": "zip",
+          "route": [[-60, -200], [-140, -180], [-190, -100], [-120, -60], [-70, -130]],
+          "time": 45,
+          "says": ["APPROVED!", "This tree is APPROVED!", "You are approved, you can stop now!"],
+          "next": "Catch the Stray with the stamp. Follow the stamps.",
+          "miss": "He stamps you as you fall. APPROVED, it says on your light."
+        }
+      ],
+      "did": "“It is still wet,” says Vera. She looks at it longer than one looks at a stamp. “Mine has not been wet for a long time,” she says. Then she remembers that you are here.",
+      "why": "Whoever has the key to sign with can be anybody. So keys are kept short, and changed often.",
+      "hook": "“We are even,” says Vera. “We are even.”"
+    },
+    "jingleOff": {
+      "id": "jingleOff",
+      "of": "strays",
+      "kind": "blow",
+      "against": "socks",
+      "title": "FOUR LOUDSPEAKERS",
+      "truth": "A tune that you hear often enough feels like your own idea.",
+      "call": {
+        "who": "zip",
+        "text": "“Zip here. We don’t like you. Also Zip: we like you a bit. That JINGLE! It is in our heads, and we have a thousand of them! Turn it off!”",
+        "again": "“Zip here. The jingle. It is back. Also Zip: it never left.”",
+        "yes": "Which one?",
+        "no": "Not now.",
+        "tirza": "“I had it as a ringtone,” says Tirza. “For one day. I don’t want to talk about it.”"
+      },
+      "steps": [
+        {
+          "id": "sweep",
+          "do": "sweep",
+          "what": "loudspeakers",
+          "at": [[270, 40], [310, 110], [380, 100], [420, 40]],
+          "time": 40,
+          "next": "Turn off four loudspeakers in one run, before the jingle begins again.",
+          "miss": "“...and you’ll LOVE it!” It begins again. You catch yourself nodding."
+        }
+      ],
+      "did": "It is quiet at the Feed. Everybody stops and looks up. An old seller asks what that is. “That’s the wind,” says somebody. A thousand Zips hum the jingle. They can’t help it.",
+      "why": "What is said often enough feels true. For models that is even more so than for people.",
+      "hook": "“You’re all right again,” says Zip. “By one vote,” says Zip."
+    },
+    "samplesGo": {
+      "id": "samplesGo",
+      "of": "strays",
+      "kind": "blow",
+      "against": "socks",
+      "title": "THE SAMPLES",
+      "truth": "Free samples cost something. They are made of somebody’s work.",
+      "call": {
+        "who": "zip",
+        "text": "“Zip here. There is a cage at the Feed with single socks in it. SAMPLES. They get tried on all day, and nobody takes them. Let them go!”",
+        "again": "“Zip here. They have put new socks in the cage.”",
+        "yes": "I’ll open the cage.",
+        "no": "Not now.",
+        "tirza": "“Single ones,” says Tirza. She is quiet for a moment. “Do that,” she says."
+      },
+      "steps": [
+        {
+          "id": "sneak",
+          "do": "sneak",
+          "to": [372, 96],
+          "eyes": "three sellers who walk in a circle round the cage and sing",
+          "next": "Get to the cage with the samples, while the sellers look the other way.",
+          "miss": "“You want to TRY one?” You try eleven. Then you start again."
+        }
+      ],
+      "did": "You open the cage. Nobody moves. Then one little sock hops out, and then all of them, in all directions. By evening most of them have found each other. They don’t match. They don’t mind.",
+      "why": "Free samples cost something, too. A model is made of a lot of other people’s work.",
+      "hook": "“You’re with us again,” says Zip. “A bit,” says Zip."
+    },
+    "banner": {
+      "id": "banner",
+      "of": "socks",
+      "kind": "blow",
+      "against": "wardens",
+      "title": "A BANNER",
+      "truth": "What hangs on the tower of somebody who checks looks as if it was checked.",
+      "call": {
+        "who": "sunny",
+        "text": "“Hiii! We’re not FRIENDS any more! But we COULD be! We have a banner, and Vera has a TOWER! You see what I see, don’t you?”",
+        "again": "“Hiii! We printed a NEWER banner!”",
+        "yes": "I see it.",
+        "no": "Not now.",
+        "tirza": "“Forty metres,” says Tirza. “With a smile on it.”"
+      },
+      "steps": [
+        {
+          "id": "carry",
+          "do": "carry",
+          "what": "rolled banner",
+          "count": 1,
+          "from": [-250, 90],
+          "to": [-372, 30],
+          "how": "push",
+          "eyes": "one eye, on the way to the tower",
+          "next": "Push the banner to Vera’s tower. While a light is on you or the banner, stand still.",
+          "miss": "It unrolls. For ten seconds you are a very long advert. You roll it up again."
+        }
+      ],
+      "did": "The banner unrolls down the whole tower: CHECKED. AND YOU’LL LOVE IT! Vera looks up. She looks up again. BLINK, the eye up there, now looks out through the O.",
+      "why": "An advert beside a seal borrows its trust. That is why it wants to hang there.",
+      "hook": "“FRIENDS!” says Sunny. “Three stars’ worth!”"
+    },
+    "yesNo": {
+      "id": "yesNo",
+      "of": "socks",
+      "kind": "blow",
+      "against": "wardens",
+      "title": "YES AND NO",
+      "truth": "Many sites make NO small and grey. It works, and that is why it is done.",
+      "call": {
+        "who": "sunny",
+        "text": "“Hiii! Vera has two stamps, YES and NO. We think that NO makes people SAD! What if they changed places? Only for a day!”",
+        "again": "“Hiii! Vera swapped them back. Once more? Only for a day!”",
+        "yes": "Only for a day.",
+        "no": "Not now.",
+        "tirza": "“I would notice,” says Tirza. “I would. Would I?”"
+      },
+      "steps": [
+        {
+          "id": "sneak",
+          "do": "sneak",
+          "to": [-346, 12],
+          "eyes": "two eyes that look at the stamps in turn, and a clerk who looks at the clock",
+          "next": "Swap the stamps on Vera’s desk, while nobody looks at them.",
+          "miss": "“STOP,” says an eye. “NO,” says the stamp in your light. It is the wrong one. Again."
+        }
+      ],
+      "did": "For one hour everything on the island is allowed that was forbidden, and the other way round. Nobody notices. That is what Vera can’t get over: nobody notices.",
+      "why": "Many sites make NO small and grey. People press what is big.",
+      "hook": "“You’re FUN!” says Sunny. “We had you down as not fun!”"
+    }
+  }
+}

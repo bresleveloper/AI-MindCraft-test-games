@@ -1,0 +1,186 @@
+// Beside the road on the big island (plan, M2-8 and M2-9): the ports and what the big map is told, the guests and the
+// side quests (seen, met, what answers a ping) and what a finished quest leaves behind (THREE OF YOU's map is the
+// rules' `hud().asks`; here the three stand at the phones). The rules decide (port, loan:
+// core.js), this shows it. PLAY's file.
+//   const beside = createBeside({ hand, hud, you, audio, cast, ports, warp, quiet, jumped, target, name, root })
+//     ports: isle/things.js PORTS (DRESS)   jumped(): a jump, whoever watched lets go   target(): where NEXT points
+//   beside.update(dt)   beside.on(walkerEvent)   beside.rule(ruleEvent) → was it ours?   beside.refresh()
+//   beside.jump(id) (the big map)   beside.near(thingId)   beside.seenFrom(thingId) → m   beside.keep() / restore(saved)
+import { PLACES } from '../isle/map.js';
+import { story } from './data.js';
+
+export const QUESTS = ['letter', 'queue', 'song', 'three']; // by the ids of their spots
+const AT_PORT = 2.5, LEFT_PORT = 6;   // m: walked up to a port, and gone from it
+const SEEN = 60;                      // m: a quest shows its name from here, and is on your map
+const RINGS = 60;                     // m: a guest you have not met, when Tirza rings (DEAR TIRZA'S gift)
+const HELLO = 30, FAR_HELLO = 80;     // m round the Sill: Moti's hello, and how far you must have been
+const HOME = 60;                      // m round the Sill, its port (54 m from the middle) with it: a jump starts from home
+const PING = 40;                      // m: what answers a ping, at most
+const ANSWERS = 6;                    // s between two answers
+const PHONES = ['phoneWhite', 'phonePink', 'phoneViolet'];
+
+export const SAY = {
+  ping: {
+    guest: '“Hm?” says somebody.', quest: 'Something answers from over there.', eye: 'The eye turns to where you were.',
+    thief: 'Something jumps.', seller: '“DID SOMEBODY CALL?”', moti: '“I HEARD that,” says Moti.', shula: '“Hm,” says Shula.',
+    vera: '“Yes,” says Vera. “Yes.”', zip: '“Here!” say a great many people.', sunny: '“Did you ping ME? Me? Out of all of them?”',
+    tirza: '“You again!”',
+  },
+  hello: '“Hello, {name}!” says Moti, before you say anything.',
+  rings: 'Tirza rings. Somebody you have not met is near.',
+};
+
+const fill = (text, values) => String(text ?? '').replace(/\{(\w+)\}/g, (all, k) => values[k] ?? all);
+const dist = (you, [x, z]) => Math.hypot(you.x - x, you.z - z);
+
+export function createBeside({ hand, hud, you, audio, cast, ports = [], warp, quiet, jumped, target, name, root }) {
+  const book = () => story.books.island, state = () => hand.game.state;
+  const at = ports.map(p => ({ id: p.id, name: p.name ?? p.id, at: p.at ?? [p.x, p.z] }));
+  const met = new Set(), seen = new Set(), rung_ = new Set(), copies = [];
+  let visit = null, answered = 0, clock = 0, told = '', tick = 0, hello = false, cover = null, going = null;
+
+  const done = id => Boolean(state().work?.done?.[id]);
+  const rules = () => hand.game.hud().ports ?? null; // the rules' word on the ports: [{ id, signed, cost }]
+  const line = text => { if (text) hand.say(text); };
+  const atPort = (r = 5) => at.find(p => dist(you, p.at) < r) ?? null;
+  const guests = () => hand.things.filter(t => t.guest);
+  const quests = () => hand.things.filter(t => QUESTS.includes(t.id));
+  const spotAt = id => book().spots?.[id]?.at ?? null;
+  // where a jump starts from: the port you stand at, or home. The map's prices and the jump both ask this
+  const from = () => atPort()?.id ?? (dist(you, PLACES.sill) < HOME ? 'sill' : null);
+
+  // ---- a jump: the picture goes dark, you are there, it comes back ----
+  function shade(on) {
+    if (!cover) {
+      cover = root.appendChild(document.createElement('div'));
+      cover.style.cssText = 'position:absolute;inset:0;z-index:30;background:#05070D;opacity:0;pointer-events:none;transition:opacity .18s';
+    }
+    cover.style.opacity = on ? '1' : '0';
+  }
+  function arrive(id, cost) {
+    const p = at.find(one => one.id === id);
+    if (!p) return;
+    shade(true);
+    going = { p, cost, left: .22 };
+  }
+  function there({ p, cost }) {
+    // 2 m from it, towards the middle of the island: its back is to the land's edge
+    const [x, z] = p.at, long = Math.hypot(x, z) || 1;
+    const to = { x: x - (x / long) * 2.2, z: z - (z / long) * 2.2 };
+    warp({ ...to, heading: Math.atan2(x / long, z / long) });
+    visit = p.id; // you are at it: it does not ask you in again
+    jumped?.();
+    audio.play('chord');
+    line(fill(cost ? story.ui.ports?.jump : story.ui.ports?.free, { place: p.name }));
+    shade(false);
+  }
+
+  // ---- the big map: ports, the guests you have met, the quests you have seen ----
+  function states() {
+    const list = rules() ?? [];
+    const home = done('letter') && from() === 'sill'; // DEAR RONI: every jump from the Sill is free
+    return at.map(p => {
+      const q = list.find(one => one.id === p.id), here = dist(you, p.at) < 5, cost = home && q?.cost > 0 ? 0 : q?.cost;
+      const stateOf = here ? 'here' : cost === null ? 'shut' : !q?.signed ? 'new' : cost === 0 ? 'free' : 'known'; // never signed: walk there first, friend or not
+      return { id: p.id, at: p.at, name: p.name, state: stateOf, signed: Boolean(q?.signed), cost: cost ?? null };
+    });
+  }
+  function map() {
+    const s = state(), jobs = book().jobs ?? {}, next = target?.() ?? null;
+    const list = (book().guests ?? []).filter(one => met.has(one.id) || s.guests?.includes(one.id));
+    const part = {
+      next,
+      ...(rules() ? { ports: states() } : {}),
+      met: list.map(one => ({ id: one.id, at: one.at, name: one.name })),
+      quests: [...seen].map(id => ({ at: spotAt(id), title: jobs[id]?.title ?? book().spots?.[id]?.label ?? id, done: done(id) })).filter(q => q.at),
+    };
+    const text = JSON.stringify(part);
+    if (text === told) return;
+    told = text;
+    hud.piece('map', part);
+  }
+
+  // ---- what a finished quest leaves behind (bible, plan section 9) ----
+  function gifts() {
+    // what the feet and the places show of it (move/toys.js: AFTER YOU opens the queue gates; isle/view/places)
+    const left = { queue: done('queue'), letter: done('letter'), song: done('song'), three: done('three') && (state().flags.threeCircle ? 'circle' : true) };
+    if (Object.values(left).some(Boolean)) you.gifts = { ...you.gifts, ...left };
+    if (done('letter')) { // DEAR RONI: Moti says hello by your name, each time you come home
+      const d = dist(you, PLACES.sill);
+      if (d > FAR_HELLO) hello = true;
+      else if (hello && d < HELLO) { hello = false; line(fill(SAY.hello, { name: name?.() || 'you' })); }
+    }
+    if (done('song')) { // TIRZA'S RING: she rings when a guest you have not met is near
+      const g = guests().find(t => !met.has(t.guest) && !rung_.has(t.guest) && dist(you, t.at) < RINGS);
+      if (g) { rung_.add(g.guest); audio.play('call', { voice: 'tirza' }); line(story.ui.island?.songRing ?? SAY.rings); }
+    }
+    if (done('three') && !copies.length && cast?.make) { // THREE OF YOU: the three stand at the phones, clear of them
+      for (const id of PHONES) {
+        const p = spotAt(id);
+        if (p) copies.push(cast.make('chr_you', { at: [p[0] + 4, p[1] + 13], yaw: Math.PI }));
+      }
+    }
+  }
+
+  // ---- a ping: the nearest thing that it reaches answers ----
+  function ping(e) {
+    if (e.far || clock < answered || quiet()) return;
+    const r = Math.min(e.r ?? 25, PING), x = e.x ?? you.x, z = e.z ?? you.z;
+    const near = ([ax, az]) => Math.hypot(ax - x, az - z);
+    const found = [
+      ...guests().map(t => ({ at: t.at, key: 'guest' })),
+      ...quests().filter(t => !done(t.id)).map(t => ({ at: t.at, key: 'quest' })),
+      ...Object.values(book().spots ?? {}).filter(p => p.who && SAY.ping[p.who]).map(p => ({ at: p.at, key: p.who })),
+    ].filter(one => near(one.at) <= r).sort((a, b) => near(a.at) - near(b.at))[0];
+    if (!found) return;
+    answered = clock + ANSWERS;
+    hand.fx.ring?.({ at: [found.at[0], (hand.things.find(t => t.at === found.at)?.y ?? you.y) + 1.2, found.at[1]], size: 5, colour: '#8FF5E1', length: 1.1 });
+    line(story.ui.ping?.[found.key] ?? SAY.ping[found.key]);
+  }
+
+  return {
+    update(dt) {
+      clock += dt;
+      if (going && (going.left -= dt) <= 0) { const g = going; going = null; there(g); }
+      const busy = quiet();
+      // walking up to a port: it signs you in, washes you, and lends you light when you have none (core.js)
+      const p = rules() ? atPort(AT_PORT) : null;
+      if (p && !busy && visit !== p.id) { visit = p.id; hand.apply({ type: 'port', id: p.id, here: true, from: p.id }); }
+      else if (visit && !atPort(LEFT_PORT)) visit = null;
+      if ((tick -= dt) > 0) return;
+      tick = .5;
+      if (busy) return;
+      for (const t of quests()) if (dist(you, t.at) < SEEN) seen.add(t.id);
+      gifts();
+      map();
+    },
+    on(e) { if (e.type === 'ping') ping(e); },
+    rule(e) {
+      if (e.type === 'washed') {
+        audio.play('washed');
+        line(story.ui.troubles?.seller?.washed);
+        return true;
+      }
+      if (e.type !== 'port') return false;
+      const words = story.ui.ports ?? {};
+      if (e.now === 'signed') { audio.play('answer'); line(words.first); } else if (e.now === 'shut') line(words.shut); else if (e.now === 'jump') arrive(e.id, e.cost);
+      else if (e.now === 'poor') line(fill(words.poor, { n: e.cost, compute: state().num.compute }));
+      told = '';
+      return true;
+    },
+    refresh() { told = ''; tick = 0; },
+    // the big map's jump
+    jump(id) {
+      if (!rules() || going) return;
+      const start = from(); // DEAR RONI: to and from the Sill
+      hand.apply({ type: 'port', id, ...(start ? { from: start } : {}) });
+    },
+    near(id) { if (String(id).startsWith('guest:')) met.add(String(id).slice(6)); },
+    seenFrom: id => (QUESTS.includes(id) ? SEEN : 0),
+    keep: () => ({ beside: { met: [...met], seen: [...seen] } }),
+    restore(saved) {
+      for (const id of saved?.met ?? []) met.add(id);
+      for (const id of saved?.seen ?? []) seen.add(id);
+    },
+  };
+}

@@ -4,7 +4,7 @@
 //   const kit = createKit(stage)
 //   kit.air({ sun, col, dusk, wet })     the light as it is now, for every material of this kit
 //   kit.lamps([[x, y, z, strength, [r, g, b]] x10])      the lanterns, the cake, the ring of your head (dusk)
-//   kit.paint(mesh) · kit.robot() · kit.people() · kit.sky() · kit.rain() · kit.confetti() · kit.shadows() · kit.crowd(box)
+//   kit.paint(mesh) · kit.robot() · kit.people() · kit.sky() · kit.rain() · kit.confetti() · kit.shadows() · kit.crowd(box, things)
 import { material } from '../view/shade.js';
 import { skinned } from '../view/digital.js';
 
@@ -99,7 +99,8 @@ void main(){
   gl_FragColor=vec4(airy(c,V,dist),1.);
 }`;
 
-// ---- the guests: six outlines of npc_guests, drawn many at once, each in its own clothes ----
+// ---- the guests: six outlines of npc_guests, drawn many at once, each in its own clothes; and what the new ones hold
+// (prop_things, one mesh of all ten, built in the space of the guest that holds it) ----
 const CROWD_VERTEX = `precision highp float; precision highp int;
 attribute vec3 position, normal; attribute vec2 uv, uv2; attribute vec4 color;
 attribute vec4 gShirt, gTrou, gHair, gPose;
@@ -110,7 +111,8 @@ void main(){
   #include<instancesVertex>
   float part=floor(1.5-uv.y), guest=floor((part+.5)/100.), code=part-100.*guest;
   int limb=int(uv2.x+.5); float hinge=1.-uv2.y;
-  // gShirt.w: phase · gPose: x arms raised, y legs swinging, z mouth code, w hat
+  // gShirt.w: phase · gTrou.w: on the mesh of the things, the one that this copy holds · gPose: x arms raised, y legs
+  // swinging, z mouth code, w hat
   float t=uTime*1.7+gShirt.w;
   float a=0.;
   if(limb==1) a=sin(t*1.9)*.05+sin(t*.7)*.04;
@@ -124,7 +126,7 @@ void main(){
   vec4 p=finalWorld*vec4(q,1.); vP=p.xyz; vN=mat3(finalWorld)*n;
   int c_=int(code+.5); float mouth=gPose.z;
   vC=c_==7?gShirt.rgb:c_==8?gTrou.rgb:c_==9?gHair.rgb:color.rgb; vK=uv.x;
-  bool off=c_==45||(c_>=41&&c_<=43&&abs(code-mouth)>.5)||(c_==50&&gPose.w<.5);
+  bool off=c_==45||(c_>=41&&c_<=43&&abs(code-mouth)>.5)||(c_==50&&gPose.w<.5)||(gTrou.w>.5&&abs(guest-gTrou.w)>.5);
   gl_Position=off?vec4(0.,0.,2.,1.):viewProjection*p;
 }`;
 const CROWD_FRAGMENT = `varying vec3 vP, vN, vC; varying float vK; ${LIGHT}
@@ -366,20 +368,22 @@ export function createKit(stage) {
     };
   }
 
-  // the guests: one mesh for each of the six outlines, cut from npc_guests, drawn as many times as there are of it
-  function crowd(box, most = 44) {
-    const source = box.meshes.find(m => m.getTotalVertices() > 0);
-    source.computeWorldMatrix(true);
-    const at = source.getWorldMatrix(), P = source.getVerticesData('position'), N = source.getVerticesData('normal');
-    const U = source.getVerticesData('uv'), U2 = source.getVerticesData('uv2'), C = source.getVerticesData('color'), I = source.getIndices();
-    const stride = C.length / (P.length / 3), v = new B.Vector3();
+  // the guests: one mesh for each of the six outlines, cut from npc_guests, drawn as many times as there are of it; and
+  // one of the things, drawn once for each guest who holds one (the shader folds the other nine away)
+  function crowd(box, things, most = 44) {
     const mat = make('out crowd', CROWD_VERTEX, CROWD_FRAGMENT, { attributes: ['position', 'normal', 'uv', 'uv2', 'color', 'gShirt', 'gTrou', 'gHair', 'gPose'] });
-    const outlines = [];
-    for (let g = 1; g <= 6; g++) {
+    // the mesh of a file in the world's metres, or only the triangles of one guest (100 x guest + code, in uv.y = 1-v),
+    // ready for so many copies
+    function cut(from, name, only, count) {
+      const source = from.meshes.find(m => m.getTotalVertices() > 0);
+      source.computeWorldMatrix(true);
+      const at = source.getWorldMatrix(), P = source.getVerticesData('position'), N = source.getVerticesData('normal');
+      const U = source.getVerticesData('uv'), U2 = source.getVerticesData('uv2'), C = source.getVerticesData('color'), I = source.getIndices();
+      const stride = C.length / (P.length / 3), v = new B.Vector3();
       const map = new Map(), positions = [], normals = [], uvs = [], uvs2 = [], colors = [], indices = [];
       const guestOf = i => Math.floor((Math.floor(1.5 - U[i * 2 + 1]) + .5) / 100);
       for (let t = 0; t < I.length; t += 3) {
-        if (guestOf(I[t]) !== g) continue;
+        if (only && guestOf(I[t]) !== only) continue;
         for (let k = 0; k < 3; k++) {
           const i = I[t + k];
           let j = map.get(i);
@@ -396,41 +400,47 @@ export function createKit(stage) {
           indices.push(j);
         }
       }
-      const mesh = new B.Mesh(`out guests ${g}`, scene);
+      const mesh = new B.Mesh(name, scene);
       Object.assign(new B.VertexData(), { positions, normals, uvs, uvs2, colors, indices }).applyToMesh(mesh);
       mesh.material = mat;
       mesh.isPickable = false;
       mesh.alwaysSelectAsActiveMesh = true;
-      const height = Math.max(...positions.filter((_, i) => i % 3 === 1));
-      const data = { matrix: new Float32Array(most * 16), gShirt: new Float32Array(most * 4), gTrou: new Float32Array(most * 4), gHair: new Float32Array(most * 4), gPose: new Float32Array(most * 4) };
+      const data = { matrix: new Float32Array(count * 16), gShirt: new Float32Array(count * 4), gTrou: new Float32Array(count * 4), gHair: new Float32Array(count * 4), gPose: new Float32Array(count * 4) };
       mesh.thinInstanceSetBuffer('matrix', data.matrix, 16, false);
       for (const key of ['gShirt', 'gTrou', 'gHair', 'gPose']) mesh.thinInstanceSetBuffer(key, data[key], 4, false);
       // one of no size stands in until a guest comes: so the shader for many is made behind the loading picture, and not
       // when the first one jumps out of the bushes
       mesh.thinInstanceCount = 1;
       mesh.isVisible = false;
-      outlines.push({ mesh, data, height, count: 0 });
+      return { mesh, data, most: count, count: 0, height: Math.max(...positions.filter((_, i) => i % 3 === 1)) };
     }
+    const outlines = [1, 2, 3, 4, 5, 6].map(g => cut(box, `out guests ${g}`, g, most));
+    const hands = things ? cut(things, 'out guests things', 0, 12) : null; // ten new guests
+    const all = hands ? [...outlines, hands] : outlines;
     const m = new B.Matrix(), q = new B.Quaternion(), s = new B.Vector3(), t = new B.Vector3();
+    const add = (o, shirt, trousers, hair, pose) => {
+      if (o.count >= o.most) return;
+      const i = o.count++;
+      m.copyToArray(o.data.matrix, i * 16);
+      o.data.gShirt.set(shirt, i * 4);
+      o.data.gTrou.set(trousers, i * 4);
+      o.data.gHair.set(hair, i * 4);
+      o.data.gPose.set(pose, i * 4);
+    };
     return {
-      outlines,
-      begin() { for (const o of outlines) o.count = 0; },
-      // one guest, this frame: outline 1..6, where it stands, its clothes and what it does
-      put(outline, { x, y, z, yaw, size = 1, tilt = 0, shirt, trousers, hair, phase = 0, arms = 0, walk = 0, mouth = 43, hat = 0 }) {
-        const o = outlines[outline - 1], i = o.count++;
-        if (i >= most) { o.count = most; return; }
+      outlines, hands,
+      begin() { for (const o of all) o.count = 0; },
+      // one guest, this frame: outline 1..6, where it stands, its clothes and what it does; held: its thing, 1..10
+      put(outline, { x, y, z, yaw, size = 1, tilt = 0, shirt, trousers, hair, phase = 0, arms = 0, walk = 0, mouth = 43, hat = 0, held = 0 }) {
         B.Quaternion.RotationYawPitchRollToRef(yaw + Math.PI, tilt, 0, q); // the bodies face +z
         s.setAll(size);
         t.set(x, y, z);
         B.Matrix.ComposeToRef(s, q, t, m);
-        m.copyToArray(o.data.matrix, i * 16);
-        o.data.gShirt.set([...shirt, phase], i * 4);
-        o.data.gTrou.set([...trousers, 1], i * 4);
-        o.data.gHair.set([...hair, 1], i * 4);
-        o.data.gPose.set([arms, walk, mouth, hat], i * 4);
+        add(outlines[outline - 1], [...shirt, phase], [...trousers, 0], [...hair, 1], [arms, walk, mouth, hat]);
+        if (held && hands) add(hands, [...shirt, phase], [...trousers, held], [...hair, 1], [arms, walk, mouth, 0]); // it moves with the body
       },
       flush() {
-        for (const o of outlines) {
+        for (const o of all) {
           if (!o.count) o.data.matrix.fill(0, 0, 16);
           o.mesh.thinInstanceCount = o.count || 1;
           o.mesh.isVisible = o.count > 0;

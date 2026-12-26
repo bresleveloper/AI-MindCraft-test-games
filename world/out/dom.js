@@ -59,6 +59,7 @@ export function createDom(root) {
       }
       one.onclick = b.ready ? act : null;
       one.classList.toggle('ready', b.ready);
+      one.classList.toggle('echo', Boolean(b.echo)); // a spot, not a person
       Object.assign(one.style, { left: `${b.x}px`, top: `${b.y}px` });
     }
     for (const [key, one] of bubbles) if (!keep.has(key)) {

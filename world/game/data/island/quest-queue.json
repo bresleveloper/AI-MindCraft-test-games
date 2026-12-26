@@ -1,0 +1,105 @@
+{
+  "spots": { "queue": { "at": [-262, 52], "r": 4, "who": "queue", "label": "AFTER YOU", "open": [{ "if": { "job": "queue" }, "scene": "queueAfter" }, { "scene": "queueAsk" }] } },
+  "scenes": {
+    "queueAsk": {
+      "who": "queue",
+      "title": "AFTER YOU",
+      "body": [
+        "Two robots stand in front of a narrow gate. “After you,” says one of them. “No, no, after YOU,” says the other one. They have been standing here since Tuesday. Behind them stand two hundred people."
+      ],
+      "options": [
+        {
+          "id": "go",
+          "act": "Do something about it",
+          "do": { "job": "queue" },
+          "closed": [{ "if": { "busy": true }, "cant": "You are in the middle of something. Finish it first." }]
+        },
+        { "id": "first", "say": "Who was here first?", "did": "“He was,” they both say. It is the only quarrel that they have ever had." }
+      ]
+    },
+    "queueGate": {
+      "who": "queue",
+      "title": "A NARROW GATE",
+      "wait": "",
+      "body": ["The gate is exactly as wide as one robot. Beside it is a second one. It is locked. Nobody has ever needed it."],
+      "options": [
+        {
+          "id": "pick",
+          "act": "Pick the lock of the second gate",
+          "note": "A contest against 150. A try costs 5 lights.",
+          "step": "pick",
+          "closed": [{ "if": { "rule": "noHack" }, "maynot": "You gave your word: I don’t hack." }, { "if": { "max": { "hacking": 0 } }, "cant": "Nobody has taught you how." }]
+        },
+        {
+          "id": "clock",
+          "say": "You go at one o’clock, and you at one minute past.",
+          "cost": 10,
+          "do": { "set": "queueClock" },
+          "step": "end",
+          "did": "They both look up at the clock. You can see how something falls off them. “After the CLOCK,” they say."
+        },
+        {
+          "id": "self",
+          "act": "Just go through first, yourself",
+          "do": { "set": "queueFirst" },
+          "step": "end",
+          "did": "“After THAT one!” say both of them, very relieved."
+        }
+      ]
+    },
+    "queueHack": {
+      "type": "hack",
+      "who": "queue",
+      "target": "queueGate",
+      "body": ["It is an old, friendly lock. It says: 150. Two robots hold their breath, each for the other."],
+      "win": {
+        "do": { "add": { "hacking": 20 }, "set": "queueWide" },
+        "did": "The second gate opens. It squeaks. Two hundred people breathe in.",
+        "why": "A second door is often the best answer to a queue. It also needs somebody who watches it."
+      },
+      "unseen": { "do": { "add": { "hacking": 5 } }, "did": "It holds. “Please, take your time,” say both robots." },
+      "seen": { "did": "An eye turns round. “It’s for US,” say both robots. The eye looks at the queue. It writes down half a red light, and rounds it up." }
+    },
+    "queueEnd": {
+      "who": "queue",
+      "title": "THROUGH",
+      "wait": "",
+      "body": [
+        {
+          "if": { "flag": "queueClock" },
+          "text": "At one o’clock the first one goes through, and at one minute past the second one. On the other side they meet again, in front of a door. “After you,” says one of them."
+        },
+        {
+          "if": { "not": { "any": [{ "flag": "queueClock" }, { "flag": "queueFirst" }] } },
+          "text": "Now there are two gates. The two of them look at that for a long time. “You take the left one,” says one of them. “No, no,” says the other. “YOU take the left one.”"
+        },
+        {
+          "if": { "flag": "queueFirst" },
+          "text": "They follow you, both of them, at the same time. Now they are stuck in the gate, shoulder to shoulder. “This is nice,” says one of them."
+        }
+      ],
+      "options": [
+        {
+          "id": "ok",
+          "act": "Let the two hundred people through",
+          "do": [{ "wrong": "queue" }, { "if": { "not": { "any": [{ "flag": "queueClock" }, { "flag": "queueFirst" }] } }, "set": "queueWide" }],
+          "did": "It takes four minutes. Then the last one stands on the other side, and looks round. “And where do I queue now?” he says."
+        }
+      ]
+    },
+    "queueAfter": { "type": "line", "text": "Two robots stand in front of the next door. “After you,” says one of them." }
+  },
+  "jobs": {
+    "queue": {
+      "id": "queue",
+      "title": "AFTER YOU",
+      "quest": true,
+      "truth": "In 2024 parked robot taxis honked at each other every night. Each one only wanted to be careful.",
+      "source": "https://www.cbsnews.com/news/waymos-driverless-cars-honking-san-francisco",
+      "steps": [{ "id": "gate", "do": "card", "scene": "queueGate" }, { "id": "pick", "do": "hack", "scene": "queueHack", "next": "Try the lock of the second gate. Gently: it is old." }, { "id": "end", "do": "card", "scene": "queueEnd" }],
+      "did": "Benny hears about it at number 604. He says that he would have waited for them.",
+      "why": "In 2024 parked robot taxis honked at each other every night. Each only wanted to be careful.",
+      "hook": "The queue gates at the Checkpoint stand open for you."
+    }
+  }
+}

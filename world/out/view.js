@@ -12,7 +12,7 @@ import { createDom } from './dom.js';
 import { createSound } from './sound.js';
 import { createActor, groundAt, heading, lerp, smooth } from './actor.js';
 import { cueOf, progress, reached } from './cue.js';
-import { cake as cakeAt, crowd as peopleOf } from './party.js';
+import { cake as cakeAt, crowd as peopleOf, echoSpots } from './party.js';
 import { createProps } from './props.js';
 import { createLabels } from './labels.js';
 import wake from './beats/1-wake.js';
@@ -48,7 +48,7 @@ export async function createOut(stage, cast, g, play) {
   // Before you play only what the garage and the lane show is fetched (architecture.md 13: at most 1 MB of assets before
   // you play). The kitchen, the garden and who waits in them come while the door rolls up, or at once where the story is
   // already farther than the garage
-  const NEAR = ['set_lane', 'prop_door', 'npc_guests'], FAR = ['set_kitchen', 'set_garden', 'prop_cake', 'prop_bus'];
+  const NEAR = ['set_lane', 'prop_door', 'npc_guests', 'prop_things'], FAR = ['set_kitchen', 'set_garden', 'prop_cake', 'prop_bus'];
   const boxes = {}, anchors = {};
   async function bring(names) {
     const got = await Promise.all(names.map(n => loadBox(scene, n)));
@@ -100,7 +100,7 @@ export async function createOut(stage, cast, g, play) {
   await Promise.all(actors.map(a => a.ready));
   // each body's shader is made now: the bodies are not shown when the stage warms, and a beat would stall on the first
   await Promise.all(actors.map(a => a.mesh?.material?.forceCompilationAsync?.(a.mesh).catch(() => {})));
-  const crowd = kit.crowd(boxes.npc_guests);
+  const crowd = kit.crowd(boxes.npc_guests, boxes.prop_things);
   const shades = kit.shadows();
   const confetti = kit.confetti();
   kit.sky();
@@ -182,18 +182,18 @@ export async function createOut(stage, cast, g, play) {
   const party_ = story.books.outside.shows.party;
   let fake = null, worn = '';
   function watch() {
-    if (fake) return { flags: {}, read: {}, num: {}, made: {}, guests: [], things: [], card: null, beat: null, ...fake };
+    if (fake) return { flags: {}, read: {}, num: {}, made: {}, laws: {}, guests: [], things: [], card: null, beat: null, ...fake };
     const h = hooks(), state = h?.state ?? {};
     return {
       card: h?.card?.() ?? null, beat: h?.show === 'party' ? party_[h.beat] ?? null : null, flags: state.flags ?? {}, read: state.read ?? {},
-      num: state.num ?? {}, made: state.made ?? {}, guests: state.guests ?? [], name: state.name, things: h?.things?.() ?? [],
+      num: state.num ?? {}, made: state.made ?? {}, laws: state.laws ?? {}, guests: state.guests ?? [], name: state.name, things: h?.things?.() ?? [],
     };
   }
 
   // ---- the stage hand: what the beats work with ----
   const onceDone = new Set();
   const w = {
-    stage, kit, dom, sound, g, anchors, props, confetti, crowd: [], robot, moti, roni, shula, dog, actors, setDoor,
+    stage, kit, dom, sound, g, anchors, props, confetti, crowd: [], echoes: [], robot, moti, roni, shula, dog, actors, setDoor,
     get door() { return doorK; },
     scenes: story.books.outside.scenes,
     o: watch(), cue: null, prev: null, since: 0, cardSince: 0, asked: null, t: 0, dt: 0,
@@ -222,13 +222,13 @@ export async function createOut(stage, cast, g, play) {
 
   let crowdKey = '';
   function gather() {
-    const o = w.o, seats = o.things.filter(t => t.id?.startsWith?.('party:'));
-    const key = `${o.num.guests} ${o.guests.join()} ${seats.map(t => t.id).join()}`;
+    const o = w.o, seats = o.things.filter(t => t.id?.startsWith?.('party:')), avoid = w.echoes.map(e => [e.x, e.z]);
+    const key = `${o.num.guests} ${o.guests.join()} ${seats.map(t => t.id).join()} ${avoid.join()}`;
     if (key === crowdKey) return;
     crowdKey = key;
     const old = new Map(w.crowd.map(p => [p.id, p]));
     const kept = p => (old.has(p.id) ? (({ x, z, yaw, y, shown }) => ({ x, z, yaw, y, shown }))(old.get(p.id)) : {});
-    w.crowd = peopleOf({ num: o.num, guests: o.guests, things: seats }).map((p, i) => ({ ...p, hx: p.x, hz: p.z, hyaw: p.yaw, i, phase: i * 1.7, shown: false, ...kept(p) }));
+    w.crowd = peopleOf({ num: o.num, guests: o.guests, things: seats, avoid }).map((p, i) => ({ ...p, hx: p.x, hz: p.z, hyaw: p.yaw, i, phase: i * 1.7, shown: false, ...kept(p) }));
   }
 
   // where everybody is, when no beat says otherwise: it follows from how far the day has come
@@ -262,6 +262,9 @@ export async function createOut(stage, cast, g, play) {
     const c = cakeAt(w.cue, o.flags, w.memo.carried);
     props.cake(c.where, c.fallen);
     props.bus(o.guests.includes('driver')); // the bus, if its driver came
+    // what became of your quests and secrets stands in the garden until the photo
+    w.echoes = echoSpots(story.books.outside.echoes, o.things, o.flags);
+    props.echoes(p < progress('photo') ? w.echoes : [], w.t);
     // the guests hide until the garden
     gather();
     const out = p >= progress('surprise');
@@ -281,7 +284,7 @@ export async function createOut(stage, cast, g, play) {
     beat?.late?.(w, w.cue);
     crowd.begin();
     for (const q of [...w.crowd, ...w.extra]) if (q.shown) {
-      crowd.put(q.outline, { x: q.x, y: q.y ?? groundAt(q.x, q.z), z: q.z, yaw: q.yaw, size: q.size ?? 1, tilt: q.tilt ?? 0, shirt: q.shirt, trousers: q.trousers, hair: q.hair, phase: q.phase, arms: q.arms, walk: q.walking, mouth: q.mouth, hat: q.hat ?? 0 });
+      crowd.put(q.outline, { x: q.x, y: q.y ?? groundAt(q.x, q.z), z: q.z, yaw: q.yaw, size: q.size ?? 1, tilt: q.tilt ?? 0, shirt: q.shirt, trousers: q.trousers, hair: q.hair, phase: q.phase, arms: q.arms, walk: q.walking, mouth: q.mouth, hat: q.hat ?? 0, held: q.held ?? 0 });
     }
     crowd.flush();
     shades.begin();

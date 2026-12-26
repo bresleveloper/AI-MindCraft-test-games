@@ -237,9 +237,10 @@ export function createHand(g, hooks = {}) {
       if (d >= t.r + AWAY) shut.delete(t.id);
       return d < t.r && t.stage !== 'done' && Math.abs(you.y - (t.y ?? heightAt(t.at[0], t.at[1]))) < HIGH;
     }).sort((a, b) => away(a) - away(b));
-    const fresh = here.find(t => !shut.has(t.id));
+    const offers = t => hooks.passing?.(t, away(t)); // it does not stop you as you pass: the key asks
+    const fresh = here.find(t => !shut.has(t.id) && !offers(t));
     if (fresh) { openThing(fresh.id); return; }
-    standing = here.find(t => shut.has(t.id) && !silent.has(t.id))?.id ?? null;
+    standing = here.find(t => !silent.has(t.id) && (shut.has(t.id) || offers(t)))?.id ?? null;
     ui.prompt(standing !== null);
   }
 
@@ -253,6 +254,11 @@ export function createHand(g, hooks = {}) {
       tag.say(t.label);
       const high = t.prop?.startsWith('phone') ? 9.5 : 3.2;
       hang(tag, stage, t.at[0], (t.y ?? heightAt(t.at[0], t.at[1])) + high, t.at[1], 1);
+      const far = hooks.seenFrom?.(t.id); // a side quest is seen from far off
+      if (far && tag.material.opacity < 1 && Math.hypot(you.x - t.at[0], you.z - t.at[1]) < far) {
+        tag.material.opacity = 1;
+        tag.visible = true;
+      }
       shown.push({ id: t.id, sprite: tag });
     }
     for (const [id, tag] of tags) if (!shown.some(one => one.id === id)) { tag.dispose(); tags.delete(id); }
@@ -267,6 +273,7 @@ export function createHand(g, hooks = {}) {
   // ---- the save (save.js writes it: after every card, every 30 s, and when the page is hidden) ----
   const entryNow = (where = [you.x, you.y, you.z, you.heading]) => ({
     ...entryOf(game, { you: where && { world, at: where }, lights: hooks.lights?.() ?? null, seen: hooks.seen?.() ?? null }),
+    ...hooks.keep?.(), // what the island remembers beside the rules
     show: player.id ? { id: player.id, at: player.at } : null,
   });
   const keeper = save.keeper(() => (begun && !gone && !pending ? entryNow() : null));

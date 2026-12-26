@@ -240,6 +240,7 @@ function jolted(v, p, dt) {
 
 // card: what is open on the screen, see above
 export function step(v, s, input, dt, calm = false, card = null) {
+  if (Math.hypot(s.x - v.x, s.z - v.z) > 30) snap(v, s); // you came out of a hole: the view is there with you
   Object.assign(v, { calm, heading: s.heading });
   if (s.dash && !v.dashing) v.kick = s.dashes === 1 ? 6 : 3; // the picture opens with a dash, the first one most
   v.dashing = Boolean(s.dash);

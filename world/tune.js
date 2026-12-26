@@ -46,6 +46,10 @@ export const TUNE = {
   // classic (C) mode
   classicTurn: 180,  // degrees a second
   classicBack: 4.5,
+  // HOVER (with a heart: hold Space as you fall)
+  hoverFall: 2.4,    // m/s you come down at
+  hoverEase: 9,      // how fast a fall slows to that
+  hoverOver: 1.9,    // m: however high you are, what stands taller than this over its ground stops you
   // camera
   camDist: 16, camMin: 8, camMax: 28,
   camCard: 11,       // m: while a card is about something low
@@ -73,7 +77,7 @@ export const SLIDERS = [
   ['wadeSpeed', 1, 8, 0.1], ['pushSpeed', 2, 12, 0.5],
   ['dashDist', 8, 22, 0.5], ['dashTime', 0.08, 0.4, 0.01], ['dashCool', 0, 1.5, 0.05], ['socksJump', 1, 1.4, 0.02],
   ['pingCool', 0, 6, 0.1], ['pingNear', 10, 60, 1],
-  ['classicTurn', 60, 300, 5], ['classicBack', 2, 8, 0.1],
+  ['classicTurn', 60, 300, 5], ['classicBack', 2, 8, 0.1], ['hoverFall', 0.5, 8, 0.1],
   ['camDist', 8, 28, 0.5], ['camCard', 8, 16, 0.5], ['camPast', 0, 35, 1], ['camUp', 1, 4, 0.1], ['camPitch', 2, 45, 0.5], ['camSide', 3, 30, 0.5],
   ['camVert', 2, 20, 0.5], ['camAir', 1, 12, 0.5], ['swing', 0, 4, 0.05], ['swingWait', 0, 4, 0.1],
   ['fovSlow', 45, 70, 1], ['fovFast', 45, 85, 1], ['idleAfter', 3, 40, 1], ['idleSpin', 0, 10, 0.5],

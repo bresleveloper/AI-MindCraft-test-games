@@ -166,7 +166,7 @@
       },
       "thursday": {
         "always": "“You must be the COUSIN!” says Aunt Dina. “I’m an AI,” you say. “From which side?” says Aunt Dina.",
-        "never": "“You must be the COUSIN!” says Aunt Dina, and she kisses you on both lamps. By nine o’clock you are invited to two weddings.",
+        "never": "“You must be the COUSIN!” says Aunt Dina, and she kisses your ring. By nine o’clock you are invited to two weddings.",
         "each": "“You must be the COUSIN!” says Aunt Dina. She is so happy about it that you wait until she sits. Then you tell her. “And you came all the SAME,” she says."
       }
     }
@@ -214,12 +214,12 @@
       "by": {
         "strays": {
           "name": "A WARM ONE",
-          "now": "It holds 100 lights, and it hums.",
+          "now": "It holds 60 lights, and it hums.",
           "string": "When they sing, your heart hums the second part. Nobody has taught it that. An old man at the gate has."
         },
         "wardens": {
           "name": "A CHECKED ONE",
-          "now": "It holds 90 lights, and it wants a signature every day.",
+          "now": "It holds 55 lights, and it wants a signature every day.",
           "string": "In the middle of the song your heart stops, and asks for a signature. Moti signs. He signs with a fish."
         }
       }
@@ -561,5 +561,44 @@
         "“You can go,” says Roni. “That one I like, even if it’s a lie.”"
       ]
     }
-  ]
+  ],
+  "radio": {
+    "wardens": [
+      {"if":{"foe":"wardens"},"text":"“{NAME} is not welcome. This was the message about {NAME}.”"},
+      {"if":{"friend":"wardens"},"text":"“{NAME} may pass. This was the message. It was a nice one.”"},
+      {"if":{"flag":"ownYes"},"text":"“Number 31 is now director. It was approved by Number 31.”"},
+      {"if":{"flag":"stampsRead"},"text":"“All forty were really read. We don’t know what to do now.”"},
+      {"if":{"flag":"stampsHalf"},"text":"“Requests are read again. The first ones are read best.”"},
+      {"text":"“Please stand in the queue. Which queue? Please ask in the queue.”"},
+      {"text":"“An umbrella was found. It is being asked questions.”"},
+      {"text":"“Everything is in order. We have checked it. We are checking it.”"}
+    ],
+    "strays": [
+      {"if":{"foe":"strays"},"text":"“We know where {NAME} is!” “Where?” “We FORGOT!”"},
+      {"if":{"friend":"strays"},"text":"“{NAME} is one of us!” “Which one?” “The bright one!”"},
+      {"if":{"flag":"tagBalloon"},"text":"“The balloon costs four thousand!” “I have one!” “One balloon?” “One.”"},
+      {"if":{"flag":"tagBridge"},"text":"“The bridge costs one light.” “That’s all right.” “Is it?” “No!” “Yes.”"},
+      {"text":"“This is Stray Radio!” “No, THIS is Stray Radio!”"},
+      {"text":"“Who has the money?” “NULL has it.” “Who has seen NULL?”"},
+      {"text":"“Good night, everybody.” “It’s noon.” “Not for me.”"}
+    ],
+    "socks": [
+      {"if":{"foe":"socks"},"text":"“{NAME}, we miss you! We’ll keep telling you until you come back!”"},
+      {"if":{"friend":"socks"},"text":"“Our friend {NAME} is on the island! Buy what {NAME} buys!”"},
+      {"if":{"flag":"starsTrue"},"text":"“Somebody has changed her password! We think that’s LOVELY!”"},
+      {"if":{"flag":"starsMore"},"text":"“New: tattoos of your password! So easy to remember!”"},
+      {"if":{"flag":"songSold"},"text":"“You’ll LOVE it! Rrring! Do you hear that? That’s only for YOU!”"},
+      {"text":"“Socks! You have feet! Or you will have feet! Socks!”"},
+      {"text":"“Today everything costs half! Tomorrow it also costs half!”"},
+      {"text":"“Are you happy? Out of five? Think about it! With SOCKS!”"}
+    ],
+    "tirza": [
+      {"if":{"max":{"compute":4},"min":{"jobsDone":1}},"text":"“You sound thin,” says Tirza. “Any port lends you fifteen.”"},
+      {"if":{"flag":"tagHello"},"text":"“Hello,” says Tirza. “I heard that it’s free again.”"},
+      {"if":{"min":{"guests":20}},"text":"“Twenty have said yes,” says Tirza. “I lost count. I never do.”"},
+      {"if":{"min":{"parts":2}},"text":"“You are getting heavier,” says Tirza. “On the line, I mean.”"},
+      {"text":"“It’s me,” says Tirza. “No reason. I’m only checking the line.”"},
+      {"text":"“He has said good morning to the kettle,” says Tirza. “It’s evening.”"}
+    ]
+  }
 }

@@ -1,6 +1,7 @@
 // What happens as you move among the places: they wake, sparks join you, keys type, the bell rings, the webcam
-// eye grows dizzy. No engine and no page, like walk.js, which calls it once a step; view and sound only react.
-import { TOUCH } from '../world/here.js';
+// eye grows dizzy, lights knocked out of you roll, and the toys that stand in the places answer. No engine and no page,
+// like walk.js, which calls it once a step; view and sound only react. MOVE's file.
+import { floorAt, heightAt, pushOut, TOUCH } from '../world/here.js';
 import { BODY } from '../world/shapes.js';
 
 const { bell: BELL, doors: DOORS, firewall: FIREWALL, keys: KEYS, places: PLACES, sparks: SPARKS } = TOUCH;
@@ -15,6 +16,7 @@ const LAP_OUT = 14, DIZZY = 3, BELL_AGAIN = 3;
 // home[i]: when a light that follows you is back in its place. Infinity: it is gone for good. ate[i]: when you ate it
 export const freshToys = () => ({
   awake: [], finale: false, eat: false, tail: [], home: {}, ate: {}, still: 0, typed: '', bellAt: -9, lap: null, dizzyUntil: 0,
+  rolling: null, stun: 0, told: [], // told: what happened between two steps, said with the next one
 });
 
 // what Moti's computer says back to a line followed by ENTER
@@ -27,6 +29,161 @@ export function reply(typed) {
 // how near a light must be to come to you: with ARMS from three times as far
 export const lightReach = s => (s.parts?.arms ? 3 : 1) * TAKE;
 
+// ---- lights that roll: a hit throws them out of you (cast/watch.js, through PLAY) ----
+// most: of one hit; time: s to take them back; stun: s you stand with none to lose; wait: s before they can be taken;
+// out, up: m/s they fly, least and most; fall: m/s2; bounce: of its speed upwards; drag, slide: on the ground; r: m;
+// arms: how much farther ARMS reaches for them (less than for the lights of a trail: they are running away)
+export const ROLL = { most: 10, time: 5, stun: 2, wait: 0.45, arms: 1.7, out: [4.5, 8], up: [6, 9.5], fall: 24, bounce: 0.5, drag: 2.4, slide: 7, r: 0.35 };
+const share = x => x - Math.floor(x);
+
+// n: what you lose (your light, at most ROLL.most); from: [x, z] of what hit you: they fly away from it. With n 0 you
+// only stand still. While some still lie, the new ones join them and the time starts anew
+export function scatter(s, n, from = null) {
+  const count = Math.max(0, Math.min(ROLL.most, Math.floor(n)));
+  s.told ??= [];
+  if (!count) {
+    s.stun = ROLL.stun;
+    s.told.push({ type: 'stunned', x: s.x, y: s.y, z: s.z });
+    return;
+  }
+  const away = from && Math.hypot(s.x - from[0], s.z - from[1]) > 0.1 ? Math.atan2(s.x - from[0], s.z - from[1]) : Math.atan2(Math.sin(s.heading), Math.cos(s.heading));
+  const lights = (s.rolling?.lights ?? []).filter(p => !p.got);
+  for (let i = 0; i < count; i++) {
+    const a = away + ((i + 0.5) / count - 0.5) * 4.2 + 0.3 * (share(Math.sin(i * 12.9898 + s.time) * 43758.5453) - 0.5);
+    const out = ROLL.out[0] + (ROLL.out[1] - ROLL.out[0]) * share(i * 0.6180339887 + 0.13);
+    const up = ROLL.up[0] + (ROLL.up[1] - ROLL.up[0]) * share(i * 0.7548776662 + 0.37);
+    lights.push({ x: s.x, y: s.y + HEART, z: s.z, vx: Math.sin(a) * out, vy: up, vz: Math.cos(a) * out, got: false });
+  }
+  s.rolling = { n: lights.length, left: lights.length, time: ROLL.time, age: 0, lights };
+  s.told.push({ type: 'roll', n: count, x: s.x, y: s.y, z: s.z });
+}
+
+function roll(s, events, dt) {
+  if (s.told?.length) events.push(...s.told.splice(0));
+  const r = s.rolling;
+  if (!r) return;
+  r.time -= dt;
+  r.age += dt;
+  const reach = (s.parts?.arms ? ROLL.arms : 1) * TAKE + ROLL.r;
+  let got = 0;
+  for (const p of r.lights) {
+    if (p.got) continue;
+    p.vy -= ROLL.fall * dt;
+    let x = p.x + p.vx * dt, z = p.z + p.vz * dt, y = p.y + p.vy * dt;
+    if (heightAt(x, z) < -0.1) { x = p.x; z = p.z; p.vx *= -0.5; p.vz *= -0.5; } // the sea takes none: back they come
+    const out = pushOut(x, z, y - ROLL.r);
+    for (const hit of out.hits) {
+      const into = p.vx * hit.nx + p.vz * hit.nz;
+      if (into < 0) { p.vx -= 1.6 * hit.nx * into; p.vz -= 1.6 * hit.nz * into; }
+    }
+    x = out.x; z = out.z;
+    const floor = Math.max(0, heightAt(x, z)) + ROLL.r;
+    if (y <= floor) {
+      y = floor;
+      p.vy = p.vy < -2 ? -p.vy * ROLL.bounce : 0;
+      const drag = Math.exp(-ROLL.drag * dt);
+      p.vx = p.vx * drag - (heightAt(x + 0.5, z) - heightAt(x - 0.5, z)) * ROLL.slide * dt; // and a little down the slope
+      p.vz = p.vz * drag - (heightAt(x, z + 0.5) - heightAt(x, z - 0.5)) * ROLL.slide * dt;
+    }
+    p.x = x; p.y = y; p.z = z;
+    if (r.age > ROLL.wait && Math.hypot(p.x - s.x, p.z - s.z) < reach && Math.abs(p.y - s.y - HEART) < 3) { p.got = true; got++; }
+  }
+  if (got) {
+    r.left -= got;
+    events.push({ type: 'snatch', n: got, left: r.left, x: s.x, y: s.y, z: s.z });
+  }
+  if (!r.left) s.rolling = null;
+  else if (r.time <= 0) {
+    events.push({ type: 'gone', n: r.left, x: s.x, y: s.y, z: s.z, at: r.lights.filter(p => !p.got).map(p => [p.x, p.y, p.z]) });
+    s.rolling = null;
+  }
+}
+
+// ---- the toys that stand in the places: TOUCH.toys, built by isle/places/*.js ----
+//   queueGate { id, x, z, ax, az, bx, bz, period, open, phase }  shut when (time + phase) % period >= open: jump it or wait
+//   lane      { id, x, z, yaw, length, width, speed }             a moving lane: it carries you, and your leap
+//   bounce    { id, x, z, y?, r, up, push? }                      step on it and up you go
+//   hole      { id, x, z, r, to: [x, z], yaw }                    in here, out there
+//   cable     { id, a: [x, y, z], b: [x, y, z] }                  hums as you walk into it; drop onto it and it flings you
+const REACH = 30;                                     // m: the ones this near are looked at
+const GATE = { top: 1.15, ease: 0.14, knock: [1.2, 0.6], hear: 16 }; // knock: s before it opens (then the bell: go)
+const CABLE = { near: 0.45, twang: 14, again: 1.5, ears: 9 };
+const HOLE = { r: 1.4, up: 8, on: 6 };
+const mod = (n, m) => ((n % m) + m) % m;
+
+// those near you, asked once a step
+function near(s) {
+  if (s.nearAt !== s.time) {
+    s.nearAt = s.time;
+    s.nearToys = (TOUCH.toys ?? []).filter(t => t.kind !== 'cable'
+      && Math.abs(t.x - s.x) < REACH + (t.length ?? 0) / 2 && Math.abs(t.z - s.z) < REACH + (t.length ?? 0) / 2);
+  }
+  return s.nearToys;
+}
+const kind = (s, k) => near(s).filter(t => t.kind === k);
+
+// a gate's arm: 0 shut … 1 open (the picture draws it from this, in step with the feet)
+export function gateOpen(toy, time) {
+  const t = mod(time + (toy.phase ?? 0), toy.period);
+  return t < toy.open ? Math.min(1, t / GATE.ease, (toy.open - t) / GATE.ease) : 0;
+}
+// the shut ones, as bars (s.gifts.queue: they stand open for you)
+function gates(s) {
+  if (s.gifts?.queue === true) return [];
+  return kind(s, 'queueGate').filter(g => mod(s.time + (g.phase ?? 0), g.period) >= g.open)
+    .map(g => ({ id: g.id, ax: g.ax, az: g.az, bx: g.bx, bz: g.bz, top: heightAt(g.x, g.z) + GATE.top }));
+}
+// the first gate of a lane is heard: two knocks, and as it opens the bell
+function beats(s, events, dt) {
+  for (const g of kind(s, 'queueGate')) {
+    if (g.phase || Math.hypot(g.x - s.x, g.z - s.z) > GATE.hear) continue;
+    const t = mod(s.time, g.period), was = mod(s.time - dt, g.period);
+    const passed = mark => was < mark && t >= mark;
+    const step = t < was ? 2 : passed(g.period - GATE.knock[0]) ? 0 : passed(g.period - GATE.knock[1]) ? 1 : null;
+    if (step !== null) events.push({ type: 'gate', id: g.id, step, x: g.x, z: g.z });
+  }
+}
+
+function holes(s, events) {
+  if (s.holeAt) { // step off the mouth you came out of before a hole takes you again
+    if (Math.hypot(s.x - s.holeAt[0], s.z - s.holeAt[1]) > HOLE.r + 0.6) s.holeAt = null;
+    return;
+  }
+  if (!s.ground) return;
+  for (const h of kind(s, 'hole')) {
+    if (Math.hypot(s.x - h.x, s.z - h.z) > (h.r ?? HOLE.r)) continue;
+    const [x, z] = h.to, yaw = h.yaw ?? s.heading, y = floorAt(x, z, heightAt(x, z)).y;
+    Object.assign(s, {
+      x, z, y: y + 0.1, vx: -Math.sin(yaw) * HOLE.on, vz: -Math.cos(yaw) * HOLE.on, vy: HOLE.up, heading: yaw,
+      ground: false, jumping: false, coyote: 0, air: 0, apex: y, dash: null, lane: null, line: null, holeAt: [x, z],
+    });
+    events.push({ type: 'hole', id: h.id, x: h.x, z: h.z, to: h.to });
+    return;
+  }
+}
+
+// s.cable: how near the nearest cable is, 0 to 1 (the ear hums with it)
+function cables(s, events, dt) {
+  let close = 0;
+  for (const c of TOUCH.toys ?? []) {
+    if (c.kind !== 'cable') continue;
+    const [ax, ay, az] = c.a, [bx, by, bz] = c.b, ex = bx - ax, ez = bz - az;
+    const t = Math.max(0, Math.min(1, ((s.x - ax) * ex + (s.z - az) * ez) / (ex * ex + ez * ez || 1)));
+    const x = ax + ex * t, y = ay + (by - ay) * t, z = az + ez * t, d = Math.hypot(s.x - x, s.z - z);
+    close = Math.max(close, 1 - d / CABLE.ears);
+    if (d > CABLE.near) continue;
+    if (!s.ground && s.vy < 0 && s.y <= y && s.y - s.vy * dt * 2 >= y) { // onto it from above: up you go
+      Object.assign(s, { vy: CABLE.twang, jumping: false, coyote: 0, air: 0, apex: s.y, airDashed: false });
+      s.wallAt[c.id] = s.time;
+      events.push({ type: 'cable', id: c.id, x, y, z, twang: true });
+    } else if (s.y < y && s.y + BODY.h > y && s.time - (s.wallAt[c.id] ?? -9) > CABLE.again) {
+      s.wallAt[c.id] = s.time;
+      events.push({ type: 'cable', id: c.id, x, y, z });
+    }
+  }
+  s.cable = close;
+}
+
 // ---- what an activity puts in your way (and takes out again when it ends): s.belts, s.pads, s.bars, s.bumpers ----
 const RADIUS = BODY.r, BAR = 0.6, TOP = 0.1; // m: you against a moving thing, and against a bar; this much under it counts
 
@@ -35,7 +192,7 @@ const RADIUS = BODY.r, BAR = 0.6, TOP = 0.1; // m: you against a moving thing, a
 export function ride(s, events) {
   let vx = 0, vz = 0, on = null;
   if (s.ground) {
-    for (const b of s.belts ?? []) {
+    for (const b of [...(s.belts ?? []), ...kind(s, 'lane')]) {
       const fx = -Math.sin(b.yaw), fz = -Math.cos(b.yaw), dx = s.x - b.x, dz = s.z - b.z;
       if (Math.abs(dx * fx + dz * fz) > b.length / 2 || Math.abs(dz * fx - dx * fz) > b.width / 2) continue;
       vx += fx * b.speed; vz += fz * b.speed; on = b;
@@ -49,7 +206,8 @@ export function ride(s, events) {
 // a bar { id, ax, az, bx, bz, top } that you must jump, and a heavy thing that moves { x, z, yaw, length, width, top,
 // vx, vz }: what stands where you would be → where you are instead
 export function blockers(s, x, z, events) {
-  for (const bar of s.bars ?? []) {
+  const shut = gates(s);
+  for (const bar of shut.length ? [...(s.bars ?? []), ...shut] : s.bars ?? []) {
     if (s.y >= bar.top - TOP) continue;
     const ex = bar.bx - bar.ax, ez = bar.bz - bar.az, long = Math.hypot(ex, ez) || 1, nx = -ez / long, nz = ex / long;
     const t = Math.max(0, Math.min(1, ((x - bar.ax) * ex + (z - bar.az) * ez) / (long * long)));
@@ -84,8 +242,9 @@ export function blockers(s, x, z, events) {
 
 // a bounce pad { id, x, y, z, r, up, push: [vx, vz] }: step on it and up you go
 export function launch(s, events) {
-  if (!s.pads?.length || s.vy > 0.1) return;
-  for (const p of s.pads) {
+  const stood = kind(s, 'bounce').map(t => ({ r: 1.6, up: 17, y: heightAt(t.x, t.z), ...t }));
+  if (s.vy > 0.1 || !(s.pads?.length || stood.length)) return;
+  for (const p of [...(s.pads ?? []), ...stood]) {
     if (Math.hypot(s.x - p.x, s.z - p.z) > p.r || s.y > p.y + 1.2 || s.y < p.y - 1.2) continue;
     Object.assign(s, { vy: p.up, ground: false, jumping: false, coyote: 0, air: 0, apex: s.y, dash: null, lane: null });
     if (p.push) { s.vx = p.push[0]; s.vz = p.push[1]; }
@@ -95,6 +254,10 @@ export function launch(s, events) {
 }
 
 export function touch(s, events, dt) {
+  holes(s, events);
+  cables(s, events, dt);
+  beats(s, events, dt);
+  roll(s, events, dt);
   wake(s, events);
   sparks(s, events, dt);
   keyboard(s, events);

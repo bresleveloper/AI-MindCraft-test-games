@@ -1,8 +1,9 @@
 // The jetty of light and the boat that waits for a sail (docs/plan-babylon-digital.md, 2.4). The boat is a layered hull
 // folded like a paper boat, with a sail of dashes: the one it has not got. It rocks when you land on it, gets its sail,
 // and leaves with you on board: on the crossing to the glass, or a short way out without a sail and back again.
-//   createHarbour(stage, kit, { calm }) → { awake, rock(fall), shine, hoist, leave(far), voyage(t), drift(far),
+//   createHarbour(stage, kit, { calm }) → { awake, rock(fall), shine, hoist, leave(far), voyage(t), pose(p), drift(far),
 //                                          rider() → { at, k, there } | null, update }
+// pose(p): the crossing, played (sea/played.js): { x, z, turn, heel, pitch, boom } every frame
 import { lin } from './shade.js';
 import { BOAT, JETTY } from '../world/places.js';
 import { SAIL, boatAt } from '../sea/course.js';
@@ -172,6 +173,7 @@ export function createHarbour(stage, kit, { calm = false } = {}) {
   let since = 99, size = 0, hoisted = false, awake = .15, shown = -1, clock = 0;
   let way = null; // { far, t }: it is on its way
   let sailing = null;                 // s it has been on the crossing to the glass
+  let posed = null;                   // where the one who sails it has it
   let wanted = 0, out = 0, aboard = 0; // without a sail: m it is wanted out, m it is out, and how far you are on board
   const shine = () => {
     const k = Math.round((.5 + .7 * (stage.air.lamp ?? .6) + Math.max(0, awake - .15)) * 20) / 20;
@@ -206,13 +208,19 @@ export function createHarbour(stage, kit, { calm = false } = {}) {
       hoist();
       mooring.setEnabled(false);
     },
+    pose(p) {
+      posed = p;
+      sailing ??= 0;
+      hoist();
+      mooring.setEnabled(false);
+    },
     drift(far) { wanted = far; },
     // where you sit in it, how far you have got on board (0 to 1), and whether the crossing is over
     rider() {
       const k = way ? Math.min(1, way.t / BOARD) : sailing !== null ? Math.min(1, sailing / BOARD) : aboard;
       if (!way && sailing === null && !k) return null;
       const at = B.Vector3.TransformCoordinates(new B.Vector3(0, BOAT.deck, 1.7), boat.computeWorldMatrix(true));
-      return { at, k, there: sailing !== null && sailing >= SAIL };
+      return { at, k, there: !posed && sailing !== null && sailing >= SAIL };
     },
     update(state, dt) {
       since += dt;
@@ -225,6 +233,16 @@ export function createHarbour(stage, kit, { calm = false } = {}) {
       boat.position.y = lap - Math.abs(roll) * .9;
       afloat.position.y = calm ? 0 : Math.sin(clock * 1.4 + 2) * .06;
       vane.rotation.y = calm ? 0 : Math.sin(clock * 2.3) * .22 + Math.sin(clock * 5.1) * .06;
+      if (posed) {
+        sailing += dt; // you get on board
+        boat.position.x = posed.x;
+        boat.position.z = posed.z;
+        boat.rotation.y = posed.turn;
+        boat.rotation.z += posed.heel;
+        boat.rotation.x += posed.pitch;
+        boom.rotation.y = OUT + posed.boom;
+        return;
+      }
       if (sailing !== null) {
         const b = boatAt(sailing);
         boat.position.x = b.x;

@@ -2,9 +2,12 @@
 // The Window behind the ledge is isle/view/window.js's. Here: Tirza, the old flip phone, up out of the water on the
 // ledge (her look from the first island, game/tirza.js, without her sand), dripping into a puddle. In the first show
 // something splashes against the ledge twice and there she is: after its third card (stage.now.card), or when you walk up.
+// And DEAR RONI, Moti's letter on an easel by the Window (game/data/island/quest-letter.json, spot [30, 562]): there once
+// you have a part of your own, empty until you have helped him.
 import { material } from '../../../view/shade.js';
-import { sign } from '../../../view/text.js';
+import { sign, write } from '../../../view/text.js';
 import { heightAt } from '../../land.js';
+import { signs } from '../toys.js';
 
 const AT = [-28, 548];                       // the story's spot 'tirza' (game/data/island/road.json)
 const PI = Math.PI, TAU = PI * 2;
@@ -100,6 +103,89 @@ function paintScreen(g) {
       x += w + 12;
     }
   }
+}
+
+// ---- DEAR RONI ----
+const SHEET = { x: 30, z: 564, w: 2.3, h: 2.8, low: .75, turn: Math.atan2(0 - 30, 540 - 564) }; // it faces the Sill
+export const WORDS = { dear: 'DEAR RONI,', printer: 'THE PRINTTER WORKS AGAIN.' };
+const paintLetter = written => (g, w, h) => {
+  g.fillStyle = '#F4F7FF';
+  g.fillRect(0, 0, w, h);
+  g.fillStyle = '#9CC6FF';
+  g.fillRect(w * .11, 0, Math.max(2, w * .008), h);
+  write(g, WORDS.dear, w * .16, h * .15, { size: Math.round(h * .085), weight: 700, colour: '#1B2450', most: w * .78 });
+  let seed = 11;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 11; i++) {
+    const y = Math.round(h * (.25 + i * .064));
+    g.fillStyle = 'rgba(40, 60, 150, .2)';
+    g.fillRect(w * .16, y + 4, w * .76, 2);
+    if (!written) continue;
+    if (i === 2) { // the best mistake, underlined, and not in red
+      const wide = write(g, WORDS.printer, w * .16, y, { size: Math.round(h * .043), weight: 700, colour: '#1B2450', most: w * .76 });
+      g.fillStyle = '#1E6FFF';
+      g.fillRect(w * .16, y + 6, wide, 3);
+      continue;
+    }
+    g.strokeStyle = '#33407A';
+    g.lineWidth = Math.max(2, w * .009);
+    g.lineCap = 'round';
+    let x = w * .16;
+    const to = w * (i === 10 ? .5 : .76 + rnd() * .14);
+    while (x < to) { // handwriting: a little wave for each word
+      const long = w * (.05 + rnd() * .09);
+      g.beginPath();
+      g.moveTo(x, y - 3);
+      for (let k = 7; k <= long; k += 7) g.quadraticCurveTo(x + k - 3.5, y - 12 + rnd() * 16, x + k, y - 2 - rnd() * 4);
+      g.stroke();
+      x += long + w * .035;
+    }
+  }
+};
+
+function easel(stage, kit) {
+  const { x, z, w, h, low, turn } = SHEET, y = heightAt(x, z), s = Math.sin(turn), c = Math.cos(turn);
+  const at = (lx, ly, lz) => [x + lx * c + lz * s, y + ly, z - lx * s + lz * c];
+  const b = kit.build();
+  b.at(x, y, z, turn);
+  b.paint('#C3CEEE', '#E6F0FF', { glow: .2, power: 1.1 });
+  for (const k of [-1, 1]) b.tube([[k * (w / 2 + .18), 0, .2], [k * (w / 2 + .09), low + h + .22, -.1]], .055, 6); // beside the sheet
+  b.tube([[0, 0, -1.25], [0, low + h + .2, -.14]], .05, 6);
+  b.box(0, low - .05, .07, w + .36, .09, .2, { bevel: .02 });
+  b.box(0, low + h + .13, -.09, w + .28, .09, .09, { bevel: .02 });
+  b.paint('#27305C', '#8FA6DA', { glow: .15 }).box(0, low + h / 2, -.05, w + .06, h + .06, .06, { bevel: 0 }); // its back
+  // the sheets he threw away, at its foot
+  b.paint('#E6ECFF', '#FFFFFF', { glow: .18 });
+  for (const [px, pz, r] of [[-1.45, .55, .14], [-.95, 1.05, .11], [1.35, .85, .16], [1.75, .2, .12], [.55, 1.3, .1], [-1.9, .15, .13], [.9, -.55, .12]]) ball(b, [px, r * .8, pz], [r, r * .82, r * .94], 6);
+  b.here();
+  const frame = b.done('isle letter easel', { cast: false });
+  const face = (written, name) => signs(stage, kit, name, [{ x: at(0, 0, .0)[0], y: y + low + h / 2, z: at(0, 0, .0)[2], face: turn + PI, w, h, paint: paintLetter(written) }], { level: .92 });
+  const empty = face(false, 'isle letter empty'), full = face(true, 'isle letter written');
+  const cur = kit.build();
+  cur.at(x, y, z, turn);
+  cur.paint('#1E6FFF', '#CFE2FF', { glow: 1.4 }).box(-w / 2 + .42, low + h * .775, .03, .045, .2, .012, { bevel: 0 });
+  cur.here();
+  const cursor = cur.done('isle letter cursor', { cast: false });
+  const lamp = kit.lights('isle letter lamp', [[...at(0, low + h + .28, .25), .07, 1.2, 1.5, 2.2, .9]]);
+  let shown = null;
+  return {
+    update(you, clock) {
+      const p = you.parts ?? {}, there = Boolean(p.legs || p.arms || p.heart || p.voice), done = Boolean(you.gifts?.letter);
+      const now = there ? (done ? 2 : 1) : 0;
+      if (now !== shown) {
+        shown = now;
+        for (const m of [frame, lamp.mesh]) m.setEnabled(now > 0);
+        empty.mesh.setEnabled(now === 1);
+        full.mesh.setEnabled(now === 2);
+      }
+      cursor.setEnabled(now === 1 && clock % 1.1 < .6);
+    },
+    dispose() {
+      for (const m of [frame, cursor, lamp.mesh]) m.dispose();
+      empty.dispose();
+      full.dispose();
+    },
+  };
 }
 
 export function* build({ stage, kit }) {
@@ -200,11 +286,14 @@ export function* build({ stage, kit }) {
     const r = Math.sin(i * 91.7) * 43758.5453, q = r - Math.floor(r), s = Math.sin(i * 17.3) * 9733.1, v = s - Math.floor(s);
     return { a: (i % BURST) / BURST * TAU + q * .25, out: 1.1 + v * 1.8, up: 3.2 + q * 3, size: .05 + v * .05 };
   });
+  yield;
+  const letter = easel(stage, kit);
   let clock = 0, hidden = null, seen = false, since = 10, yaw = Math.atan2(-AT[0], 540 - AT[1]);
   node.rotation.y = yaw;
   return {
     update(you, dt) {
       clock += dt;
+      letter.update(you, clock);
       const near = Math.hypot(you.x - X, you.z - Z), card = stage.now.card;
       // at the start of everything she is still in the water (the show calls her up)
       hidden ??= you.parts?.eye === false;
@@ -238,7 +327,7 @@ export function* build({ stage, kit }) {
     },
     set() {}, handle() {},
     dispose() {
-      puddle.dispose(); wet.dispose(); water.mesh.dispose(); lamps.mesh.dispose(); glass.texture.dispose();
+      puddle.dispose(); wet.dispose(); water.mesh.dispose(); lamps.mesh.dispose(); glass.texture.dispose(); letter.dispose();
       node.dispose(false, false);
     },
   };

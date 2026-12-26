@@ -1,10 +1,12 @@
-// The light trails of the big island and what your laws meet beside the ways (isle/things.js). DRESS's file.
-//   createTrails(stage, kit) → { update(you, dt) }
+// The light trails of the big island, the ports, and what your laws meet beside the ways (isle/things.js). DRESS's file.
+//   createTrails(stage, kit) → { update(you, dt), set({ ports }) }
+// set({ ports: hud().ports }) paints each port by its standing (new, signed, free, shut); unset, it goes by your visits.
 // A light of a trail is food (game/isle.js, move/toys.js): eaten, it flies into you and is gone for good (you.home[i] is
 // Infinity, you.ate[i] when). A bead of light runs down each trail, to show which way it goes. A NO ENTRY sign, a pair of
 // open scissors and an empty one asking for light stand where things.js puts them. All of it is dark until your ping.
 import { shown } from '../land.js';
-import { EMPTIES, LIGHTS, SHARPS, SIGNS } from '../things.js';
+import { EMPTIES, LIGHTS, PORTS, SHARPS, SIGNS } from '../things.js';
+import { plate, signs, warmPlaces } from './toys.js';
 
 const PI = Math.PI, GULP = .35, HEART = 1.15, EMBER = [1.5, .9, 2.2]; // s an eaten light flies; your heart over your feet
 const toBench = (x, z) => Math.atan2(-x, -20 - z);                    // they face the way you come, from the bench
@@ -60,22 +62,100 @@ function empty(b, x, z) { // one like you with nothing in it, sat on the ground,
   b.here();
 }
 
+// ---- the ports: a socket in the ground, a board that names it, and a beam that says from afar how it stands with you ----
+export const WORDS = { port: 'PORT' }; // and each port's name (things.js)
+const STANDING = { new: [.9, 1.4, 2.6], known: [.4, 2.3, 1.6], free: [1.6, 2.5, .45], shut: [.4, .3, .75] };
+const BEAM = 12, DOTS = 8, POSTS = 3, ORBIT = 6, EACH = BEAM + DOTS + POSTS + ORBIT;
+const CROWN = { new: 1, known: 3, free: 6, shut: 0 }; // never by colour alone: the lights round the top say it too
+
+function ports(stage, kit) {
+  const b = kit.build();
+  const at = PORTS.map(p => {
+    const long = Math.hypot(p.x, p.z) || 1, out = [p.x / long, p.z / long]; // away from the middle: you come from there
+    return { ...p, y: shown(p.x, p.z), out, turn: Math.atan2(-out[0], -out[1]), standing: 'new', visited: false };
+  });
+  for (const p of at) {
+    b.at(p.x, p.y, p.z, p.turn);
+    b.paint('#141E46', '#8FA6DA', { glow: .12 }).round(0, 0, 1.55, -.3, .08, 24, { bevel: .03 });
+    b.paint('#C8D6FF', '#FFFFFF', { glow: .3 });
+    ring(b, [0, .12, 0], 1.35, .05, { axis: 'y', seg: 30, sides: 6 });
+    b.paint('#27305C', '#8FA6DA', { glow: .15 }).round(0, 0, .62, .06, .15, 18, { bevel: .02 });
+    b.paint('#E9F0FF', '#FFFFFF', { glow: .5 });
+    for (const s of [-1, 1]) b.box(s * .22, .17, 0, .13, .03, .48, { bevel: .01 });
+    for (let k = 0; k < POSTS; k++) {
+      const a = k / POSTS * PI * 2 + PI / 3;
+      b.paint('#C8D6FF', '#FFFFFF', { glow: .3 }).box(Math.sin(a) * 1.35, .28, Math.cos(a) * 1.35, .13, .5, .13, { bevel: .03 });
+    }
+    for (const s of [-1, 1]) b.paint('#C8D6FF', '#FFFFFF', { glow: .25 }).tube([[s * .8, 0, -2.3], [s * .8, 1.7, -2.3]], .05, 6);
+    b.paint('#1B2448', '#8FA6DA', { glow: .12 }).box(0, 2.05, -2.3, 2.5, .86, .06, { bevel: .02 });
+    b.here();
+  }
+  b.done('isle ports', { cast: false });
+  const board = (p, side) => ({ // both faces of the board
+    x: p.x - p.out[0] * -2.3 + p.out[0] * -.045 * side, y: p.y + 2.05, z: p.z - p.out[1] * -2.3 + p.out[1] * -.045 * side,
+    face: Math.atan2(p.out[0], p.out[1]) + (side > 0 ? 0 : PI), w: 2.4, h: .78,
+    paint: plate('#101A3E', '#8FF5E1', [[WORDS.port, .24, '#8FF5E1', .24], [p.name.toUpperCase(), .42, '#F4F7FF', .66]]),
+  });
+  signs(stage, kit, 'isle port words', at.flatMap(p => [board(p, 1), board(p, -1)]), { level: 1 });
+  const lamps = kit.lights('isle port lights', at.flatMap(p => Array.from({ length: EACH }, () => [p.x, p.y, p.z, 0, 0, 0, 0, .8])));
+  return {
+    set(list = []) {
+      for (const p of at) {
+        const q = list.find(one => one.id === p.id);
+        if (q) p.standing = q.cost === null ? 'shut' : q.cost === 0 ? 'free' : q.signed ? 'known' : 'new';
+        if (q) p.told = true;
+      }
+    },
+    update(you, t, lit) {
+      at.forEach((p, i) => {
+        const d = Math.hypot(you.x - p.x, you.z - p.z);
+        if (d < 2.6) p.visited = true;
+        const standing = p.told ? p.standing : p.visited ? 'known' : 'new', c = STANDING[standing], here = d < 5, shut = standing === 'shut';
+        const on = lit(p.x, p.z), first = i * EACH;
+        const put = (k, x, y, z, r, mul = 1) => lamps.set(first + k, x, y, z, on ? r : 0, c[0] * mul, c[1] * mul, c[2] * mul, .8);
+        const pulse = standing === 'new' ? .75 + .25 * Math.sin(t * 3 + i) : 1;
+        for (let k = 0; k < BEAM; k++) { // a bead runs up the beam
+          const bead = Math.max(0, 1 - Math.abs((t * (here ? 11 : 6) + i * 3) % (BEAM + 5) - k));
+          put(k, p.x, p.y + 2.9 + k * .95, p.z, shut ? (k < 2 ? .09 : 0) : (.17 - k * .006) * (1 + 1.3 * bead), pulse);
+        }
+        for (let k = 0; k < DOTS; k++) {
+          const a = k / DOTS * PI * 2 + p.turn, chase = here && !shut ? Math.max(0, Math.cos(a * 1 - t * 5)) : 0;
+          put(BEAM + k, p.x + Math.sin(a) * 1.35, p.y + .2, p.z + Math.cos(a) * 1.35, .07 + .07 * chase, pulse);
+        }
+        for (let k = 0; k < POSTS; k++) {
+          const a = k / POSTS * PI * 2 + PI / 3 + p.turn;
+          put(BEAM + DOTS + k, p.x + Math.sin(a) * 1.35, p.y + .6, p.z + Math.cos(a) * 1.35, .11, pulse);
+        }
+        const crown = CROWN[standing];
+        for (let k = 0; k < ORBIT; k++) { // round the top of the beam: one for a stranger, three signed, six free
+          const a = t * (here ? 3.6 : 1.4) + k / Math.max(1, crown) * PI * 2;
+          put(BEAM + DOTS + POSTS + k, p.x + Math.cos(a) * .85, p.y + 2.9 + BEAM * .95, p.z + Math.sin(a) * .85, k < crown ? .22 : 0, 1.2);
+        }
+      });
+    },
+  };
+}
+
 export function createTrails(stage, kit) {
   const b = kit.build();
   for (const [x, z] of SIGNS) sign(b, x, z);
   SHARPS.forEach(([x, z], i) => scissors(b, x, z, toBench(x, z) + (i % 2 ? .3 : -.3)));
   for (const [x, z] of EMPTIES) empty(b, x, z);
   b.done('isle meetings', { cast: false });
+  warmPlaces(stage, kit); // the places' signs, which are built later, are compiled now with the rest
+  const socket = ports(stage, kit);
   // one light each: the trails, and an ember in each empty one
   const n = LIGHTS.length;
   const embers = EMPTIES.map(([x, z]) => [x, shown(x, z) + .92, z]);
   const lamps = kit.lights('isle trails', [...LIGHTS.map(p => [p.x, p.y, p.z, 0, 2.6, 1.5, .45, 1]), ...embers.map(p => [...p, 0, ...EMBER, .7])]);
-  const along = LIGHTS.map((p, i) => i - LIGHTS.findIndex(q => q.flock === p.flock));
+  const along = LIGHTS.map((p, i) => (p.flock === undefined ? 0 : i - LIGHTS.findIndex(q => q.flock === p.flock))); // a crumb blinks at once
   let t = 0;
   return {
+    set({ ports: list } = {}) { if (list) socket.set(list); },
     update(you, dt) {
       t += dt;
       const { dark, ping } = stage.now, lit = (x, z) => dark < .02 || Math.hypot(x - ping[0], z - ping[1]) < ping[2];
+      socket.update(you, t, lit);
       LIGHTS.forEach((p, i) => {
         if (you.home?.[i] === Infinity) { // eaten: into your heart, and gone
           const u = (you.time - (you.ate?.[i] ?? -1e9)) / GULP;

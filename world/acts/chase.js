@@ -5,49 +5,22 @@
 // crates behind it, which you jump or walk round. It is wide: it shoves (in front of it is not beside it), and you can cut
 // across the hill to meet it.
 // The art is assets/prop_lorry.glb and prop_battery.glb (art-src/world/prop_lorry.py); what stands on their blank labels
-// and on the board is written here.
-import { SAY, clamp, clockText, fxOf, panel, walkerOf } from './shared.js';
+// and on the board is written here. Anybody else (who: 'zip') runs on foot: acts/runner.js.
+import { SAY, clamp, clockText, fxOf, panel, road, walkerOf } from './shared.js';
+import { createRunner } from './runner.js';
 import { bodyMaterial, instance, loadBox } from '../view/digital.js';
 import { sign, write } from '../view/text.js';
 import { heightAt } from '../world/here.js';
 
 export const FIELDS = { who: 'string', route: 'points', time: 'number', says: 'strings', speed: 'number' };
+export { road };
+const onFoot = step => Boolean(step.who) && step.who !== 'lorry';
 
 // speed, slow, fast: m/s; sorry: s it goes slowly after it bumped you; every: s between what it says; surge: s it spurts
 // then; near: m beside its sides; fill, drain: s for the ring to fill and to empty; start: m at which the clock starts;
 // length, width, high: the lorry; away: m/s when gone; crate: m high, row: m from the middle of the road to the row's
 // ends, clear: m behind its back that somebody trailing it needs before the crates come off
 export const CHASE = { speed: 8, slow: 4, fast: 17, sorry: 1, every: 8, surge: 1.6, near: 3.6, fill: 3.5, drain: 7, start: 24, length: 6.7, width: 2.9, high: 3.6, away: 19, crate: .75, row: 2, clear: 5 };
-
-// the ring through the points, sampled about every metre → { length, at(s, out), nearest(x, z) }
-export function road(points) {
-  const n = points.length, samples = [];
-  const spline = (i, t) => [0, 1].map(k => {
-    const [a, b, c, d] = [-1, 0, 1, 2].map(o => points[(i + o + n) % n][k]);
-    return 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
-  });
-  let length = 0, before = spline(0, 0);
-  for (let i = 0; i < n; i++) {
-    const steps = Math.ceil(Math.hypot(points[(i + 1) % n][0] - points[i][0], points[(i + 1) % n][1] - points[i][1]));
-    for (let k = 1; k <= steps; k++) {
-      const p = spline(i, k / steps);
-      samples.push({ s: length, x: before[0], z: before[1] });
-      length += Math.hypot(p[0] - before[0], p[1] - before[1]);
-      before = p;
-    }
-  }
-  const wrapped = s => ((s % length) + length) % length;
-  function at(s, out = {}) {
-    s = wrapped(s);
-    let lo = 0, hi = samples.length - 1;
-    while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (samples[mid].s <= s) lo = mid; else hi = mid - 1; }
-    const a = samples[lo], b = samples[(lo + 1) % samples.length], span = (lo + 1 < samples.length ? b.s : length) - a.s || 1;
-    const k = (s - a.s) / span, ex = b.x - a.x, ez = b.z - a.z, long = Math.hypot(ex, ez) || 1;
-    return Object.assign(out, { x: a.x + ex * k, z: a.z + ez * k, dx: ex / long, dz: ez / long });
-  }
-  const nearest = (x, z) => samples.reduce((best, p) => (Math.hypot(p.x - x, p.z - z) < Math.hypot(best.x - x, best.z - z) ? p : best));
-  return { length, at, nearest };
-}
 
 // how far you are from its sides
 export const beside = (me, at) => {
@@ -146,6 +119,7 @@ function model(ctx) {
 }
 
 export function create(step, ctx) {
+  if (onFoot(step)) return createRunner(step, ctx);
   const fx = fxOf(ctx), ring = road(step.route), shown = panel(ctx), art = model(ctx);
   const base = step.speed ?? CHASE.speed, limit = step.time ?? 60, says = step.says ?? [];
   const pos = {}, ahead = {}, bumper = { x: 0, z: 0, yaw: 0, length: CHASE.length, width: CHASE.width, top: 0, vx: 0, vz: 0 };
@@ -321,6 +295,6 @@ export function create(step, ctx) {
 }
 
 export function simulate(step, skill, rnd) { // how the bots play it
-  const won = rnd() < skill, time = step.time ?? 60;
+  const won = rnd() < (onFoot(step) ? clamp(skill * 0.9, 0.05, 0.97) : skill), time = step.time ?? 60;
   return { won, seconds: won ? 20 + (time - 20) * rnd() : time, light: 0, seen: false };
 }

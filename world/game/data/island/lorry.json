@@ -47,7 +47,7 @@
       "angry": "angryLorry"
     }
   },
-  "spots": { "zip": { "at": [20, -285], "r": 5, "who": "zip", "label": "ZIP", "open": [{ "scene": "zipHome" }] } },
+  "spots": { "zip": { "at": [20, -285], "r": 5, "who": "zip", "label": "ZIP", "open": [{ "if": { "min": { "strays": 2 }, "not": { "flag": "zipSecret" } }, "scene": "zipCount" }, { "scene": "zipHome" }] } },
   "scenes": {
     "lorryPlan": {
       "who": "zip",
@@ -99,7 +99,7 @@
         {
           "id": "lost",
           "act": "Take the old one that nobody asked for",
-          "note": "It holds 80 lights, not 100. Zip won’t be impressed.",
+          "note": "It holds 50 lights, not 60. Zip won’t be impressed.",
           "closed": [{ "if": { "mind": "thumbs" }, "cant": "Zip would be sad, and you want people to be pleased with you." }],
           "do": { "add": { "kind": 1, "strays": -1 }, "set": "lostHeart" },
           "did": "You blow the dust off. It takes a while. Then it hums, a little flat, like somebody who has not been asked in years."
@@ -129,17 +129,20 @@
     "zipHome": {
       "who": "zip",
       "body": [
+        { "if": { "offered": "priceTags" }, "text": "“You found us!” says Zip. “Nobody finds us!” says Zip. “There are tags at the Feed,” they all say." },
         {
-          "if": { "not": { "job": "lorry" } },
+          "if": { "offered": "lorry" },
           "text": "“You found us!” says Zip. “Nobody finds us!” says Zip. There is a big sign with an arrow. “The lorry?” they all say."
         },
+        { "if": { "wants": "strays", "max": { "strays": -1 } }, "text": "“We don’t like you,” says Zip. “We like you a bit,” says the small one. “Do us a thing.”" },
         {
-          "if": { "job": "lorry" },
+          "if": { "not": { "wants": "strays" }, "job": "lorry" },
           "text": "“It’s you,” says Zip. “It’s him,” says Zip. “It’s it,” says the small one at the back. They all make room. There isn’t any."
-        }
+        },
+        { "if": { "not": { "any": [{ "wants": "strays" }, { "job": "lorry" }] } }, "text": "“Not now,” says Zip. “Now is busy,” says Zip. A thousand of them are doing nothing, hard." }
       ],
       "options": [
-        { "id": "lorry", "if": { "not": { "job": "lorry" } }, "say": "Which lorry?", "do": { "job": "lorry" } },
+        { "id": "work", "offer": "strays" },
         {
           "id": "first",
           "if": { "not": { "flag": "askedFirst" } },

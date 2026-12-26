@@ -13,6 +13,15 @@ export const RULES = {
   harder: 30,                // a wall that noticed you gets at most this much harder
   tester: 75,                // the white hat's skill, once the owner says yes
   seen: 3,                   // so many tries that somebody saw, and there is a hearing
+  // the big island's light (bible, 10): a blow, a hit, a port and a loan
+  blow: 15,                  // light for a blow, or all you have: two sides must never close the way back
+  red: 15,                   // light for a red job, or all you have: what gives you a part costs you
+  hit: 10,                   // light that flies out of you when something gets you
+  bounty: 5,                 // light more when you catch the thief
+  stickers: 3,               // the most stickers on your screen: while one sticks, half of what you pick up is a fee
+  jump: 5,                   // light for a jump between ports
+  ports: { checkpoint: 'wardens', feed: 'socks', underside: 'strays' }, // the ports on a side's ground: free to its friends, shut to its foes
+  loan: 15, loanTrust: 5, loanBelow: 10, // under 10 light a port lends 15, for 5 trust
 };
 
 // Habits: the row of a card that each one is about, and how many times running make it. `first` happens by chance, so it

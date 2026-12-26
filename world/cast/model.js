@@ -1,6 +1,10 @@
 // What cast.wear() says and what comes of it, and where a head turns. Pure: test/model.test.js. CAST's file.
 export const PARTS = ['eye', 'legs', 'arms', 'heart', 'voice', 'switch'];
-export const GUESTS = ['benny', 'rivka', 'noa', 'peleg', 'shalom', 'driver']; // as they are numbered in npc_guests, from 1
+// the first six as they are numbered in npc_guests, from 1; then the ten of M2 (story-3, 4) in the order of
+// island/guests.json, each in one of the six outlines (FITTED, as assets/prop_things.glb says)
+export const GUESTS = ['benny', 'rivka', 'noa', 'peleg', 'shalom', 'driver',
+  'yossi', 'mira', 'zvi', 'ziv', 'librarian', 'neighbour', 'printerman', 'girl', 'thumb', 'plumber'];
+export const FITTED = [1, 2, 4, 6, 2, 3, 6, 3, 5, 1];
 // whose a part is: the colour of its line (art-direction.md, 7)
 export const MAKERS = { own: [.80, .97, .93], wardens: [.62, .78, 1], strays: [.62, 1, .10], socks: [1, .42, .72] };
 

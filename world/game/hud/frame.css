@@ -1,6 +1,6 @@
 /* The two places of the pieces over the picture (frame.js). The look is ui.css's: the same glass, type and colours. */
 .isle-top { position: absolute; z-index: 1; inset-inline-start: .9em; top: .75em; display: flex; flex-direction: column; align-items: flex-start; gap: .45em; }
-.you { position: absolute; z-index: 1; inset-inline-start: .9em; bottom: .8em; display: flex; align-items: flex-end; gap: .55em; }
+#game > .you { position: absolute; z-index: 1; inset-inline-start: .9em; bottom: .8em; display: flex; align-items: flex-end; gap: .55em; } /* not a contest's own .you (ui.css, .duel) */
 .isle-top [hidden], .you [hidden], .you[hidden] { display: none !important; }
 .isle-top > .numbers:not(:has(> li:not([hidden]))) { display: none; }
 .isle-top > .numbers { order: 1; }
@@ -8,13 +8,28 @@
 .isle-top > .job { order: 3; }
 .isle-top > .next { order: 4; }
 
+/* the three marks, wherever a piece draws one (chart.js, markSvg): an eye in a square, a broken lock in a triangle, a
+   smile in a circle. The colour is the side's, the shape says it without the colour */
+.side-mark { flex: none; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.side-mark .solid { fill: currentColor; stroke: none; }
+#game .side-wardens { color: #EEF2FF; }
+#game .side-strays { color: #B8F53C; }
+#game .side-socks { color: #FF9BD6; }
+#game .side-tirza { color: #C9A2FF; }
+
 /* H hides the words; a question, the menu, the mind and the end card have the screen to themselves */
 #game:is(.hidden, .asking, .sheeted, .mirrored, .ended) > .you,
 #game:is(.hidden, .asking) > .isle-top { display: none; }
 #game:is(.mirrored, .ended) > .isle-top > :is(.traits, .job, .next) { display: none; }
 #game.reading > .isle-top > :is(.job, .next) { display: none; } /* a card says what to do by itself */
+/* a contest has the foot of the screen for its odds (ui.css, .duel): you and the three sides make room */
+#game:has(> .duel:not(.leaving)) > .you { display: none; }
 /* the outline of you stands where the key hints stood, and says the keys itself */
 #game:has(> .you > :not([hidden])) > .keys { display: none; }
+/* the big island's own key hints (hand.js) stand at the right foot: they keep clear of your panels, and lie one over
+   the other where it is narrow */
+#game:has(> .you > :not([hidden])) > .isle-keys { inset-inline-start: 17em; }
+#game:has(> .you > .sides:not([hidden])) > .isle-keys { inset-inline-start: 34em; }
 /* the line low in the middle, and the first line of help, keep clear of you: beside you on a wide screen (more to the
    right once the triangle stands there too), over you on a narrow one */
 @media (min-width: 1501px) {

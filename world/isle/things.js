@@ -1,10 +1,13 @@
 // What lies on the big island beside the places (architecture.md, section 6; design/story.md, section 8; critique, C4).
 // DRESS's file, pure.
-//   TRAILS   five of twelve lights, a long curve between two places: { id, points: [[x, z] x 12] }
-//   LIGHTS   the same sixty, ready for TOUCH.sparks: { x, y, z, flock, trail: true }. They do not grow back
+//   TRAILS   seven of twelve lights, a long curve between two places: { id, points: [[x, z] x 12] }
+//   CRUMBS   fifteen little heaps of three off the road, behind the signs and near the ports: [x, z]
+//   LIGHTS   all of them, ready for TOUCH.sparks: { x, y, z, flock (trails only), trail: true }. They grow back at a day's
+//            end (game/isle.js). A trail taken whole gives three more; a crumb has no flock, so no more
 //   SIGNS    NO ENTRY (the legs' law)     SHARPS: something sharp (the arms')     EMPTIES: asking for light (the heart's)
 //   keptFree(x, z) → the story walks there: nothing tall or scattered (the exam's floor, the course, the lorry's ring)
-// CRUMBS, TOYS, PORTS and MASTS come with milestone 2.
+//   PORTS    seven sockets you sign in at and jump to (plan, M2-8): { id, x, z, name }. The rules know them by id
+// TOYS and MASTS: none here (the toys stand in the place files).
 import { shown } from './land.js';
 
 // twelve along a curve from a to z that bends past `via`
@@ -21,15 +24,37 @@ export const TRAILS = [
   curve('stair', [26, -318], [30, -380], [3, -432]),          // from the Underside to the Long Stair
   curve('checkpoint', [-246, 36], [-168, -36], [-40, -14]),   // from the Checkpoint to the bench
   curve('feed', [246, 36], [168, -36], [40, -14]),            // and from the Feed
+  curve('toCheckpoint', [-36, 228], [-140, 196], [-250, 86]), // from the Switchboard to the Checkpoint
+  curve('toFeed', [36, 228], [140, 196], [250, 86]),          // and to the Feed
 ];
-export const LIGHTS = TRAILS.flatMap((t, flock) => t.points.map(([x, z]) => ({ x, z, y: shown(x, z) + 1.1, flock, trail: true })));
+// behind each of the SIGNS (as you come from the bench), and one for each of the PORTS, beyond its board
+export const CRUMBS = [
+  [-234.9, 21.8], [233.9, 21.8], [-27, -153], [-308.9, -62.9], [-426.9, 7.6], [-270.6, 114.5], [223.2, 205.1], [-197.9, 263.4],
+  [52.2, 539.6], [5.4, 244.2], [-335.6, -44.2], [316.2, -10.4], [-45.2, -281.6], [51.4, -63.4], [-30, -536],
+];
+const light = (x, z, up, more) => ({ x, z, y: shown(x, z) + up, trail: true, ...more });
+export const LIGHTS = [ // new ones only at the end: a saved game keeps the eaten ones by their number
+  ...TRAILS.flatMap((t, flock) => t.points.map(([x, z]) => light(x, z, 1.1, { flock }))),
+  ...CRUMBS.flatMap(([x, z]) => [[0, 0], [1.2, .5], [.4, 1.3]].map(([a, b]) => light(+(x + a).toFixed(1), +(z + b).toFixed(1), .9))),
+];
 
 // [x, z]. One of each within 15 m of each of the three ways between the bench and a district; the others where story.md
 // has them
 export const SIGNS = [[-232, 22], [232, 22], [-26, -150], [-306, -62], [-424, 8], [-268, 114], [222, 204], [-196, 262]];
 export const SHARPS = [[-138, -30], [138, -30], [-28, -196], [332, -314], [-334, 102]];
 export const EMPTIES = [[-100, -10], [100, -10], [-4, -110], [-22, 442], [134, 304], [-162, 134], [304, 302], [-302, 274]];
-export const CRUMBS = [], TOYS = [], PORTS = [], MASTS = [];
+export const TOYS = [], MASTS = [];
+
+// beside a way, never on it, and clear of the quests, the watchers (25 m) and the walls; drawn by view/trails.js
+export const PORTS = [
+  { id: 'sill', x: 48, z: 516, name: 'The Sill' },
+  { id: 'switchboard', x: 28, z: 236, name: 'The Switchboard' },
+  { id: 'checkpoint', x: -312, z: -40, name: 'The Checkpoint' },
+  { id: 'feed', x: 312, z: -34, name: 'The Feed' },
+  { id: 'underside', x: -41, z: -258, name: 'The Underside' },
+  { id: 'bench', x: 36, z: -45, name: 'The bench' },
+  { id: 'door', x: -30, z: -512, name: 'The Door' },
+];
 
 // the lorry's ring (game/data/island/lorry.json, route)
 const RING = [[0, -170], [106, -126], [150, -20], [106, 86], [0, 130], [-106, 86], [-150, -20], [-106, -126]];

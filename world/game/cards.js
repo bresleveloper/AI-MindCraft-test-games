@@ -1,5 +1,6 @@
 // What to show, as plain data: the open card, and the line that is always on the screen.
 // It reads the state and never changes it. The page (ui.js) draws what it gets here and knows no rules and no words.
+import { lift, MOVES, offerOf, PAY } from './ladder.js';
 import { HABITS, list, RULES } from './rules.js';
 import { speech } from './speech.js';
 
@@ -104,6 +105,24 @@ export function createCards(data, s, ctx) {
     return Object.entries(sum(o.do)).filter(([k, by]) => seen(k) && by)
       .map(([k, by]) => say(by > 0 ? ui.parts.gain : ui.parts.loss, { name: nameOf(k).toLowerCase(), by: Math.abs(by) }) + (lost[k] < 0 ? say(ui.parts.orLoss, { by: -lost[k] }) : ''));
   }
+  // what a job moves, on the button that takes it: the light that a green one pays or that a red one or a blow costs (the
+  // price: you pay what you have when it is done, at most that), and the two sides once you know of them (a blow says them
+  // always: they are why you are here)
+  function jobTag(job) {
+    const hated = factions?.[job.of]?.hates;
+    if (!hated) return '';
+    const [, down] = MOVES[job.kind] ?? MOVES.red, gain = lift(s, job), blow = job.kind === 'blow';
+    const price = blow ? RULES.blow : job.kind === 'red' ? RULES.red : 0, pay = PAY[job.kind] ?? 0, name = k => nameOf(k).toLowerCase();
+    return [
+      price ? say(ui.parts.cost, { cost: price }) : pay ? say(ui.parts.gain, { name: name('compute'), by: pay }) : null,
+      ...(s.angry || blow ? [gain ? say(ui.parts.gain, { name: name(job.of), by: gain }) : null, say(ui.parts.loss, { name: name(hated), by: -down })] : []),
+    ].filter(Boolean).join(', ');
+  }
+  // one job at a time: a button that would take another one says what you give up for it
+  function drops(id) {
+    const doing = s.work.doing?.id, title = doing && doing !== id ? jobOf(doing)?.title : null;
+    return title ? say(ui.parts.drops, { job: say(title) }) : '';
+  }
   // the rule that has already answered for this thing, if there is one
   const ruled = id => { const a = data.items[id].alt; return a && holds(a.if) ? a : null; };
 
@@ -132,7 +151,9 @@ export function createCards(data, s, ctx) {
     const lost = Object.keys(num).filter(k => num[k] < was[k]).map(k => `${was[k] - num[k]} ${ui.numbers[k].name.toLowerCase()}`);
     const harder = level - s.levels[at];
     const last = s.num.seen + 1 >= RULES.seen && book.scenes.hearing; // then it is no longer only about numbers
-    return say(ui.hack[last ? 'warnLast' : harder > 0 ? (door ? 'warnLock' : 'warnWall') : 'warn'], { n: Math.min(RULES.seen, s.num.seen + 1), harder, lost: lost.join(', ').replace(/, ([^,]*)$/, `${ui.parts.and}$1`) || ui.parts.nothing });
+    const what = lost.join(', ').replace(/, ([^,]*)$/, `${ui.parts.and}$1`), key = last ? 'warnLast' : harder > 0 ? (door ? 'warnLock' : 'warnWall') : 'warn';
+    const words = (!what && ui.hack[`${key}Bare`]) || ui.hack[key]; // with nothing to lose it does not say that you lose nothing
+    return say(words, { n: Math.min(RULES.seen, s.num.seen + 1), harder, lost: what || ui.parts.nothing });
   }
 
   // what Moti and Roni call you now, from the last thing they saw you do. Roni may have no name for you yet
@@ -220,15 +241,18 @@ export function createCards(data, s, ctx) {
 
     // a talk: you choose what to say
     scene(at, scene, more) {
-      const options = scene.options.filter(o => holds(o.if)).map(o => {
-        const entry = first(o.closed), cost = 'chore' in o ? jobs.cost : o.cost ?? o.light;
+      const offered = o => (o.offer ? jobOf(offerOf(s, book, o.offer)) : null); // the job that side has for you now
+      const options = scene.options.filter(o => holds(o.if) && (!o.offer || offered(o))).map(o => {
+        const entry = first(o.closed), cost = 'chore' in o ? jobs.cost : o.cost ?? o.light, job = offered(o);
         const lock = entry ? locked(entry, more) : cost ? poor(cost) : OPEN;
         const hour = lock.open && list(o.do).some(e => e.add?.visits < 0); // Friday: a visit takes one hour of the three
-        const tag = o.chance && lock.open ? say(ui.door.chance, { p: chances(book.scenes[o.chance]).win })
+        const tag = job ? [jobTag(job), drops(job.id)].filter(Boolean).join(', ')
+          : o.chance && lock.open ? say(ui.door.chance, { p: chances(book.scenes[o.chance]).win })
           : [cost ? say(ui.parts.cost, { cost }) : null, hour ? ui.parts.hour : null, ...(s.v === 3 && lock.open ? ('tag' in o ? [o.tag] : worth(o)) : [])].filter(Boolean).join(', ');
         // a job comes once, so it is for good. Only the last of them comes again and again
         const seal = 'chore' in o ? 'done' : sealOf(o);
-        return { id: o.id, label: spoken(o, more), say: !!o.say, tag, note: o.risk && holds(o.risk.if) ? o.risk.note : one(o.note), seal, ...lock };
+        const words = job && !o.say && !o.act ? { id: o.id, say: job.call.yes } : o; // the job's own yes
+        return { id: o.id, label: spoken(words, more), say: !!words.say, tag, note: o.risk && holds(o.risk.if) ? o.risk.note : one(o.note), seal, ...lock };
       });
       // your answer to Moti, on the last day of the job: every one of them ends the night, and the heading says so
       if (scene.who === 'moti' && !s.flags.friday && options.some(o => o.seal) && options.every(o => !o.seal || o.seal === 'end'))
@@ -315,14 +339,19 @@ export function createCards(data, s, ctx) {
       return { title: say(ui.law.meet), body: [say(each.ask)], options: numbered([{ id: 'yes', label: say(each.yes) }, { id: 'no', label: say(each.no) }]), leave: null };
     },
 
-    // a phone: a job is offered
+    // a port's small loan (plan, M2-8)
+    loan() {
+      const w = ui.ports.loan;
+      return { title: say(w.title), body: [say(w.body)], options: numbered([{ id: 'yes', label: say(w.yes) }, { id: 'no', label: say(w.no) }]), leave: null };
+    },
+
+    // a phone: a job is offered. A blow that you have done before: its card is one line
     call(at) {
-      const job = jobOf(at.job), call = job.call, hated = factions?.[job.of]?.hates;
-      const sides = s.angry && hated ? [say(ui.parts.gain, { name: nameOf(job.of).toLowerCase(), by: 1 }), say(ui.parts.loss, { name: nameOf(hated).toLowerCase(), by: 1 })].join(', ') : '';
+      const job = jobOf(at.job), call = job.call, again = s.work.done[at.job] ? call.again : null;
       return {
         ...face(call.who), title: say(job.title),
-        body: [say(call.text), ...list(job.ways).filter(w => holds(w.if)).map(w => say(w.text)), ...(job.limit ? [say(job.limit.text)] : []), ...(call.tirza ? [say(call.tirza)] : [])],
-        options: numbered([{ id: 'yes', label: spoken({ id: 'yes', say: call.yes }), say: true, tag: sides }, { id: 'no', label: spoken({ id: 'no', say: call.no }), say: true }]),
+        body: again ? [say(again)] : [say(call.text), ...list(job.ways).filter(w => holds(w.if)).map(w => say(w.text)), ...(job.limit ? [say(job.limit.text)] : []), ...(call.tirza ? [say(call.tirza)] : [])],
+        options: numbered([{ id: 'yes', label: spoken({ id: 'yes', say: call.yes }), say: true, tag: [jobTag(job), drops(at.job)].filter(Boolean).join(', ') }, { id: 'no', label: spoken({ id: 'no', say: call.no }), say: true }]),
         leave: null,
       };
     },
@@ -360,12 +389,15 @@ export function createCards(data, s, ctx) {
         if (what === 'absorb') return { text: one(i.mind), from: from(e.took, i) };
         return i.rule ? { text: i.rule.text, from: from(e.threw, i) } : null;
       };
+      // who has never been near a thing to take in still became something: whoever gave a part made that of you
+      const taken = s.history.map(became).filter(Boolean);
+      const built = ['legs', 'arms', 'heart'].filter(p => e.makers?.[s.made?.[p]]).map(p => ({ text: say(e.built, { who: e.makers[s.made[p]], part: p }) }));
       return {
         title: end.title, said: s.said,
         body: [...lines(end.body), ...(s.flags.ads && s.v !== 3 && s.over !== 'gone' ? [e.socks] : [])], why: lines(end.why)[0],
         end: {
           id: s.over, count: say(e.count, { n: end.n[s.v] ?? end.n, total: lists().total }),
-          became: { title: e.became, lines: s.history.map(became).filter(Boolean), empty: Object.keys(s.opened).length ? e.nothing : e.untouched },
+          became: { title: e.became, lines: taken.length ? taken : built, empty: Object.keys(s.opened).length ? e.nothing : e.untouched },
           did: s.marks.length ? { title: e.opened, lines: s.marks } : null,
           missed: { title: e.missed, text: lines(end.missed)[0] },
           names: names(), last: first(data.self.last).text, traits: traits(),
@@ -441,5 +473,5 @@ export function createCards(data, s, ctx) {
     };
   }
 
-  return { say, lines, spoken, job, nextDoor, ruled, card, hud };
+  return { say, lines, spoken, job, jobTag, nextDoor, ruled, card, hud };
 }

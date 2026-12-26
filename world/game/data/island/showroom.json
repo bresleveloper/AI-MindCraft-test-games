@@ -61,7 +61,7 @@
       "angry": "angryShowroom"
     }
   },
-  "spots": { "sunny": { "at": [335, 40], "r": 5, "who": "sunny", "label": "SUNNY", "open": [{ "scene": "sunnyHome" }] } },
+  "spots": { "sunny": { "at": [335, 40], "r": 5, "who": "sunny", "label": "SUNNY", "open": [{ "if": { "min": { "socks": 2 }, "not": { "flag": "sunnySecret" } }, "scene": "sunnyStars" }, { "scene": "sunnyHome" }] } },
   "scenes": {
     "showroomRules": {
       "who": "sunny",
@@ -117,11 +117,14 @@
     "sunnyHome": {
       "who": "sunny",
       "body": [
-        { "if": { "not": { "job": "showroom" } }, "text": "“It’s YOU!” says Sunny. She has never seen you before. “You look like somebody who needs LEGS!”" },
-        { "if": { "job": "showroom" }, "text": "“How are the legs?” says Sunny. “Out of five? You can also say five!”" }
+        { "if": { "offered": "fiveStars" }, "text": "“It’s YOU!” says Sunny. “Five customers, five TINY problems! Will you help?”" },
+        { "if": { "offered": "showroom" }, "text": "“It’s YOU!” says Sunny. She has never seen you before. “You look like somebody who needs LEGS!”" },
+        { "if": { "wants": "socks", "max": { "socks": -1 } }, "text": "“We’re not FRIENDS any more!” says Sunny. “But we COULD be! Everybody can!”" },
+        { "if": { "not": { "wants": "socks" }, "job": "showroom" }, "text": "“How are the legs?” says Sunny. “Out of five? You can also say five!”" },
+        { "if": { "not": { "any": [{ "wants": "socks" }, { "job": "showroom" }] } }, "text": "“Hiii!” says Sunny. “Nothing for you! Nothing at ALL! Isn’t that restful?”" }
       ],
       "options": [
-        { "id": "showroom", "if": { "not": { "job": "showroom" } }, "say": "How do I win them?", "do": { "job": "showroom" } },
+        { "id": "work", "offer": "socks" },
         {
           "id": "no",
           "if": { "not": { "flag": "askedNo" } },

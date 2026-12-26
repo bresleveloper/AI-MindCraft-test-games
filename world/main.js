@@ -241,7 +241,7 @@ export async function start(begin, { title = null, waits = null } = {}) {
     audio.surf((40 - coast(x, z)) / 40);
     audio.birds(world.birds?.(x, z) ?? 0);
     audio.scene(words.asking || titled() ? 'title' : world.play?.mode ?? 'walk', x, z); // which music
-    words.hold(Boolean(world.play?.busy)); // the name of a place waits until no card is open
+    words.hold(words.asking || Boolean(world.play?.busy)); // the name of a place waits until no card or question is open
     const yaw = prev.yaw + wrap(view.yaw - prev.yaw) * alpha;
     aim(follow.pose(view, {
       x: lerp(prev.fx, view.x, alpha), y: lerp(prev.fy, view.y, alpha), z: lerp(prev.fz, view.z, alpha),

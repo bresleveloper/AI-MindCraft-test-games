@@ -251,18 +251,18 @@ export async function createMarks(stage, kit) {
       for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) b.box((c - 1) * 3.6, 5.1, -2.6 + r * 2.55, 2.4, .5, 1.55, { bevel: 0 });
       b.paint(...VIOLET, { power: 1.45, glow: .24 }).box(-7, 5.4, -6, 3.2, 2.4, 3.6, { bevel: .5 }).box(7, 5.4, -6, 3.2, 2.4, 3.6, { bevel: .5 }); // the empty cradle
       b.pop();
-      part(1, 4, [x + 7, y + 3, z + 13], () => {
-        b.paint(...VIOLET, { power: 1.45, glow: .3 }).push([x + 7, y + 2.7, z + 13], [0, -.42, .08]);
+      part(1, 4, [x, y + 3, z + 15], () => { // the receiver lies beside the way to the bench, not across it
+        b.paint(...VIOLET, { power: 1.45, glow: .3 }).push([x, y + 2.7, z + 15], [0, .95, .08]);
         b.box(0, .3, 0, 19, 3.2, 4.6, { bevel: 1.2 });
         for (const s of [-1, 1]) b.box(s * 8.6, -.1, 0, 5.8, 4.8, 6.6, { bevel: 1.5 });
         b.pop();
       });
       const bite = [x - 11, y + .8, z + 13];
       b.paint('#4B2A8C', '#B8F53C', { glow: .25 }).tube([[x - 9, y + 3, z - 1], [x - 14, y + .7, z + 3], [x - 13.5, y + .6, z + 9], bite], .5, 6)
-        .tube([[x - 3, y + 2.4, z + 17], [x - 6, y + .6, z + 18], [x - 9, y + .7, z + 15]], .5, 6);
+        .tube([[x - 7, y + 2.2, z + 23], [x - 10.5, y + .6, z + 21], [x - 10, y + .6, z + 17], [x - 9, y + .7, z + 15]], .5, 6);
       b.paint('#B8F53C', '#F2FFC9', { glow: 1.2 });
       for (const [end, dx, dy, dz] of [[bite, -1.4, 1.6, 1], [bite, .2, .9, 1.6], [[x - 9, y + .7, z + 15], -1.2, 1.3, -.8], [[x - 9, y + .7, z + 15], -1.6, .2, .2]]) b.tube([end, [end[0] + dx, end[1] + dy, end[2] + dz]], .18, 4);
-      ring(x + 7, y + 7, z + 13, 13, 4, 2);
+      ring(x, y + 7, z + 15, 13, 4, 2);
     }
   });
 

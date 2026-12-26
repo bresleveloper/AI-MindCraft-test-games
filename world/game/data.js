@@ -21,6 +21,16 @@ import lorry from './data/island/lorry.json' with { type: 'json' };
 import rings from './data/island/rings.json' with { type: 'json' };
 import road from './data/island/road.json' with { type: 'json' };
 import showroom from './data/island/showroom.json' with { type: 'json' };
+import stamps from './data/island/stamps.json' with { type: 'json' };
+import blows from './data/island/blows.json' with { type: 'json' };
+import priceTags from './data/island/priceTags.json' with { type: 'json' };
+import fiveStars from './data/island/fiveStars.json' with { type: 'json' };
+import next from './data/island/next.json' with { type: 'json' };
+import questLetter from './data/island/quest-letter.json' with { type: 'json' };
+import questQueue from './data/island/quest-queue.json' with { type: 'json' };
+import questSong from './data/island/quest-song.json' with { type: 'json' };
+import questThree from './data/island/quest-three.json' with { type: 'json' };
+import secrets from './data/island/secrets.json' with { type: 'json' };
 import outside from './data/outside.json' with { type: 'json' };
 import people from './data/people.json' with { type: 'json' };
 import sea from './data/sea.json' with { type: 'json' };
@@ -43,7 +53,7 @@ export function book(...files) {
   return out;
 }
 
-export const ISLAND = { road, bench, exam, lorry, showroom, rings, guests };
+export const ISLAND = { road, bench, exam, lorry, showroom, rings, guests, stamps, blows, priceTags, fiveStars, next, questLetter, questQueue, questSong, questThree, secrets };
 
 const island = book(...Object.values(ISLAND));
 export const story = {

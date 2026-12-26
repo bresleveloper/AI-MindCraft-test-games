@@ -5,6 +5,7 @@
 //             it. ARMS and HEART have no key in M1
 //   s.dash    a dash under way, or null. walk.js takes vx and vz from it
 //   s.belts, s.pads, s.bars, s.bumpers   what an activity has put in your way (toys.js). s.slow: your top speed under a weight
+//   s.hover   with a heart, Space held as you fall: you glide (walk.js brings you down gently)
 //
 // A verb without its part does nothing and says { type: 'cannot', verb }. A press a moment too early still counts.
 import { TUNE as T } from '../tune.js';
@@ -12,7 +13,7 @@ import { heightAt } from '../world/here.js';
 
 export const freshMoves = () => ({
   parts: {}, pingAt: -99, pingWish: 0, dash: null, dashCool: 0, dashWish: 0, airDashed: false, dashes: 0,
-  belts: [], pads: [], bars: [], bumpers: [], slow: 0, lane: null,
+  belts: [], pads: [], bars: [], bumpers: [], slow: 0, lane: null, hover: false,
 });
 
 // "from high up (the Sill, a mast) as far as you can see": the land lies well below in three of eight directions
@@ -92,6 +93,9 @@ export function step(s, keys, dt) { // (state, keys, seconds) → events
 
   if (keys.grab) cannot('grab'); // M2
   if (keys.call) cannot('call'); // M2
+  const hover = Boolean(parts.heart && keys.jumpHeld && !s.ground && !s.dash && s.vy < 0);
+  if (hover !== Boolean(s.hover)) events.push({ type: 'hover', on: hover, x: s.x, y: s.y, z: s.z });
+  s.hover = hover;
   if (s.dash) advance(s.dash, dt);
   return events;
 }

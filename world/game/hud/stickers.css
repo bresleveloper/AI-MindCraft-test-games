@@ -1,0 +1,28 @@
+/* The adverts that a seller sticks on your screen (stickers.js): pale pink with hot pink, as everything of Mega Socks.
+   SCREEN's file. */
+/* z-index 0 and made before edge.js: an advert never covers a warning, the map, the radio or what you read */
+.stickers { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.sticker { position: absolute; width: 12.6em; transform: translate(-50%, -50%); }
+.sticker.s1 { z-index: 1; } /* the first says what they do: nothing lies over its note */
+.st-body { position: relative; filter: drop-shadow(0 .5em .8em rgba(3, 6, 20, .45)); }
+.st-face { position: relative; display: grid; justify-items: center; gap: .1em; padding: .55em .8em .75em; border: .28em solid #FFFFFF; border-radius: 1.1em 1.1em 1.1em .35em; overflow: hidden; text-align: center; color: #3A0A2A;
+  background: repeating-linear-gradient(-45deg, rgba(255, 255, 255, .28) 0 .7em, transparent .7em 1.4em), #FFB4E1; }
+.st-brand { display: flex; align-items: center; gap: .35em; font-size: var(--label); font-weight: 700; letter-spacing: .12em; }
+.st-brand svg { width: 1.6em; height: 1.6em; }
+#game .st-brand .side-mark { color: #C0136F; }
+.st-picture { line-height: 0; }
+.st-sock { width: 3.6em; height: 4.2em; rotate: -9deg; }
+.st-sock .sock { fill: #F0459F; stroke: #FFFFFF; stroke-width: 2.4; stroke-linejoin: round; }
+.st-sock .band { fill: #FFFFFF; opacity: .85; }
+.st-sock .heel { fill: #FFF0F8; opacity: .8; }
+.st-shout { font-size: var(--odds); font-weight: 800; line-height: .95; letter-spacing: .02em; color: #D0147A; text-shadow: .05em .05em 0 #FFFFFF; }
+.st-sub { font-size: var(--small); font-weight: 600; line-height: 1.2; }
+.st-peel { position: absolute; right: -.05em; bottom: -.05em; width: 1.7em; height: 1.7em; border-radius: .9em 0 0 0; background: linear-gradient(135deg, #FFFFFF 0 50%, rgba(6, 12, 34, .5) 50%); box-shadow: -.14em -.14em .3em rgba(60, 0, 40, .2); }
+.st-note { display: grid; gap: .1em; width: max-content; max-width: 17em; margin: .4em 0 0 .4em; padding: .35em .7em .42em; border-radius: .8em; background: rgba(40, 4, 28, .93); border: 1px solid #F0459F; line-height: 1.25; text-align: center; }
+.st-note b { font-size: var(--small); font-weight: 600; color: #FFB4E1; text-wrap: balance; }
+.st-note span { font-size: var(--small); color: #FFFFFF; }
+.st-bubble { position: absolute; bottom: 10%; width: .8em; height: .8em; border-radius: 50%; border: .1em solid rgba(200, 240, 255, .95); background: rgba(200, 240, 255, .25); opacity: 0; animation: st-bubble 1.1s ease-out var(--d, 0ms) forwards; }
+.st-bubble:nth-of-type(2n) { width: .55em; height: .55em; bottom: 35%; }
+@keyframes st-bubble { 15% { opacity: 1; } 100% { opacity: 0; translate: 0 -6em; scale: 1.5; } }
+
+#game:is(.reading, .mirrored, .sheeted, .asking, .ended, .hidden) > .stickers, #game:has(> .atlas:not([hidden])) > .stickers, #game:has(> .start) > .stickers { display: none; }

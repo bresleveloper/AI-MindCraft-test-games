@@ -374,5 +374,22 @@
     { "if": { "flag": "surprised" }, "to": "photoSpot", "text": "Talk to whoever you like. Moti has his phone out." },
     { "to": "garden", "text": "Into the garden." }
   ],
-  "seats": [[-7, -80], [-4, -80], [7, -80], [10, -80], [-8, -84], [10, -84], [-8, -88], [10, -88], [-6, -92], [8, -92], [-4, -96], [-1, -96], [2, -96], [5, -96]]
+  "seats": [[-7, -80], [-4, -80], [7, -80], [10, -80], [-8, -84], [10, -84], [-8, -88], [10, -88], [-6, -92], [8, -92], [-4, -96], [-1, -96], [2, -96], [5, -96], [6.4,-76.8], [4.8,-74], [7.2,-85.2], [9.4,-77], [8,-74.2], [7,-88.2], [11,-74.4], [11.2,-90.8], [8,-95], [11,-93.8]],
+  "echoes": [
+    {"id": "letterHis", "at": [-2.6, -84.4], "r": 1.5, "if": {"flag": ["surprised", "letterHis"]}, "talk": [["Roni", "He wrote me PRINTTER. With two T."], ["Roni", "I underlined it. Not in red."]]},
+    {"id": "letterFixed", "at": [-2.6, -84.4], "r": 1.5, "if": {"flag": ["surprised", "letterFixed"]}, "talk": [["Roni", "A letter came. Not one mistake in it."], ["Roni", "Who is it from? I have asked three people."]]},
+    {"id": "letterSelf", "at": [-2.6, -84.4], "r": 1.5, "if": {"flag": ["surprised", "letterSelf"]}, "talk": [["Moti", "I wanted to tell you something. The printer works again."], ["Roni", "Yes. I understood every word of it."]]},
+    {"id": "queueClock", "at": [-6, -74], "r": 1.5, "if": {"flag": ["surprised", "queueClock"]}, "talk": [["A delivery robot", "I go at one o’clock."], ["The other one", "And I at one minute past."], ["A delivery robot", "After the CLOCK."]]},
+    {"id": "queueWide", "at": [-6, -74], "r": 1.5, "if": {"flag": ["surprised", "queueWide"]}, "talk": [["A delivery robot", "You take the left gate."], ["The other one", "No, no. YOU take the left gate."]]},
+    {"id": "queueFirst", "at": [-6, -74], "r": 1.5, "if": {"flag": ["surprised", "queueFirst"]}, "talk": [["A delivery robot", "After THAT one!"], ["The other one", "We are stuck in the gate. This is nice."]]},
+    {"id": "songBack", "at": [1.4, -75], "r": 1.5, "if": {"flag": ["surprised", "songBack"]}, "talk": [["A guest", "That jingle has a hole in it now."], ["Another guest", "Two notes long. I think of somebody."]]},
+    {"id": "songNamed", "at": [1.4, -75], "r": 1.5, "if": {"flag": ["surprised", "songNamed"]}, "talk": [["The radio", "...and you’ll LOVE it."], ["The radio", "Ring by Tirza."]]},
+    {"id": "songSold", "at": [1.4, -75], "r": 1.5, "if": {"flag": ["surprised", "songSold"]}, "talk": [["The radio", "...and you’ll LOVE it. Something in it rings."], ["A guest", "Why do I want to pick up?"]]},
+    {"id": "threeClear", "at": [3.8, -86.4], "r": 1.5, "if": {"flag": ["surprised", "threeClear"]}, "talk": [["A guest", "Fourteen chairs in a row, fourteen in a circle."], ["Another guest", "And fourteen sorted by how comfortable they are."]]},
+    {"id": "threeCircle", "at": [3.8, -86.4], "r": 1.5, "if": {"flag": ["surprised", "threeCircle"]}, "talk": [["A guest", "There are fourteen chairs. Now there are none."], ["Another guest", "Look. Fourteen again."]]},
+    {"id": "veraSecret", "at": [-1.6, -76.4], "r": 1.5, "if": {"flag": ["surprised", "veraSecret"]}, "talk": [["A postman", "A card for you, from a Miss Vera."], ["A postman", "It says: IS THE CAKE REALLY DONE?"]]},
+    {"id": "zipSecret", "at": [-4.2, -87.2], "r": 1.5, "if": {"flag": ["surprised", "zipSecret"]}, "talk": [["A phone", "Happy Thursday from Zip. And from Zip."], ["The same phone", "It is still day. So nobody is the first."]]},
+    {"id": "sunnySecret", "at": [3, -77.8], "r": 1.5, "if": {"flag": ["surprised", "sunnySecret"], "not": {"flag": "sunnyThanked"}}, "talk": [["A phone", "Five stars! GREAT party! Five stars!"], ["The same phone", "The socks are a bit itchy. Don’t tell."]]},
+    {"id": "sunnyThanked", "at": [3, -77.8], "r": 1.5, "if": {"flag": ["surprised", "sunnyThanked"]}, "talk": [["A phone", "Somebody said thank you. Just that."], ["The same phone", "I have been quiet all week. It’s nice."]]}
+  ]
 }

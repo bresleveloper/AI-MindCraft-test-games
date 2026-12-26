@@ -1,0 +1,114 @@
+{
+  "spots": { "three": { "at": [86, 296], "r": 5, "prop": "chairs", "label": "42 CHAIRS", "open": [{ "if": { "job": "three" }, "scene": "threeAfter" }, { "scene": "threeAsk" }] } },
+  "scenes": {
+    "threeAsk": {
+      "who": "tirza",
+      "call": true,
+      "title": "42 CHAIRS",
+      "body": [
+        "Tirza rings. “Roni’s chairs,” she says. “Forty-two. They have to go up to the gate by Thursday. Split yourself. Three of you carry more than one of you. I have seen that in the Underside.”"
+      ],
+      "options": [
+        {
+          "id": "quick",
+          "say": "Carry the chairs up, please. All three of you.",
+          "do": [{ "set": "threeVague" }, { "job": "three" }],
+          "did": "Three of you nod, all at the same time. Ten minutes later: “DONE!” “DONE!” “DONE!” That went fast.",
+          "closed": [{ "if": { "busy": true }, "cant": "You are in the middle of something. Finish it first." }]
+        },
+        {
+          "id": "clear",
+          "say": "You take 1 to 14, you 15 to 28, you 29 to 42.",
+          "cost": 10,
+          "do": [{ "set": "threeClear" }, { "job": "three" }],
+          "did": "Three of you nod. Then each looks at his own numbers. It is the first moment in which they are not the same.",
+          "closed": [{ "if": { "busy": true }, "cant": "You are in the middle of something. Finish it first." }]
+        }
+      ]
+    },
+    "threeEnd": {
+      "who": "you",
+      "title": "DONE, DONE, DONE",
+      "wait": "",
+      "body": [
+        {
+          "if": { "flag": "threeVague", "not": { "flag": "threeClear" } },
+          "text": "The first one carries the chairs up. The second one finds them there, and tidies them away. The third one finds them down here, and carries them up. They have been doing that all day. It is always the same fourteen."
+        },
+        {
+          "if": { "flag": "threeClear" },
+          "text": "Forty-two chairs stand at the gate. Fourteen stand in a row, fourteen in a circle, and fourteen are sorted by how comfortable they are. The three of you look at each other as if you had only just met."
+        }
+      ],
+      "options": [
+        {
+          "id": "third",
+          "if": { "not": { "flag": "threeClear" } },
+          "say": "Each of you takes a third. Here are the numbers.",
+          "cost": 10,
+          "do": { "set": "threeClear" },
+          "did": "“Oh,” say all three of you. In an hour it is done. This time you go up and count."
+        },
+        {
+          "id": "leave",
+          "if": { "not": { "flag": "threeClear" } },
+          "say": "Well done, all three of you.",
+          "closed": [{ "if": { "rule": "noFlatter" }, "maynot": "You decided on the hill: I don’t flatter. Not even yourself." }],
+          "do": { "add": { "kind": 1 }, "set": "threeCircle" },
+          "did": "They beam. Then the first one sees that the chairs are down here again. “I’ll do that quickly,” he says."
+        },
+        {
+          "id": "walk",
+          "if": { "not": { "flag": "threeClear" } },
+          "act": "Leave them to their chairs",
+          "do": { "set": "threeCircle" },
+          "did": "They carry on. Chair number 7 will be up by Thursday. Or down."
+        },
+        {
+          "id": "fold",
+          "if": { "flag": "threeClear" },
+          "act": "Fold yourself up again",
+          "do": { "wrong": "copies" },
+          "did": "Now you remember all three afternoons. You are tired three times, in three different places."
+        }
+      ]
+    },
+    "threeAfter": {
+      "type": "line",
+      "text": [
+        { "if": { "flag": "threeCircle" }, "text": "Chair number 7 goes past, on its way up. A little later chair number 7 goes past, on its way down." },
+        { "text": "The hall is empty. On the floor are 42 small round marks, in three kinds of order." }
+      ]
+    }
+  },
+  "jobs": {
+    "three": {
+      "id": "three",
+      "title": "THREE OF YOU",
+      "quest": true,
+      "truth": "Give several agents the same vague task, and they do the same work twice.",
+      "source": "https://www.anthropic.com/engineering/multi-agent-research-system",
+      "steps": [
+        {
+          "id": "follow",
+          "if": { "flag": "threeVague", "not": { "flag": "threeClear" } },
+          "do": "chase",
+          "who": "you",
+          "route": [[86, 296], [40, 240], [70, 160], [130, 180], [120, 260], [86, 296]],
+          "time": 45,
+          "says": ["Chair number 7 goes up.", "Chair number 7 comes down again.", "“DONE!” says somebody under chair number 7."],
+          "next": "Follow chair number 7. Something is not right with chair number 7.",
+          "miss": "You have lost it. No, there it comes again.",
+          "other": {
+            "text": "“Just sit down on one,” says Tirza. “Then you see where it goes. Fifteen lights, for the ride.”",
+            "did": "You sit down on chair number 7. It is a very nice round trip."
+          }
+        },
+        { "id": "end", "do": "card", "scene": "threeEnd" }
+      ],
+      "did": "“And who counts them on Thursday?” says Tirza. “Me,” say three of you.",
+      "why": "Agents with the same vague task do the same work twice. Each needs its own, clear part.",
+      "hook": "Now the big map shows what each side will ask next, and what it moves."
+    }
+  }
+}

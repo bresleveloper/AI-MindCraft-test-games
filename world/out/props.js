@@ -1,7 +1,10 @@
 // The few things that move outside: the cake and Roni's second one, a slice, Moti's phone, Mr. Levi's scooter and the
-// bus. OUT's file. None of them throws into the shadow map (it is drawn once): they get long shades like the people.
+// bus; and what stands at the echoes of your quests and secrets. OUT's file. None of them throws into the shadow map (it
+// is drawn once): they get long shades like the people.
 import { instance } from '../view/digital.js';
 import { lin } from '../view/shade.js';
+import { groundAt, heading } from './actor.js';
+import { GARDEN } from './party.js';
 
 export function createProps(stage, kit, boxes, anchors) {
   const B = globalThis.BABYLON, { scene } = stage;
@@ -15,12 +18,31 @@ export function createProps(stage, kit, boxes, anchors) {
     return one.holder;
   };
 
-  // boxes and cylinders of one colour each, joined into one matt mesh
+  // a flat star of five points that faces +z: size [across, thick]
+  function star(name, [across, thick]) {
+    const positions = [], indices = [];
+    for (const z of [thick / 2, -thick / 2]) for (let i = 0; i < 10; i++) {
+      const a = (i * Math.PI) / 5, r = (across / 2) * (i % 2 ? .46 : 1);
+      positions.push(Math.sin(a) * r, Math.cos(a) * r, z);
+    }
+    positions.push(0, 0, thick / 2, 0, 0, -thick / 2);
+    for (let i = 0; i < 10; i++) {
+      const j = (i + 1) % 10;
+      indices.push(20, i, j, 21, 10 + j, 10 + i, i, 10 + i, 10 + j, i, 10 + j, j);
+    }
+    const normals = [], mesh = new B.Mesh(name, scene);
+    B.VertexData.ComputeNormals(positions, indices, normals);
+    Object.assign(new B.VertexData(), { positions, normals, indices }).applyToMesh(mesh);
+    return mesh;
+  }
+
+  // boxes, cylinders (size [across, high, sides, across the top]) and stars of one colour each, joined into one matt mesh
   function joined(name, parts) {
     const data = [];
     for (const [shape, size, at, hex, turn = [0, 0, 0]] of parts) {
       const one = shape === 'box' ? B.MeshBuilder.CreateBox(name, { width: size[0], height: size[1], depth: size[2] }, scene)
-        : B.MeshBuilder.CreateCylinder(name, { diameter: size[0], height: size[1], tessellation: size[2] ?? 16 }, scene);
+        : shape === 'star' ? star(name, size)
+        : B.MeshBuilder.CreateCylinder(name, { diameterBottom: size[0], diameterTop: size[3] ?? size[0], height: size[1], tessellation: size[2] ?? 16 }, scene);
       one.rotation.set(...turn);
       one.position.set(...at);
       one.bakeCurrentTransformIntoVertices();
@@ -54,6 +76,63 @@ export function createProps(stage, kit, boxes, anchors) {
     ['box', [.52, .045, .045], [0, 1.12, .38], '#2B2633'],
     ['box', [.16, .12, .2], [0, .27, -.36], '#7F9258'],
   ]);
+
+  // ---- what stands at an echo (out/party.js says which and where), each facing +z: turned to where you come from, the
+  // south, and a little to the middle of the garden ----
+  const flatOn = [Math.PI / 2, 0, 0]; // a cylinder that faces the front
+  const chair = (x, cushion) => [
+    ['box', [.36, .05, .36], [x, .44, 0], '#C98E5A'], ['box', [.36, .36, .04], [x, .68, -.16], '#C98E5A'],
+    ...[[-.15, -.15], [.15, -.15], [-.15, .15], [.15, .15]].map(([u, v]) => ['box', [.04, .42, .04], [x + u, .21, v], '#8A6A48']),
+    ...(cushion ? [['box', [.3, .07, .3], [x, .5, .01], '#7BC06A']] : []),
+  ];
+  const carrier = (x, face) => [ // a delivery robot, its face towards the other one
+    ['box', [.34, .28, .44], [x, .28, 0], '#E9EEF8'], ['box', [.3, .06, .4], [x, .45, 0], '#8FB8FF'],
+    ...[-.15, .15].flatMap(z => [-.18, .18].map(u => ['cylinder', [.14, .05, 12], [x + u, .09, z], '#2B2633', [0, 0, Math.PI / 2]])),
+    ['box', [.015, .12, .24], [x + face * .175, .31, 0], '#10203A'],
+    ...[-.055, .055].map(z => ['box', [.012, .04, .04], [x + face * .186, .32, z], '#8FF5E1']),
+    ['box', [.016, .3, .016], [x, .62, -.14], '#2B2633'], ['box', [.1, .07, .012], [x + .05, .74, -.14], '#FFB84D'],
+  ];
+  const tin = x => [ // one of Zip's: three, all the same
+    ['box', [.16, .17, .12], [x, .37, 0], '#C8FF5A'], ['box', [.15, .12, .12], [x, .535, 0], '#C8FF5A'],
+    ...[-.033, .033].map(u => ['box', [.028, .028, .008], [x + u, .545, .063], '#1A2410']),
+    ['box', [.012, .08, .012], [x, .63, 0], '#5A6A2A'], ['box', [.032, .032, .032], [x, .68, 0], '#EFFFB8'],
+  ];
+  const note = (x, y) => [
+    ['cylinder', [.11, .04, 10], [x, y, 0], '#FFD27A', flatOn], ['box', [.02, .22, .02], [x + .045, y + .11, 0], '#FFD27A'], ['box', [.08, .035, .02], [x + .075, y + .21, 0], '#FFD27A'],
+  ];
+  const ECHO = {
+    letter: [ // on a stand: a letter with one word underlined, not in red
+      ['cylinder', [.3, .04], [0, .02, 0], '#8A6A48'], ['cylinder', [.06, .95, 8], [0, .48, 0], '#8A6A48'],
+      ['box', [.5, .64, .03], [0, 1.24, 0], '#A9825A'], ['box', [.42, .56, .012], [0, 1.24, .022], '#FFFBEF'],
+      ...[1.42, 1.33, 1.15].map(y => ['box', [.3, .02, .004], [0, y, .03], '#55525F']),
+      ['box', [.2, .02, .004], [-.05, 1.24, .03], '#55525F'], ['box', [.2, .016, .004], [-.05, 1.208, .031], '#2F6EC8'],
+    ],
+    queue: [ // two of them before one narrow gate
+      ...carrier(-.42, 1), ...carrier(.42, -1),
+      ...[-.25, .25].map(x => ['cylinder', [.07, 1.02, 10], [x, .51, -.4], '#6D7AA8']), ['box', [.58, .07, .07], [0, 1.02, -.4], '#FFB84D'],
+    ],
+    song: [ // a loudspeaker on a pole, and two notes
+      ['cylinder', [.36, .06], [0, .03, 0], '#6A7086'], ['cylinder', [.08, 1.9, 10], [0, .95, 0], '#6A7086'],
+      ['box', [.18, .18, .14], [0, 1.86, -.08], '#B0466E'], ['cylinder', [.14, .34, 18, .46], [0, 1.86, .13], '#FF8FC4', flatOn],
+      ['cylinder', [.36, .012, 18], [0, 1.86, .302], '#4A2440', flatOn], ...note(.34, 2.12), ...note(-.34, 2.3),
+    ],
+    three: [...chair(-.48), ...chair(0), ...chair(.48, true)], // Roni's chairs
+    vera: [ // a little table with a form, a box to tick, and a stamp
+      ['cylinder', [.34, .04], [0, .02, 0], '#8A6A48'], ['cylinder', [.08, .52, 10], [0, .27, 0], '#8A6A48'], ['cylinder', [.56, .05, 20], [0, .55, 0], '#A9825A'],
+      ['box', [.24, .01, .32], [-.08, .58, 0], '#FFFBEF'], ['box', [.08, .006, .08], [-.08, .587, .07], '#3E3D49'], ['box', [.056, .008, .056], [-.08, .588, .07], '#FFFBEF'],
+      ['box', [.14, .06, .1], [.14, .605, 0], '#2A3A6A'], ['cylinder', [.05, .1, 10], [.14, .68, 0], '#8A5A32'], ['cylinder', [.1, .06, 14], [.14, .755, 0], '#6A4020'],
+    ],
+    zip: [['box', [.86, .28, .34], [0, .14, 0], '#8A6A48'], ...tin(-.26), ...tin(0), ...tin(.26)],
+    sunny: [ // her phone, and 4.9 stars: the last one is a little small
+      ['cylinder', [.32, .04], [0, .02, 0], '#B0466E'], ['cylinder', [.06, .98, 8], [0, .49, 0], '#B0466E'],
+      ['box', [.26, .46, .035], [0, 1.2, 0], '#23222C'], ['box', [.22, .4, .008], [0, 1.2, .02], '#FF8FC4'],
+      ...[-.46, -.23, 0, .23, .46].map((x, i) => ['star', [i === 4 ? .15 : .2, .04], [x, 1.66 + .12 * (1 - (x * x) / .2116), 0], '#FFC928']),
+    ],
+    note: [['cylinder', [.06, .9, 8], [0, .45, 0], '#8A6A48'], ['box', [.4, .28, .03], [0, 1.02, 0], '#FFFBEF']],
+  };
+  // built now, behind the loading picture: nothing is made in play
+  const echoMesh = Object.fromEntries(Object.entries(ECHO).map(([kind, parts]) => [kind, joined(`out echo ${kind}`, parts)]));
+  let standing = [];
 
   // in the garden the cake stands at the end of the table: from there you step back clear of the garden's own circle
   const kitchen = { x: 8.2, y: .93, z: -66.6 }, garden = { x: 7, y: .85, z: -81.9 };
@@ -95,7 +174,14 @@ export function createProps(stage, kit, boxes, anchors) {
     phone(x, y, z, yaw = 0, tilt = 0) { place(phone, x, y, z, yaw, tilt); },
     scooter(x, y, z, yaw = 0) { place(scooter, x, y, z, yaw + Math.PI); }, // its front is +z, as the bodies'
     bus(on) { bus?.setEnabled(Boolean(on)); },
+    // the spots that stand now ([{ id, kind, x, z }]). t: for the chairs that are there and then are not
+    echoes(list = [], t = 0) {
+      for (const m of Object.values(echoMesh)) m.setEnabled(false);
+      standing = list.filter(e => !(e.id === 'threeCircle' && t % 5 > 3.6));
+      for (const e of standing) place(echoMesh[e.kind] ?? echoMesh.note, e.x, groundAt(e.x, e.z), e.z, heading([e.x, e.z], [(e.x + GARDEN.x) / 2, e.z + 6]) + Math.PI);
+    },
     shades(shades) {
+      for (const e of standing) shades.put(e.x, groundAt(e.x, e.z), e.z, e.kind === 'queue' || e.kind === 'three' ? .6 : .26, 1.1, .7);
       if (bus?.isEnabled()) shades.put(bus.position.x, .06, bus.position.z, 1.7, 2.8, 1);
       if (scooter.isEnabled()) shades.put(scooter.position.x, scooter.position.y, scooter.position.z, .3, 1.1, .8);
     },

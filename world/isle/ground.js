@@ -4,7 +4,7 @@ import { coast, heightAt, shown } from './land.js';
 import { LOOKS, LOOP, PADS, PLACES, TINT, WAYS } from './map.js';
 import { NAMES } from './say.js';
 import { island, PLACE_FILES } from './solids.js';
-import { LIGHTS } from './things.js';
+import { LIGHTS, TOYS } from './things.js';
 import { way } from './ways.js';
 
 const START = { x: 0, z: 540, heading: 0 }; // on the ledge, facing north
@@ -18,8 +18,10 @@ const SPOTS = {
 // first arrival shows the name
 const ARRIVE = Object.entries(PLACES).map(([id, [x, z]]) => ({ id, name: NAMES[id], x, z, r: 30 }));
 
-// sparks: the lights that lie in trails (things.js), which the walker takes
-const TOUCH = { arrive: ARRIVE, boat: null, jetty: null, ramp: null, keys: [], sparks: LIGHTS, bell: null, doors: {}, places: [], firewall: null };
+// sparks: the lights that lie in trails (things.js), which the walker takes. toys: what stands in the places and answers
+// (move/toys.js): queue gates, lanes, bounce pads, holes, cables
+const TOUCH = { arrive: ARRIVE, boat: null, jetty: null, ramp: null, keys: [], sparks: LIGHTS, bell: null, doors: {}, places: [], firewall: null,
+  toys: [...TOYS, ...Object.values(PLACE_FILES).flatMap(p => p.TOYS ?? [])] };
 
 const LOOK = {
   tints: TINT,

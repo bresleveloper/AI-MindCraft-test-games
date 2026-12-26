@@ -42,7 +42,7 @@ export function place(s, { x, z, y, heading = 0 }) {
     x, y: floor.y, z, vx: 0, vy: 0, vz: 0, speed: 0, heading, turnRate: 0, ground: true, surface: floor.kind,
     air: 0, coyote: 0, buffer: 0, jumping: false, apex: floor.y, runTime: 0, depth: Math.max(0, -floor.y),
     line: null, stride: 0, key: -1, under: floor.index, curve: 0, push: 0, shoved: 0, still: 0, lap: null,
-    dash: null, dashWish: 0, pingWish: 0, airDashed: false, lane: null,
+    dash: null, dashWish: 0, pingWish: 0, airDashed: false, lane: null, hover: false, holeAt: null,
   });
 }
 
@@ -51,9 +51,15 @@ function shoreward(x, z) {
   return [gx / l, gz / l];
 }
 
+const STILL_KEYS = { up: false, down: false, left: false, right: false, jump: false, jumpHeld: false, ping: false, dash: false, grab: false, call: false };
+
 export function step(s, input, dt) {
   const events = [], ox = s.x, oz = s.z;
   s.time += dt;
+  if (s.stun > 0) { // knocked with no light on you (toys.js): for a moment your keys do nothing
+    s.stun = Math.max(0, s.stun - dt);
+    input = { ...input, ...STILL_KEYS };
+  }
   events.push(...verbs(s, input, dt)); // ping and dash (verbs.js); a dash sets s.dash, and it carries you this step
 
   // ---- where you want to go ----
@@ -124,7 +130,19 @@ export function step(s, input, dt) {
       nx += gx * s.push * dt; nz += gz * s.push * dt;
     }
   }
-  const out = pushOut(nx, nz, s.y);
+  // gliding takes you over no wall and never out to sea
+  let high = s.y;
+  if (s.hover) {
+    const hop = heightAt(nx, nz) + T.hoverOver;
+    if (high > hop && !pushOut(s.x, s.z, hop).hits.length) high = hop; // (not while a roof is under you)
+    const off = coast(nx, nz);
+    if (off < -2 && off < coast(s.x, s.z)) {
+      const [gx, gz] = shoreward(nx, nz), into = s.vx * gx + s.vz * gz;
+      if (into < 0) { s.vx -= gx * into; s.vz -= gz * into; }
+      nx = s.x + s.vx * dt; nz = s.z + s.vz * dt;
+    }
+  }
+  const out = pushOut(nx, nz, high);
   nx = out.x; nz = out.z;
   // a dash that meets a wall head-on ends there: no wall can be dashed through
   if (s.dash && out.hits.some(hit => s.vx * hit.nx + s.vz * hit.nz < -0.7 * Math.hypot(s.vx, s.vz))) endDash(s, T.dashExit);
@@ -158,14 +176,15 @@ export function step(s, input, dt) {
   if (!s.ground) {
     s.air += dt;
     if (s.dash) s.vy = 0; // a dash in the air goes straight on
-    const g = s.dash ? 0 : s.vy > 0 ? T.gravity * (s.jumping && !input.jumpHeld ? T.cutGravity : 1) : T.gravity * T.fallGravity;
+    const g = s.dash || s.hover ? 0 : s.vy > 0 ? T.gravity * (s.jumping && !input.jumpHeld ? T.cutGravity : 1) : T.gravity * T.fallGravity;
     let y = s.y + s.vy * dt - 0.5 * g * dt * dt;
     s.vy = Math.max(s.vy - g * dt, -T.maxFall);
+    if (s.hover) s.vy = -T.hoverFall + (s.vy + T.hoverFall) * Math.exp(-T.hoverEase * dt); // the fall slows to a glide
     if (y > s.y) {
       const roof = ceilingAt(nx, nz, s.y);
       if (y + BODY.h > roof) { y = roof - BODY.h; s.vy = 0; }
     }
-    s.apex = Math.max(s.apex, y);
+    s.apex = s.hover ? y : Math.max(s.apex, y); // you land as softly as you come down
     const floor = floorAt(nx, nz, Math.max(prev, y));
     if (y <= floor.y) {
       if (s.vy <= 0) {

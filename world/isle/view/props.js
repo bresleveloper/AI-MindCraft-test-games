@@ -1,6 +1,7 @@
 // The things scattered over the big island: the leftovers of the web (art direction, 4), ten kinds, one draw each, thin
 // instances filled again every 24 m with the nearest ones. None where the story walks: the ledge, the ways, the places,
-// the exam's floor, the course, the lorry's ring, the stairs; and none where you have not been. DRESS's file.
+// the exam's floor, the course, the lorry's ring, the stairs, where a quest stands; and none where you have not been.
+// DRESS's file.
 //   createProps(stage, kit) → { update(x, z) }
 import { thingShader } from '../../view/kit.js';
 import { material } from '../../view/shade.js';
@@ -79,9 +80,12 @@ function shapes(b, k, rnd) {
   }
 }
 
+// round [x, z, r] nothing is left lying: the queue of AFTER YOU, the hall of the 42 chairs, DEAR RONI's sheet
+const CLEAR = [[-263, 57, 18], [86, 296, 13], [30, 564, 7]];
+
 // is this a place for leftovers?
 function fits(x, z) {
-  if (ledgeOut(x, z) < 3 || keptFree(x, z)) return false;
+  if (ledgeOut(x, z) < 3 || keptFree(x, z) || CLEAR.some(([cx, cz, r]) => Math.hypot(x - cx, z - cz) < r)) return false;
   const h = heightAt(x, z);
   if (h < 1 || Math.hypot(heightAt(x + 1.5, z) - heightAt(x - 1.5, z), heightAt(x, z + 1.5) - heightAt(x, z - 1.5)) / 3 > .8) return false;
   for (const [px, pz] of Object.values(PLACES)) if (Math.hypot(x - px, z - pz) < 30) return false;

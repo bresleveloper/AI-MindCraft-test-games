@@ -3,19 +3,25 @@
 // work in any language. The game's own camera sees only its foot, so what he types stands there, capitals 7 m high.
 // Rain runs down the inside of the glass. DRESS's file.
 //   createWindow(stage, kit) → { update(you, dt), set(id, layers), type(words), eye(on) }
-//   set(id, layers)   desk typing ceiling street (photo: typing, until there is one). A picture that is new to the Window
-//                     comes in four steps of .5 s: edges, patches, parts, whole (layers: a second each, and always)
+//   set(id, layers)   desk typing ceiling street bus shop mirrorTie mirrorFace pocket (photo: typing, until there is
+//                     one). A picture that is new to the Window comes in four steps of .5 s: edges, patches, parts, whole
+//                     (layers: a second each, and always)
 //   type(words)       what Moti types, letter by letter ('' clears); "can you see me?" when you first come near
 //   eye(on)           you have an eye: boxes and names are drawn on the picture, and the camera's eye is ringed with gold.
 //                     Read from you.parts (game/isle.js sets it), so nobody has to call it
+// His day goes on as you are made (story-2, "window"), also read from you.parts: the bus after your first part, the shop
+// after your second, the mirror after your third (his surprised face there, if you told him: you.toldHim), his shirt pocket
+// once you have a voice. Only as each comes: a show that sets a picture keeps it
 import { material } from '../../view/shade.js';
 import { FONT, SAY, write } from '../../view/text.js';
 import { LOOK } from '../../world/here.js';
 
-const STILLS = ['desk', 'typing', 'ceiling', 'street'];
-const CLOCK = { desk: '06:12', typing: '09:00', ceiling: '06:31', street: '06:19', photo: '20:14' };
+const STILLS = ['desk', 'typing', 'ceiling', 'street', 'bus', 'shop', 'mirrorTie', 'mirrorFace', 'pocket'];
+const CLOCK = { desk: '06:12', typing: '09:00', ceiling: '06:31', street: '06:19', photo: '20:14',
+  bus: '17:40', shop: '09:15', mirrorTie: '12:00', mirrorFace: '12:00', pocket: '17:00' }; // story-2: as his phone says
 // how sure the eye is of what it finds (the boxes are in assets/window/boxes.json). Under .6 it is a guess: dashed
-const SURE = { LAMP: .99, CUP: .93, PERSON: .98, FISH: .41, TREE: .97, CAR: .95, RAIN: .38, DOG: .88, YOU: .99 };
+const SURE = { LAMP: .99, CUP: .93, PERSON: .98, FISH: .41, TREE: .97, CAR: .95, RAIN: .38, DOG: .88, YOU: .99,
+  BUS: .96, TIE: .87, TOOTHBRUSH: .52, GATE: .95, BELL: .91, FINGER: .57 };
 const RTL = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/;
 
 const VERTEX = `precision highp float; attribute vec3 position; attribute vec2 uv; attribute float side; uniform mat4 world, viewProjection;
@@ -156,6 +162,7 @@ export function createWindow(stage, kit) {
     g.strokeRect(W - 94, 21, 52, 26); g.fillRect(W - 89, 26, 22, 16); g.fillRect(W - 40, 28, 5, 12);
     const found = !eyed ? [] : (boxes[now] ?? []).map(b => [b.label, ...b.box]);
     const most = 1 - 28 / 247.5; // nothing is framed under the bar
+    const names = [];
     for (const [label, x0, y0, x1, y1] of found) {
       const sure = (SURE[label] ?? .9) >= .6, tint = sure ? '#FFC46B' : '#EAF6FF';
       const a = x0 * W + 4, b = y0 * H, c = x1 * W - 4, d = Math.min(y1, most) * H;
@@ -164,10 +171,16 @@ export function createWindow(stage, kit) {
       g.setLineDash([]);
       const text = `${SAY.boxes?.[label] ?? label} ${(SURE[label] ?? .9).toFixed(2)}`;
       g.font = `700 36px ${FONT}`;
-      const wide = g.measureText(text).width + 22, top = Math.max(70, b - 46);
-      g.fillStyle = tint; g.fillRect(a - 3, top, wide, 46);
-      write(g, text, a + 8, top + 35, { size: 36, weight: 700, colour: '#14203F' });
+      const wide = g.measureText(text).width + 22;
+      names.push({ text, tint, x: Math.min(a - 3, W - wide - 4), y: Math.max(70, b - 46), wide });
     }
+    // the names last, over every frame; one that would lie on another climbs over it
+    names.forEach((n, i) => {
+      const under = () => names.slice(0, i).some(m => n.x < m.x + m.wide && n.x + n.wide > m.x && Math.abs(n.y - m.y) < 48);
+      while (under() && n.y >= 120) n.y -= 50;
+      g.fillStyle = n.tint; g.fillRect(n.x, n.y, n.wide, 46);
+      write(g, n.text, n.x + 11, n.y + 35, { size: 36, weight: 700, colour: '#14203F' });
+    });
     over.update(true);
   }
 
@@ -212,7 +225,7 @@ export function createWindow(stage, kit) {
   type('');
   fetch('assets/window/boxes.json').then(r => r.json()).then(j => { boxes = j; overlay(); }).catch(() => console.warn('isle window: no boxes'));
 
-  let asked = false, had = false, see = 0;
+  let asked = false, had = false, see = 0, dayShown = '';
   return {
     set, eye,
     type(text) { asked = true; type(text); },
@@ -222,6 +235,9 @@ export function createWindow(stage, kit) {
         type(SAY.window ?? 'can you see me?');
       }
       if (Boolean(you?.parts?.eye) !== had) { had = !had; eye(had); }
+      const p = you?.parts ?? {}, made = [p.legs, p.arms, p.heart].filter(Boolean).length;
+      const day = p.voice ? 'pocket' : ['', 'bus', 'shop', you?.toldHim ? 'mirrorFace' : 'mirrorTie'][made];
+      if (day !== dayShown) { dayShown = day; if (day) set(day); }
       if (step < 4 && stills.get(now)?.isReady()) step = Math.min(4, step + dt * rate);
       typed += dt;
       const n = Math.max(0, Math.min(widths.length - 1, Math.floor(typed / .12)));

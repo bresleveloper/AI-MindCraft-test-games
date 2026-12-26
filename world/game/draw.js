@@ -157,7 +157,7 @@ export function createDraw(data) {
   // Esc at the left, L at the right
   function foot(c) {
     const leave = c.leave ? button('leave', kbd('Esc'), c.leave) : null;
-    if (leave) leave.dataset.id = 'leave';
+    if (leave) leave.dataset.id = '@leave'; // no answer of the data can have this id, so every answer can be chosen
     const log = ['intro', 'item', 'mind', 'menu', 'log'].includes(c.kind) ? null : button('log-key', kbd('L'), H.log); // only where somebody has said something
     if (log) log.dataset.key = 'KeyL';
     return leave || log ? el('p', 'foot', leave, log) : null;

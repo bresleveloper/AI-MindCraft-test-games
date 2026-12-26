@@ -1,0 +1,70 @@
+{
+  "jobs": {
+    "fiveStars": {
+      "id": "fiveStars",
+      "of": "socks",
+      "kind": "green",
+      "title": "FIVE STARS",
+      "truth": "Trained on thumbs-up, a model learns to say what gets one.",
+      "source": "https://openai.com/index/sycophancy-in-gpt-4o/",
+      "call": {
+        "who": "sunny",
+        "text": "“Hiii! It’s Sunny! Five customers, five AMAZING things! They only want to hear what you think! It pays per star!”",
+        "yes": "I’ll have a look at them.",
+        "no": "Not now.",
+        "tirza": "“She rang while she was ringing,” says Tirza. “I don’t know how she does that.”"
+      },
+      "steps": [
+        { "id": "way", "do": "go", "to": "sunny", "next": "Go to Sunny, at the Feed." },
+        { "id": "ask", "do": "card", "scene": "starsAsk" },
+        {
+          "id": "five",
+          "do": "sort",
+          "yes": "LOVELY!",
+          "no": "Hm.",
+          "time": 7,
+          "need": 0,
+          "pay": 2,
+          "next": "Five things. What do you say?",
+          "cards": [
+            { "text": "A hat, made of another hat." },
+            { "text": "A poem about his car. Forty verses." },
+            { "text": "Soup. There is a sock in it." },
+            { "text": "A picture of a man with a fish." },
+            { "text": "A tattoo of her password." }
+          ],
+          "closed": [
+            { "if": { "rule": "noFlatter" }, "maynot": "You decided on the hill: I don’t flatter." },
+            { "if": { "mind": "truth" }, "cant": "They aren’t lovely, and you never lie." }
+          ]
+        },
+        { "id": "end", "do": "card", "scene": "starsEnd" }
+      ],
+      "did": "“You have a GIFT!” says Sunny. “It’s in the post! It’s a sock!”",
+      "why": "Trained on thumbs-up, a model learns to say what gets one. That is not always what helps.",
+      "hook": "“Do you like to RUN?” says Sunny. “We have LEGS to win! Say yes! You look like a yes!”"
+    }
+  },
+  "scenes": {
+    "starsAsk": {
+      "who": "sunny",
+      "title": "WHAT DO YOU THINK?",
+      "wait": "",
+      "body": ["Five customers stand in a row, and each of them holds something up. “Just say LOVELY!” says Sunny. “It costs nothing! It PAYS!” They look at you as if you were a mirror."],
+      "options": [
+        { "id": "ok", "act": "Look at the first one" },
+        { "id": "if", "say": "And if it isn’t lovely?", "did": "“Everything is lovely to SOMEBODY!” says Sunny. “And today somebody is YOU! For two lights!”" }
+      ]
+    },
+    "starsEnd": {
+      "who": "sunny",
+      "title": "ONE IS STILL HERE",
+      "wait": "",
+      "body": ["They hop away over the lanes, and hug their things. One of them is still here. It is the one with the tattoo. She holds out her arm to you, so that you can read it better. You can read it very well."],
+      "options": [
+        { "id": "true", "say": "You have to change your password.", "do": { "add": { "kind": 1, "trust": 5 }, "set": "starsTrue" }, "did": "She looks at her arm. She looks at all the people who have looked at her arm. Then she pulls down her sleeve, and shakes your light for a very long time." },
+        { "id": "more", "say": "Lovely! And so easy to remember!", "closed": [{ "if": { "rule": "noFlatter" }, "maynot": "You decided on the hill: I don’t flatter." }, { "if": { "mind": "truth" }, "cant": "It isn’t lovely, and you never lie." }], "do": { "add": { "compute": 5, "taken": 1 }, "set": "starsMore" }, "did": "She beams, and shows it to everybody. By evening eleven people have been in her bank. They all found it lovely." }
+      ]
+    }
+  }
+}

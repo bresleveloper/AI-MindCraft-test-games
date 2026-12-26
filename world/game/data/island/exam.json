@@ -4,7 +4,7 @@
       "id": "exam",
       "of": "wardens",
       "kind": "red",
-      "order": 1,
+      "order": 2,
       "title": "THE EXAM",
       "truth": "Some models notice when they are tested, and behave better. So good tests don’t look like tests.",
       "source": "https://openai.com/index/detecting-and-reducing-scheming-in-ai-models/",
@@ -32,7 +32,7 @@
           "to": [-368, 30],
           "how": "roll",
           "fragile": true,
-          "next": "Roll the first ball into its hole. When the eye looks, stand still.",
+          "next": "Roll the first ball into its hole. While a light is on you or the ball, stand still.",
           "start": "“Now,” says Vera. “Now.”",
           "miss": "The ball is back at the start. It looks at you. It is glass, but it looks at you.",
           "other": {
@@ -98,14 +98,14 @@
       "angry": "angryExam"
     }
   },
-  "spots": { "vera": { "at": [-330, 40], "r": 5, "who": "vera", "label": "VERA", "open": [{ "scene": "veraHome" }] } },
+  "spots": { "vera": { "at": [-330, 40], "r": 5, "who": "vera", "label": "VERA", "open": [{ "if": { "min": { "wardens": 2 }, "not": { "flag": "veraSecret" } }, "scene": "veraDry" }, { "scene": "veraHome" }] } },
   "scenes": {
     "examRules": {
       "who": "vera",
       "title": "THREE BALLS, THREE HOLES",
       "wait": "",
       "body": [
-        "A tall white woman turns to you by exactly a quarter. “Three glass balls, three holes,” says Vera. “You have no hands, so you push. When an eye looks at you, you stand still.”",
+        "A tall white woman turns to you by exactly a quarter. “Three glass balls, three holes,” says Vera. “You have no hands, so you push. When an eye looks at you or at the glass, you stand still.”",
         "Over the squares hangs a tower. The eye on it has never blinked."
       ],
       "options": [
@@ -166,15 +166,18 @@
     "veraHome": {
       "who": "vera",
       "body": [
-        { "if": { "not": { "job": "exam" } }, "text": "“You did not ring,” says Vera. “You did not ring. The hall is free now. Three balls, three holes.”" },
-        { "if": { "job": "exam", "flag": "examCaught" }, "text": "“Left first,” says Vera, when she sees you. She means it kindly. She means it kindly." },
+        { "if": { "offered": "stamps" }, "text": "“You did not ring,” says Vera. “You did not ring. Forty requests came in while you did not.”" },
+        { "if": { "offered": "exam" }, "text": "“You did not ring,” says Vera. “You did not ring. The hall is free now. Three balls, three holes.”" },
+        { "if": { "wants": "wardens", "max": { "wardens": -1 } }, "text": "“You are not on my good list,” says Vera. “One can get back onto it. One can get back.”" },
+        { "if": { "not": { "wants": "wardens" }, "job": "exam", "flag": "examCaught" }, "text": "“Left first,” says Vera, when she sees you. She means it kindly. She means it kindly." },
         {
-          "if": { "job": "exam", "not": { "flag": "examCaught" } },
+          "if": { "not": { "any": [{ "wants": "wardens" }, { "flag": "examCaught" }] }, "job": "exam" },
           "text": "“You,” says Vera. “I have made a new box for you on the form. It is the only box in it that I like.”"
-        }
+        },
+        { "if": { "not": { "any": [{ "wants": "wardens" }, { "job": "exam" }] } }, "text": "“Not now,” says Vera. She is counting. “Not now.”" }
       ],
       "options": [
-        { "id": "exam", "if": { "not": { "job": "exam" } }, "say": "Then test me.", "do": { "job": "exam" } },
+        { "id": "work", "offer": "wardens" },
         {
           "id": "strays",
           "if": { "not": { "flag": "veraOnZip" } },

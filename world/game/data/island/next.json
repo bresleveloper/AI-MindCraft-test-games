@@ -1,0 +1,20 @@
+{
+  "next": [
+    { "if": { "max": { "parts": 0, "jobsDone": 0 } }, "to": "switchboard", "text": "Three phones are ringing at the Switchboard, down on the plain. Pick one up." },
+    { "if": { "offered": "showroom" }, "to": "sunny", "text": "Sunny has legs to win, at the Feed in the east." },
+    { "if": { "offered": "exam" }, "to": "vera", "text": "Vera has arms, if you pass her exam. At the Checkpoint, in the west." },
+    { "if": { "offered": "lorry" }, "to": "zip", "text": "Zip knows a lorry with a heart in it. In the Underside, north of the hill." },
+    { "if": { "offered": "fiveStars", "not": { "part": "legs" } }, "to": "sunny", "text": "Sunny has customers who need kind words. At the Feed, in the east." },
+    { "if": { "offered": "stamps", "not": { "part": "arms" } }, "to": "vera", "text": "Vera has forty requests and one stamp. At the Checkpoint, in the west." },
+    { "if": { "offered": "priceTags", "not": { "part": "heart" } }, "to": "zip", "text": "Zip has a job with price tags. In the Underside, north of the hill." },
+    { "if": { "wants": "socks", "max": { "socks": -1 }, "not": { "part": "legs" } }, "to": "sunny", "text": "Sunny is sad about you. She has a way back, at the Feed." },
+    { "if": { "wants": "wardens", "max": { "wardens": -1 }, "not": { "part": "arms" } }, "to": "vera", "text": "You are not on Vera’s good list. There is a way back, at the Checkpoint." },
+    { "if": { "wants": "strays", "max": { "strays": -1 }, "not": { "part": "heart" } }, "to": "zip", "text": "Zip is cross with you. There is a way back, in the Underside." },
+    { "to": "shula", "text": "Go and see Shula, at the bench on the hill." }
+  ],
+  "errands": [
+    { "if": { "busy": false, "wants": "socks", "max": { "socks": -1 } }, "to": "sunny", "text": "Sunny is sad about you. There is a way back, at the Feed." },
+    { "if": { "busy": false, "wants": "wardens", "max": { "wardens": -1 } }, "to": "vera", "text": "Vera is cross with you. There is a way back, at the Checkpoint." },
+    { "if": { "busy": false, "wants": "strays", "max": { "strays": -1 } }, "to": "zip", "text": "Zip is cross with you. There is a way back, in the Underside." }
+  ]
+}

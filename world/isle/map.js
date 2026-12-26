@@ -108,7 +108,49 @@ export const WAYS = [], PADS = [];
   PADS.push([0, -546, 4.8], [18, -530, 2.6]);
 }
 
-export const BLOCKS = []; // the turf (milestone 3): { id, x, z, r, holder }
+// ---- turf (bible, 8; plan, M2-4): whose ground it is. Drawn by isle/view/turf.js and land.js; also for the round map,
+// who watches where and the radio: turfOf, turfAt ----
+export const GANGS = ['wardens', 'strays', 'socks']; // on the card they are 1, 2 and 3
+// their lines (art direction, 4 and 5): white right angles, lime cracks, white rings with a pink dot
+export const TURF_INK = { wardens: '#EAF1FF', strays: '#B8F53C', socks: '#EAF1FF', dot: '#FF77C4' };
+export const CORNER = 9; // m: how round the corners of a ground are
+
+const toBench = (x, z) => Math.round(Math.atan2(x - PLACES.bench[0], PLACES.bench[1] - z) * 180 / Math.PI); // degrees from north
+// { of, x, z, r: half its width, turn: degrees clockwise from north }. A gang's own ground never changes hands
+// bare: [x0, z0, x1, z1] with a floor of its own, where no pattern is drawn (DRESS's exam floor, ruled every 6 m)
+export const HOMES = [
+  { of: 'wardens', x: -350, z: 30, r: 58, turn: 0, bare: [-371, 27, -335, 57] }, // the Checkpoint
+  { of: 'strays', x: 0, z: -300, r: 46, turn: 0 },   // the Underside
+  { of: 'socks', x: 350, z: 30, r: 54, turn: 0 },    // the Feed
+];
+// nine blocks in a ring round the bench's hill, three on each border: { id, x, z, r, turn, between: [the two
+// neighbours], holder: the first of them, who has it while they are even }. The ids and the order of a border's two are
+// the rules' (game/ladder.js, turf)
+export const BLOCKS = [ // clockwise from north
+  ['strays-socks-1', 58, -178], ['strays-socks-2', 142, -82], ['strays-socks-3', 176, -16],
+  ['socks-wardens-1', 112, 118], ['socks-wardens-2', 0, 160], ['socks-wardens-3', -114, 116],
+  ['wardens-strays-1', -178, -14], ['wardens-strays-2', -139, -76], ['wardens-strays-3', -50, -156],
+].map(([id, x, z]) => {
+  const between = id.split('-').slice(0, 2);
+  return { id, x, z, r: 28, turn: toBench(x, z), between, holder: between[0] };
+});
+
+// metres outside a ground (a square with round corners, turned); negative: inside it
+export function turfOut({ x, z, r, turn }, px, pz) {
+  const a = turn * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), dx = px - x, dz = pz - z;
+  const qx = Math.abs(dx * c + dz * s) - (r - CORNER), qz = Math.abs(dz * c - dx * s) - (r - CORNER);
+  return Math.hypot(Math.max(qx, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qz), 0) - CORNER;
+}
+// who holds each of BLOCKS, from what the gangs think of you ({ wardens, strays, socks }: state.num): the stronger of its
+// two neighbours, the first of them while they are even
+export const turfOf = (num = {}) => BLOCKS.map(({ between: [a, b] }) => ((num[b] ?? 0) > (num[a] ?? 0) ? b : a));
+// whose ground (x, z) is: 'wardens', 'strays', 'socks' or null
+export function turfAt(x, z, num) {
+  const home = HOMES.find(h => turfOut(h, x, z) <= 0);
+  if (home) return home.of;
+  const i = BLOCKS.findIndex(b => turfOut(b, x, z) <= 0);
+  return i < 0 ? null : turfOf(num)[i];
+}
 
 // the long walk of the checks: through all places (the Door at its own spot, in front of the Door)
 export const LOOP = ['sill', 'switchboard', 'checkpoint', 'lag', 'underside', 'links', 'feed', 'bench', 'cache', 'switchboard', 'forum', 'feed', 'underside', 'door'];

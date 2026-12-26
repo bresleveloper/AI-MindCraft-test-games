@@ -1,6 +1,7 @@
 // Beat 8: the garden is yours. Walk up to whom you like; they keep as far from you as they trust you. Whoever has not
-// been heard has a bubble over the head, and Enter beside anybody gets an answer. Moti waits with his phone. Mr. Levi may
-// come for his heart. OUT's file.
+// been heard has a bubble over the head, and Enter beside anybody gets an answer. So has each spot where you hear what
+// became of a quest or a secret: you walk up to it, in any order (critique C5). Aunt Dina may kiss your ring. Moti waits
+// with his phone. Mr. Levi may come for his heart. OUT's file.
 import { along, groundAt, heading, length, lerp, smooth } from '../actor.js';
 import { keep, stepBack } from '../party.js';
 import { CHAT, W } from '../words.js';
@@ -37,6 +38,7 @@ function speak(w) {
   }
   talk.said.set(p.key, text);
   w.say(text);
+  if (p.key === 'party:law:voice') startKiss(w); // Aunt Dina, asked from a distance
   return true;
 }
 
@@ -48,7 +50,34 @@ function bubbles(w, cue) {
   w.memo.ready = ready;
   const shown = list.filter(p => p !== ready && !p.heard && d(p) < 16).sort((a, b) => d(a) - d(b)).slice(0, 6);
   if (ready) shown.push(ready);
-  w.dom.talk(shown.flatMap(p => { const at = w.stage.project({ x: p.x, y: p.y, z: p.z }); return at ? [{ key: p.key, x: at.x, y: at.y, ready: p === ready }] : []; }), W.talk, () => speak(w));
+  // a spot that has not been heard says so from afar; walking up to it is all there is to do
+  const spots = open ? w.echoes.filter(e => !e.heard && d(e) < 40).map(e => ({ key: `echo:${e.id}`, x: e.x, y: groundAt(e.x, e.z) + e.top + .2, z: e.z, echo: true })) : [];
+  w.dom.talk([...spots, ...shown].flatMap(p => { const at = w.stage.project({ x: p.x, y: p.y, z: p.z }); return at ? [{ key: p.key, x: at.x, y: at.y, ready: p === ready, echo: p.echo }] : []; }), W.talk, () => speak(w));
+}
+
+// Aunt Dina, when you never lie (her line at a party: the voice law): as you meet her she comes up to you, however much
+// you are trusted, goes up on her toes and kisses your ring. Once
+const KISS = 1.5; // s, from the moment she is there
+function startKiss(w) {
+  const k = w.memo.kiss ??= { was: null };
+  if (w.o.laws?.voice === 'never' && !k.had) Object.assign(k, { had: true, on: true, t: 0, wait: 0, side: 0, heard: false });
+}
+// q: her body → where she wants to be while she kisses, or null
+function kiss(w, q) {
+  const k = w.memo.kiss ??= { was: null };
+  const stage = w.o.things.find(t => t.id === q.id)?.stage;
+  if (k.was === 'open' && stage === 'done') startKiss(w); // you have walked up to her
+  k.was = stage ?? k.was;
+  if (!k.on) return null;
+  // beside you, a little to the camera's side of you: behind your back she would not be seen
+  const you = w.you, eye = w.stage.eye, v = Math.hypot(you.x - eye.x, you.z - eye.z) || 1;
+  const fx = (you.x - eye.x) / v, fz = (you.z - eye.z) / v;
+  if (!k.side) k.side = (q.z - you.z) * fx - (q.x - you.x) * fz >= 0 ? 1 : -1;
+  const at = { x: you.x - k.side * fz * .62 - fx * .15, z: you.z + k.side * fx * .62 - fz * .15 };
+  if (Math.hypot(q.x - at.x, q.z - at.z) < .2 || k.t) k.t += w.dt;
+  else k.wait += w.dt;
+  if (k.t > KISS || k.wait > 5) k.on = false; // you ran away: another time, then
+  return at;
 }
 const LEVI = [[-7.6, -73.2], [-5.2, -77.2], [-2.6, -79.6], [.05, -80.45]];
 const LEVI_DRESS = { outline: 4, shirt: [.16, .19, .24], trousers: [.08, .06, .05], hair: [.78, .76, .72] };
@@ -58,21 +87,41 @@ export default {
   enter(w, cue) {
     if (cue === 'levi') w.memo.levi = { t: 0 };
   },
-  leave(w) { w.memo.ready = null; w.dom.talk(); },
+  leave(w) {
+    w.memo.ready = null;
+    w.dom.talk();
+    for (const q of w.crowd) q.tilt = 0;
+    if (w.memo.kiss) w.memo.kiss.on = false;
+  },
   after: bubbles, // the camera has been aimed: the bubbles lie on what is seen
   key(w, e) { return (e.code === 'Enter' || e.code === 'NumpadEnter') && !e.repeat && !w.o.card && speak(w); },
   frame(w, cue) {
     const you = w.you, far = keep(w.o.num.trust, w.o.flags.switchYou);
     // the guests: by trust they stand near or far, and nobody says a word about it
+    const dina = w.crowd.find(q => q.id === 'party:law:voice' && q.shown), kissing = dina ? kiss(w, dina) : null;
     for (const q of w.crowd) {
-      const [tx, tz] = stepBack(q.hx, q.hz, you.x, you.z, far);
-      const dx = tx - q.x, dz = tz - q.z, d = Math.hypot(dx, dz), step = Math.min(d, 1.5 * w.dt);
+      const to = q === dina && kissing;
+      const [tx, tz] = to ? [to.x, to.z] : stepBack(q.hx, q.hz, you.x, you.z, far);
+      const dx = tx - q.x, dz = tz - q.z, d = Math.hypot(dx, dz), step = Math.min(d, (to ? 3.2 : 1.5) * w.dt);
       if (d > .05) { q.x += (dx / d) * step; q.z += (dz / d) * step; }
       const close = Math.hypot(you.x - q.x, you.z - q.z);
-      const want = d > .08 ? heading([0, 0], [dx, dz]) : close < far + 3 ? heading([q.x, q.z], [you.x, you.z]) : q.hyaw;
-      q.yaw += Math.atan2(Math.sin(want - q.yaw), Math.cos(want - q.yaw)) * Math.min(1, w.dt * 4);
+      const want = d > .08 ? heading([0, 0], [dx, dz]) : close < far + 3 || to ? heading([q.x, q.z], [you.x, you.z]) : q.hyaw;
+      q.yaw += Math.atan2(Math.sin(want - q.yaw), Math.cos(want - q.yaw)) * Math.min(1, w.dt * (to ? 10 : 4));
       q.walking = d > .08 ? .5 : 0;
       q.arms = close < 2.4 && far <= 1.5 && (q.i % 4 === 0) ? .9 : 0; // somebody waves
+    }
+    if (dina) {
+      const k = w.memo.kiss, up = kissing ? smooth(k.t / .35) * (1 - smooth((k.t - (KISS - .35)) / .35)) : 0;
+      dina.tilt = .26 * up;
+      dina.arms = .3 * up;
+      if (up > .5) dina.mouth = 42;
+      dina.y = up ? groundAt(dina.x, dina.z) + .2 * up : null;
+      if (up > .9 && !k.heard) { k.heard = true; w.sound.play('kiss'); }
+      if (up) {
+        w.robot.flash = [1, .45, .66, .32 * up];
+        w.robot.mood('moved');
+        w.robot.look(dina.x, 1.6, dina.z);
+      }
     }
     // Moti, with his phone, where the light is last
     const close = Math.hypot(you.x - PHONE[0], you.z - PHONE[1]);
@@ -82,7 +131,7 @@ export default {
     w.moti.mood(close < 7 ? 'smile' : null);
     const hand = w.moti.node('hand.R')?.getAbsolutePosition();
     if (hand) w.props.phone(hand.x, hand.y + .05, hand.z, w.moti.yaw + Math.PI, -.2);
-    w.robot.look();
+    if (!kissing) w.robot.look();
     if (cue !== 'levi') return;
     levi(w);
   },

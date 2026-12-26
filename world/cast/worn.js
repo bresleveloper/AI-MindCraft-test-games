@@ -129,11 +129,12 @@ export function createWorn(stage) {
 
   function animate(dt) {
     const legs = now.legs > .5, air = legs && !YOU.ground;
-    const name = !legs ? 'idle' : air || YOU.speed >= 3.2 ? 'run' : YOU.speed > .25 ? 'walk' : 'idle';
+    const gliding = YOU.hover && Boolean(body.groups.hover); // with a heart you can hold the air (move/verbs.js)
+    const name = gliding ? 'hover' : !legs ? 'idle' : air || YOU.speed >= 3.2 ? 'run' : YOU.speed > .25 ? 'walk' : 'idle';
     const group = body.groups[name];
     if (!group) return;
     const own = name === 'walk' ? extras.walk_speed : name === 'run' ? extras.run_speed : null;
-    phase = air ? .18 : (phase + dt * (own ? YOU.speed / own : 1) / group.getLength()) % 1; // in the air: one long step
+    phase = air && !gliding ? .18 : (phase + dt * (own ? YOU.speed / own : 1) / group.getLength()) % 1; // in the air: one long step
     if (!group.isStarted) {
       group.start(false);
       group.pause();

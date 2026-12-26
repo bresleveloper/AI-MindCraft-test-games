@@ -3,7 +3,8 @@
 // Make it while the page loads, so that its shaders are warm before you play.
 //
 //   const fx = createEffects(stage, kit, { sound, marks });   // one for each stage: a second call gives the same one
-//   fx.on(event, walker)                 // what the walker's events look and sound like: ping dash bounce cannot
+//   fx.on(event, walker)                 // what the walker's events look and sound like: ping dash bounce cannot, the
+//                                        // the toys, hover, and lights that roll (walker.rolling is drawn while they lie)
 //   fx.ring(line) fx.burst(line) fx.ribbon(line) fx.sweep(line) fx.beam(line) fx.screen(line), or fx.play(line or lines)
 //   // what stays until you say off(), for the activities (colour: '#rrggbb'):
 //   fx.hoop(x, z, radius, { colour, y, alpha, dashes, thick }) → { move(x, z, y), set({ radius, colour, alpha }), off() }
@@ -14,7 +15,7 @@
 //   fx.wall([x, z], [x, z], { bottom, top, colour, alpha })    → { set, off() }   a band of light that stands: a hurdle, a fence
 //   fx.disc(x, z, radius, { colour, alpha })                   → { set, off() }   a patch on the ground: a hole
 //   fx.gauge(x, z, radius, { colour, thick })                  → { set({ x, z, share }), off() }   a ring filled to share, 0..1
-//   fx.dots([[x, y, z]], { colour, size })                     → { hide(i), off() }   little lights that stay (32 at most)
+//   fx.dots([[x, y, z]], { colour, size })                     → { hide(i), at(i, x, y, z), blink(rate), off() }   little lights (32 at most)
 //   fx.end()                             // all of it goes
 //
 // sound(name, options): audio.play. marks: [[x, z]] that answer a far ping (without: SPOTS). Calm: no shake, zoom, freeze.
@@ -32,7 +33,7 @@ const nothingHandle = () => ({ move() {}, set() {}, off() {} });
 export const NO_EFFECTS = {
   on() {}, play() {}, ring() {}, burst() {}, ribbon() {}, sweep() {}, screen() {}, update() {}, end() {},
   hoop: nothingHandle, beam: nothingHandle, strip: nothingHandle, strips: nothingHandle, fan: nothingHandle,
-  wall: nothingHandle, disc: nothingHandle, gauge: nothingHandle, dots: () => ({ hide() {}, off() {} }),
+  wall: nothingHandle, disc: nothingHandle, gauge: nothingHandle, dots: () => ({ hide() {}, at() {}, blink() {}, off() {} }),
 };
 
 const made = new WeakMap();
@@ -389,11 +390,13 @@ function make(stage, { sound = null, marks = null }) {
       taken[k] = true;
       slots.push({ k, x, y, z, lit: true });
     }
-    const set = { slots, c, size };
+    const set = { slots, c, size, blink: 0 };
     dotted.add(set);
     const drop = d => { if (d?.lit) { d.lit = false; taken[d.k] = false; motes.off(SQUARES - KEPT + d.k); } };
     return {
       hide: i => drop(slots[i]),
+      at(i, x, y, z) { if (slots[i]) Object.assign(slots[i], { x, y, z }); },
+      blink(rate) { set.blink = rate; },
       off() { slots.forEach(drop); dotted.delete(set); },
     };
   }
@@ -454,6 +457,34 @@ function make(stage, { sound = null, marks = null }) {
     edgeStrength = Math.min(1, size);
   }
 
+  // ---- lights that roll (move/toys.js): they stay with walker.rolling, blink as their time runs out, and a ring
+  // round your feet empties with it ----
+  let spilled = null, sparkle = 0, caught = 0;
+  function rollStep(dt) {
+    const r = me?.rolling;
+    if (spilled && spilled.of !== r) { spilled.dots.off(); spilled.ring.off(); spilled = null; }
+    if (!r) return;
+    spilled ??= { of: r, dots: dots(r.lights.map(p => [p.x, p.y, p.z]), { colour: GOLD, size: 0.44 }), ring: gauge(me.x, me.z, 1.5, { colour: GOLD, thick: 0.14 }) };
+    spilled.dots.blink(r.time < 1.6 ? 9 : 0);
+    spilled.ring.set({ x: me.x, z: me.z, share: Math.max(0, r.time / 5) });
+    sparkle += dt;
+    const trailing = sparkle > 0.07;
+    if (trailing) sparkle = 0;
+    r.lights.forEach((p, i) => {
+      if (p.got) return spilled.dots.hide(i);
+      spilled.dots.at(i, p.x, p.y, p.z);
+      if (trailing && Math.hypot(p.vx, p.vz) > 1) burst({ at: [p.x, p.y, p.z], n: 1, colour: GOLD, speed: 0.3, up: 0.2, gravity: 2, length: 0.35, size: 0.07 });
+    });
+  }
+
+  // ---- hover: soft motes fall from under you while you glide ----
+  let soft = 0;
+  function glideStep(dt) {
+    if (!me?.hover || (soft += dt) < 0.06) return;
+    soft = 0;
+    burst({ at: [me.x + (Math.random() - 0.5) * 0.9, me.y + 0.35, me.z + (Math.random() - 0.5) * 0.9], n: 1, colour: PALE, speed: 0.15, up: -1.4, gravity: 0, length: 0.7, size: 0.09 });
+  }
+
   // ---- what the walker's events look and sound like ----
   let me = null, trail = 0;
   function on(e, walker) {
@@ -483,7 +514,38 @@ function make(stage, { sound = null, marks = null }) {
       ring({ at, size: 3.5, colour: PALE, length: 0.45 });
       burst({ at: [e.x, at[1] + 0.4, e.z], n: 26, colour: '#FF9CC8', speed: 3.5, up: 6, gravity: 12, length: 0.7, kind: 1, size: 0.13 });
       screen({ zoom: 4, length: 0.35 });
-      play?.('squeak');
+    } else if (e.type === 'roll') {
+      caught = 0;
+      ring({ at, size: 5, colour: GOLD, length: 0.5, thick: 0.2 });
+      burst({ at: [e.x, at[1] + 1, e.z], n: 30, colour: GOLD, speed: 6, up: 4, gravity: 14, length: 0.6 });
+      screen({ shake: 0.11, length: 0.25, freeze: 0.06 });
+      play?.('shove');
+    } else if (e.type === 'snatch') {
+      caught += e.n;
+      burst({ at: [e.x, at[1] + 1.2, e.z], n: 6, colour: GOLD, speed: 1.5, up: 2.5, gravity: 4, length: 0.4, size: 0.1 });
+      play?.('spark', { step: caught });
+      if (!e.left) { ring({ at, size: 3, colour: MINT, length: 0.5 }); play?.('chord'); }
+    } else if (e.type === 'gone') {
+      for (const [x, y, z] of e.at ?? []) burst({ at: [x, y, z], n: 7, colour: GREY, speed: 1.4, up: 1, gravity: 3, length: 0.5, size: 0.07 });
+      play?.('dizzy');
+    } else if (e.type === 'stunned') {
+      ring({ at, size: 2.5, colour: PALE, length: 0.6 });
+      for (let i = 0; i < 5; i++) burst({ at: [e.x + Math.cos(i * 1.26) * 0.8, at[1] + 2.1, e.z + Math.sin(i * 1.26) * 0.8], n: 5, colour: PALE, speed: 0.6, up: 0.4, gravity: 0, length: 1.6, kind: 1, size: 0.09 });
+      screen({ shake: 0.1, length: 0.25 });
+      play?.('dizzy');
+    } else if (e.type === 'lane') { // what the toys sound like, game/isle.js plays
+      if (me) ring({ at: [me.x, me.y + 0.2, me.z], size: 2.4, colour: MINT, length: 0.35 });
+    } else if (e.type === 'hole') {
+      const [x, z] = e.to, there = [x, Math.max(0, shown(x, z)) + 0.2, z];
+      ring({ at: [e.x, Math.max(0, shown(e.x, e.z)) + 0.2, e.z], size: 3, colour: GOLD, length: 0.4 });
+      ring({ at: there, size: 4.5, colour: GOLD, length: 0.6, thick: 0.2 });
+      burst({ at: there, n: 30, colour: GOLD, speed: 3, up: 7, gravity: 12, length: 0.7 });
+      screen({ zoom: 5, shake: 0.05, length: 0.3 });
+    } else if (e.type === 'cable') {
+      burst({ at: [e.x, e.y, e.z], n: e.twang ? 24 : 6, colour: MINT, speed: e.twang ? 4 : 1.5, up: e.twang ? 3 : 0.5, gravity: 6, length: 0.5 });
+      if (e.twang) { ring({ at: [e.x, e.y, e.z], size: 3.5, colour: MINT, length: 0.4 }); screen({ zoom: 4, length: 0.25 }); }
+    } else if (e.type === 'hover' && e.on) {
+      ring({ at: [e.x, e.y + 0.2, e.z], size: 1.8, colour: PALE, length: 0.4 });
     } else if (e.type === 'cannot' && me) {
       burst({ at: [me.x, me.y + 0.9, me.z], n: 6, colour: GREY, speed: 1.2, up: 0.8, gravity: 3, length: 0.35, size: 0.06 });
     }
@@ -505,7 +567,12 @@ function make(stage, { sound = null, marks = null }) {
       if (f.t >= f.life) { f.handle.off(); flashes.splice(i, 1); }
     }
     for (const b of beams) beamStep(b);
-    for (const set of dotted) for (const d of set.slots) if (d.lit) motes.set(SQUARES - KEPT + d.k, d.x, d.y + 0.12 * Math.sin(clock * 3 + d.k), d.z, set.size, 0, set.c, 1, clock);
+    rollStep(dt);
+    glideStep(dt);
+    for (const set of dotted) {
+      const alpha = set.blink && Math.floor(clock * set.blink) % 2 ? 0.25 : 1;
+      for (const d of set.slots) if (d.lit) motes.set(SQUARES - KEPT + d.k, d.x, d.y + 0.12 * Math.sin(clock * 3 + d.k), d.z, set.size, 0, set.c, alpha, clock);
+    }
     bitsStep(dt);
     hoops.clear();
     for (const h of standing) hoops.add(h.x, h.z, h.radius, h.colour, h.alpha, { y: h.y, dashes: h.dashes, thick: h.thick });
@@ -558,6 +625,7 @@ function make(stage, { sound = null, marks = null }) {
       painted.clear();
       dotted.clear();
       taken.fill(false);
+      spilled = null;
       for (const r of ribbons) r.mesh.dispose();
       ribbons.length = 0;
       for (const e of echoes) e.mesh.setEnabled(false);

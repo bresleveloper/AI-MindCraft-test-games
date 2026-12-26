@@ -1,6 +1,20 @@
 // Every effect is synthesised here. Pitches come from one scale, A C D E G, so overlaps stay in key.
 // The music is recorded: the tracks in music/, picked by place (music.js). The synth pad stands in when none can play.
 // play('call', { voice }) is the phone ringing: each of the three gangs, and whoever speaks for it, has its own tune.
+//
+// play(name, { step, voice, loud, pan }) → null, or { stop() } for the two that can be cut short (tick, spill).
+//   loud: 0 to 1, how far off it is. pan: -1 (left) to 1. step: up the scale, or which of several.
+//   Being caught:   tick (the eye's warning, 1.2 s) · giggle (a thief) · jingle (a seller) · caught { voice: gang }
+//                   spill (ten lights roll away, then 5 s that run faster) · snatch { step: 0..9 } · back · lost
+//                   gone (it looks elsewhere) · badge · greet { voice } · washed · turf { voice }
+//   Toys:           bounce · hole · lane · gate { step: 0 one, 1 two, 2 go } · cable
+//   Work:           stamp { step: 1 yes, 0 no }
+//   Every frame:    lurk(kind, near, pan)  kind 'eye' | 'thief' | 'seller': trouble is heard before it is seen
+//                   cable(k) · lane(k)     the hum of a cable near you, the rumble of the lane under you
+//   radio(station, seconds)   a station's sting, and the day's track through a small loudspeaker
+//   The crossing:   passed { step: 0..6 } through a gate · chain · thock (he types) · vast (you look back) · arrive
+//                   boat(speed, wind, fog) · eyeNear(k)     every frame: the water and the wind, the drone of the eye
+// soundNow(): the one the page plays through (main.js makes it), for a view that has no hand on it, such as the crossing
 import { enter, HELD, MORE, more, pick, shortlist } from './music.js';
 
 const SEMITONES = [0, 3, 5, 7, 10];
@@ -141,7 +155,204 @@ const RECIPES = {
     kit.hush(1.8);
     (CALLS[GANG[voice] ?? voice] ?? RECIPES.ringtone)(kit);
   },
+
+  // ---- being caught (bible, section 10) ----
+  tick: ({ tone, hiss, hush }) => { // the eye's warning, 1.2 s: ticks that come faster, and something that winds up under them
+    hush(1.3, 0.35);
+    [0, 0.3, 0.56, 0.78, 0.95, 1.08].forEach((at, i) => {
+      tone(note(15 + Math.floor(i / 2)), { at, dur: 0.04, attack: 0.001, type: 'square', peak: 0.022 + 0.005 * i, cut: 5200 });
+      hiss({ at, type: 'highpass', freq: 5200, dur: 0.02, attack: 0.001, peak: 0.07 + 0.01 * i });
+    });
+    tone(note(-5), { dur: 1.2, attack: 1, type: 'sine', peak: 0.09, to: note(2) });
+  },
+  giggle: ({ tone, hiss }) => { // a thief in the grass: two giggles, the second a little surer
+    [[14, 0], [16, 0.08], [13, 0.17], [15, 0.25], [12, 0.34], [16, 0.6], [14, 0.68], [17, 0.77]].forEach(([d, at], i) => {
+      tone(note(d), { at, dur: 0.065, attack: 0.004, type: 'square', peak: i < 5 ? 0.055 : 0.07, cut: 3000, to: note(d) * 1.22 });
+    });
+    hiss({ type: 'highpass', freq: 5000, dur: 0.32, attack: 0.06, peak: 0.05 });
+  },
+  jingle: ({ tone }) => { // a seller: the five notes of an advert
+    [[10, 0], [12, 0.1], [14, 0.2], [12, 0.3], [15, 0.42]].forEach(([d, at]) => {
+      tone(note(d), { at, dur: at > 0.4 ? 0.55 : 0.14, attack: 0.002, type: 'sine', peak: 0.085 });
+      tone(note(d) * 2.76, { at, dur: 0.08, attack: 0.001, type: 'sine', peak: 0.022 });
+    });
+  },
+  caught: (kit, s, voice) => (CAUGHT[GANG[voice] ?? voice] ?? CAUGHT.wardens)(kit),
+  spill: ({ tone, hiss }) => { // ten lights roll away, and then five seconds that run faster
+    for (let i = 0; i < 10; i++) {
+      const at = i * 0.048 + (i % 3) * 0.012;
+      tone(note(16 - i), { at, dur: 0.3, attack: 0.002, type: 'sine', peak: 0.042 });
+      tone(note(16 - i) * 2.76, { at, dur: 0.1, attack: 0.001, type: 'sine', peak: 0.009 });
+    }
+    [0.7, 1.35, 1.95, 2.5, 3, 3.45, 3.85, 4.2, 4.5, 4.75].forEach((at, i) => {
+      tone(note(i < 7 ? 0 : 2), { at, dur: 0.09, attack: 0.002, type: 'triangle', peak: 0.045 + 0.004 * i });
+      hiss({ at, type: 'bandpass', freq: 1800, q: 6, dur: 0.03, peak: 0.05 + 0.006 * i });
+    });
+  },
+  snatch: ({ tone }, s) => { // one of them is yours again: higher with each
+    tone(note(8 + s), { dur: 0.24, attack: 0.002, peak: 0.24 });
+    tone(note(13 + s), { at: 0.03, dur: 0.14, type: 'sine', peak: 0.085 });
+  },
+  back: ({ tone }) => { // all ten
+    [10, 12, 14, 15].forEach((d, i) => tone(note(d), { at: i * 0.06, dur: 0.7, attack: 0.003, type: 'sine', peak: 0.05 }));
+  },
+  lost: ({ tone }) => { // the time ran out
+    tone(note(3), { dur: 0.35, type: 'sine', peak: 0.1, to: note(1) });
+    tone(note(0), { at: 0.24, dur: 0.6, type: 'sine', peak: 0.1, to: note(-4) });
+  },
+  gone: ({ tone, hiss }) => { // it looks elsewhere, writes something down, and you breathe out
+    [0.05, 0.16, 0.24].forEach((at, i) => hiss({ at, type: 'bandpass', freq: 2800 + 400 * i, q: 2.5, dur: 0.06, peak: 0.05 }));
+    tone(note(8), { at: 0.36, dur: 0.3, attack: 0.012, type: 'sine', peak: 0.045 });
+    tone(note(5), { at: 0.52, dur: 0.45, attack: 0.012, type: 'sine', peak: 0.045 });
+  },
+  badge: ({ tone }) => { // it sees your badge, and looks politely at a wall
+    tone(note(12), { dur: 0.35, type: 'sine', peak: 0.055 });
+    tone(note(15), { at: 0.13, dur: 0.6, type: 'sine', peak: 0.055 });
+  },
+  greet: (kit, s, voice) => (GREET[GANG[voice] ?? voice] ?? GREET.wardens)(kit),
+  washed: ({ tone, hiss }) => { // the port rinses the stickers off
+    hiss({ type: 'lowpass', freq: 2600, to: 350, dur: 0.55, attack: 0.03, peak: 0.13 });
+    [0, 1, 2].forEach(i => tone(note(14 - 2 * i), { at: 0.3 + i * 0.12, dur: 0.14, type: 'sine', peak: 0.045, to: note(14 - 2 * i) * 0.6 }));
+  },
+  turf: (kit, s, voice) => { // a block of land changes hands
+    kit.tone(90, { to: 45, dur: 0.5, attack: 0.01, type: 'sine', peak: 0.18 });
+    (GREET[GANG[voice] ?? voice] ?? GREET.wardens)(kit);
+  },
+
+  // ---- the toys of the places ----
+  bounce: ({ tone }) => {
+    tone(140, { to: 560, dur: 0.2, attack: 0.004, type: 'sine', peak: 0.2 });
+    tone(560, { at: 0.17, to: 240, dur: 0.3, type: 'sine', peak: 0.08 });
+  },
+  hole: ({ tone, hiss }) => { // down here, and up over there
+    hiss({ type: 'bandpass', freq: 2600, to: 220, q: 2, dur: 0.32, peak: 0.12 });
+    tone(520, { to: 80, dur: 0.3, type: 'sine', peak: 0.12 });
+    tone(110, { at: 0.34, to: 520, dur: 0.16, type: 'sine', peak: 0.12 });
+    hiss({ at: 0.34, type: 'highpass', freq: 3000, dur: 0.08, peak: 0.05 });
+  },
+  lane: ({ tone, hiss }) => { // the ground goes for a walk
+    hiss({ type: 'bandpass', freq: 240, to: 1500, q: 1, dur: 0.5, attack: 0.06, peak: 0.12 });
+    tone(note(-5), { to: note(0), dur: 0.4, attack: 0.05, type: 'triangle', peak: 0.09 });
+  },
+  gate: ({ tone, hiss }, s) => { // the queue gates, in time: one, two, and. On the third you can go
+    if (s < 2) {
+      tone(note(5 + s), { dur: 0.11, attack: 0.001, peak: 0.2 });
+      hiss({ type: 'bandpass', freq: 2400, q: 3, dur: 0.03, peak: 0.2 });
+    } else {
+      tone(note(12), { dur: 0.45, attack: 0.002, type: 'sine', peak: 0.17 });
+      tone(note(15), { at: 0.02, dur: 0.45, attack: 0.002, type: 'sine', peak: 0.085 });
+    }
+  },
+  cable: ({ tone }) => { // the cable hums, and so do you
+    tone(note(-10), { dur: 0.9, attack: 0.05, type: 'sawtooth', peak: 0.07, cut: 600 });
+    tone(note(0), { dur: 0.9, attack: 0.08, type: 'sine', peak: 0.05 });
+  },
+  stamp: ({ tone, hiss }, s) => { // YES or NO, on paper
+    tone(s ? 180 : 130, { to: 60, dur: 0.18, attack: 0.002, type: 'sine', peak: 0.34 });
+    hiss({ type: 'lowpass', freq: 1400, dur: 0.05, attack: 0.001, peak: 0.24 });
+    if (s) tone(note(12), { at: 0.05, dur: 0.2, type: 'sine', peak: 0.04 });
+  },
+
+  // ---- the radio: a station says which it is ----
+  sting: (kit, s, voice) => {
+    kit.hiss({ type: 'bandpass', freq: 1200, to: 2600, q: 4, dur: 0.12, peak: 0.05 });
+    (STINGS[GANG[voice] ?? voice] ?? RECIPES.ringtone)(kit);
+  },
+  // ---- heard before it is seen (lurk) ----
+  whirr: ({ tone, hiss }) => { // an eye turns
+    tone(70, { to: 108, dur: 0.24, attack: 0.05, type: 'sawtooth', peak: 0.06, cut: 520 });
+    hiss({ at: 0.24, type: 'highpass', freq: 3500, dur: 0.02, attack: 0.001, peak: 0.06 });
+  },
+  rustle: ({ hiss }) => { // something runs through the grass
+    [0, 0.09, 0.2].forEach((at, i) => hiss({ at, type: 'highpass', freq: 4200 + 600 * i, dur: 0.08 + 0.02 * i, attack: 0.02, peak: 0.055 }));
+  },
 };
+
+// what getting you sounds like, by the gang that got you
+Object.assign(RECIPES, {
+  // ---- the crossing ----
+  passed: ({ tone, hiss }, s) => { // through a gate: higher each time; the seventh rings out
+    const d = 9 + s;
+    tone(note(d), { dur: 0.9, attack: 0.004, type: 'sine', peak: 0.11 });
+    tone(note(d + 3), { at: 0.07, dur: 0.85, attack: 0.004, type: 'sine', peak: 0.075 });
+    tone(note(d) * 2.76, { dur: 0.22, attack: 0.001, type: 'sine', peak: 0.022 });
+    hiss({ type: 'highpass', freq: 4200, dur: 0.55, attack: 0.12, peak: 0.035 });
+    if (s >= 6) [5, 10, 14, 17, 20].forEach((n, i) => tone(note(n), { at: 0.22 + i * 0.09, dur: 1.9, attack: 0.012, type: 'sine', peak: 0.06 }));
+  },
+  chain: ({ tone, hiss }) => { // into the chain: a thud, and it rattles on
+    tone(84, { to: 40, dur: 0.45, attack: 0.002, type: 'sine', peak: 0.3 });
+    for (let i = 0; i < 9; i++) {
+      const at = i * 0.056 + (i % 2) * 0.018;
+      hiss({ at, type: 'bandpass', freq: 2500 + 700 * (i % 3), q: 7, dur: 0.09, peak: 0.17 - i * 0.013 });
+      tone(note(17 - (i % 4)) * 1.93, { at, dur: 0.07, attack: 0.001, type: 'triangle', peak: 0.035 });
+    }
+  },
+  thock: ({ tone, hiss }) => { // somebody behind the glass types, slowly
+    tone(170, { to: 92, dur: 0.075, attack: 0.001, type: 'sine', peak: 0.16 });
+    hiss({ type: 'bandpass', freq: 1350, q: 2, dur: 0.035, attack: 0.001, peak: 0.1 });
+  },
+  vast: ({ tone, hush }) => { // you look back: all of it at once
+    hush(4, 0.55);
+    [-10, -5, 0, 3, 7].forEach((d, i) => tone(note(d), { at: i * 0.4, dur: 4.8 - i * 0.4, attack: 1.3, type: 'sine', peak: 0.06 }));
+  },
+  arrive: ({ tone }) => { // a message comes in, on a very large phone
+    [[12, 0], [17, 0.15]].forEach(([d, at]) => {
+      tone(note(d), { at, dur: 1.2, attack: 0.003, type: 'sine', peak: 0.12 });
+      tone(note(d) * 2.01, { at, dur: 0.35, attack: 0.002, type: 'sine', peak: 0.022 });
+    });
+  },
+});
+const CAUGHT = {
+  wardens: ({ tone, hiss, hush }) => { // STOP: a stamp, and the word twice, as they say everything
+    hush(1.5);
+    tone(130, { to: 42, dur: 0.4, attack: 0.003, type: 'sine', peak: 0.4 });
+    hiss({ type: 'lowpass', freq: 900, dur: 0.09, peak: 0.24 });
+    for (const at of [0.07, 0.27]) {
+      tone(note(6), { at, dur: 0.14, attack: 0.002, type: 'square', peak: 0.1, cut: 2400 });
+      tone(note(1), { at, dur: 0.14, attack: 0.002, type: 'square', peak: 0.075, cut: 1400 });
+    }
+  },
+  strays: ({ tone, hiss, hush }) => { // mine: it is gone, and it giggles as it goes
+    hush(1);
+    hiss({ type: 'bandpass', freq: 500, to: 6000, q: 2, dur: 0.24, peak: 0.34 });
+    [12, 14, 16, 14, 17].forEach((d, i) => tone(note(d), { at: 0.2 + i * 0.07, dur: 0.06, attack: 0.002, type: 'square', peak: 0.075, cut: 3200, to: note(d) * 1.2 }));
+  },
+  socks: ({ tone, hiss, hush }) => { // something soft sticks to your screen, and is glad about it
+    hush(1);
+    hiss({ type: 'lowpass', freq: 300, to: 2200, q: 8, dur: 0.16, peak: 0.28 });
+    tone(170, { to: 380, dur: 0.14, type: 'sine', peak: 0.28 });
+    tone(note(15), { at: 0.16, dur: 0.5, attack: 0.002, type: 'sine', peak: 0.1 });
+    tone(note(17), { at: 0.26, dur: 0.5, attack: 0.002, type: 'sine', peak: 0.07 });
+  },
+};
+
+// a friend says hello (and a block that takes a gang's colour says whose it is now)
+const GREET = {
+  wardens: ({ tone }) => [0, 0.22].forEach(at => tone(note(10), { at, dur: 0.16, attack: 0.002, type: 'square', peak: 0.07, cut: 2600 })),
+  strays: ({ tone }) => [0, 0.16].forEach((at, k) => [14, 17].forEach((d, i) => {
+    tone(note(d) * (1 + 0.012 * k), { at: at + i * 0.06, dur: 0.07, attack: 0.002, type: 'sawtooth', peak: 0.1, cut: 3200 });
+  })),
+  socks: ({ tone }) => [10, 12, 14, 17].forEach((d, i) => tone(note(d), { at: i * 0.07, dur: 0.4, attack: 0.002, type: 'sine', peak: 0.045 })),
+};
+
+// each station's sting
+const STINGS = {
+  wardens: ({ tone }) => [0, 0.34].forEach(at => [7, 7, 10].forEach((d, i) => { // CHANNEL ONE, and that was CHANNEL ONE
+    tone(note(d), { at: 0.12 + at + i * 0.09, dur: 0.08, attack: 0.002, type: 'square', peak: 0.065, cut: 2200 });
+  })),
+  strays: ({ tone }) => { // two who do not agree which of them this is
+    [8, 10, 9].forEach((d, i) => tone(note(d + 5), { at: 0.12 + i * 0.07, dur: 0.07, type: 'sawtooth', peak: 0.11, cut: 3000 }));
+    [8, 11, 12].forEach((d, i) => tone(note(d + 5) * 1.03, { at: 0.4 + i * 0.06, dur: 0.07, type: 'sawtooth', peak: 0.13, cut: 2400 }));
+  },
+  socks: ({ tone }) => [8, 10, 12, 14, 17].forEach((d, i) => tone(note(d), { at: 0.1 + i * 0.06, dur: 0.35, attack: 0.002, type: 'sine', peak: 0.048 })),
+};
+
+// two sounds can be cut short: a warning, which is not started again while it sounds, and a countdown, which starts anew
+const HELD_AS = { tick: 'warn', spill: 'count' };
+const LASTS = { warn: 1.2, count: 5 };
+const ENDS = { caught: ['warn'], gone: ['warn'], badge: ['warn'], greet: ['warn'], spill: ['count'], back: ['count'], lost: ['count'] };
+// what is heard of trouble that is near but has not noticed you, and how often
+const LURK = { eye: ['whirr', 1.8], thief: ['rustle', 1.3], seller: ['jingle', 2.8] };
 
 export const SOUNDS = Object.keys(RECIPES);
 
@@ -161,9 +372,14 @@ const STORE = 'aimindcraft-sound';
 const levelsIn = from => Object.fromEntries(['music', 'sounds'].filter(k => Number.isFinite(from?.[k])).map(k => [k, clamp(from[k], 0, 1)]));
 
 // spots [{ id, x, z, r, out }]: where the places' tracks are heard (music.js)
+let latest = null;
+export const soundNow = () => latest;
 export function createAudio({ spots = [] } = {}) {
   let ctx = null, master, sounds, volume, music, pad, noise, layers, breeze, breezeTone, humGain, humTone, voices, shore, near;
   let level = 0, muted = false, chord = 0, blown = -1, hummed = '', washed = -1, neared = -1, nextBird = 0, heard = 0, nextRing = 0;
+  let wire, belt, wired = -1, belted = -1, speakerLow, speakerHigh;
+  let rush, rushTone, gust, drone, sailed = '', droned = 0; // the crossing
+  const held = new Map(), lurked = {};
   // Making the first AudioContext stalls the page, on the very key press that should start you moving.
   // Asking for the list of devices at load wakes the audio system early (no prompt, nothing is kept).
   globalThis.navigator?.mediaDevices?.enumerateDevices?.().catch(() => {});
@@ -203,16 +419,16 @@ export function createAudio({ spots = [] } = {}) {
     from.stop(t + dur + 0.05);
   }
 
-  function tone(freq, { at = 0, dur = 0.15, attack = 0.006, type = 'triangle', peak = 0.2, to, cut } = {}) {
+  function tone(freq, { at = 0, dur = 0.15, attack = 0.006, type = 'triangle', peak = 0.2, to, cut, out = sounds } = {}) {
     const t = ctx.currentTime + at;
     const osc = ctx.createOscillator();
     osc.type = type;
     osc.frequency.setValueAtTime(freq, t);
     if (to) osc.frequency.exponentialRampToValueAtTime(to, t + dur);
-    envelope(osc, t, attack, dur, peak, cut ? filterNode('lowpass', cut, 0.7, sounds) : sounds);
+    envelope(osc, t, attack, dur, peak, cut ? filterNode('lowpass', cut, 0.7, out) : out);
   }
 
-  function hiss({ at = 0, dur = 0.08, attack = 0.003, type = 'bandpass', freq = 1500, q = 1, peak = 0.2, to } = {}) {
+  function hiss({ at = 0, dur = 0.08, attack = 0.003, type = 'bandpass', freq = 1500, q = 1, peak = 0.2, to, out = sounds } = {}) {
     const t = ctx.currentTime + at;
     const source = ctx.createBufferSource();
     source.buffer = noise;
@@ -224,7 +440,7 @@ export function createAudio({ spots = [] } = {}) {
     if (to) filter.frequency.exponentialRampToValueAtTime(to, t + dur);
     source.connect(filter);
     // the envelope goes after the filter; the source is what starts and stops
-    const g = gainNode(0, sounds);
+    const g = gainNode(0, out);
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(peak, t + attack);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
@@ -233,11 +449,33 @@ export function createAudio({ spots = [] } = {}) {
     source.stop(t + dur + 0.05);
   }
 
-  function hush(seconds) {
+  function hush(seconds, to = 0.1) {
     const t = ctx.currentTime;
     music.gain.cancelScheduledValues(t);
-    music.gain.setTargetAtTime(0.1, t, 0.05);
+    music.gain.setTargetAtTime(to, t, 0.05);
     music.gain.setTargetAtTime(1, t + seconds, 0.4);
+  }
+
+  // a sound that is held is cut short at once, without a click
+  function stopHeld(name) {
+    const one = held.get(name);
+    if (!one) return;
+    held.delete(name);
+    one.out.gain.setTargetAtTime(0, ctx.currentTime, 0.02);
+    if (name === 'warn') hush(0, 1); // the music does not wait for a warning that is over
+  }
+
+  // where a sound goes: straight to the sounds, or through its own loudness and its own place from left to right
+  function outlet(loud, pan, own) {
+    if (!own && !(loud < 1) && !pan) return sounds;
+    let into = sounds;
+    const panner = pan && ctx.createStereoPanner?.();
+    if (panner) {
+      panner.pan.value = clamp(pan, -1, 1);
+      panner.connect(sounds);
+      into = panner;
+    }
+    return gainNode(Number.isFinite(loud) ? clamp(loud, 0, 1) : 1, into);
   }
 
   // a world that names no places of its own (the big island): those of its ground that have a track
@@ -340,7 +578,9 @@ export function createAudio({ spots = [] } = {}) {
     master = gainNode(muted ? 0 : 1, limiter);
     sounds = gainNode(loud.sounds, master); // all that is not music
     volume = gainNode(loud.music, master);
-    music = gainNode(1, volume); // hush() dips this one
+    speakerHigh = filterNode('lowpass', 20000, 0.7, volume); // a station's small loudspeaker: wide open until it speaks
+    speakerLow = filterNode('highpass', 10, 0.7, speakerHigh);
+    music = gainNode(1, speakerLow); // hush() dips this one
     pad = gainNode(1, music);
 
     noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
@@ -410,9 +650,57 @@ export function createAudio({ spots = [] } = {}) {
       osc.connect(near);
       osc.start();
     }
+
+    // a cable near you, and the lane under you
+    wire = gainNode(0, sounds);
+    const wireTone = filterNode('lowpass', 520, 0.8, wire);
+    for (const cents of [-7, 6]) {
+      const osc = ctx.createOscillator();
+      osc.type = 'sawtooth';
+      osc.frequency.value = note(-10);
+      osc.detune.value = cents;
+      osc.connect(wireTone);
+      osc.start();
+    }
+    belt = gainNode(0, sounds);
+    const rumble = filterNode('lowpass', 170, 0.9, belt), roll = ctx.createBufferSource();
+    roll.buffer = noise;
+    roll.loop = true;
+    roll.connect(rumble);
+    roll.start();
+
+    // the crossing: the water along the hull, the wind behind a lit gate, and the drone of the eye
+    rush = gainNode(0, sounds);
+    rushTone = filterNode('bandpass', 500, 0.5, rush);
+    const wash = ctx.createBufferSource();
+    wash.buffer = noise;
+    wash.loop = true;
+    wash.connect(rushTone);
+    wash.start();
+    gust = gainNode(0, sounds);
+    const whistle = filterNode('bandpass', 1500, 4, gust), wail = ctx.createOscillator(), sigh = ctx.createBufferSource();
+    wail.frequency.value = 0.55;
+    wail.connect(gainNode(320, whistle.frequency));
+    wail.start();
+    sigh.buffer = noise;
+    sigh.loop = true;
+    sigh.connect(whistle);
+    sigh.start();
+    const beat = gainNode(0.75, sounds), under = filterNode('lowpass', 240, 2, beat), slow = ctx.createOscillator();
+    drone = gainNode(0, under); // its own loudness comes first, as for every layer
+    slow.frequency.value = 4.5;
+    slow.connect(gainNode(0.25, beat.gain));
+    slow.start();
+    for (const freq of [55, 82.9]) {
+      const osc = ctx.createOscillator();
+      osc.type = 'sawtooth';
+      osc.frequency.value = freq;
+      osc.connect(drone);
+      osc.start();
+    }
   }
 
-  return {
+  const api = {
     // Call from a click or a key press, or the browser stays silent.
     start() {
       if (!ctx) {
@@ -451,11 +739,55 @@ export function createAudio({ spots = [] } = {}) {
     // for checks
     get track() { return { now: present, ready: [...buffers.keys()], failed: [...failed] }; },
     // `step` moves the pitch up the scale.
-    play(name, { step = 0, voice } = {}) {
-      if (!ctx || !Object.hasOwn(RECIPES, name)) return;
+    play(name, { step = 0, voice, loud, pan } = {}) {
+      if (!ctx || !Object.hasOwn(RECIPES, name)) return null;
+      const group = HELD_AS[name], t = ctx.currentTime;
+      ENDS[name]?.forEach(stopHeld); // what this one puts an end to
+      if (group && held.get(group)?.until > t) return held.get(group).handle; // still sounding: not again
+      const out = outlet(loud, pan, group);
       const vary = 1 + (Math.random() - 0.5) * 0.006;
-      const kit = { tone: (freq, o = {}) => tone(freq * vary, { ...o, to: o.to && o.to * vary }), hiss, hush };
+      const kit = { tone: (freq, o = {}) => tone(freq * vary, { ...o, to: o.to && o.to * vary, out }), hiss: o => hiss({ ...o, out }), hush };
       RECIPES[name](kit, clamp(Math.round(step) || 0, -10, 20), voice);
+      if (!group) return null;
+      const handle = { stop: () => { if (held.get(group)?.handle === handle) stopHeld(group); } };
+      held.set(group, { out, handle, until: t + LASTS[group] });
+      return handle;
+    },
+    // call every frame with the nearest of its kind that has not noticed you: near 0 (none) to 1, pan -1 to 1
+    lurk(kind, near, pan = 0) {
+      if (!ctx || !LURK[kind]) return;
+      const k = clamp(near || 0, 0, 1), [name, every] = LURK[kind];
+      if (!k) { lurked[kind] = 0; return; } // the next one that comes is heard at once
+      if (ctx.currentTime < lurked[kind]) return;
+      lurked[kind] = ctx.currentTime + every * (1.4 - 0.65 * k); // nearer: oftener
+      this.play(name, { loud: 0.12 + 0.88 * k * k, pan });
+    },
+    // 0 far from a cable, 1 on it
+    cable(k) {
+      if (!ctx) return;
+      const s = Math.round(clamp(k || 0, 0, 1) * 20) / 20;
+      if (s === wired) return;
+      wired = s;
+      wire.gain.setTargetAtTime(0.035 * s, ctx.currentTime, 0.12);
+    },
+    // 1 on a moving lane, 0 off it
+    lane(k) {
+      if (!ctx) return;
+      const s = Math.round(clamp(k || 0, 0, 1) * 20) / 20;
+      if (s === belted) return;
+      belted = s;
+      belt.gain.setTargetAtTime(0.11 * s, ctx.currentTime, 0.12);
+    },
+    // a gang's station speaks for so long: its sting, and the music as if from a small loudspeaker
+    radio(station, seconds = 6) {
+      if (!ctx) return;
+      this.play('sting', { voice: station });
+      const t = ctx.currentTime;
+      for (const [filter, small, open] of [[speakerLow, 480, 10], [speakerHigh, 2600, 20000]]) {
+        filter.frequency.cancelScheduledValues(t);
+        filter.frequency.setTargetAtTime(small, t, 0.08);
+        filter.frequency.setTargetAtTime(open, t + seconds, 0.3);
+      }
     },
     // 0 leaves the one tone; then a layer for each place awake, up to 4.
     brain(n) {
@@ -518,9 +850,31 @@ export function createAudio({ spots = [] } = {}) {
       const loud = 0.25 + 0.75 * Math.min(1, k);
       RECIPES.ringtone({ tone: (freq, o) => tone(freq, { ...o, peak: o.peak * loud }) });
     },
+    // the crossing, every frame: the boat's metres a second, the wind it is in (0 none, 1 the breeze, more behind a
+    // lit gate or in a gust), and whether it lies in fog
+    boat(speed, wind = 1, fog = false) {
+      if (!ctx) return;
+      const s = Math.round(clamp(speed / 15, 0, 1.2) * 30) / 30, w = Math.round(clamp(wind - 1, 0, 1) * 10) / 10, key = `${s} ${w} ${Boolean(fog)}`;
+      if (key === sailed) return;
+      sailed = key;
+      const t = ctx.currentTime, dull = fog ? 0.55 : 1;
+      rush.gain.setTargetAtTime(s ? (0.014 + 0.09 * s * s) * dull : 0, t, 0.25);
+      rushTone.frequency.setTargetAtTime((230 + 640 * s) * dull, t, 0.25);
+      gust.gain.setTargetAtTime(0.055 * w, t, 0.3);
+    },
+    // how near the eye's light on the water is, 0 to 1
+    eyeNear(k) {
+      if (!ctx) return;
+      const s = Math.round(clamp(k || 0, 0, 1) * 20) / 20;
+      if (s === droned) return;
+      droned = s;
+      drone.gain.setTargetAtTime(0.085 * s * s, ctx.currentTime, 0.2);
+    },
     mute(on) {
       muted = Boolean(on);
       if (ctx) master.gain.setTargetAtTime(muted ? 0 : 1, ctx.currentTime, 0.02);
     },
   };
+  latest = api;
+  return api;
 }

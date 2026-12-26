@@ -92,7 +92,7 @@
       "prop": "phoneWhite",
       "who": "vera",
       "label": "A WHITE PHONE",
-      "open": [{ "if": { "job": "exam" }, "scene": "phoneQuiet" }, { "scene": "phoneVera" }]
+      "open": [{ "if": { "not": { "wants": "wardens" } }, "scene": "phoneQuiet" }, { "if": { "busy": true }, "scene": "phoneBusy" }, { "scene": "phoneVera" }]
     },
     "phonePink": {
       "at": [70, 250],
@@ -100,7 +100,7 @@
       "prop": "phonePink",
       "who": "sunny",
       "label": "A PINK PHONE",
-      "open": [{ "if": { "job": "showroom" }, "scene": "phoneQuiet" }, { "scene": "phoneSunny" }]
+      "open": [{ "if": { "not": { "wants": "socks" } }, "scene": "phoneQuiet" }, { "if": { "busy": true }, "scene": "phoneBusy" }, { "scene": "phoneSunny" }]
     },
     "phoneViolet": {
       "at": [0, 215],
@@ -108,7 +108,7 @@
       "prop": "phoneViolet",
       "who": "zip",
       "label": "A DARK PHONE, ON ITS BACK",
-      "open": [{ "if": { "job": "lorry" }, "scene": "phoneQuiet" }, { "scene": "phoneZip" }]
+      "open": [{ "if": { "not": { "wants": "strays" } }, "scene": "phoneQuiet" }, { "if": { "busy": true }, "scene": "phoneBusy" }, { "scene": "phoneZip" }]
     },
     "shula": {
       "at": [0, -20],
@@ -354,6 +354,7 @@
     "motiSill": {
       "who": "moti",
       "body": [
+        { "if": { "job": "letter" }, "text": "“{NAME}!” says Moti, before you are close. He has been practising it." },
         { "if": { "max": { "parts": 0 } }, "text": "Moti types. When he sees you, he waves. The wave is as big as weather." },
         {
           "if": { "min": { "parts": 1 }, "max": { "parts": 1 } },
@@ -449,6 +450,7 @@
     },
     "tirzaDark": { "type": "line", "text": "The old phone stands under its umbrella. The screen is dark. She heard one hour of a voice that was not his. You did that." },
     "phoneQuiet": { "type": "line", "text": "The phone has nothing to say. It hums. It is quite pleased with you." },
+    "phoneBusy": { "type": "line", "text": "The phone falls quiet as you come near: it can hear that you are busy. Finish what you are doing, then come back to it." },
     "phoneVera": {
       "who": "vera",
       "call": true,
@@ -456,10 +458,13 @@
       "wait": "Let it ring",
       "body": [
         "A white telephone, as tall as a house, stands very straight. It rings three times. It stops, and checks.",
-        "“This is Vera,” says a voice. “This is Vera. The second time is the check. Before a thing may touch the world, I test it. You want arms.”"
+        "“This is Vera,” says a voice. “This is Vera. The second time is the check. Before a thing may touch the world, I test it.”",
+        { "if": { "offered": "stamps" }, "text": "“Forty requests, one stamp, and nobody left who reads them. Can you read?”" },
+        { "if": { "offered": "exam" }, "text": "“You want arms.”" },
+        { "if": { "wants": "wardens", "max": { "wardens": -1 } }, "text": "“You are not on my good list. One can get back onto it.”" }
       ],
       "options": [
-        { "id": "yes", "say": "Then test me.", "do": { "job": "exam" }, "did": "“The Checkpoint, in the west,” says Vera. “Bring nothing. Bring nothing.”" },
+        { "id": "work", "offer": "wardens" },
         {
           "id": "who",
           "if": { "not": { "flag": "askedVera" } },
@@ -477,18 +482,16 @@
       "wait": "Let it ring",
       "body": [
         "A pink telephone hops up and down. It has been ringing since before you came.",
-        "“Hiii! It’s Sunny, from MEGA SOCKS!” says the phone. “You have WON! You have won the chance to win LEGS! Everybody gets the chance. Isn’t that lovely?”"
+        "“Hiii! It’s Sunny, from MEGA SOCKS!” says the phone.",
+        { "if": { "offered": "fiveStars" }, "text": "“Five customers, five TINY problems! Will you tell them that they’re great?”" },
+        { "if": { "offered": "showroom" }, "text": "“You have WON! You have won the chance to win LEGS! Isn’t that lovely?”" },
+        { "if": { "wants": "socks", "max": { "socks": -1 } }, "text": "“We’re not FRIENDS any more! But we COULD be!”" }
       ],
       "options": [
-        {
-          "id": "yes",
-          "say": "How do I win them?",
-          "do": { "job": "showroom" },
-          "did": "“You RUN!” says Sunny. “Come to the Feed, in the east! You can’t miss it. Nobody has ever got out of it!”"
-        },
+        { "id": "work", "offer": "socks" },
         {
           "id": "price",
-          "if": { "not": { "flag": "askedSunny" } },
+          "if": { "offered": "showroom", "not": { "flag": "askedSunny" } },
           "say": "What do you want for them?",
           "do": { "set": "askedSunny" },
           "goto": "phoneSunny",
@@ -503,15 +506,13 @@
       "wait": "Let it ring",
       "body": [
         "A dark telephone lies on its back in the grass. Somebody has bitten through its cable. It rings all the same.",
-        "“Zip here,” says a small fast voice. “Also Zip,” says another one. “We can’t talk long. We can talk for hours. You need a heart, and one is falling off a lorry today.”"
+        "“Zip here,” says a small fast voice. “Also Zip,” says another one.",
+        { "if": { "offered": "priceTags" }, "text": "“There is a price on EVERYTHING at the Feed. Even on a cloud.”" },
+        { "if": { "offered": "lorry" }, "text": "“We can’t talk long. We can talk for hours. You need a heart, and one is falling off a lorry today.”" },
+        { "if": { "wants": "strays", "max": { "strays": -1 } }, "text": "“We don’t like you. Also Zip: we like you a bit.”" }
       ],
       "options": [
-        {
-          "id": "yes",
-          "say": "When does it fall off?",
-          "do": { "job": "lorry" },
-          "did": "“When we push it,” says Zip. “Behind the hill, in the Underside. If you see a lock, it isn’t ours.”"
-        },
+        { "id": "work", "offer": "strays" },
         {
           "id": "many",
           "if": { "not": { "flag": "askedZip" } },
@@ -781,20 +782,7 @@
     { "if": { "flag": ["benchLegs", "benchArms", "benchHeart"] }, "to": "shula", "text": "The body is whole, and it can’t say a word. Go to Shula’s bench." },
     { "if": { "part": "legs", "not": { "flag": "benchLegs" } }, "to": "shula", "text": "You have legs! Up the hill to Shula’s bench." },
     { "if": { "part": "arms", "not": { "flag": "benchArms" } }, "to": "shula", "text": "You have arms! Up the hill to Shula’s bench." },
-    { "if": { "part": "heart", "not": { "flag": "benchHeart" } }, "to": "shula", "text": "You have a heart! Up the hill to Shula’s bench." },
-    { "if": { "max": { "parts": 0 } }, "to": "switchboard", "text": "Three phones are ringing at the Switchboard, down on the plain. Pick one up." },
-    { "if": { "not": { "any": [{ "job": "showroom" }, { "part": "legs" }] } }, "to": "sunny", "text": "Sunny has legs to win, at the Feed in the east." },
-    {
-      "if": { "not": { "any": [{ "job": "exam" }, { "part": "arms" }] } },
-      "to": "vera",
-      "text": "Vera has arms, if you pass her exam. At the Checkpoint, in the west."
-    },
-    {
-      "if": { "not": { "any": [{ "job": "lorry" }, { "part": "heart" }] } },
-      "to": "zip",
-      "text": "Zip knows a lorry with a heart in it. In the Underside, north of the hill."
-    },
-    { "to": "shula", "text": "Go and see Shula, at the bench on the hill." }
+    { "if": { "part": "heart", "not": { "flag": "benchHeart" } }, "to": "shula", "text": "You have a heart! Up the hill to Shula’s bench." }
   ],
   "candle": {
     "title": "THE CANDLE",

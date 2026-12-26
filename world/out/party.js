@@ -1,5 +1,5 @@
-// The people of the party: who stands where, how near they come, where the cake is. OUT's file.
-// Pure: no page, no engine, no chance (the same day gives the same garden).
+// The people of the party: who stands where, how near they come, where the cake is, and the spots where you hear what
+// became of what you did. OUT's file. Pure: no page, no engine, no chance (the same day gives the same garden).
 import { GUESTS } from '../cast/model.js';
 import { progress } from './cue.js';
 
@@ -17,8 +17,28 @@ const NAMED = {
   driver: { shirt: [.05, .08, .30], trousers: [.02, .03, .09], hair: [.22, .21, .21] },
 };
 const pick = (list, n) => list[((n * 7919) % list.length + list.length) % list.length];
-// hat: the thing each of them holds (part 50 of npc_guests); another guest of the same outline has none
-export const dress = (i, name) => (NAMED[name] ? { ...NAMED[name], outline: GUESTS.indexOf(name) + 1, hat: 1 } : { shirt: pick(SHIRTS, i * 5 + 3), trousers: pick(TROUSERS, i * 3 + 1), hair: pick(HAIR, i * 11 + 2), outline: 1 + ((i * 5 + 2) % 6) });
+const linear = hex => [0, 2, 4].map(i => { const c = parseInt(hex.slice(i, i + 2), 16) / 255; return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; });
+
+// the ten new guests (story-3, 4), in the order of island/guests.json: the k-th holds thing k of assets/prop_things.glb,
+// and that file's extras say the body it is fitted to, its size and its clothes (test/out.test.js holds these to them)
+export const NEW = ['yossi', 'mira', 'zvi', 'ziv', 'librarian', 'neighbour', 'printerman', 'girl', 'thumb', 'plumber'];
+const BODY = [1, 2, 4, 6, 2, 3, 6, 3, 5, 1], SIZE = [1, .96, 1, .94, 1.04, 1, .97, .74, 1, .96];
+const CLOTHES = ['5E7F3A 5A4230 3B2A1E', '7A4A7C 4E5A70 C9C9CF', '6B4A30 3A3A46 8A8A90', '1F6A6E 2E2E38 D8D8DC', 'E98A6B 3D3A5C 7B4A2E',
+  '3F86D0 5B4636 1F1713', '8A2F45 39404F 5A3420', 'FFE27A 2E3A5C 3B2414', 'E9E2D0 2F4178 C07A2E', '2F5D9E 24406E 3B2A1E'];
+// Aunt Dina, who kisses (the voice law at a party): the same at every party
+const AUNT = { outline: 2, size: 1.04, shirt: linear('C0306A'), trousers: linear('4A2A52'), hair: linear('BBB7C3') };
+
+// hat: what a found guest of the first day holds (part 50 of npc_guests); held: the thing of a new one. Another guest of
+// the same outline has neither
+export function dress(i, name) {
+  if (NAMED[name]) return { ...NAMED[name], outline: GUESTS.indexOf(name) + 1, hat: 1 };
+  const k = NEW.indexOf(name) + 1;
+  if (k) {
+    const [shirt, trousers, hair] = CLOTHES[k - 1].split(' ').map(linear);
+    return { shirt, trousers, hair, outline: BODY[k - 1], size: SIZE[k - 1], held: k };
+  }
+  return { shirt: pick(SHIRTS, i * 5 + 3), trousers: pick(TROUSERS, i * 3 + 1), hair: pick(HAIR, i * 11 + 2), outline: 1 + ((i * 5 + 2) % 6) };
+}
 
 export const GARDEN = { x: 2, z: -85 };
 // little groups that talk, clear of the table, the trees, the kennel and the way in; and clear of the surprise, where
@@ -27,16 +47,17 @@ const GROUPS = [[-4.4, -79.2], [6.4, -76.6], [-5.1, -86.6], [-1.6, -88.6], [9.8,
 const face = (from, to) => Math.atan2(-(to[0] - from[0]), -(to[1] - from[1])); // a heading: 0 is north
 
 // everybody who is at the party, with a place in the garden. things: what the rules show at the seats (party:...)
-export function crowd({ num = {}, guests = [], things = [] } = {}) {
+// avoid: places that nobody stands on by themselves ([x, z]: the spots of the echoes)
+export function crowd({ num = {}, guests = [], things = [], avoid = [] } = {}) {
   const out = [], seats = things.filter(t => t.id?.startsWith?.('party:'));
   seats.forEach((t, i) => {
     const name = t.id.startsWith('party:guest:') ? t.id.slice('party:guest:'.length) : null;
-    out.push({ id: t.id, name, seat: true, ...dress(i + 1, name), x: t.at[0], z: t.at[1], yaw: face(t.at, [GARDEN.x, GARDEN.z]) });
+    out.push({ id: t.id, name, seat: true, ...(t.id === 'party:law:voice' ? AUNT : dress(i + 1, name)), x: t.at[0], z: t.at[1], yaw: face(t.at, [GARDEN.x, GARDEN.z]) });
   });
-  for (const name of guests) if (NAMED[name] && !out.some(g => g.name === name)) out.push({ id: `guest:${name}`, name, ...dress(out.length + 1, name), x: null });
+  for (const name of guests) if ((NAMED[name] || NEW.includes(name)) && !out.some(g => g.name === name)) out.push({ id: `guest:${name}`, name, ...dress(out.length + 1, name), x: null });
   const all = Math.max(out.length, Math.min(42, num.guests ?? 8));
   let n = out.length, k = 0;
-  const taken = (x, z) => out.some(g => g.x !== null && Math.hypot(g.x - x, g.z - z) < 1.1);
+  const taken = (x, z) => out.some(g => g.x !== null && Math.hypot(g.x - x, g.z - z) < 1.1) || avoid.some(([u, v]) => Math.hypot(u - x, v - z) < 1.5);
   const place = () => {
     for (; k < GROUPS.length * 4; k++) {
       // three to a circle, a third of a turn apart; who is left over stands a step outside one
@@ -75,6 +96,18 @@ export function photoGroup(list, loose = false) {
       return [you.x + side * .98 + (row % 2) * .48 + (row === 0 && k === 0 ? -.95 : 0), you.z - .15 - row * .95 - (k === 0 ? .9 : 0)];
     });
   return { you, at: rows };
+}
+
+// ---- what became of the quests and secrets: spots in the garden (story: outside.json 'echoes'; the rules tell them) ----
+const KINDS = ['letter', 'queue', 'song', 'three', 'vera', 'zip', 'sunny'];
+// which thing stands at an echo: by what its id, or a flag it asks for, starts with
+export const kindOf = e => KINDS.find(k => [e.id, ...[].concat(e.if?.flag ?? [])].some(s => s.startsWith(k))) ?? 'note';
+const TOP = { letter: 1.75, queue: 1.3, song: 2.65, three: 1.2, vera: 1.1, zip: 1, sunny: 1.95, note: 1.35 }; // how high each thing is, m
+// those of the garden that stand there now: not heard yet (the rules show them), or heard
+export function echoSpots(echoes = [], things = [], flags = {}) {
+  const open = new Set(things.map(t => t.id));
+  return echoes.filter(e => e.at[1] < -71 && (open.has(`echo:${e.id}`) || flags[`echo_${e.id}`]))
+    .map(e => ({ id: e.id, kind: kindOf(e), x: e.at[0], z: e.at[1], top: TOP[kindOf(e)], heard: Boolean(flags[`echo_${e.id}`]) }));
 }
 
 // where the cake is, and whether it is in one piece: 'kitchen' on Roni's table, 'carried', 'table' in the garden

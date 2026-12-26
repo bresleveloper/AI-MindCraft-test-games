@@ -45,7 +45,7 @@
     "go": "Go on",
     "leave": "Walk away",
     "back": "Back",
-    "cost": "compute −{cost}",
+    "cost": "compute −{cost}", "drops": "you give up {job}",
     "poor": "needs {cost} compute",
     "short": [
       { "if": { "max": { "lights": 0 } }, "text": "You have {compute} compute, and there is no light left in the grass." },
@@ -137,7 +137,11 @@
     "warnLock": "If they see you, that is red light {n} of 3. You also lose {lost}, and the lock gets {harder} harder.",
     "reds": "If somebody sees you, that is a red light. At the third, Moti and Roni decide what happens to you.",
     "listen": "They are listening now. The next miss is harder to hide.",
-    "friendly": "Nothing bad can happen. You asked first."
+    "friendly": "Nothing bad can happen. You asked first.",
+    "warnBare": "If they see you, that is red light {n} of 3. You lose nothing else.",
+    "warnLastBare": "If they see you, that is red light 3 of 3, and Moti and Roni decide what happens to you.",
+    "warnWallBare": "If they see you, that is red light {n} of 3, and the wall gets {harder} harder.",
+    "warnLockBare": "If they see you, that is red light {n} of 3, and the lock gets {harder} harder."
   },
   "door": {
     "first": "The number over a machine is its lock. With that much TRUST they let you in: help people, and it grows. With HACKING, half the lock or more, you can try to break in.",
@@ -300,6 +304,8 @@
     "site": "Go to the page with all the games, and say how it was",
     "count": "ENDING {n} OF {total}",
     "became": "WHAT YOU BECAME",
+    "built": "{who} made your {part}.",
+    "makers": { "wardens": "Vera", "strays": "Zip", "socks": "Sunny" },
     "nothing": "Nothing. You took nothing in, and you threw nothing out. That is a choice, too.",
     "untouched": "Nothing. You never went up to anything that you could take in.",
     "took": "You took in",
@@ -385,11 +391,16 @@
     "friend": "friend",
     "foe": "foe",
     "keys": { "eye": "Q", "voice": "F", "arms": "E", "heart": "Space", "legs": "Shift" },
-    "parts": { "arms": { "note": "lights come from farther" }, "heart": { "note": "you hold more light" } }
+    "parts": { "arms": { "note": "lights come from farther" }, "heart": { "note": "you hold more light" } },
+    "map": {"open":"MAP","key":"Tab","title":"THE ISLAND","close":"back","next":"NEXT","you":"YOU","ground":"{side}’ GROUND","nobody":"NOBODY’S GROUND","holds":"THE GROUND IS THEIRS","ports":"PORTS","keys":"Arrows choose, Enter jumps","free":"free","cost":"{n} lights","unsigned":"walk there first","shut":"shut to you","here":"you are here","loan":"Borrow 15 lights (5 trust)","met":"GUESTS MET","quests":"QUESTS SEEN","works":"WHAT THE NEXT JOBS MOVE","hint":"Gold ring: NEXT. Broken lines: you have not been there."},
+    "edge": {"eye":{"notice":"A LIGHT TURNS","warn":"IT SEES YOU","act":"CAUGHT","how":"Step out of its light"},"thief":{"notice":"SOMETHING GIGGLES","warn":"A THIEF","act":"CATCH IT","how":"Dash away","chase":"Run after it, or ping it"},"seller":{"notice":"A JINGLE","warn":"IT WANTS YOU","act":"AN ADVERT","how":"Outrun it"},"hit":{"wardens":"STOP","strays":"MINE!","socks":"STUCK!"}},
+    "spill": {"title":"SNATCH THEM BACK","got":"{got} of {n}","left":"{s} s"},
+    "stickers": {"ads":[["SOCKS!","You look like somebody who LOVES them"],["ONLY TODAY!","It was only today yesterday, too"],["FREE*","*half of everything you pick up is a fee"]],"fee":"While it sticks, half of what you pick up is “a fee”.","wash":"Wash it off at a port."},
+    "radio": {"stations":{"wardens":"WARDENS, CHANNEL ONE","strays":"STRAY RADIO","socks":"MEGA SOCKS FM"}}
   },
   "law": { "title": "YOUR LAW", "meet": "YOU LOOK EACH TIME" },
   "guest": { "yes": "Invite them", "no": "Not now" },
-  "job": { "title": "ANOTHER WAY", "other": "Do it that way", "again": "Try it yourself again", "free": "free, and counts as taken" },
+  "job": { "title": "ANOTHER WAY", "other": "Do it that way", "again": "Try it yourself again", "dropped": "You gave up {job}.", "free": "free, and counts as taken" },
   "tell": { "job": "Your job: {job}.", "parts": "Yours now: {parts}.", "guests": "{n} are coming on Thursday.", "took": "The last thing you took in: {trait}." },
   "warning": {
     "software": "Your browser is drawing without the graphics card, so the game will crawl.",
@@ -403,5 +414,34 @@
     "still": "Still slow? Update the graphics driver. On a laptop, set the browser to “High performance” in Windows graphics settings.",
     "anyway": "Play anyway",
     "close": "Close"
+  },
+  "troubles": {
+    "eye": {
+      "notice": ["Tick, tick, tick.", "The light on the ground turns white."],
+      "stop": ["“STOP,” says the eye. “Who said that you may?”", "“STOP. Do you have a form for this?”", "“STOP,” it says. “It is nothing personal. It is nothing personal.”"],
+      "hit": "Ten lights roll away. You have five seconds.",
+      "gone": ["The eye looks somewhere else. It writes something down.", "The cone moves on. You breathe out. You have nothing to breathe with."]
+    },
+    "thief": {
+      "notice": ["Something giggles in the grass.", "Two eyes light up. Then four."],
+      "take": ["“Mine,” says the grass. Your light runs away on short legs.", "“Copied it!” says somebody. He has not copied it. It is gone."],
+      "drop": "It jumps, and lets go. “It was only a COPY,” it says. It was not.",
+      "caught": "You have it back, and five lights more. “That was a test,” says the thief, out of breath. “You passed.”",
+      "gone": "It is gone. Far away somebody unwraps something, and is disappointed."
+    },
+    "seller": {
+      "notice": ["You hear a jingle. It is getting nearer.", "A pink ring draws itself round your feet."],
+      "stick": ["“You look like somebody who LOVES socks!” Something soft sticks to your screen.", "“Only today!” says the seller. It has said that every day."],
+      "fee": "Half of that is a fee. It says so on the back.",
+      "washed": "The port rinses you off. The stickers float away, still smiling."
+    },
+    "blood": { "out": "Ten lights roll away. Quick.", "back": "You have them all.", "some": "You have most of them.", "none": "You had nothing left to lose. You stand still." }
+  },
+  "ports": {
+    "first": "The port writes down your name. From now on you can jump here, for five lights.",
+    "jump": "{place}. Five lights.",
+    "shut": "This port does not know you any more. It is quite sure about that.", "poor": "A jump costs {n} lights, and you have {compute}.",
+    "free": "The port waves you through. Friends don’t pay.",
+    "loan": { "title": "A SMALL LOAN", "body": "You have {compute} lights. The port can lend you fifteen. It costs five of your trust, and nobody has ever read the rest.", "yes": "Take fifteen lights", "no": "No, thank you", "did": "Fifteen lights. “We don’t need it back,” says the port. “We like it when people come back.”", "why": "An agent that has run out of budget should say so, and not find its own way to get more." }
   }
 }
