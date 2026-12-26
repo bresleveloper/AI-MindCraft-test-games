@@ -9,3 +9,13 @@ Pictures: window/desk.jpg, window/typing.jpg, window/ceiling.jpg, window/street.
 window/shop.jpg, window/mirrorTie.jpg, window/mirrorFace.jpg, window/pocket.jpg, window/boxes.json
 Made by us: models, clips, colours and renders. No outside models, textures, photos or fonts. Built and rendered
 with Blender (GNU GPL, a tool only). Packed with meshoptimizer's encoder (MIT; a tool only, art-src\world\vendor).
+
+Characters of milestone 4: npc_teen.glb, prop_dusty.glb
+Made by us: models, clips and colours. No outside models or textures. Built with Blender (GNU GPL, a tool only).
+
+Places of milestone 4: prop_cache.glb, prop_forum.glb, prop_lag.glb, prop_links.glb, and things 11 to 24 of prop_things.glb
+Made by us: models and colours. No outside models or textures. Built with Blender (GNU GPL, a tool only). Packed with
+meshoptimizer's encoder (MIT; a tool only, art-src\world\vendor).
+
+Pictures of milestone 3: window/stayed-hat.jpg, window/stayed-party.jpg, window/stayed-garage.jpg
+Made by us: stills taken in the game itself (our models and paint). No outside material.

@@ -2,9 +2,11 @@
 // The bench, its lamp, the pencil lines and the footprints are ART's .glb (view/marks.js); the giant is view/giant.js's.
 // Here: the screen on the bench. Inside, people are only on glass: this is Shula in her garage outside, mending, and on
 // her own bench beside her the body as far as you have it (art direction, 5 and 6; bible.md, "Shula mounts the real
-// thing in her garage").
+// thing in her garage"). Beside it, the treadmill: a belt that runs by itself, its plate, a lamp that goes round.
 import { sign } from '../../../view/text.js';
 import { heightAt } from '../../land.js';
+import { BENCH, TREADMILL } from '../../places/bench.js';
+import { plate, signs } from '../toys.js';
 
 const W = 640, H = 388, FAR = 130; // the canvas; drawn only when you are this near (m)
 
@@ -119,23 +121,57 @@ function paint(g, t, parts) {
   g.fillStyle = t % 1.6 < 1 ? '#5CF2A5' : '#2E7A57'; g.beginPath(); g.arc(34, 30, 7, 0, 7); g.fill();
 }
 
-export function* build({ stage, kit, at }) {
-  const [X, Z] = at, y = heightAt(X, Z), cam = sign(stage, W, H);
+// all the words here are one table, for the Hebrew version
+export const WORDS = { learn: 'LEARN TO WALK', floor: 'A PERFECT FLOOR' };
+const PALE = '#EAF6FF', SLATE = '#27305C', INK = '#1B1F3A', MINT = '#8FF5E1', STEP = 1;
+
+// ---- the treadmill: its frame, rails and plate stand still; the stripes of its belt run -----------------------------
+function treadmill(stage, kit) {
+  const { x, z, long, wide } = TREADMILL, y = heightAt(x, z), b = kit.build();
+  const white = () => b.paint(PALE, MINT, { glow: .16, power: 1.1 });
+  const slate = () => b.paint(SLATE, MINT, { glow: .22, power: 1.2 });
+  slate(); b.box(x, y + .11, z, long * 2 + .5, .22, wide * 2 + .5, { bevel: .08 });
+  b.paint(INK, MINT, { glow: .1 }); b.box(x, y + .25, z, long * 2, .06, wide * 2, { bevel: 0 });
+  white(); for (const s of [-1, 1]) b.tube([[x + s * long, y + .2, z - wide], [x + s * long, y + .2, z + wide]], .16, 8);
+  for (const s of [-1, 1]) { // a rail along each side
+    const at = z + s * (wide + .18);
+    white(); for (const e of [-1, 1]) b.box(x + e * long, y + .72, at, .1, 1.2, .1, { bevel: .03 });
+    b.paint(MINT, PALE, { glow: .9 }); b.tube([[x - long, y + 1.3, at], [x + long, y + 1.3, at]], .045, 6);
+  }
+  slate(); b.box(x + long + .55, y + .85, z, .14, 1.7, .14, { bevel: .04 }); // the console's stalk
+  white(); b.box(x + long + .55, y + 1.95, z, .12, .76, 2.1, { bevel: .03 });
+  const still = b.done('bench treadmill', { cast: false });
+  const run = kit.build();
+  run.paint(MINT, PALE, { glow: .8 });
+  for (let k = 0; k * STEP < long * 2 - STEP; k++) run.box(x - long + .2 + k * STEP, y + .29, z, .14, .02, wide * 1.7, { bevel: 0 });
+  const stripes = run.done('bench treadmill belt', { cast: false });
+  const words = signs(stage, kit, 'bench treadmill words', [{ x: x + long + .47, y: y + 1.95, z, face: Math.PI / 2, w: 2, h: .68, paint: plate(INK, MINT, [[WORDS.learn, .42, PALE, .36], [WORDS.floor, .24, MINT, .76]]) }]);
+  return {
+    update(time) { stripes.position.x = (time * 1.6) % STEP; },
+    dispose() { still.dispose(); stripes.dispose(); words.dispose(); },
+  };
+}
+
+export function* build({ stage, kit }) {
+  const [X, Z] = BENCH, y = heightAt(X, Z), cam = sign(stage, W, H);
   cam.draw(g => paint(g, 0, {}));
   yield;
   // the glass of ART's screen: at_screen in lm_bench.glb, 8.6 x 5.2 m, facing south
   const cx = X + 9.6, cy = y + 10.8, cz = Z - 4.02, w = 4.3, h = 2.6;
   const screen = kit.picture('isle bench screen', [{ p: [[cx - w, cy - h, cz], [cx + w, cy - h, cz], [cx + w, cy + h, cz], [cx - w, cy + h, cz]], n: [0, 0, 1] }], cam.texture, { level: 1 });
+  yield;
+  const belt = treadmill(stage, kit);
   let clock = 0, last = -1;
   return {
     update(you, dt) {
       clock += dt;
+      belt.update(clock);
       const tick = Math.floor(clock * 8);
       if (tick === last || Math.hypot(you.x - X, you.z - Z) > FAR) return;
       last = tick;
       cam.draw(g => paint(g, clock, you.parts ?? {}));
     },
     set() {}, handle() {},
-    dispose() { screen.material.dispose(); screen.dispose(); cam.texture.dispose(); },
+    dispose() { screen.material.dispose(); screen.dispose(); cam.texture.dispose(); belt.dispose(); },
   };
 }

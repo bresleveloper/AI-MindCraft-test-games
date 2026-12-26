@@ -4,6 +4,7 @@
 // with its front taken away, which leaves a line round it (in the maker's colour, half pale); a breath of dark glass with
 // the light lines. It draws itself from the joint outwards. The head, the ring and the ball are never drawn: that is you,
 // view/agent.js. The two talk through YOU there: what you wear changes the heart, and the body needs to know your feet.
+// A part that a maker gave you carries that maker's own piece over it (parts 11, 12, 21, 22, 31, 32 of chr_you, M3).
 import { extrasOf, instance, loadBox, skinned } from '../view/digital.js';
 import { YOU } from '../view/agent.js';
 import { heightAt, shown } from '../world/here.js';
@@ -11,19 +12,21 @@ import { ball, MAKERS, PARTS, worn as parse } from './model.js';
 
 const DRAWS_IN = 1.4; // s: a part draws itself on you
 const IN_UNIFORMS = ['', 'legs', 'arms', 'heart', 'voice', 'switch']; // uWorn[n]: the part's number in the file
-// what a maker gave it, beside its colour: the number of the pattern in the shader
-const PATTERNS = { legs: { socks: 1, strays: 2 }, arms: { wardens: 3, socks: 4 }, heart: { strays: 5, wardens: 6 } };
+// what a maker gave it, over the part itself: the number of its piece in the file
+const PIECES = { legs: { socks: 11, strays: 12 }, arms: { wardens: 21, socks: 22 }, heart: { strays: 31, wardens: 32 } };
 
 const VERTEX = `precision highp float; precision highp int;
 attribute vec3 position, normal; attribute vec2 uv; attribute vec4 color;
 #include<bonesDeclaration>
 uniform mat4 world, viewProjection; uniform highp vec3 uEye;
-uniform float uHull, uArm, uHead, uWorn[6]; uniform vec2 uView; uniform vec3 uVoiceAt, uSwitchAt;
-varying vec3 vP, vN, vO; varying vec2 vK; varying float vGrow;
+uniform float uHull, uArm, uHead, uWorn[6], uPiece[6]; uniform vec2 uView; uniform vec3 uVoiceAt, uSwitchAt;
+varying vec3 vP, vN, vO, vC; varying vec2 vK; varying float vGrow, vPiece;
 void main(){
   mat4 finalWorld=world;
   #include<bonesVertex>
-  float part=floor(1.5-uv.y); int i=int(clamp(part,0.,5.));
+  float part=floor(1.5-uv.y), piece=0.;
+  if(part>10.5&&part<39.5){ piece=part; part=floor(part/10.+.01); } // a maker's piece goes with the part under it
+  int i=int(clamp(part,0.,5.));
   vec4 p=finalWorld*vec4(position,1.);
   vec3 add=vec3(0.); float g=0.; // g: how far from its joint, 0 to 1
   if(i==1) g=(.975-position.y)/.975;
@@ -32,17 +35,17 @@ void main(){
   else if(i==4){ g=distance(position,vec3(0.,1.52,.14))/.07; add=uVoiceAt; }
   else if(i==5){ g=distance(position,vec3(0.,1.376,-.148))/.05; add=uSwitchAt; }
   p.xyz+=mat3(world)*add;
-  vP=p.xyz; vN=normalize(mat3(finalWorld)*normal); vO=position; vK=vec2(uv.x,part); vGrow=clamp(g,0.,1.);
+  vP=p.xyz; vN=normalize(mat3(finalWorld)*normal); vO=position; vK=vec2(uv.x,part); vGrow=clamp(g,0.,1.); vC=color.rgb; vPiece=piece;
   gl_Position=viewProjection*p;
-  if(part>5.5||uWorn[i]<=0.){ gl_Position=vec4(0.,0.,2.,1.); return; }
+  if(part>5.5||uWorn[i]<=0.||(piece>0.&&abs(uPiece[i]-piece)>.5)){ gl_Position=vec4(0.,0.,2.,1.); return; }
   // the voice and the switch stand on the ball, which is drawn nearer than it is (view/agent.js): so are they
   if(i>=4&&uHead<1.){ vec4 near=viewProjection*vec4(p.xyz+normalize(uEye-p.xyz)*2.75*(1.-uHead),1.); gl_Position.z=near.z/near.w*gl_Position.w; }
   if(uHull>0.){ vec2 d=(viewProjection*vec4(vN,0.)).xy*uView; gl_Position.xy+=normalize(d+1e-6)/uView*uHull*2.*gl_Position.w; }
 }`;
 
 const FRAGMENT = `
-varying vec3 vP, vN, vO; varying vec2 vK; varying float vGrow;
-uniform float uMode, uWorn[6], uPattern[6]; uniform vec3 uMaker[6];
+varying vec3 vP, vN, vO, vC; varying vec2 vK; varying float vGrow, vPiece;
+uniform float uMode, uWorn[6]; uniform vec3 uMaker[6];
 void main(){
   int i=int(clamp(vK.y,0.,5.)+.5);
   float drawn=uWorn[i];
@@ -53,22 +56,16 @@ void main(){
   vec3 maker=uMaker[i];
   float pen=drawn<.999?smoothstep(drawn-.12,drawn,vGrow):0.; // the point of the pen that draws it
   if(uMode<1.5){ gl_FragColor=vec4(haze(mix(vec3(.80,.97,.93),maker,.5)*1.5+pen,V,dist*.6),1.); return; } // the line
-  float e=1.-abs(dot(normalize(vN),V)); int k=int(vK.x+.5), m=int(uPattern[i]+.5); float y=vO.y;
+  float e=1.-abs(dot(normalize(vN),V)); int k=int(vK.x+.5);
   vec3 c=mix(vec3(.004,.014,.05),maker*.35,e*e); float a=.46+.3*e*e; // dark glass
-  if(m==1){ c=mix(vec3(1.,.46,.76),vec3(.87,.06,.35),step(.5,fract(y*8.5))); a=y<.62?.86:.5; } // striped socks to over the knee
-  else if(m==2){ // two legs that never met: one long and violet, one a dancer's
-    if(vO.x>0.){ float z=abs(fract(y*9.)-.5)*.1-.025; c=mix(vec3(.075,.02,.21),vec3(.62,1.,.1),1.-smoothstep(.006,.012,abs(vO.x-.112-z))); a=.92; }
-    else{ c=vec3(.95,.55,.62); a=.62; } }
-  else if(m==3){ c=mix(vec3(.86,.89,1.),vec3(.013,.159,1.),1.-smoothstep(.006,.010,abs(fract(y*9.)-.5)/9.)); a=.82; } // ruled in blue like a form
-  else if(m==4){ c=vec3(.95,.30,.56); a=.8; }
-  else if(m==5){ float z=abs(fract(y*7.)-.5)*.12-.03; c=mix(vec3(.075,.02,.21),vec3(.62,1.,.1),1.-smoothstep(.008,.016,abs(vO.x-z))); a=.9; } // violet, cracked in lime
-  else if(m==6){ c=mix(vec3(.86,.89,1.),vec3(.013,.159,1.),(1.-smoothstep(.004,.009,abs(y-1.21)))*step(abs(vO.x),.1)); a=.8; } // white, with a drawer
-  if(k==3){ c=maker*1.5; a=.95; } // the light lines
+  if(vPiece>.5){ c=vC*(.7+.6*e*e); a=.9; } // a maker's own piece, in its own colours
+  if(k==3){ c=vPiece>.5?vC*1.5:maker*1.5; a=.95; } // the light lines
+  if(vPiece>.5&&k==4){ c=vC*1.9; a=1.; } // and its own lamps
   c+=pen*1.5; a=max(a,pen);
   gl_FragColor=vec4(haze(c,V,dist*.6),a);
 }`;
 
-const UNIFORMS = ['uMode', 'uHull', 'uArm', 'uHead', 'uWorn', 'uMaker', 'uPattern', 'uView', 'uVoiceAt', 'uSwitchAt'];
+const UNIFORMS = ['uMode', 'uHull', 'uArm', 'uHead', 'uWorn', 'uMaker', 'uPiece', 'uView', 'uVoiceAt', 'uSwitchAt'];
 const VOICE = [0, 1.52, .14], SWITCH = [0, 1.376, -.148]; // where the two sit on the robot
 const NECK = 1.585;                                       // and how high the joint of its head is at rest
 const damp = (a, b, rate, dt) => a + (b - a) * (1 - Math.exp(-rate * dt));
@@ -76,7 +73,7 @@ const damp = (a, b, rate, dt) => a + (b - a) * (1 - Math.exp(-rate * dt));
 export function createWorn(stage) {
   const B = globalThis.BABYLON, { scene, engine } = stage;
   const now = Object.fromEntries(PARTS.map(id => [id, 0])), want = { ...now }, by = Object.fromEntries(PARTS.map(id => [id, 'own']));
-  const drawn = new Array(6).fill(0), colours = new Array(18).fill(0), patterns = new Array(6).fill(0);
+  const drawn = new Array(6).fill(0), colours = new Array(18).fill(0), pieces = new Array(6).fill(0);
   const voiceAt = new B.Vector3(), switchAt = new B.Vector3(), view = new B.Vector2(), swing = new B.Quaternion();
   let body = null, mats = [], extras = {}, voice = null, voiceRest = null, neck = null, toNeck = [], phase = 0, shownBody = false, frames = 0, time = 0;
 
@@ -176,7 +173,7 @@ export function createWorn(stage) {
     for (let i = 1; i < 6; i++) {
       const id = IN_UNIFORMS[i];
       drawn[i] = now[id];
-      patterns[i] = PATTERNS[id]?.[by[id]] ?? 0;
+      pieces[i] = PIECES[id]?.[by[id]] ?? 0;
       colours.splice(i * 3, 3, ...MAKERS[by[id]]);
     }
     // while there is no chest yet, the voice and the switch sit on the ball
@@ -187,7 +184,7 @@ export function createWorn(stage) {
     for (const [mode, mat] of mats.entries()) {
       mat.setFloats('uWorn', drawn);
       mat.setArray3('uMaker', colours);
-      mat.setFloats('uPattern', patterns);
+      mat.setFloats('uPiece', pieces);
       mat.setFloat('uArm', .2 * bare); // arms hang farther out than on the robot, or the ball hides them
       mat.setFloat('uHead', now.heart);
       mat.setVector3('uVoiceAt', voiceAt);

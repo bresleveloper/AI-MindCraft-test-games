@@ -250,14 +250,18 @@ export function* build({ stage, kit }) {
     meshes.push(tags.mesh);
   }).catch(e => console.error(`isle feed: prop_feed: ${e?.message ?? e}`));
 
+  let rolled = 0; // m that the lanes have run
   return {
     update(you, dt) {
       time = you?.time ?? time + dt;
-      // the lanes run, in step with the feet (move/toys.js carries at the same speed)
+      // the lanes run, in step with the feet (move/toys.js carries at the same speed; twice as fast with EXPRESS)
+      rolled += (dt || 0) * it.SPEED * (you?.gifts?.express ? 2 : 1);
+      const back = you?.lane?.way < 0 ? you.lane.id : null; // after KEVIN a lane runs the way you walk on it
       marks.forEach((m, k) => {
-        const lane = lanes[m.n], count = Math.floor(lane.long / 3), s = (m.i * 3 + time * it.SPEED) % (count * 3);
+        const lane = lanes[m.n], count = Math.floor(lane.long / 3), way = it.LANES[m.n].id === back ? -1 : 1;
+        const s = (((m.i * 3 + way * rolled) % (count * 3)) + count * 3) % (count * 3);
         const [x, z] = lane.at(s + .5);
-        chevrons.set(k, { x, y: Y(x, z) + .07, z, turn: Math.atan2(lane.fx, lane.fz) });
+        chevrons.set(k, { x, y: Y(x, z) + .07, z, turn: Math.atan2(way * lane.fx, way * lane.fz) });
       });
       chevrons.flush();
       it.BALLOONS.forEach((o, i) => balloons.set(i, { x: o.x + Math.sin(time * .8 + i * 2.1) * .07, y: Y(o.x, o.z) + o.up + Math.sin(time * 1.3 + i * 1.7) * .11, tilt: Math.sin(time * .9 + i) * .08 }));

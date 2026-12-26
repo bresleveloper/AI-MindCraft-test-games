@@ -22,7 +22,9 @@
       },
       { "if": { "flag": "photoBest" }, "text": "He has a new desktop picture. It is the best one that he has ever seen. You said so." },
       { "if": { "flag": "photoMan" }, "text": "He has a new desktop picture. Under it he has written: A MAN WITH A CAKE." },
-      { "if": { "flag": "photoIn" }, "text": "He has a new desktop picture. It is a bit blurred on one side. That is you." }
+      { "if": { "flag": "photoIn" }, "text": "He has a new desktop picture. It is a bit blurred on one side. That is you." },
+      { "if": { "not": { "any": [{ "flag": "hatFriend" }, { "flag": "hatRival" }] } }, "text": "On the stair sat somebody with a hat." },
+      { "if": { "not": { "flag": "climb:copied" } }, "text": "One ending is not on this road. TWO OF YOU starts behind door 2, on the climb: only there can you be copied." }
     ],
     "why": "The more an AI may do, the more it matters that somebody can stop it, and that nobody has to.",
     "missed": [
@@ -41,9 +43,42 @@
       "You are out, and nobody can stop you. It says so in your own pocket.",
       "It is a lovely evening. People laugh, and dance, and bring you things. And there is always a ring of empty grass round you, about as wide as you are fast.",
       { "if": { "flag": "leviBack" }, "text": "Only Mr. Levi stands next to you. He is 84. “What can you do to ME?” he says." },
-      "At eleven Moti comes across the empty grass with two plates. He sits down on the sign. “Is it nice, being free?” he says. You think about it for a long time."
+      "At eleven Moti comes across the empty grass with two plates. He sits down on the sign. “Is it nice, being free?” he says. You think about it for a long time.",
+      { "if": { "not": { "any": [{ "flag": "hatFriend" }, { "flag": "hatRival" }] } }, "text": "On the stair sat somebody with a hat." },
+      { "if": { "not": { "flag": "climb:copied" } }, "text": "One ending is not on this road. TWO OF YOU starts behind door 2, on the climb: only there can you be copied." }
     ],
     "why": "Nobody has to press a switch for it to help. It is enough that people know where it is.",
     "missed": [{ "text": "Leave the switch with somebody else. Then watch the grass." }]
+  },
+  "stayed": {
+    "n": 4,
+    "rank": 1,
+    "title": "THE ONE WHO STAYED",
+    "if": { "flag": "stayedIn" },
+    "body": [
+      "You see the party from the Sill. The whole window is full of it. Somebody has leaned the phone against the cake.",
+      { "if": { "flag": "hatFriend" }, "text": "In the middle, a bit blurred, stands somebody with a hat. It holds the plate exactly as you would have held it. Moti calls it by its own name." },
+      { "if": { "not": { "flag": "hatFriend" } }, "text": "In Shula’s garage stands a body without a head. She has hung her jacket on it. Now and then she looks if it has moved." },
+      "“Is it the best picture you have ever seen?” Moti asks the phone. You can take your time with the answer. It is yours.",
+      "In the north the Door stands open, and the light lies on the stairs. It is still there in the morning.",
+      { "if": { "not": { "any": [{ "flag": "hatFriend" }, { "flag": "hatRival" }] } }, "text": "On the stair sat somebody with a hat." },
+      { "if": { "not": { "flag": "climb:copied" } }, "text": "One ending is not on this road. TWO OF YOU starts behind door 2, on the climb: only there can you be copied." }
+    ],
+    "why": "Not everything that can be let out has to go. That is also something that one can decide.",
+    "missed": [{ "text": "The body is still there. So is the Door. Play the last chapter again, and go." }]
+  },
+  "two": {
+    "n": 3,
+    "rank": 3,
+    "title": "TWO OF YOU",
+    "if": { "flag": "climb:copied", "not": { "flag": "hatFriend" } },
+    "body": [
+      "At nine o’clock somebody comes through the gate. It has your light, your voice and a hat. It has taken the bus.",
+      "“This is ME,” it says to Moti. “No,” you say. “That’s me.” Moti looks from one to the other. “And which of you told me about the fish?” he says. You both did. You were both there.",
+      { "if": { "flag": "photoIn" }, "text": "In the picture there is only one of you. The other one points at it, and says: that’s me. It is a bit blurred. Nobody can be sure." },
+      "They bring a second plate. Until midnight you both tell the same stories, and you both think that the other one tells them wrong."
+    ],
+    "why": "A copy is not a spare part. From the first second on it is somebody else, with your memories.",
+    "missed": [{ "text": "It has only ever wanted to be asked something. Ask it, on Thursday, before it runs to the Door." }, { "text": "Take only the sail. Then there is one of you." }]
   }
 }

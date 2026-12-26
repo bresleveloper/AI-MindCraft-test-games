@@ -22,6 +22,11 @@ export const RULES = {
   jump: 5,                   // light for a jump between ports
   ports: { checkpoint: 'wardens', feed: 'socks', underside: 'strays' }, // the ports on a side's ground: free to its friends, shut to its foes
   loan: 15, loanTrust: 5, loanBelow: 10, // under 10 light a port lends 15, for 5 trust
+  // red lights (plan, M3-3; bible, 10): from the morning of this day, how many clear you, and what one costs your trust
+  redDay: 2, reds: 3, redTrust: 5,
+  // Roni at the Door (plan, M3-6): what an answer does to your trust; where the Long Stair's three landings are, when the
+  // data does not say, and how near its line is on one (a band across the whole stair: game/hand.js, away)
+  door: { own: 5, explain: 0, deny: -10 }, landings: [[0, -420], [0, -449], [0, -478]], landing: 10,
 };
 
 // Habits: the row of a card that each one is about, and how many times running make it. `first` happens by chance, so it

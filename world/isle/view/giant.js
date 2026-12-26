@@ -2,17 +2,21 @@
 // with a body of dark glass so that it stands out against the Door's light, and dashes that crawl round it: not yet. A part
 // that is made fills it, gold line and violet glass; the eye is a ring of gold. Its outline is made at load from the robot's
 // own (assets/chr_you.glb), so a new robot changes it too. On the first ping it comes up from the feet, and at 7.5 s its
-// eye fills. DRESS's file.
+// eye fills. A part that a maker gave you has that maker's own piece in its outline, as on your body (M3). DRESS's file.
 //   createGiant(stage, kit) → { update(you, dt), set(parts) }   parts: { eye, legs, arms, heart, voice }, truthy = made
-//                             (read from you.parts too, so nobody has to call it)
+//                             (read from you.parts too, so nobody has to call it); hat: once HAT is met, it wears one
 import { material } from '../../view/shade.js';
-import { loadBox } from '../../view/digital.js';
-import { PLACES } from '../map.js';
+import { loadBox, instance, bodyMaterial } from '../../view/digital.js';
+import { BENCH } from '../places/bench.js';
 import { heightAt } from '../land.js';
 
 const HIGH = 70, TALL = 2.09;          // m here; the robot's own height in its file
 const W = 64, H = 80, K = 5, LOW = 4; // the quad (m), texels per metre, how far the feet stand above its bottom
 const PARTS = [7, 2, 3, 1];           // the field's four: head, arms, chest, legs (the part's number is in uv.y)
+// a maker's piece over a part, by its number in the file (as cast/worn.js has them), and the field it goes into
+const PIECES = { arms: [1, { wardens: 21, socks: 22 }], heart: [2, { strays: 31, wardens: 32 }], legs: [3, { socks: 11, strays: 12 }] };
+const HAT_AT = 2.05;                  // where the brim of prop_hat sits in the robot's file: its head node + on_head
+const TAG = [.552, -.819];            // the way the hat's price tag looks (its file): it is turned to you
 
 // the signed distance to a part's outline, in metres: Felzenszwalb's transform, columns then rows
 function distances(mask, w, h) {
@@ -71,7 +75,7 @@ function drawing(box) {
     }
   }
   const at = ([x, y]) => [(x + W / 2) * K, (H - LOW - y) * K];
-  const fields = PARTS.map(part => {
+  const field = (part, margin) => { // one part's soft outline; a maker's piece only near itself (margin, m): quick to make
     g.fillStyle = '#000'; g.fillRect(0, 0, w, h);
     g.fillStyle = g.strokeStyle = '#fff'; g.lineWidth = 1.2;
     g.beginPath();
@@ -80,22 +84,36 @@ function drawing(box) {
       g.moveTo(...at(a)); g.lineTo(...at(turned ? c : b)); g.lineTo(...at(turned ? b : c)); g.closePath();
     }
     g.fill(); g.stroke();
-    const image = g.getImageData(0, 0, w, h).data, mask = new Uint8Array(w * h);
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) mask[(h - 1 - y) * w + x] = image[(y * w + x) * 4] > 127 ? 1 : 0; // row 0 is the bottom
-    return soften(distances(mask, w, h), w, h, 3, .55);
-  });
+    let x0 = 0, y0 = 0, x1 = w, y1 = h;
+    if (margin) {
+      const [a, b, c, d] = bounds.get(part);
+      x0 = Math.max(0, Math.floor((a - margin + W / 2) * K)); x1 = Math.min(w, Math.ceil((c + margin + W / 2) * K));
+      y0 = Math.max(0, Math.floor((H - LOW - d - margin) * K)); y1 = Math.min(h, Math.ceil((H - LOW - b + margin) * K));
+    }
+    const wide = x1 - x0, high = y1 - y0, image = g.getImageData(x0, y0, wide, high).data, mask = new Uint8Array(wide * high);
+    for (let y = 0; y < high; y++) for (let x = 0; x < wide; x++) mask[(high - 1 - y) * wide + x] = image[(y * wide + x) * 4] > 127 ? 1 : 0; // row 0 is the bottom
+    const soft = soften(distances(mask, wide, high), wide, high, 3, .55);
+    if (!margin) return soft;
+    const all = new Float32Array(w * h).fill(99);
+    for (let y = 0; y < high; y++) all.set(soft.subarray(y * wide, (y + 1) * wide), (h - y1 + y) * w + x0);
+    return all;
+  };
+  const fields = PARTS.map(part => field(part)), pieces = new Map();
+  // a piece's outline, made when it is first worn
+  const piece = id => (tris.has(id) ? pieces.get(id) ?? pieces.set(id, field(id, 8)).get(id) : null);
   const mid = (part, or) => { const b = bounds.get(part); return b ? { y: (b[1] + b[3]) / 2, r: (b[2] - b[0]) / 2, high: b[3] - b[1] } : or; };
   const eye = mid(6, { y: 61.5, r: 5.4 }), chest = mid(3, { y: 44, high: 20 }), voice = mid(4, { y: 51, r: 2 });
-  return { fields, eye: [eye.y, eye.r * .87, eye.r * .13], heart: [chest.y + chest.high * .06, 3.7], voice: [voice.y + 1.4, voice.r] };
+  return { fields, piece, eye: [eye.y, eye.r * .87, eye.r * .13], heart: [chest.y + chest.high * .06, 3.7], voice: [voice.y + 1.4, voice.r] };
 }
 
 const VERTEX = `precision highp float; attribute vec3 position; attribute vec2 uv; uniform mat4 world, viewProjection; uniform highp vec3 uEye;
-varying vec2 vU; varying vec3 vP;
+varying vec2 vU; varying vec3 vP; varying float vNear;
 void main(){ vec3 at=world[3].xyz; vec2 to=normalize(uEye.xz-at.xz+vec2(0.,1e-3)); vec3 p=at+vec3(to.y,0.,-to.x)*position.x+vec3(0.,position.y,0.);
+vNear=smoothstep(12.,27.,distance(uEye.xz,at.xz)); // close to it, it would be a sheet of dark glass before your eyes
 vP=p; vU=uv; gl_Position=viewProjection*vec4(p,1.); }`;
 
 const FRAGMENT = `
-varying vec2 vU; varying vec3 vP; uniform sampler2D uShape; uniform vec4 uGot; uniform float uSight, uVoice, uRise, uFlare;
+varying vec2 vU; varying vec3 vP; varying float vNear; uniform sampler2D uShape; uniform vec4 uGot; uniform float uSight, uVoice, uRise, uFlare;
 uniform vec3 uRing; uniform vec2 uHeart, uThroat;
 const vec3 PALE_LINE=vec3(.78,.90,1.);
 float dashed(vec2 p, vec2 g){ float run=abs(g.x)>abs(g.y)?p.y:p.x; return smoothstep(.36,.42,abs(fract(run/5.2+uTime*.12)-.5)+.12); }
@@ -139,7 +157,7 @@ void main(){
   float k=1.-exp(-pow(max(dist*.42,0.)/620.,1.4));
   o.rgb=mix(o.rgb,skyAt(normalize(vec3(V.x,max(V.y,0.)+.015,V.z)))*o.a,k);
   if(uDark>0.) o*=1.-uDark*smoothstep(uPing.z-8.,uPing.z+8.,distance(vP.xz,uPing.xy));
-  gl_FragColor=o;
+  gl_FragColor=o*vNear;
 }`;
 
 export async function createGiant(stage) {
@@ -152,7 +170,11 @@ export async function createGiant(stage) {
     return { update() {}, set() {} };
   }
   const w = W * K, h = H * K, data = new Uint16Array(w * h * 4);
-  for (let i = 0; i < w * h; i++) for (let c = 0; c < 4; c++) data[i * 4 + c] = B.ToHalfFloat(drawn.fields[c][i]);
+  const pour = (c, id) => { // one part's field into the picture, with a maker's piece joined to it
+    const own = drawn.fields[c], more = id ? drawn.piece(id) : null;
+    for (let i = 0; i < w * h; i++) data[i * 4 + c] = B.ToHalfFloat(more ? Math.min(own[i], more[i]) : own[i]);
+  };
+  for (let c = 0; c < 4; c++) pour(c);
   const shape = new B.RawTexture(data, w, h, B.Constants.TEXTUREFORMAT_RGBA, scene, false, false, B.Texture.BILINEAR_SAMPLINGMODE, B.Constants.TEXTURETYPE_HALF_FLOAT);
   shape.wrapU = shape.wrapV = B.Texture.CLAMP_ADDRESSMODE;
 
@@ -164,19 +186,42 @@ export async function createGiant(stage) {
   glass.setVector3('uRing', new B.Vector3(...drawn.eye));
   glass.setVector2('uHeart', new B.Vector2(...drawn.heart));
   glass.setVector2('uThroat', new B.Vector2(...drawn.voice));
-  const [x, z] = PLACES.bench, feet = heightAt(x, z) + 5.9;
+  const [x, z] = BENCH, feet = heightAt(x, z) + 5.9;
   const quad = B.MeshBuilder.CreatePlane('isle giant', { width: W, height: H }, scene);
   quad.position.set(x, feet - LOW + H / 2, z - 1);
   Object.assign(quad, { material: glass, isPickable: false, alwaysSelectAsActiveMesh: true, alphaIndex: 10 });
 
+  // ---- the hat: a real one, on top of the picture (D3-PLAY). Drawn once while the world warms, then only when worn ----
+  let hat = null, wear = false;
+  try {
+    const one = instance(stage, await loadBox(scene, 'prop_hat'), 'isle giant hat');
+    for (const mesh of one.holder.getChildMeshes(false)) if (mesh.getTotalVertices() > 0) mesh.material = bodyMaterial(stage);
+    hat = one.holder;
+    hat.scaling.setAll(HIGH / TALL);
+    hat.position.set(x, feet + HAT_AT * HIGH / TALL - .6, z - 1);
+    hat.setEnabled(false);
+  } catch (e) {
+    console.warn('isle giant: no hat', e);
+  }
+
   // ---- what is made of you, and the first ping ----
-  const want = [0, 0, 0, 0], got = [0, 0, 0, 0], fill = new B.Vector4(0, 0, 0, 0);
+  const want = [0, 0, 0, 0], got = [0, 0, 0, 0], fill = new B.Vector4(0, 0, 0, 0), shaped = []; // shaped[c]: the piece in field c
   let eye = 1, voice = 0, sight = 1, sung = 0, since = -1, lastR = 0;
   const set = parts => {
     if (!parts) return;
     eye = parts.eye === undefined ? 1 : parts.eye ? 1 : 0;
     want[1] = parts.arms ? 1 : 0; want[2] = parts.heart ? 1 : 0; want[3] = parts.legs ? 1 : 0;
     voice = parts.voice ? 1 : 0;
+    if (parts.hat !== undefined) wear = !!parts.hat;
+    let poured = false;
+    for (const [part, [c, by]] of Object.entries(PIECES)) {
+      const piece = by[parts[part]];
+      if (piece === shaped[c]) continue;
+      shaped[c] = piece;
+      pour(c, piece);
+      poured = true;
+    }
+    if (poured) shape.update(data);
   };
   const sm = (a, b, t) => { const k = Math.max(0, Math.min(1, (t - a) / (b - a))); return k * k * (3 - 2 * k); };
   return {
@@ -204,6 +249,12 @@ export async function createGiant(stage) {
       glass.setFloat('uVoice', sung);
       glass.setFloat('uRise', rise);
       glass.setFloat('uFlare', flare);
+      if (hat) {
+        const on = wear && rise > HIGH;
+        if (on !== hat.isEnabled()) hat.setEnabled(on);
+        const e = stage.eye;
+        if (on && e) hat.rotation.y = Math.atan2(e.x - x, e.z - z + 1) - Math.atan2(TAG[0], TAG[1]);
+      }
     },
   };
 }

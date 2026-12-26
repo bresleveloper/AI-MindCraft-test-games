@@ -9,9 +9,10 @@
 import { PLACES } from '../isle/map.js';
 import { story } from './data.js';
 
-export const QUESTS = ['letter', 'queue', 'song', 'three']; // by the ids of their spots
+export const QUESTS = ['letter', 'queue', 'song', 'three', 'kevin']; // by the ids of their spots
 const AT_PORT = 2.5, LEFT_PORT = 6;   // m: walked up to a port, and gone from it
-const SEEN = 60;                      // m: a quest shows its name from here, and is on your map
+const SEEN = 60;                      // m: a quest or a guest shows its name from here, and is on your map
+const NUDGE = 40;                     // m: somebody with a question is said once, from here (J2, fault 6)
 const RINGS = 60;                     // m: a guest you have not met, when Tirza rings (DEAR TIRZA'S gift)
 const HELLO = 30, FAR_HELLO = 80;     // m round the Sill: Moti's hello, and how far you must have been
 const HOME = 60;                      // m round the Sill, its port (54 m from the middle) with it: a jump starts from home
@@ -28,6 +29,10 @@ export const SAY = {
   },
   hello: '“Hello, {name}!” says Moti, before you say anything.',
   rings: 'Tirza rings. Somebody you have not met is near.',
+  // what nothing else points at: a guest, a port that does not know you, and the port that a phone call signed you in at
+  nudge: 'Somebody over there has a question for you.',
+  port: 'A port. Walk up to it once, and from then on you can jump back to it.',
+  phoned: '{place} has your name now. Jump there from your map for five lights, or run, and find some on the way.',
 };
 
 const fill = (text, values) => String(text ?? '').replace(/\{(\w+)\}/g, (all, k) => values[k] ?? all);
@@ -36,8 +41,10 @@ const dist = (you, [x, z]) => Math.hypot(you.x - x, you.z - z);
 export function createBeside({ hand, hud, you, audio, cast, ports = [], warp, quiet, jumped, target, name, root }) {
   const book = () => story.books.island, state = () => hand.game.state;
   const at = ports.map(p => ({ id: p.id, name: p.name ?? p.id, at: p.at ?? [p.x, p.z] }));
-  const met = new Set(), seen = new Set(), rung_ = new Set(), copies = [];
+  const met = new Set(), seen = new Set(), spotted = new Set(), rung_ = new Set(), copies = [];
+  let portSaid = false;
   let visit = null, answered = 0, clock = 0, told = '', tick = 0, hello = false, cover = null, going = null;
+  let phoned = null; // { text, wait }: told a little later, or the job's own first line would lie over it at once
 
   const done = id => Boolean(state().work?.done?.[id]);
   const rules = () => hand.game.hud().ports ?? null; // the rules' word on the ports: [{ id, signed, cost }]
@@ -49,29 +56,32 @@ export function createBeside({ hand, hud, you, audio, cast, ports = [], warp, qu
   // where a jump starts from: the port you stand at, or home. The map's prices and the jump both ask this
   const from = () => atPort()?.id ?? (dist(you, PLACES.sill) < HOME ? 'sill' : null);
 
-  // ---- a jump: the picture goes dark, you are there, it comes back ----
-  function shade(on) {
+  // ---- a jump: the picture goes dark, you are there, it comes back. CLEARED: it goes white, as its card says ----
+  function shade(on, white = false) {
     if (!cover) {
       cover = root.appendChild(document.createElement('div'));
-      cover.style.cssText = 'position:absolute;inset:0;z-index:30;background:#05070D;opacity:0;pointer-events:none;transition:opacity .18s';
+      cover.style.cssText = 'position:absolute;inset:0;z-index:30;opacity:0;pointer-events:none;transition:opacity .18s';
     }
+    if (on) cover.style.background = white ? '#E9F2FF' : '#05070D';
     cover.style.opacity = on ? '1' : '0';
   }
-  function arrive(id, cost) {
+  function arrive(id, cost, woken = false) {
     const p = at.find(one => one.id === id);
     if (!p) return;
-    shade(true);
-    going = { p, cost, left: .22 };
+    shade(true, woken);
+    going = { p, cost, woken, left: woken ? 1.1 : .22 }; // woken: CLEARED, the white holds a moment
   }
-  function there({ p, cost }) {
+  function there({ p, cost, woken }) {
     // 2 m from it, towards the middle of the island: its back is to the land's edge
     const [x, z] = p.at, long = Math.hypot(x, z) || 1;
     const to = { x: x - (x / long) * 2.2, z: z - (z / long) * 2.2 };
     warp({ ...to, heading: Math.atan2(x / long, z / long) });
     visit = p.id; // you are at it: it does not ask you in again
     jumped?.();
-    audio.play('chord');
-    line(fill(cost ? story.ui.ports?.jump : story.ui.ports?.free, { place: p.name }));
+    if (!woken) {
+      audio.play('chord');
+      line(fill(cost ? story.ui.ports?.jump : story.ui.ports?.free, { place: p.name }));
+    }
     shade(false);
   }
 
@@ -87,7 +97,7 @@ export function createBeside({ hand, hud, you, audio, cast, ports = [], warp, qu
   }
   function map() {
     const s = state(), jobs = book().jobs ?? {}, next = target?.() ?? null;
-    const list = (book().guests ?? []).filter(one => met.has(one.id) || s.guests?.includes(one.id));
+    const list = (book().guests ?? []).filter(one => met.has(one.id) || spotted.has(one.id) || s.guests?.includes(one.id));
     const part = {
       next,
       ...(rules() ? { ports: states() } : {}),
@@ -103,7 +113,7 @@ export function createBeside({ hand, hud, you, audio, cast, ports = [], warp, qu
   // ---- what a finished quest leaves behind (bible, plan section 9) ----
   function gifts() {
     // what the feet and the places show of it (move/toys.js: AFTER YOU opens the queue gates; isle/view/places)
-    const left = { queue: done('queue'), letter: done('letter'), song: done('song'), three: done('three') && (state().flags.threeCircle ? 'circle' : true) };
+    const left = { queue: done('queue'), letter: done('letter'), song: done('song'), three: done('three') && (state().flags.threeCircle ? 'circle' : true), kevin: done('kevin') };
     if (Object.values(left).some(Boolean)) you.gifts = { ...you.gifts, ...left };
     if (done('letter')) { // DEAR RONI: Moti says hello by your name, each time you come home
       const d = dist(you, PLACES.sill);
@@ -120,6 +130,21 @@ export function createBeside({ hand, hud, you, audio, cast, ports = [], warp, qu
         if (p) copies.push(cast.make('chr_you', { at: [p[0] + 4, p[1] + 13], yaw: Math.PI }));
       }
     }
+  }
+
+  // ---- what is near you and not on NEXT: said once ----
+  function point() {
+    for (const g of guests()) {
+      const d = dist(you, g.at);
+      if (d < SEEN) spotted.add(g.guest);
+      if (d > NUDGE || d < 8 || met.has(g.guest) || rung_.has(g.guest)) continue;
+      rung_.add(g.guest);
+      hand.fx.ring?.({ at: [g.at[0], (g.y ?? you.y) + 1.2, g.at[1]], size: 6, colour: '#8FF5E1', length: 1.4 });
+      line(SAY.nudge);
+      return;
+    }
+    const near = !portSaid && (rules() ?? []).find(q => !q.signed && at.some(p => p.id === q.id && dist(you, p.at) < NUDGE && dist(you, p.at) > 8));
+    if (near) { portSaid = true; line(SAY.port); }
   }
 
   // ---- a ping: the nearest thing that it reaches answers ----
@@ -142,6 +167,7 @@ export function createBeside({ hand, hud, you, audio, cast, ports = [], warp, qu
     update(dt) {
       clock += dt;
       if (going && (going.left -= dt) <= 0) { const g = going; going = null; there(g); }
+      if (phoned && !hand.card && (phoned.wait -= dt) <= 0) { line(phoned.text); phoned = null; }
       const busy = quiet();
       // walking up to a port: it signs you in, washes you, and lends you light when you have none (core.js)
       const p = rules() ? atPort(AT_PORT) : null;
@@ -152,6 +178,7 @@ export function createBeside({ hand, hud, you, audio, cast, ports = [], warp, qu
       if (busy) return;
       for (const t of quests()) if (dist(you, t.at) < SEEN) seen.add(t.id);
       gifts();
+      point();
       map();
     },
     on(e) { if (e.type === 'ping') ping(e); },
@@ -163,7 +190,12 @@ export function createBeside({ hand, hud, you, audio, cast, ports = [], warp, qu
       }
       if (e.type !== 'port') return false;
       const words = story.ui.ports ?? {};
-      if (e.now === 'signed') { audio.play('answer'); line(words.first); } else if (e.now === 'shut') line(words.shut); else if (e.now === 'jump') arrive(e.id, e.cost);
+      if (e.now === 'signed') { // by walking up to it, or by saying yes on the phone: then the job starts with a choice
+        audio.play('answer');
+        const p = at.find(one => one.id === e.id);
+        if (p && dist(you, p.at) > 12) phoned = { text: fill(SAY.phoned, { place: p.name }), wait: 6 };
+        else line(words.first);
+      } else if (e.now === 'shut') line(words.shut); else if (e.now === 'jump') arrive(e.id, e.cost);
       else if (e.now === 'poor') line(fill(words.poor, { n: e.cost, compute: state().num.compute }));
       told = '';
       return true;
@@ -176,11 +208,14 @@ export function createBeside({ hand, hud, you, audio, cast, ports = [], warp, qu
       hand.apply({ type: 'port', id, ...(start ? { from: start } : {}) });
     },
     near(id) { if (String(id).startsWith('guest:')) met.add(String(id).slice(6)); },
-    seenFrom: id => (QUESTS.includes(id) ? SEEN : 0),
-    keep: () => ({ beside: { met: [...met], seen: [...seen] } }),
+    // CLEARED: you wake at the last port that you were at
+    wake(id) { arrive(at.some(p => p.id === id) ? id : 'bench', 0, true); },
+    seenFrom: id => (QUESTS.includes(id) || String(id).startsWith('guest:') ? SEEN : 0),
+    keep: () => ({ beside: { met: [...met], seen: [...seen], spotted: [...spotted] } }),
     restore(saved) {
       for (const id of saved?.met ?? []) met.add(id);
       for (const id of saved?.seen ?? []) seen.add(id);
+      for (const id of saved?.spotted ?? []) spotted.add(id);
     },
   };
 }

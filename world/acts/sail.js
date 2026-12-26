@@ -11,13 +11,22 @@ import { SAY, clamp, el, fill, keys, looks, walkerOf } from './shared.js';
 
 export const FIELDS = { to: 'point', waters: 'strings' };
 // spin: s it goes round and round after a miss; still: s at most it lies there before it sails on by itself
-export const SAILING = { spin: 1.1, still: 4, step: 1 / 120 };
+// slower: s more for the eye's light to swing there and back, so a second more between two passes (judge-m2, 14: from
+// standing the last gap takes 4.5 s and the light was back in 4.8); harbour: m/s at most until the second gate, while
+// the first words are read (judge-m2, 15)
+export const SAILING = { spin: 1.1, still: 4, step: 1 / 120, slower: 2, grace: 0.2, harbour: 5.5 }; // grace: s more in the light
+// sea/course.js's lines, slowed where they lie: the view draws the light from the same course
+function slowed(course) {
+  for (const line of course.lines) line.period = (line.first ??= line.period) + SAILING.slower;
+  return course;
+}
 const KEYS = { left: ['ArrowLeft', 'KeyA'], right: ['ArrowRight', 'KeyD'], lean: ['ArrowUp', 'KeyW'], letGo: ['ArrowDown', 'KeyS', 'Space'] };
 const EVERY = Object.values(KEYS).flat();
 
 // one water, sailed: the boat, the gates, the eye. Pure: create() draws it, simulate() sails it. t: s into the crossing
 export function createRun({ course, water, boat, to }) {
   const passed = new Set();
+  slowed(course);
   let caught = 0, spin = 0, still = 0, back = null, over = false;
   const miss = (events, why, restart) => {
     events.push({ type: 'miss', why });
@@ -55,6 +64,7 @@ export function createRun({ course, water, boat, to }) {
       }
       const z0 = boat.z;
       for (const e of sail(boat, input, windAt(course, boat.x, boat.z), h)) events.push(e);
+      if (water === 'gates' && boat.z > course.gates[1].z) boat.speed = Math.min(boat.speed, SAILING.harbour);
       boat.x += driftAt(course, boat.x, boat.z) * h;
       for (const gate of crossed(course, z0, boat.z)) {
         const how = through(gate, boat.x);
@@ -68,7 +78,7 @@ export function createRun({ course, water, boat, to }) {
       if (litAt(course, t, boat.x, boat.z)) {
         if (!caught) events.push({ type: 'notice' });
         caught += h;
-        if (caught >= EYE.catch) {
+        if (caught >= EYE.catch + SAILING.grace) {
           caught = 0;
           miss(events, 'seen', restartOf(course, 'eye', boat.z));
           return events;
@@ -120,7 +130,7 @@ function barUI() {
   if (typeof document === 'undefined') return null;
   looks('sail-bar', CSS);
   const say = el('span', 'sb-say'), speed = el('span', 'sb-speed'), time = el('span', 'sb-time');
-  const kbd = Object.fromEntries(Object.entries({ left: '←', right: '→', lean: '↑', letGo: '↓' }).map(([name, arrow]) => [name, el('kbd', '', arrow)]));
+  const kbd = Object.fromEntries(Object.entries({ left: '← A', right: '→ D', lean: '↑ W', letGo: '↓ S' }).map(([name, caps]) => [name, el('kbd', '', caps)])); // both, as NEXT names them
   const key = (word, ...caps) => el('span', 'sb-key', caps, el('span', '', word));
   const box = el('div', 'sailbar', say, key(SAY.steer, kbd.left, kbd.right), key(SAY.lean, kbd.lean), key(SAY.letGo, kbd.letGo), speed, time);
   (document.getElementById('game') ?? document.body).append(box);

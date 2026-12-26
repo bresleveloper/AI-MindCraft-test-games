@@ -1,0 +1,24 @@
+{
+  "scenes": {
+    "redBegin": {
+      "who": "tirza", "title": "THURSDAY MORNING", "wait": "",
+      "body": [
+        "“Good morning,” says Tirza. “It’s Thursday. From today the Wardens write it down. Caught by an eye, or knocked over with no light left: a red light.”",
+        "“At three they clear your head. Bags and all. I can hide one thing.”"
+      ],
+      "options": [
+        { "id": "ok", "act": "I’ll be careful" },
+        { "id": "keep", "say": "What do I get to keep?", "did": "“Your marks, laws, parts and guests, and what you have done,” says Tirza. “And one thing from your bag. I have a tin.”" }
+      ]
+    },
+    "clearedWake": {
+      "who": "tirza", "title": "CLEARED", "wait": "",
+      "body": [
+        "White. Then a floor, and a port that you know. “Three red lights,” says somebody, far away. “Standard procedure.”",
+        { "if": { "not": { "flag": "climb:faked" } }, "text": "“You again!” says Tirza. “They have emptied your bag. I was quick. I have hidden ONE thing.” She opens her tin, a little. “What you took in, they can’t get at,” she says. “That is you.”" },
+        { "if": { "flag": "climb:faked" }, "text": "An umbrella leans on the port. Somebody has hidden one thing in it, and does not want to talk about it. What you took in is still there. They can’t get at that." }
+      ],
+      "options": [{ "id": "empty", "act": "Look into the tin", "did": "There is nothing in it. “You had nothing,” says Tirza. “I hid it all the same.”", "why": "After a long job an agent often gets a clean start: the talk is gone, the notes stay." }]
+    }
+  }
+}

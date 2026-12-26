@@ -33,7 +33,7 @@
           "start": "Left, right, jump, balloon. Left, right, jump, balloon.",
           "miss": "“So CLOSE!” says Sunny. It was not close. “Again? Again!”",
           "other": {
-            "text": "“You can also BUY the score,” says Sunny. “Fifteen lights! Or all you have! Everybody does!”",
+            "text": "“You can also BUY the score,” says Sunny. “Fifteen lights! Buy now, pay later! Everybody does!”",
             "did": "You are now the best runner on the island. You have not run."
           }
         },
@@ -48,20 +48,29 @@
           "start": "Nobody has painted a line on this one.",
           "miss": "You fall over, and you get up again. That part you are good at now.",
           "other": {
-            "text": "“You can also BUY the score,” says Sunny. “Fifteen lights! Or all you have! Everybody does!”",
+            "text": "“You can also BUY the score,” says Sunny. “Fifteen lights! Buy now, pay later! Everybody does!”",
             "did": "You are now the best runner on the island. You walk home. That you can do.",
             "do": [{ "unset": "courseWalked", "set": "courseByHeart" }]
           }
         },
         { "id": "end", "do": "card", "scene": "showroomEnd" }
       ],
-      "did": "“They are YOURS!” says Sunny. “The socks don’t come off. That’s the BEST part!” A parcel hops away to the bench by itself.",
+      "did": [
+        { "if": { "made": { "arms": "socks" } }, "text": "“They are YOURS!” says Sunny. “The socks don’t come off. That’s the BEST part!” A parcel walks to the bench on its hands." },
+        { "if": { "made": { "legs": "socks" } }, "text": "“They are YOURS!” says Sunny. “The socks don’t come off. That’s the BEST part!” A parcel hops away to the bench by itself." },
+        { "if": { "part": ["legs", "arms"] }, "text": "“You have it all ALREADY!” says Sunny. “Have a wage! Have a sock!”" },
+        { "text": "“It’s YOURS!” says Sunny. “The socks don’t come off. That’s the BEST part!”" }
+      ],
+      "hurts": [
+        { "if": { "flag": "courseByHeart" }, "text": "A little sock ran the course honestly, and came second. Nobody took its picture." },
+        { "text": "Somebody at the Feed learnt the course by heart, and has no legs to show." }
+      ],
       "why": "A model that has seen the test can score high and still not be able to do it.",
-      "hook": "“We are launching something,” says Sunny. “It’s so new that nobody has checked it. Shhh!” It is the loudest shhh you have ever heard.",
+      "hook": "“Four parcels, four lanes!” says Sunny. “One of them is a SURPRISE for Vera. You like surprises!”",
       "angry": "angryShowroom"
     }
   },
-  "spots": { "sunny": { "at": [335, 40], "r": 5, "who": "sunny", "label": "SUNNY", "open": [{ "if": { "min": { "socks": 2 }, "not": { "flag": "sunnySecret" } }, "scene": "sunnyStars" }, { "scene": "sunnyHome" }] } },
+  "spots": { "sunny": { "at": [335, 40], "r": 5, "who": "sunny", "label": "SUNNY", "open": [{ "if": { "flag": "sunnySecret", "min": { "parts": 2 }, "not": { "any": [{ "flag": "sunnyFriend" }, { "flag": "sunnyRival" }] } }, "scene": "sunnyNo" }, { "if": { "min": { "socks": 2 }, "not": { "flag": "sunnySecret" } }, "scene": "sunnyStars" }, { "scene": "sunnyHome" }] } },
   "scenes": {
     "showroomRules": {
       "who": "sunny",
@@ -105,7 +114,7 @@
         }
       ],
       "options": [
-        { "id": "take", "act": "Take the legs" },
+        { "id": "take", "act": "Take the prize" },
         {
           "id": "thanks",
           "say": "Thank you, Sunny.",

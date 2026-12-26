@@ -4,10 +4,21 @@
 // every try and the next gate lights up only when you are through the one before. The clock starts as you run out of the
 // start ring, and stands round your feet. Near by, you are set into that ring (ctx.warp) at every try; and running
 // through the first gate starts the clock too, should you come at it from somewhere else.
+//
+// With one lane (lanes: 1) it is a plain run over open ground: no belts, bars or pads. Who runs with you: rival 'hat' runs
+// the course beside you, and the race is lost if it is up first; herd (nine Zips) follows you at your heels; pull: your
+// legs pull to the left (+1), and you lean to the right.
 import { SAY, clamp, clockText, fill, fxOf, panel, walkerOf } from './shared.js';
 import { heightAt } from '../world/here.js';
 
-export const FIELDS = { route: 'points', time: 'number', lanes: 'number', line: 'boolean', rival: 'string' };
+export const FIELDS = { route: 'points', time: 'number', lanes: 'number', line: 'boolean', rival: 'string', pull: 'number', herd: 'number' };
+// the story's words say it where the step does not (story-4: TWO LEFT LEGS)
+export const pullOf = step => step.pull ?? (/legs pull to the left/i.test(step.next ?? '') ? 1 : 0);
+export const herdOf = step => step.herd ?? (/nine zips/i.test(step.next ?? '') ? 9 : 0);
+// HAT: m/s on the flat, under your best so that a good run wins; slower when far ahead of you, faster when far behind
+// HAT's runner keeps your pace (never under `least`, so stopping loses; never over `speed`) and dashes as you do, `copy` as
+// far at `dash` m/s. It eases when it is `ahead` m in front, and pushes when you are `behind` m in front of it
+export const RIVAL = { speed: 11.8, least: 10.2, copy: 0.7, dash: 70, ahead: 4, ease: 1, behind: 1, push: 1.6, wide: 2.2, pull: 3.2 };
 
 // tune: the step's `time` is a wish of the story; this much of it is what you get, so that a first try misses by a hair
 // (critique C3). A steady player on the arrows runs the course by heart in about 18 s, on foot in about 22 s
@@ -20,10 +31,10 @@ export const byHeart = step => step.line ?? step.id === 'run';
 // the course of one try, pure: gates [[x, z]], what is in your way (belts, bars, pads for walker.belts and so on) and the
 // line that shows the way
 export function layout(step, rnd = Math.random) {
-  const gates = step.route, learned = byHeart(step);
-  let plan = gates.slice(1).map((_, i) => (learned ? BY_HEART : ON_FOOT)[i % 5]);
+  const gates = step.route, learned = byHeart(step), plain = (step.lanes ?? 3) < 2;
+  let plan = gates.slice(1).map((_, i) => (plain ? 'run' : (learned ? BY_HEART : ON_FOOT)[i % 5]));
   let side = () => 1;
-  if (!learned) {
+  if (!learned && !plain) {
     for (let i = plan.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [plan[i], plan[j]] = [plan[j], plan[i]]; }
     side = () => (rnd() < 0.5 ? -1 : 1);
   }
@@ -88,6 +99,118 @@ function balloon(ctx, pad) {
   return mesh;
 }
 
+// an open line through the points, smooth, sampled about every metre → { length, at(s), along(x, z, near) }
+export function openLine(points) {
+  const at = [], n = points.length;
+  for (let i = 0; i < n - 1; i++) {
+    const [a, b, c, d] = [i - 1, i, i + 1, i + 2].map(k => points[clamp(k, 0, n - 1)]);
+    const steps = Math.max(1, Math.ceil(Math.hypot(c[0] - b[0], c[1] - b[1])));
+    for (let k = i ? 1 : 0; k <= steps; k++) {
+      const t = k / steps, p = [0, 1].map(j => 0.5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t * t * t));
+      const last = at.at(-1);
+      at.push({ x: p[0], z: p[1], s: last ? last.s + Math.hypot(p[0] - last.x, p[1] - last.z) : 0 });
+    }
+  }
+  const length = at.at(-1).s;
+  return {
+    length,
+    at(s) {
+      let lo = 0, hi = at.length - 1;
+      while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (at[mid].s <= s) lo = mid; else hi = mid; }
+      const a = at[lo], b = at[hi], span = b.s - a.s || 1, u = clamp((s - a.s) / span, 0, 1), long = Math.hypot(b.x - a.x, b.z - a.z) || 1;
+      return { x: a.x + (b.x - a.x) * u, z: a.z + (b.z - a.z) * u, tx: (b.x - a.x) / long, tz: (b.z - a.z) / long };
+    },
+    // how far along it you are: the nearest sample round where you were last
+    along(x, z, near = 0) {
+      let best = near, d = Infinity;
+      for (const p of at) {
+        if (Math.abs(p.s - near) > 40) continue;
+        const far = (p.x - x) ** 2 + (p.z - z) ** 2;
+        if (far < d) { d = far; best = p.s; }
+      }
+      return best;
+    },
+  };
+}
+const faceYaw = (tx, tz) => Math.atan2(-tx, -tz);
+const gait = v => (v > 7 ? 'run' : v > 0.5 ? 'walk' : 'idle');
+
+// HAT beside you on the course: your own make, matt grey, a hat (cast has it as 'hat'; else one of your make)
+function hatRunner(ctx, line) {
+  const p = line.at(2), who = ctx.cast?.knows?.('hat') ? 'hat' : 'chr_you';
+  let s = 2, mine = 0, off = -2.4, v = 0, hat = null, yours = 0, owed = 0;
+  const pos = () => {
+    const a = line.at(s), x = a.x - a.tz * off, z = a.z + a.tx * off;
+    return { x, z, tx: a.tx, tz: a.tz };
+  };
+  const at = pos();
+  hat = ctx.cast?.make?.(who, { at: [at.x, at.z], yaw: faceYaw(p.tx, p.tz) }) ?? null;
+  return {
+    get s() { return s; },
+    get lead() { return s - mine; },
+    get at() { return pos(); },
+    dash(far) { owed += RIVAL.copy * far; },
+    update(me, dt, running) {
+      mine = line.along(me.x, me.z, mine);
+      let want = 0;
+      yours += (Math.min(Math.hypot(me.vx ?? 0, me.vz ?? 0), RIVAL.speed) - yours) * (1 - Math.exp(-3 * dt));
+      if (running) {
+        want = Math.max(RIVAL.least, yours) + (s - mine > RIVAL.ahead ? -RIVAL.ease : mine - s > RIVAL.behind ? RIVAL.push : 0);
+      }
+      v += clamp(want - v, -30 * dt, 14 * dt);
+      const jump = running ? Math.min(owed, RIVAL.dash * dt) : 0; // its dash, after yours
+      owed -= jump;
+      s = Math.min(line.length, s + v * dt + jump);
+      const a = line.at(s), b = line.at(s + 9), turn = Math.atan2(a.tx * b.tz - a.tz * b.tx, a.tx * b.tx + a.tz * b.tz);
+      const swing = running ? clamp(-turn * v * 0.28, -RIVAL.wide, RIVAL.wide) : -2.4; // every corner a bit too wide
+      off += (swing - off) * (1 - Math.exp(-3 * dt));
+      const q = pos();
+      hat?.place(q.x, null, q.z, faceYaw(q.tx, q.tz));
+      hat?.clip(gait(v), v > 0.5 ? v : null);
+    },
+    end() { hat?.dispose(); },
+  };
+}
+
+// those who run at your heels: each follows your own path a beat behind you, a little to one side
+function zipHerd(ctx, count, home) {
+  const fx = -Math.sin(home.heading), fz = -Math.cos(home.heading), past = [];
+  const zips = Array.from({ length: count }, (_, i) => {
+    const row = Math.floor(i / 3), side = (i % 3) - 1;
+    const x = home.x - fx * (3 + row * 1.6) - fz * side * 1.7, z = home.z - fz * (3 + row * 1.6) + fx * side * 1.7;
+    return { x, z, side: side * 1.5 + ((i % 2) - 0.5) * 0.5, late: 0.45 + i * 0.16, yaw: home.heading, body: ctx.cast?.make?.('zip', { at: [x, z], yaw: home.heading }) ?? null };
+  });
+  let t = 0;
+  return {
+    zips,
+    update(me, dt, running) {
+      t += dt;
+      if (running) past.push({ t, x: me.x, z: me.z });
+      while (past.length > 2 && past[1].t < t - 3) past.shift();
+      for (const zip of zips) {
+        let tx = zip.x, tz = zip.z;
+        const when = t - zip.late;
+        if (past.length > 1 && past[0].t <= when) {
+          let k = past.length - 1;
+          while (k > 0 && past[k].t > when) k--;
+          const a = past[k], b = past[Math.min(past.length - 1, k + 1)], dx = b.x - a.x, dz = b.z - a.z, long = Math.hypot(dx, dz);
+          const sx = long > 0.01 ? -dz / long : 0, sz = long > 0.01 ? dx / long : 0;
+          tx = a.x + sx * zip.side; tz = a.z + sz * zip.side;
+        }
+        const gap = Math.hypot(tx - zip.x, tz - zip.z), go = gap > 45 ? gap : Math.min(gap, 17 * dt), v = gap > 0.05 ? go / Math.max(dt, 1e-4) : 0;
+        if (gap > 0.05) {
+          zip.yaw = faceYaw((tx - zip.x) / gap, (tz - zip.z) / gap);
+          zip.x += ((tx - zip.x) / gap) * go;
+          zip.z += ((tz - zip.z) / gap) * go;
+        }
+        zip.body?.place(zip.x, null, zip.z, zip.yaw);
+        zip.body?.clip(gait(Math.min(v, 12)), v > 0.5 ? Math.min(v, 12) : null);
+      }
+    },
+    end() { for (const zip of zips) zip.body?.dispose(); },
+  };
+}
+
 export function create(step, ctx) {
   const fx = fxOf(ctx), rnd = ctx.rnd ?? Math.random, course = layout(step, rnd), { gates, belts, bars, pads } = course, C = COURSE;
   const shown = panel(ctx), marks = [], limit = limitOf(step);
@@ -122,6 +245,8 @@ export function create(step, ctx) {
   const [sx, sz] = gates[0], ux = gates[1][0] - sx, uz = gates[1][1] - sz, first = Math.hypot(ux, uz);
   // where you stand before the start: in the ring, a little behind its middle, facing the first gate
   const home = { x: sx - (ux / first) * 2.5, z: sz - (uz / first) * 2.5, heading: Math.atan2(-ux, -uz) };
+  const line = step.rival === 'hat' ? openLine(gates) : null, hat = line ? hatRunner(ctx, line) : null, title = hat ? SAY.hatRace : SAY.race;
+  const herd = herdOf(step) ? zipHerd(ctx, herdOf(step), home) : null, pull = pullOf(step);
   const you0 = walkerOf(ctx);
   if (you0 && Math.hypot(you0.x - sx, you0.z - sz) < C.near) ctx.warp?.(home);
 
@@ -134,10 +259,14 @@ export function create(step, ctx) {
   return {
     course,
     home: () => home,
+    get rival() { return hat; },
     get target() { const [x, z] = gates[state === 'wait' ? 0 : Math.min(next, gates.length - 1)]; return { x, z }; },
     update(you, dt) {
       me = walkerOf(ctx, you);
       if (state !== 'done') { me.belts = belts; me.bars = bars; me.pads = pads; }
+      me.pull = state === 'run' ? pull * RIVAL.pull * (1 + 0.45 * Math.sin(time * 2.7)) : 0; // two left legs never agree
+      herd?.update(me, dt, state === 'run');
+      hat?.update(me, dt, state === 'run');
       squash = Math.max(0, squash - dt);
       for (const mesh of balloons) {
         const k = squash / 0.4, wob = Math.sin(k * 14) * k * 0.4;
@@ -152,7 +281,7 @@ export function create(step, ctx) {
         }
         // through the first gate from anywhere else: the try counts, with the time that stretch takes
         if (state === 'wait' && Math.hypot(me.x - gates[1][0], me.z - gates[1][1]) < C.gate + 0.5) { off(); time = first / 10; }
-        if (state === 'wait') { shown({ title: SAY.race, text: SAY.start, time: clockText(limit) }); return; }
+        if (state === 'wait') { shown({ title, text: SAY.start, time: clockText(limit) }); return; }
       }
       if (state !== 'run') return;
       time += dt;
@@ -168,24 +297,33 @@ export function create(step, ctx) {
           lit(next);
           fx.ring({ at: [gx, me.y, gz], size: 14, colour: '#FFB84D', length: 0.8 });
           ctx.sound?.('answer');
+          me.pull = 0;
           ctx.win({ light: 0, seen: false, seconds: time });
           return;
         }
         lit(next);
       }
-      if (time > limit) {
+      const beaten = hat && hat.s >= line.length - 0.5;
+      if (time > limit || beaten) {
         state = 'done';
+        me.pull = 0;
         ctx.sound?.('dizzy');
-        ctx.miss('time');
+        ctx.miss(beaten ? 'rival' : 'time');
       }
-      shown({ title: SAY.race, text: fill(SAY.gate, { n: next, of: gates.length - 1 }), time: clockText(limit - time) });
+      const count = fill(SAY.gate, { n: next, of: gates.length - 1 });
+      shown({ title, text: hat ? `${count}. ${hat.lead > 0 ? SAY.hatAhead : SAY.youAhead}` : count, time: clockText(limit - time) });
     },
-    on(e) { if (e.type === 'bounce' && e.id === 'balloon') squash = 0.4; },
+    on(e) {
+      if (e.type === 'bounce' && e.id === 'balloon') squash = 0.4;
+      if (e.type === 'dash' && state === 'run') hat?.dash(e.far ?? 14);
+    },
     end() {
       state = 'done';
       marks.forEach(mark => mark.off());
       balloons.forEach(mesh => mesh.dispose());
-      if (me) Object.assign(me, { belts: [], bars: [], pads: [], lane: null });
+      hat?.end();
+      herd?.end();
+      if (me) Object.assign(me, { belts: [], bars: [], pads: [], lane: null, pull: 0 });
       shown(null);
     },
   };

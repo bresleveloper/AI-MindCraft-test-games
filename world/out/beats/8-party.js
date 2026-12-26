@@ -3,8 +3,10 @@
 // became of a quest or a secret: you walk up to it, in any order (critique C5). Aunt Dina may kiss your ring. Moti waits
 // with his phone. Mr. Levi may come for his heart. OUT's file.
 import { along, groundAt, heading, length, lerp, smooth } from '../actor.js';
-import { keep, stepBack } from '../party.js';
+import { keep, stepBack, told } from '../party.js';
+import { LOOK as HAT_LOOK } from '../hat.js';
 import { CHAT, W } from '../words.js';
+import * as makers from '../makers.js';
 
 export const PHONE = [0, -92];
 const REACH = 1.6; // m: beyond where they let you come, you can still be heard
@@ -39,7 +41,18 @@ function speak(w) {
   talk.said.set(p.key, text);
   w.say(text);
   if (p.key === 'party:law:voice') startKiss(w); // Aunt Dina, asked from a distance
+  if (p.key.startsWith('party:part:')) makers.start(w, p.key.slice('party:part:'.length), [p.x, p.z]);
   return true;
+}
+
+// you walked up to a maker's string: your body acts it out (out/makers.js)
+function acted(w) {
+  const was = w.memo.strings ??= {};
+  for (const t of w.o.things) {
+    if (!t.id?.startsWith?.('party:part:')) continue;
+    if (was[t.id] === 'open' && t.stage === 'done') makers.start(w, t.id.slice('party:part:'.length), t.at);
+    was[t.id] = t.stage;
+  }
 }
 
 // over the heads: the one Enter talks to now, and the few nearest whom you have not heard
@@ -89,6 +102,7 @@ export default {
   },
   leave(w) {
     w.memo.ready = null;
+    w.memo.act = null;
     w.dom.talk();
     for (const q of w.crowd) q.tilt = 0;
     if (w.memo.kiss) w.memo.kiss.on = false;
@@ -127,16 +141,36 @@ export default {
     const close = Math.hypot(you.x - PHONE[0], you.z - PHONE[1]);
     w.moti.put(PHONE[0], PHONE[1], close < 9 ? heading(PHONE, [you.x, you.z]) : Math.PI);
     w.moti.walk('idle');
-    w.moti.arm('R', 1.35, .85, .05);
+    // (if VERSION 2 lives in it now, he holds it out to be seen: it has a hat on)
+    const out = Boolean(w.o.flags.hatFriend);
+    w.moti.arm('R', ...(out ? [.5, 1.15, .1] : [1.35, .85, .05]));
     w.moti.mood(close < 7 ? 'smile' : null);
     const hand = w.moti.node('hand.R')?.getAbsolutePosition();
-    if (hand) w.props.phone(hand.x, hand.y + .05, hand.z, w.moti.yaw + Math.PI, -.2);
+    const fwd = out ? .11 : 0, at = hand && [hand.x - Math.sin(w.moti.yaw) * fwd, hand.y + (out ? .03 : 0), hand.z - Math.cos(w.moti.yaw) * fwd];
+    if (at) w.props.phone(at[0], at[1] + .05, at[2], w.moti.yaw + (out ? 0 : Math.PI), -.2);
+    if (at && out) w.hat.onPhone(at[0], at[1] + .135, at[2], w.moti.yaw);
+    w.memo.phone = at ?? null;
     if (!kissing) w.robot.look();
-    if (cue !== 'levi') return;
+    if (cue !== 'levi') {
+      acted(w);
+      makers.act(w);
+      // after LEFT AND LEFT they clap
+      if (w.memo.act?.key === 'legs strays' && w.memo.act.t > 2.4) for (const q of w.crowd) if (q.shown && Math.hypot(you.x - q.x, you.z - q.z) < 9) q.arms = .7 + .3 * Math.abs(Math.sin(w.t * 9 + q.i));
+      return;
+    }
     levi(w);
   },
   camera(w, cue) {
-    if (cue !== 'levi') return null;
+    if (cue !== 'levi') {
+      const act = makers.shot(w);
+      if (told(w.o.beat, 'hatRival')) return { ...HAT_LOOK, glide: 1.2, key: 'hat' };
+      // the line of his phone: looked at, hat and all
+      if (told(w.o.beat, 'hatFriend') && w.memo.phone) {
+        const [x, y, z] = w.memo.phone, f = [-Math.sin(w.moti.yaw), -Math.cos(w.moti.yaw)];
+        return { x: x + f[0] * 1.25 - f[1] * .25, y: y + .35, z: z + f[1] * 1.25 + f[0] * .25, tx: x, ty: y + .12, tz: z, fov: 40, glide: 1.2, key: 'phone' };
+      }
+      return act;
+    }
     const you = w.you;
     return { x: you.x + .25, y: 1.85, z: you.z + 3.7, tx: you.x - .75, ty: 1.05, tz: you.z - .15, fov: 42, glide: 1.2 };
   },

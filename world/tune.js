@@ -39,6 +39,8 @@ export const TUNE = {
   socksJump: 1.1,    // x jumpSpeed with the socks' legs
   verbWish: 0.2,     // s a press a moment too early still counts (a ping: twice that)
   pingCool: 3,
+  callCool: 1.5,     // s between two calls (CALL, with a voice)
+  callFar: 40,       // m: every head this near turns
   pingNear: 25,      // m
   pingFar: 1600,     // m, from high up
   pingLook: 90,      // m: high up is where the land this far off is

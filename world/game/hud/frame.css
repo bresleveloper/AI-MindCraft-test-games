@@ -4,9 +4,10 @@
 .isle-top [hidden], .you [hidden], .you[hidden] { display: none !important; }
 .isle-top > .numbers:not(:has(> li:not([hidden]))) { display: none; }
 .isle-top > .numbers { order: 1; }
-.isle-top > .traits { order: 2; }
-.isle-top > .job { order: 3; }
-.isle-top > .next { order: 4; }
+.isle-top > .today { order: 2; }
+.isle-top > .traits { order: 3; }
+.isle-top > .job { order: 4; }
+.isle-top > .next { order: 5; }
 
 /* the three marks, wherever a piece draws one (chart.js, markSvg): an eye in a square, a broken lock in a triangle, a
    smile in a circle. The colour is the side's, the shape says it without the colour */

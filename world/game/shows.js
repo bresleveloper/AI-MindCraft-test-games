@@ -70,7 +70,7 @@ export function createPlayer(host) {
   function enter(beat) {
     const mine = turn;
     if (beat.sound) host.sound(beat.sound);
-    if (beat.do) host.effects(beat.do);
+    if (beat.do) host.effects([beat.do].flat()); // one effect or a list, as in the scenes
     if (mine !== turn) return true;
     if (beat.look) gaze(beat.look);
     if (beat.picture !== undefined) host.picture(beat.picture, Boolean(beat.layers));

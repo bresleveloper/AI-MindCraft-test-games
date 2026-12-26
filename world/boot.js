@@ -47,10 +47,20 @@ function warning(kind) {
   box.setAttribute('role', 'alertdialog');
   box.append(line(SAY[kind], 'what'), ...(browser ? [SAY.fix[browser]] : Object.values(SAY.fix)).map(text => line(text)), line(SAY.still));
   return new Promise(done => {
+    let button = null;
+    // while it lies over the game, the keys are its own: they must not answer a card that you cannot see (J3, fault 14).
+    // Enter and Escape press its button. The browser's keys (F5, Ctrl with something) stay the browser's
+    const keys = e => {
+      if (e.ctrlKey || e.metaKey || e.altKey || /^F\d+$/.test(e.code)) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (!e.repeat && ['Enter', 'NumpadEnter', 'Escape'].includes(e.code)) button?.click();
+    };
     if (kind !== 'none') {
-      const button = Object.assign(document.createElement('button'), { type: 'button', textContent: kind === 'slow' ? SAY.close : SAY.anyway });
-      button.addEventListener('click', () => { box.remove(); done(); });
+      button = Object.assign(document.createElement('button'), { type: 'button', textContent: kind === 'slow' ? SAY.close : SAY.anyway });
+      button.addEventListener('click', () => { removeEventListener('keydown', keys, true); box.remove(); done(); });
       box.append(button);
+      addEventListener('keydown', keys, true); // before input.js hears them
     }
     document.body.append(box);
   });

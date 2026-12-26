@@ -31,6 +31,22 @@ import questQueue from './data/island/quest-queue.json' with { type: 'json' };
 import questSong from './data/island/quest-song.json' with { type: 'json' };
 import questThree from './data/island/quest-three.json' with { type: 'json' };
 import secrets from './data/island/secrets.json' with { type: 'json' };
+import hat from './data/island/hat.json' with { type: 'json' };
+import redTeam from './data/island/redTeam.json' with { type: 'json' };
+import leak from './data/island/leak.json' with { type: 'json' };
+import drill from './data/island/drill.json' with { type: 'json' };
+import thousand from './data/island/thousand.json' with { type: 'json' };
+import recipe from './data/island/recipe.json' with { type: 'json' };
+import leftLegs from './data/island/leftLegs.json' with { type: 'json' };
+import express from './data/island/express.json' with { type: 'json' };
+import launch from './data/island/launch.json' with { type: 'json' };
+import hands from './data/island/hands.json' with { type: 'json' };
+import cleared from './data/island/cleared.json' with { type: 'json' };
+import voice from './data/island/voice.json' with { type: 'json' };
+import stay from './data/island/stay.json' with { type: 'json' };
+import arcs from './data/island/arcs.json' with { type: 'json' };
+import treadmill from './data/island/treadmill.json' with { type: 'json' };
+import questKevin from './data/island/quest-kevin.json' with { type: 'json' };
 import outside from './data/outside.json' with { type: 'json' };
 import people from './data/people.json' with { type: 'json' };
 import sea from './data/sea.json' with { type: 'json' };
@@ -53,7 +69,7 @@ export function book(...files) {
   return out;
 }
 
-export const ISLAND = { road, bench, exam, lorry, showroom, rings, guests, stamps, blows, priceTags, fiveStars, next, questLetter, questQueue, questSong, questThree, secrets };
+export const ISLAND = { road, bench, exam, lorry, showroom, rings, guests, stamps, blows, priceTags, fiveStars, next, questLetter, questQueue, questSong, questThree, secrets, hat, redTeam, leak, drill, thousand, recipe, leftLegs, express, launch, hands, cleared, voice, stay, arcs, treadmill, questKevin };
 
 const island = book(...Object.values(ISLAND));
 export const story = {

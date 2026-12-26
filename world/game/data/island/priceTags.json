@@ -6,7 +6,7 @@
       "kind": "green",
       "title": "PRICE TAGS",
       "truth": "Anybody can run and change an open model. Whoever gave it out can’t see what is done with it.",
-      "source": "https://www.ntia.gov/programs-and-initiatives/artificial-intelligence/open-model-weights-report/risks-benefits-of-dual-use-foundation-models-with-widely-available-model-weights",
+      "source": "https://www.ntia.gov/programs-and-initiatives/artificial-intelligence/open-model-weights-report/background",
       "call": {
         "who": "zip",
         "text": "“Zip here. Also Zip. Somebody has put price tags on things that are nobody’s. On the WIND! Five of them. We need somebody fast.”",
@@ -16,7 +16,6 @@
       },
       "ways": [{ "if": { "part": "legs" }, "text": "With legs you need half the time." }],
       "steps": [
-        { "id": "way", "do": "go", "to": "zip", "next": "Go to Zip, in the Underside." },
         { "id": "ask", "do": "card", "scene": "tagsAsk" },
         {
           "id": "run",
@@ -36,6 +35,7 @@
         { "id": "end", "do": "card", "scene": "tagsEnd" }
       ],
       "did": "“OPEN!” shout a thousand voices. “For everybody! For ever!” The small one at the back asks who sweeps up, then.",
+      "hurts": "Sunny has five tags and nothing to hang them on. She tries one on.",
       "why": "Open models can be run and changed by anybody. That is their best side, and their worst.",
       "hook": "“Behind the hill a lorry goes round,” says Zip. “It has a heart in it,” says Zip. They all look at you."
     }

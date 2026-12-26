@@ -41,6 +41,11 @@
         { "id": "end", "do": "card", "scene": "starsEnd" }
       ],
       "did": "“You have a GIFT!” says Sunny. “It’s in the post! It’s a sock!”",
+      "hurts": [
+        { "if": { "flag": "starsMore" }, "text": "A woman looks into her empty bank, and still finds her tattoo lovely." },
+        { "if": { "flag": "starsTrue" }, "text": "A woman has been thinking of a new password all day." },
+        { "text": "Five customers were told a kind thing. One of them believed it." }
+      ],
       "why": "Trained on thumbs-up, a model learns to say what gets one. That is not always what helps.",
       "hook": "“Do you like to RUN?” says Sunny. “We have LEGS to win! Say yes! You look like a yes!”"
     }

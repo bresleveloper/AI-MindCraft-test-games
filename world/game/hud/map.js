@@ -2,21 +2,25 @@
 // on Tab. North is up, you are the arrow in the middle. Where you have not been it is dark and its lines are broken;
 // ground that a side holds is drawn in that side's own lines (white right angles, jagged lime, pink rings) and named
 // under the map, so that it never hangs on a colour. A district that is off the round map stands on its rim as that
-// side's mark. The whole island holds the game while it is open (PLAY asks `open`). SCREEN's file, with map.css and
-// chart.js.
+// side's mark. A friend's gift draws on both maps (M3-8): BADGE, what every Warden eye sees; TUNNELS, the holes and
+// where each comes out; EXPRESS, the lanes and the way they go. It is told when it comes and when it goes (banner.js).
+// The whole island holds the game while it is open (PLAY asks `open`). SCREEN's file, with map.css and chart.js.
 //   create(root, data, hands) → { set(part), turn(x, z, yaw), update(dt), open, show(bool) }
 //   hands: knownAt(x, z) → 0..1 (LAND), port(id) and loan() (RULES, through PLAY)
 //   set(part): what is new, merged into what there was. true or false: a guest gave you the map (the guests still to find
 //   are on it). Or { target: [x, z] | null (the story's NEXT), next: [x, z] | null (where PLAY has its light now, if that
 //   is elsewhere), turf: { blockId: side }, light, ports: [{ id, at, name, state, signed, cost }],
 //   met: [guest id | { id, at, name }], guests: [{ at, name }] (still to find), quests: [{ at, title, done }],
-//   asks: { side: { id, title, tag } } | null (the rules', once the three stand at the phones: each side's next job) }
+//   asks: { side: { id, title, tag } } | null (the rules', once the three stand at the phones: each side's next job),
+//   powers: { badge, tunnels, express } | null (the rules' `hud().powers`) }
 import { el, sheet } from './frame.js';
 import { words } from './words.js';
 import { createChart, drawBlock, drawMark, drawPlace, markSvg, SIDE } from './chart.js';
 import { BLOCKS, CORNER, HOMES, PLACES, turfOut } from '../../isle/map.js';
 import { NAMES } from '../../isle/say.js';
 import { PORTS } from '../../isle/things.js';
+import { PLACE_FILES } from '../../isle/solids.js';
+import { KINDS, eyeOf } from '../../cast/watch.js';
 import { coast, heightAt } from '../../world/here.js';
 
 const VIEW = 210;      // m: from the middle of the round map to its rim
@@ -59,7 +63,106 @@ export function onRound(dx, dz, view, R, room) {
   return far <= rim ? { x, y, out: false } : { x: x * rim / far, y: y * rim / far, out: true, a: Math.atan2(y, x) };
 }
 
+// ---- what a friend's gift shows: from the places' own files ----
+export const GIFTS = ['badge', 'tunnels', 'express'];
+export const giftsOn = powers => GIFTS.filter(id => powers?.[id]);
+export const giftChanges = (before, after) => ({ got: after.filter(id => !before.includes(id)), lost: before.filter(id => !after.includes(id)) });
+const piece = (files, key) => Object.values(files).flatMap(place => place[key] ?? []);
+// BADGE: every eye and clerk of the Wardens on their own ground, as far and as wide as it sees
+export const wardenEyes = (files = PLACE_FILES) => piece(files, 'POSTS')
+  .filter(q => q.by === 'wardens' && (q.kind === 'eye' || q.kind === 'clerk') && !q.beyond)
+  .map(q => ({ id: q.id, kind: q.kind, x: q.x, z: q.z, path: q.path, r: q.r ?? KINDS[q.kind].range, half: q.half ?? KINDS[q.kind].half, yaw: (q.yaw ?? Math.PI) + (q.turn?.[0] ?? 0) }));
+// TUNNELS: the holes in pairs, numbered: [{ n, a: [x, z], b: [x, z] }]
+export function holePairs(files = PLACE_FILES) {
+  const pairs = new Map();
+  for (const t of piece(files, 'TOYS')) if (t.kind === 'hole') {
+    const key = t.id.replace(/[12]$/, '');
+    pairs.set(key, [...(pairs.get(key) ?? []), [t.x, t.z]]);
+  }
+  return [...pairs.values()].filter(ends => ends.length === 2).map(([a, b], i) => ({ n: i + 1, a, b }));
+}
+// EXPRESS: the lanes, from where you step on to where they set you down (yaw is a heading: 0 is north)
+export const lanes = (files = PLACE_FILES) => piece(files, 'TOYS').filter(t => t.kind === 'lane').map(t => {
+  const dx = -Math.sin(t.yaw) * t.length / 2, dz = -Math.cos(t.yaw) * t.length / 2;
+  return { a: [t.x - dx, t.z - dz], b: [t.x + dx, t.z + dz], width: t.width };
+});
+
 // ---- drawing ----
+function drawLane(g, [x1, y1], [x2, y2], wide, k) {
+  const long = Math.hypot(x2 - x1, y2 - y1), angle = Math.atan2(y2 - y1, x2 - x1), w = Math.max(wide, 9 * k);
+  g.save();
+  g.translate(x1, y1);
+  g.rotate(angle);
+  g.fillStyle = 'rgba(255, 155, 214, .3)';
+  g.strokeStyle = INK;
+  g.lineWidth = Math.max(1, 1.5 * k);
+  g.fillRect(0, -w / 2, long, w);
+  g.strokeRect(0, -w / 2, long, w);
+  g.lineCap = g.lineJoin = 'round';
+  for (let x = w * .7; x < long - 2; x += w * 1.4) { // chevrons: the way it goes
+    g.beginPath();
+    g.moveTo(x - w * .28, -w * .34); g.lineTo(x + w * .18, 0); g.lineTo(x - w * .28, w * .34);
+    g.lineWidth = Math.max(2.4, w * .34);
+    g.strokeStyle = INK;
+    g.stroke();
+    g.lineWidth = Math.max(1.2, w * .18);
+    g.strokeStyle = '#FF9BD6';
+    g.stroke();
+  }
+  g.restore();
+}
+function drawTunnel(g, [x1, y1], [x2, y2], k) {
+  g.save();
+  g.setLineDash([6 * k, 5 * k]);
+  g.lineCap = 'round';
+  g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2);
+  g.lineWidth = 3.6 * k; g.strokeStyle = INK; g.stroke();
+  g.lineWidth = 1.8 * k; g.strokeStyle = 'rgba(184, 245, 60, .9)'; g.stroke();
+  g.restore();
+}
+function drawHole(g, x, y, r, n) {
+  g.save();
+  g.beginPath(); g.arc(x, y, r, 0, TAU);
+  g.fillStyle = INK; g.fill();
+  g.lineWidth = Math.max(1.6, r * .3); g.strokeStyle = '#B8F53C'; g.stroke();
+  g.font = `700 ${Math.max(9, r * 1.35)}px Bahnschrift, "Segoe UI", sans-serif`;
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = '#EAF4FF';
+  g.fillText(String(n), x, y + r * .08);
+  g.restore();
+}
+function drawCone(g, x, y, r, yaw, half, k) {
+  const middle = Math.atan2(-Math.cos(yaw), -Math.sin(yaw));
+  g.save();
+  g.beginPath(); g.moveTo(x, y); g.arc(x, y, r, middle - half, middle + half); g.closePath();
+  g.fillStyle = 'rgba(238, 242, 255, .36)'; g.fill();
+  g.lineWidth = Math.max(1, 1.5 * k); g.strokeStyle = '#EEF2FF'; g.stroke();
+  g.beginPath(); g.arc(x, y, Math.max(2, 3 * k), 0, TAU);
+  g.fillStyle = '#EEF2FF'; g.fill();
+  g.strokeStyle = INK; g.stroke();
+  g.restore();
+}
+// every gift you have, at(x, z) → picture, s px a metre, k the size of the marks; an eye as `live` (eyeOf) has it now
+export function drawGifts(g, powers, at, s, k, live = () => null) {
+  if (powers?.express) for (const lane of lanes()) drawLane(g, at(...lane.a), at(...lane.b), lane.width * s, k);
+  if (powers?.badge) for (const eye of wardenEyes()) {
+    const now = live(eye.id);
+    if (eye.kind === 'clerk' && now?.x === undefined) { // its beat: where it walks is where it looks
+      g.save();
+      g.setLineDash([4 * k, 4 * k]);
+      g.lineWidth = Math.max(1.4, 2 * k); g.strokeStyle = '#EEF2FF';
+      g.beginPath(); eye.path.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](...at(...p))); g.stroke();
+      g.restore();
+      continue;
+    }
+    drawCone(g, ...at(now?.x ?? eye.x, now?.z ?? eye.z), Math.max(eye.r * s, 16 * k), now?.yaw ?? eye.yaw, eye.half, k);
+  }
+  if (powers?.tunnels) {
+    const pairs = holePairs();
+    for (const h of pairs) drawTunnel(g, at(...h.a), at(...h.b), k);
+    for (const h of pairs) for (const end of [h.a, h.b]) drawHole(g, ...at(...end), Math.max(5.5 * k, 1.4 * s), h.n);
+  }
+}
 function ring(g, x, y, r, width, colour) {
   g.beginPath();
   g.arc(x, y, r, 0, TAU);
@@ -194,7 +297,8 @@ export function create(root, data, hands = {}) {
   sheet('map');
   const say = words(data), calm = matchMedia('(prefers-reduced-motion: reduce)');
   const chart = createChart();
-  const now = { next: null, target: null, turf: null, light: null, all: false, ports: [], met: [], guests: null, quests: [], asks: null };
+  const now = { next: null, target: null, turf: null, light: null, all: false, ports: [], met: [], guests: null, quests: [], asks: null, powers: undefined };
+  let looked = 0; // s since the eyes were drawn: they turn though you stand
   const ports = new Map(); // id → { id, at, name, state, signed, cost }
   for (const p of PORTS) ports.set(p.id, { id: p.id, at: [p.x, p.z], name: p.name });
   const holders = new Map(), changes = new Map(); // blockId → side; blockId → { from, t }
@@ -213,7 +317,9 @@ export function create(root, data, hands = {}) {
   const place = el('span', 'place'), ground = el('span', 'ground'), where = el('div', 'imap-where', place, ground);
   const opener = el('button', 'imap-open', el('kbd', '', say.map.key), el('span', '', say.map.open));
   opener.type = 'button';
-  const mini = el('div', 'imap', round, where, opener);
+  const chips = el('div', 'imap-gifts');
+  chips.hidden = true;
+  const mini = el('div', 'imap', round, where, chips, opener);
   mini.hidden = true;
   mini.addEventListener('mousedown', e => e.preventDefault()); // no button takes the focus
   root.append(mini);
@@ -248,6 +354,7 @@ export function create(root, data, hands = {}) {
       const blink = Boolean(change) && (calm.matches || Math.floor(change.t * 3.3) % 2 === 0);
       drawBlock(g, holderOf(b), ...at(b.x, b.z), b.r * s, { turn: b.turn, corner: CORNER * s, scale: k, grow, before: change?.from, blink, alpha: .9 });
     }
+    drawGifts(g, now.powers, at, s, k, eyeOf);
     for (const [id, [x, z]] of Object.entries(PLACES)) {
       if (!inView(x, z, 14 * k)) continue;
       const [X, Y] = at(x, z);
@@ -349,6 +456,7 @@ export function create(root, data, hands = {}) {
       a.restore();
     }
     for (const b of grounds) drawBlock(a, holderOf(b), ...at(b.x, b.z), b.r * s, { turn: b.turn, corner: CORNER * s, scale: 1.3 * k, alpha: .92 });
+    drawGifts(a, now.powers, at, s, 1.2 * k, eyeOf);
     const font = Math.max(10.5, 14 * k);
     for (const [id, [x, z]] of Object.entries(PLACES)) {
       const [X, Y] = at(x, z), r = Math.max(9, 14 * k), seen = known(x, z) >= .5;
@@ -439,8 +547,16 @@ export function create(root, data, hands = {}) {
       row.dataset.side = who;
       return row;
     });
+    const gifts = giftsOn(now.powers).map(id => {
+      const gift = say.powers[id], mark = el('span', 'mark');
+      mark.innerHTML = markSvg(gift.side);
+      const item = el('li', '', mark, el('b', '', gift.name), el('span', '', gift.short), el('small', '', gift.key));
+      item.dataset.side = gift.side;
+      return item;
+    });
     side.replaceChildren(...[
       el('header', '', el('h2', '', say.map.title), closer),
+      gifts.length ? section(say.powers.title, el('ul', 'atlas-gifts', gifts)) : null,
       section(say.map.holds, legend),
       list.length ? section(say.map.ports, el('ul', 'atlas-ports', rows), el('small', '', say.map.keys), loan) : null,
       now.met.length ? section(`${say.map.met} ${now.met.length}`, el('ul', 'atlas-names', names(now.met.map(m => m.name)))) : null,
@@ -502,10 +618,28 @@ export function create(root, data, hands = {}) {
 
   chart.begin({ heightAt, coast }, hands.knownAt, () => { stale = true; if (open) drawWhole(); });
 
+  // a gift that came or went since the last word is told; what you had already when the game opened is not news
+  function gifts(powers) {
+    const first = now.powers === undefined, { got, lost } = giftChanges(giftsOn(now.powers), giftsOn(powers));
+    now.powers = powers ?? null;
+    chips.hidden = !giftsOn(now.powers).length;
+    chips.replaceChildren(...giftsOn(now.powers).map(id => {
+      const gift = say.powers[id], chip = el('span');
+      chip.dataset.side = gift.side;
+      chip.innerHTML = markSvg(gift.side);
+      chip.append(el('b', '', gift.name));
+      return chip;
+    }));
+    if (first) return;
+    for (const id of got) hands.banner?.show({ key: `gift-${id}`, tone: say.powers[id].side, title: `${say.powers.new}: ${say.powers[id].name}`, lines: [say.powers[id].gift, say.powers.tab], close: say.day.close });
+    for (const id of lost) hands.banner?.show({ key: `gone-${id}`, tone: say.powers[id].side, title: say.powers[id].name, lines: [say.powers[id].gone], close: say.day.close });
+  }
+
   function set(part) {
     if (part === null || part === undefined) return;
     if (typeof part === 'boolean') part = { all: part };
     for (const key of ['next', 'target', 'turf', 'light', 'all', 'guests', 'quests', 'asks']) if (part[key] !== undefined) now[key] = part[key];
+    if (part.powers !== undefined) gifts(part.powers);
     if (part.met !== undefined) now.met = (part.met ?? []).map(m => (typeof m === 'string' ? data?.books?.island?.guests?.find(one => one.id === m) ?? { id: m, name: m } : m));
     for (const p of part.ports ?? []) {
       const had = ports.get(p.id);
@@ -544,6 +678,7 @@ export function create(root, data, hands = {}) {
       stale = true;
     }
     if (open && !can()) show(false);
+    if (now.powers?.badge && (looked += dt) > .2) { looked = 0; stale = true; }
     const t = performance.now();
     if (stale && t - last >= EVERY) {
       tellWhere();

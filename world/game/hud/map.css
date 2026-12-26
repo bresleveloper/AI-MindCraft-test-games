@@ -9,6 +9,10 @@
 .imap-where > span[hidden] { display: none; }
 .imap-where .ground { color: var(--side, var(--dim)); box-shadow: inset 0 0 0 1px var(--side, transparent); }
 .imap-where .ground svg { width: 1.3em; height: 1.3em; }
+.imap-gifts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .25em; }
+.imap-gifts[hidden] { display: none; }
+.imap-gifts span { display: flex; align-items: center; gap: .35em; padding: .08em .65em .12em .4em; border-radius: 99px; background: var(--glass); box-shadow: inset 0 0 0 1px var(--side); font-size: var(--label); letter-spacing: .12em; color: var(--side); }
+.imap-gifts svg { width: 1.2em; height: 1.2em; }
 .imap-open { display: flex; align-items: center; gap: .45em; padding: .1em .7em .14em .35em; border: 0; border-radius: 99px; background: var(--glass); font-size: var(--label); font-weight: 600; letter-spacing: .12em; color: var(--dim); pointer-events: auto; }
 .imap-open:hover { color: var(--ink); }
 #game [data-side="wardens"] { --side: #EEF2FF; --deep: #1E6FFF; }
@@ -44,6 +48,13 @@
 .atlas-port.picked, .atlas-port:not(:disabled):hover { border-color: #FFFFFF; background: rgba(234, 244, 255, .2); } /* white, as on the map: gold is you and NEXT */
 .atlas-ports + small { display: block; margin-top: .35em; font-size: var(--label); color: var(--faint); }
 .atlas-loan { margin-top: .45em; width: 100%; padding: .25em .6em; border: 1px solid var(--gold); border-radius: .6em; background: rgba(255, 196, 107, .16); font-size: var(--small); color: var(--gold); }
+/* a friend's gifts: the side's mark and colour, what it does and how the map shows it */
+.atlas-gifts li { display: grid; grid-template-columns: auto auto 1fr; column-gap: .45em; align-items: center; margin-top: .3em; font-size: var(--small); line-height: 1.25; color: var(--side); }
+.atlas-gifts li > b { letter-spacing: .14em; }
+.atlas-gifts li > span:not(.mark) { color: var(--ink); }
+.atlas-gifts li > small { grid-column: 2 / -1; color: var(--dim); }
+.atlas-gifts .mark { display: flex; }
+.atlas-gifts svg { width: 1.35em; height: 1.35em; }
 /* what each side would ask next: its mark and the job in its colour, under it what the job pays and moves */
 .atlas-works li { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: .45em; margin-top: .35em; font-size: var(--small); color: var(--side); }
 .atlas-works li > b { letter-spacing: .06em; }

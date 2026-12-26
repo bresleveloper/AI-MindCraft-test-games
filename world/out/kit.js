@@ -71,8 +71,10 @@ void main(){
   gl_Position=hidden(part)?vec4(0.,0.,2.,1.):viewProjection*p;
 }`;
 const BODY_FRAGMENT = `varying vec3 vP, vN, vC, vO; varying vec2 vK; uniform vec4 uRim, uFlash; uniform float uSelf;
-uniform float uPattern[6]; uniform vec4 uMaker[6]; ${LIGHT}
+uniform float uPattern[6]; uniform vec4 uMaker[6]; uniform float uGhost; ${LIGHT}
 void main(){
+  // a bit see-through (HAT, when it lost the race up the stair): every other pixel of it is not there
+  if(uGhost>.5&&mod(floor(gl_FragCoord.x)+floor(gl_FragCoord.y),2.)<.5) discard;
   vec3 V=vP-uEye; float dist=length(V); V/=dist; vec3 n=normalize(vN); if(dot(n,V)>0.) n=-n; int k=int(vK.x+.5), part=int(vK.y+.5);
   vec3 body=vC, c;
   int i=part<6?part:0; int m=int(uPattern[i]+.5); vec4 maker=uMaker[i]; float y=vO.y;
@@ -96,6 +98,7 @@ void main(){
     c+=body*uSelf*.35;
   }
   c=mix(c,uFlash.rgb*1.3,uFlash.w*(.3+.7*pow(1.-f,1.4)));
+  c=mix(c,vec3(.62,.82,1.),uGhost*(.3+.4*pow(1.-f,2.)));
   gl_FragColor=vec4(airy(c,V,dist),1.);
 }`;
 
@@ -244,27 +247,45 @@ export function createKit(stage) {
     return mesh;
   }
 
+  // one shader for all the bodies, so Babylon compiles it once: each material names every uniform and says its own
+  const bodies = (name, ghostly = 0) => {
+    const m = own(skinned(stage, name, BODY_VERTEX, BODY_FRAGMENT, { uniforms: [...MINE, 'uPattern', 'uMaker', 'uGhost'] }));
+    m.setFloat('uGhost', ghostly);
+    return m;
+  };
   // the robot: its own material, for what the makers left on it is only on the robot
   let robotMat = null;
   function robot() {
     if (robotMat) return robotMat;
-    robotMat = own(skinned(stage, 'out robot', BODY_VERTEX, BODY_FRAGMENT, { uniforms: [...MINE, 'uPattern', 'uMaker'] }));
-    wear({});
+    robotMat = bodies('out robot');
+    wear(worn);
     return robotMat;
   }
   const PATTERNS = { legs: { socks: 1, strays: 2 }, arms: { wardens: 3, socks: 4 }, heart: { strays: 5, wardens: 6 } };
   const MAKER = { wardens: [.62, .78, 1], strays: [.62, 1, .10], socks: [1, .42, .72] };
   const PARTS = ['', 'legs', 'arms', 'heart', 'voice', 'switch'];
+  let worn = {};
   function wear(made = {}) {
-    if (!robotMat) return;
+    worn = made;
     const pattern = PARTS.map(p => PATTERNS[p]?.[made[p]] ?? 0), maker = PARTS.map(p => (MAKER[made[p]] ? [...MAKER[made[p]], 1] : [0, 0, 0, 0]));
-    robotMat.setFloats('uPattern', pattern);
-    robotMat.setArray4('uMaker', flat(maker, 4));
+    for (const m of [robotMat, ghostMat]) {
+      if (!m) continue;
+      m.setFloats('uPattern', pattern);
+      m.setArray4('uMaker', flat(maker, 4));
+    }
+  }
+  // your copy, a bit see-through: the same paint as yours
+  let ghostMat = null;
+  function ghost() {
+    if (ghostMat) return ghostMat;
+    ghostMat = bodies('out ghost', 1);
+    wear(worn);
+    return ghostMat;
   }
   let peopleMat = null;
   function people() {
     if (peopleMat) return peopleMat;
-    peopleMat = own(skinned(stage, 'out people', BODY_VERTEX, BODY_FRAGMENT, { uniforms: [...MINE, 'uPattern', 'uMaker'] }));
+    peopleMat = bodies('out people');
     peopleMat.setFloats('uPattern', [0, 0, 0, 0, 0, 0]);
     peopleMat.setArray4('uMaker', new Float32Array(24));
     return peopleMat;
@@ -460,7 +481,7 @@ export function createKit(stage) {
   }
 
   return {
-    paint, robot, wear, people, sky, rain, confetti, shadows, crowd, label,
+    paint, robot, ghost, wear, people, sky, rain, confetti, shadows, crowd, label,
     air({ sun = now.sun, col = now.col, dusk = now.dusk, wet = now.wet }) {
       Object.assign(now, { sun: [...sun], col: [...col], dusk, wet });
       for (const m of all) say(m);

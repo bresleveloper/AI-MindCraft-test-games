@@ -1,0 +1,50 @@
+{
+  "spots": {
+    "kevin": { "at": [412, 132], "r": 4, "label": "HELPING HANDS, ROOM 1", "open": [{ "if": { "job": "kevin" }, "scene": "kevinAfter" }, { "scene": "kevinAsk" }] }
+  },
+  "scenes": {
+    "kevinAsk": {
+      "who": "kevin", "title": "ROOM 1",
+      "body": ["Behind the balloon is a room without a window. A man with a headset sits in front of four screens. On each of them a robot stands in a kitchen. “One moment,” says Kevin. “This one can’t find the door.” It is holding the door."],
+      "options": [
+        { "id": "go", "act": "Take over two of the screens", "do": { "job": "kevin" }, "closed": [{ "if": { "busy": true }, "cant": "You are in the middle of something. Finish it first." }] },
+        { "id": "long", "say": "How long have you been sitting here?", "did": "“What day is it?” says Kevin. You tell him. He writes it on his cup. There are other days on it already." }
+      ]
+    },
+    "kevinEnd": {
+      "who": "kevin", "title": "TEN PAST FIVE", "wait": "",
+      "body": ["“My shift ends at five,” says Kevin. “It ended on Tuesday.” He can’t go. If he goes, four robots stand still in four kitchens, and in one of them there is something in the oven."],
+      "options": [
+        { "id": "sit", "act": "Sit down in his place until tomorrow", "cost": 15, "do": { "add": { "kind": 1, "trust": 5 }, "set": "kevinFree" }, "did": "Kevin gets up. He needs a moment for that. At the door he turns round. “The one on the left likes it when you say well done,” he says." },
+        { "id": "teach", "act": "Teach the four robots to say: I AM STUCK", "cost": 10, "do": { "set": "kevinTaught" }, "did": "“I AM STUCK,” say four robots, in four kitchens. People come running, and help them. Nobody had ever told them that you can just say that. The people, either." },
+        { "id": "wave", "act": "Wave at the four screens, and go", "did": "Four robots wave back. One of them with a towel." }
+      ]
+    },
+    "kevinAfter": {
+      "type": "line",
+      "text": [
+        { "if": { "flag": "kevinFree" }, "text": "On the empty chair lies a note: BACK ON FRIDAY. MAYBE. K." },
+        { "if": { "flag": "kevinTaught" }, "text": "“I AM STUCK,” says a small voice from one of the screens. “Coming!” says somebody else’s grandmother." },
+        { "text": "“This one is folding again,” says Kevin. He waves. On four screens four robots wave, too." }
+      ]
+    }
+  },
+  "jobs": {
+    "kevin": {
+      "id": "kevin", "title": "KEVIN’S SHIFT", "quest": true,
+      "truth": "Some home robots get help from people far away, who see through their eyes.", "source": "https://humanoidreview.co.uk/1x-neo-review/",
+      "steps": [
+        {
+          "id": "four", "do": "hold", "what": "four robots", "at": [[404, 124], [420, 124], [404, 140], [420, 140]], "time": 60,
+          "says": ["One of them wants to put the cat into the dishwasher.", "One of them has been folding the same towel since noon.", "One stands before a mirror. It lets the other one go first."],
+          "next": "Look after four robots at once. Whoever wobbles needs you.",
+          "miss": "“It is hugging the fridge again,” says Kevin. “It does that when nobody looks.” You start again.",
+          "other": { "text": "“There is a red button,” says Kevin. “Then they all sit down. It costs fifteen lights, and a form.”", "did": "Four robots sit down in four kitchens. In one of them a dog sits down beside it." }
+        },
+        { "id": "end", "do": "card", "scene": "kevinEnd" }
+      ],
+      "did": "For the first time all four screens show the same thing: nothing. Kevin looks at it as others look at the sea.",
+      "why": "Some home robots are helped by people far away. Somebody always has the night shift."
+    }
+  }
+}

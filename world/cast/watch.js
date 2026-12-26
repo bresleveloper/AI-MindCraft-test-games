@@ -4,15 +4,17 @@
 //
 //   const watch = createWatch(state, { posts })    state: game.state, read at every step. posts: those of the places
 //   watch.step(world, dt) → events                 world: { you (the walker), state?, safe: [{ x, z, r }], grace?, turf? }
-//   watch.on(event)                                the walker's events: a ping turns an eye and startles a thief
+//   watch.on(event)                                the walker's events: a ping turns an eye and startles a thief, a
+//                                                  call turns every eye near to it (M3-4)
 //   watch.reset()                                  you were taken out of it: a card, a jump
 //   watch.near() → [{ at: [x, z], who, kind, state: 'calm' | 'notice' | 'warn' | 'act', share }]   the hostile ones near
 //   watch.view() → { steps, ring, list }           what to draw
-//   eyeOf(id) → { yaw, state, share } | null       how that eye stands now (null: nothing watches yet)
+//   eyeOf(id) → { yaw, state, share, x, z } | null how that eye stands now, and where (a clerk walks); null: nothing yet
 //
 // events: { type, kind: 'eye' | 'thief' | 'seller', by: gang, id, x, z }. type: notice (it looks up), warn (1.2 s),
 // hit (an eye or clerk says STOP, frozen: seconds; a thief takes a thing, take: true), stick (a seller), gone (it lost
-// you, or the thief got away), caught (you ran the thief down), drop (your ping made it let go), greet (a friend).
+// you, or the thief got away), caught (you ran the thief down), drop (your ping made it let go), greet (a friend),
+// badge (from +2 with the Wardens, BADGE, M3-8: an eye or clerk sees your badge and lets you pass, state 'badge').
 //
 // A post (POSTS of isle/places/<id>.js, DRESS's):
 //   { id, by: 'wardens' | 'strays' | 'socks', kind: 'eye' | 'clerk' | 'thief' | 'seller', x, z, beyond? }
@@ -34,6 +36,8 @@ const ACT = 1.6;              // s the STOP board is up
 const HIT_GRACE = 6, GRACE = 2; // s nothing sees you after a hit, and after you were taken out of it
 const FREEZE = 2, FOE_FREEZE = 4; // s you stand still; with a foe (-3) twice as long
 const GREET = 8, GREETS = 90; // m at which a friend says hello, and no oftener than this many s
+const BADGE_AT = 14, AWAY = 1.9; // m at which a Warden sees your badge; rad it then looks past you, politely at a wall
+const BADGE_AGAIN = 60, BADGE_BETWEEN = 8; // s before the same one says so again; and before any says so again
 
 export const KINDS = {
   eye: { half: .45, range: 15, every: 2, turn: [0], high: 3.3 },
@@ -106,7 +110,7 @@ function beat(post, K) {
 }
 
 export function createWatch(state, { posts: list = posts() } = {}) {
-  let clock = 0, steps = 0, grace = 0, last = null;
+  let clock = 0, steps = 0, grace = 0, last = null, badgeTold = -Infinity;
   const pending = [];
 
   const watchers = list.map((post, n) => {
@@ -116,6 +120,7 @@ export function createWatch(state, { posts: list = posts() } = {}) {
       x: home[0], z: home[1], y: heightAt(home[0], home[1]), heading: post.yaw ?? Math.PI, lock: null, lure: null,
       seen: false, quiet: 0, awake: false, hostile: false, friend: false, mode: 'post', left: 0, chased: 0,
       leg: path.length > 1 ? 1 : 0, way: 1, wait: n % 3 * .8, face: 0, greetedAt: -Infinity, moved: 0,
+      badge: false, politely: false, badgeAt: -Infinity,
     };
     if (path.length > 1) w.heading = bearing(w.x, w.z, path[1][0], path[1][1]);
     w.brain = createBrain({ sees: () => w.seen, warn: WARN, rest: .1, act: kind === 'thief' ? .1 : ACT });
@@ -203,6 +208,18 @@ export function createWatch(state, { posts: list = posts() } = {}) {
     x: w.x, z: w.z, y: w.y, dir: w.lock ?? w.heading, half: w.post.half ?? w.K.half, range: w.post.r ?? w.K.range,
   } : null);
 
+  // your badge (BADGE): an eye looks politely past you; a clerk stops, turns to you and nods
+  function polite(w, you, dt, events) {
+    const to = bearing(w.x, w.z, you.x, you.z);
+    w.moved = 0;
+    if (w.kind === 'clerk') turnTo(w, to, 5, dt);
+    else turnTo(w, to + (wrap(w.heading - to) >= 0 ? AWAY : -AWAY), 5, dt);
+    if (clock - w.badgeAt > BADGE_AGAIN && clock - badgeTold > BADGE_BETWEEN) {
+      w.badgeAt = badgeTold = clock;
+      events.push(event('badge', w));
+    }
+  }
+
   // whether it has you now
   function seen(w, world, d) {
     const { you } = world, now = w.brain.now;
@@ -223,7 +240,9 @@ export function createWatch(state, { posts: list = posts() } = {}) {
     const num = (world.state ?? state).num, you = world.you, safe = world.safe ?? [];
     for (const w of watchers) {
       const standing = num[w.gang] ?? 0, from = w.post.guard ? 1 : w.post.from ?? (w.post.beyond ? -3 : -1);
-      w.hostile = standing <= from;
+      // BADGE (M3-8): from +2 no eye or clerk of the Wardens minds you, not even one that stands guard
+      w.badge = w.gang === 'wardens' && (w.kind === 'eye' || w.kind === 'clerk') && standing >= 2;
+      w.hostile = !w.badge && standing <= from;
       w.friend = standing >= 2;
       w.foe = standing <= -3;
       w.d = Math.hypot(you.x - w.x, you.z - w.z);
@@ -251,12 +270,14 @@ export function createWatch(state, { posts: list = posts() } = {}) {
       w.quiet = Math.max(0, w.quiet - dt);
       if (w.mode === 'back') { goHome(w, you, dt); continue; }
       if (w.mode === 'flee') { flee(w, you, dt, events); continue; }
+      w.politely = w.badge && !w.awake && w.d < Math.min(BADGE_AT, w.post.r ?? w.K.range) && Math.abs(you.y - w.y) < 6;
       if (!w.awake) {
         if (w.brain.now !== 'idle') w.brain.reset();
         w.lock = null;
         w.mode = 'post';
-        idle(w, world, dt);
-        if (w.friend && w.d < GREET && clock - w.greetedAt > GREETS) { w.greetedAt = clock; events.push(event('greet', w)); }
+        if (w.politely) polite(w, you, dt, events);
+        else idle(w, world, dt);
+        if (w.friend && !w.badge && w.d < GREET && clock - w.greetedAt > GREETS) { w.greetedAt = clock; events.push(event('greet', w)); }
         continue;
       }
       const was = w.brain.now;
@@ -304,6 +325,12 @@ export function createWatch(state, { posts: list = posts() } = {}) {
   }
 
   function on(e) {
+    if (e?.type === 'call') { // a name called out loud: every eye near turns to where it came from
+      for (const w of watchers) {
+        if (w.brain.now === 'idle' && Math.hypot(w.x - e.x, w.z - e.z) <= (e.r ?? 40)) w.lure = { x: e.x, z: e.z, until: clock + 3 };
+      }
+      return;
+    }
     if (e?.type !== 'ping' || e.far) return;
     const r = Math.min(e.r ?? 25, 40);
     for (const w of watchers) {
@@ -325,8 +352,8 @@ export function createWatch(state, { posts: list = posts() } = {}) {
   }
 
   const stateOf = w => (w.mode === 'flee' || w.mode === 'chase' ? 'act' : w.brain.now === 'idle' || w.brain.now === 'giveUp' ? 'calm' : w.brain.now);
-  // how it stands, for the pictures: asleep, friend, calm, notice, warn, act, and on the move flee, chase, back
-  const shown = w => (w.mode !== 'post' ? w.mode : !w.awake ? (w.friend ? 'friend' : 'asleep') : stateOf(w));
+  // how it stands, for the pictures: asleep, friend, badge, calm, notice, warn, act, and on the move flee, chase, back
+  const shown = w => (w.mode !== 'post' ? w.mode : !w.awake ? (w.politely ? 'badge' : w.friend ? 'friend' : 'asleep') : stateOf(w));
 
   // what a player should hear and see coming: the hostile ones that are awake and near
   const near = () => watchers.filter(w => (w.awake || w.mode === 'flee') && w.d < 40).map(w => ({
@@ -335,7 +362,7 @@ export function createWatch(state, { posts: list = posts() } = {}) {
 
   function eye(id) {
     const w = watchers.find(one => one.id === id);
-    return w ? { yaw: w.lock ?? w.heading, state: shown(w), share: w.brain.share } : null;
+    return w ? { yaw: w.lock ?? w.heading, state: shown(w), share: w.brain.share, x: w.x, z: w.z } : null;
   }
 
   function view() {
@@ -345,7 +372,7 @@ export function createWatch(state, { posts: list = posts() } = {}) {
       ring: seller && last ? { x: last.you.x, z: last.you.z, share: seller.mode === 'chase' ? 1 : seller.brain.share } : null,
       list: watchers.filter(w => w.d === undefined || w.d < 150).map(w => ({
         id: w.id, kind: w.kind, gang: w.gang, x: w.x, z: w.z, y: w.y, home: w.home, r: w.post.r ?? w.K.r ?? 0,
-        heading: w.heading, cone: w.awake ? coneOf(w) : null, share: w.brain.share, since: w.brain.since, speed: w.moved,
+        heading: w.heading, cone: w.awake || w.politely ? coneOf(w) : null, share: w.brain.share, since: w.brain.since, speed: w.moved,
         state: shown(w),
       })),
     };

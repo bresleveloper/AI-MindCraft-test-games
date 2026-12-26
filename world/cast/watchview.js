@@ -6,8 +6,9 @@ import { shown } from '../world/here.js';
 
 const SEE = 100, DROP = 140; // m from the camera: bodies and grass stand within; put away beyond
 const BODIES = { clerk: 'npc_warden', thief: 'npc_stray', seller: 'npc_sock' };
-// the cone on the ground, by how it stands: colour and strength. White is a Warden that has seen you
-const CONE = { calm: ['#7FA8FF', .17], notice: ['#CFE0FF', .30], warn: ['#FFFFFF', .34], act: ['#FFFFFF', .62] };
+// the cone on the ground, by how it stands: colour and strength. White is a Warden that has seen you; mint is one that has
+// seen your badge and looks elsewhere (BADGE)
+const CONE = { calm: ['#7FA8FF', .17], notice: ['#CFE0FF', .30], warn: ['#FFFFFF', .34], act: ['#FFFFFF', .62], badge: ['#8FF5E1', .2] };
 const TICKS = [0, .3, .56, .78, .95, 1.08]; // s into the warning: the cone flashes with each tick of audio.js
 const BLADES = 150; // of one patch of tall grass
 
@@ -74,7 +75,7 @@ export function createWatchView({ stage, kit, cast, effects }) {
       // white when it has seen you (a Stray's eyes open wide with it); a seller only goes on smiling
       const mood = w.kind !== 'seller' && (state === 'warn' || state === 'act' || state === 'notice') ? 'seen' : null;
       if (mood !== t.mood) t.body.mood((t.mood = mood));
-      if (state === 'friend' && t.state !== 'friend') t.body.nod();
+      if ((state === 'friend' || state === 'badge') && t.state !== state) t.body.nod();
     }
     t.state = state;
 

@@ -162,9 +162,9 @@ export const LOOKS = {
   door: { from: [0, 27, 546], to: [0, 106, -560], fov: 14 },
   window: { from: [0, 21.3, 508], to: [0, 28.8, 524], fov: 58 },
   whole: { from: [-96, 74, 290], to: [0, 124, 612], fov: 50 },
-  // Shula's screen over the bench, while she talks (game/isle.js): the bench stands high over you, and from behind you the
-  // camera would be under it
-  bench: { from: [15, 47.5, -5], to: [9, 44.8, -24], fov: 46 },
+  // Shula's screen over the bench, while she talks (game/isle.js): the screen stands high over you, and from behind you the
+  // camera would look up past it (the bench stands 12 m north of its place's middle: isle/places/bench.js)
+  bench: { from: [15, 47.5, -17], to: [9, 44.8, -36], fov: 46 },
   // the cards at the Door (game/isle.js): from behind you it is only daylight, so it is seen from the head of the stair,
   // whole: both sides, the drum, the slats and you small at its foot
   atDoor: { from: [30, 68, -412], to: [6, 125, -560], fov: 64 },

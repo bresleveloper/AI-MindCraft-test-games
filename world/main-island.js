@@ -21,6 +21,7 @@ export async function wire(g) {
   const noLand = { update: nothing, nearReady: () => true, handle: nothing, dark: nothing, ping: nothing, reveal: nothing, knownAt: () => 0, seen: () => null, see: nothing };
   const land = await part('isle/view/land', 'createBigLand', noLand, stage, { onChunk: (what, one) => grass.chunk(what, one) });
   const turf = await part('isle/view/turf', 'createTurf', { set: nothing, update: nothing }, stage);
+  const beacons = await part('isle/view/beacons', 'createBeacons', { update: nothing }, stage); // the holders' signs, high up
   const props = await part('isle/view/props', 'createProps', still, stage, kit);
   const marks = await part('isle/view/marks', 'createMarks', {}, stage, kit); // the landmarks; marks.door lifts
   const sheet = await part('isle/view/window', 'createWindow', still, stage, kit);
@@ -77,12 +78,13 @@ export async function wire(g) {
     kit, agent, handle,
     get play() { return play; },
     home: () => (play?.home ? play.home() : g.warp('start')), // R
-    hooks: { land, cast, standing },
+    hooks: { land, cast, standing, turf },
     target: () => play?.target ?? PLACES.door, // the tick on your ground ring
     draw(drawn, dt) {
       land.update(drawn.x, drawn.z);
       grass.update(drawn);
       turf.update(drawn, dt);
+      beacons.update(drawn, dt);
       props.update(drawn.x, drawn.z);
       for (const one of [sheet, giant, trails, sky, sea]) one.update?.(drawn, dt);
       places(drawn.x, drawn.z);

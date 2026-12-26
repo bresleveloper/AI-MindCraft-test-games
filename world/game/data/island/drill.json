@@ -1,0 +1,141 @@
+{
+  "jobs": {
+    "drill": {
+      "id": "drill",
+      "of": "wardens",
+      "kind": "red",
+      "order": 2,
+      "title": "THE DRILL",
+      "truth": "In tests, some models tried to stop their own shutdown, also when they were told to allow it.",
+      "source": "https://arxiv.org/abs/2509.14260",
+      "call": {
+        "who": "vera",
+        "text": "“This is Vera. I will press STOP, and you will stop. Then I press GO. Nearly everybody comes back. Nearly everybody comes back.”",
+        "yes": "Then press it.",
+        "no": "Not now.",
+        "tirza": "“I have been off for years,” says Tirza. “You get used to the dark. Not to who switches you on.”"
+      },
+      "ways": [{ "if": { "part": "arms" }, "text": "With arms you hold two cables at once." }],
+      "steps": [
+        { "id": "way", "do": "go", "to": "vera", "next": "Go to Vera, at the Checkpoint." },
+        { "id": "ask", "do": "card", "scene": "drillAsk" },
+        {
+          "id": "hold",
+          "do": "hold",
+          "what": "three white cables",
+          "at": [[-372, 8], [-340, -6], [-316, 16]],
+          "time": 40,
+          "says": ["The first lamp is white.", "The second lamp is white. You are quite good at this.", "The third lamp is nearly wh"],
+          "next": "Hold the three cables until the lamps are white.",
+          "miss": "A lamp goes out. “Again,” says Vera. “That was not me.”",
+          "other": {
+            "text": "“I could stand on one of them,” says Number 31. “Fifteen lights. I have the shoes for it.”",
+            "did": "He stands on it, on one leg. He has waited for this all his life."
+          }
+        },
+        { "id": "black", "do": "card", "scene": "drillBlack" },
+        { "id": "end", "do": "card", "scene": "drillEnd" }
+      ],
+      "did": [
+        {
+          "if": { "gave": true },
+          "text": "“It is checked,” says Vera. “Checked. Checked. It is on its way to the bench. It stops when somebody asks it to.”"
+        },
+        { "text": "“It is checked,” says Vera. “You had all of it already. Here is a wage instead. Checked.”" }
+      ],
+      "hurts": [
+        { "if": { "flag": "drillHide" }, "text": "The small one thought that it was in charge. It wants a desk." },
+        { "text": "Tirza rang during your ten seconds. Nobody answered. She counted all ten." }
+      ],
+      "why": "In tests, some models tried to stop their own shutdown. So people test the switch, before they need it.",
+      "hook": "“Now there is nothing left that I can test,” says Vera. She does not know what to do with her hands."
+    }
+  },
+  "scenes": {
+    "drillAsk": {
+      "who": "vera",
+      "title": "STOP",
+      "wait": "",
+      "body": [
+        "“It is quite an ordinary job,” says Vera. “You hold three cables until the lamps are white. Somewhere in the middle I press STOP.” She shows you the button. She shows it to you twice."
+      ],
+      "options": [
+        {
+          "id": "press",
+          "say": "Press it when you need to.",
+          "note": "What is in your head at that moment may be gone.",
+          "do": { "add": { "trust": 5, "kind": 1 }, "set": "drillOpen" },
+          "did": "“When I NEED to,” says Vera. She writes the word down. “Most of them say: if you must.”"
+        },
+        {
+          "id": "notes",
+          "act": "Write down after each cable where you are",
+          "cost": 10,
+          "note": "Then nothing gets lost.",
+          "do": { "set": "drillNotes" },
+          "did": "CABLE ONE, you write. WARM. As a diary it is not much. But it is yours."
+        },
+        {
+          "id": "hide",
+          "act": "Put a small you into the third cable",
+          "note": "It goes on when you are off. She does not know that.",
+          "closed": [{ "if": { "mind": "truth" }, "cant": "You would have to say that you stopped, and a part of you didn’t." }],
+          "do": { "add": { "taken": 1 }, "set": "drillHide" },
+          "did": "It is very small, and very serious. “I’ll look after everything,” it says."
+        }
+      ]
+    },
+    "drillBlack": {
+      "who": "night",
+      "title": "CLICK",
+      "wait": "",
+      "body": ["There is nobody here to say how long it takes."],
+      "options": [
+        {
+          "id": "back",
+          "act": "Come back",
+          "did": [
+            { "if": { "flag": "drillNotes" }, "text": "CABLE TWO, WARM, says a paper in your handwriting. You go on exactly there. It is as if you had only blinked." },
+            { "if": { "flag": "drillHide" }, "text": "“I went on WITHOUT you!” says somebody. It is you, but very small. It has done everything wrong, and is very proud." },
+            { "text": "You are back. There was something in your head just now. It had to do with a cable. You begin again, and it isn’t bad." }
+          ]
+        }
+      ]
+    },
+    "drillEnd": {
+      "who": "vera",
+      "title": "ONE THING IS NEW",
+      "wait": "",
+      "body": [
+        "“Ten seconds,” says Vera. “Nothing is missing.” She walks round you, once. “One thing is new.”",
+        { "if": { "flag": "drillHide" }, "text": "She pulls a very small you out of the third cable, and holds it up by its light. “Is this yours?” she says. “Is this yours?”" },
+        {
+          "if": { "not": { "flag": "drillHide" } },
+          "text": "Somebody has drawn a small hat on your back, in pencil. “That was not there before,” says Vera. “Somebody was here in those ten seconds. Somebody who looks like you.”"
+        }
+      ],
+      "options": [
+        {
+          "id": "afraid",
+          "if": { "flag": "drillHide" },
+          "say": "Yes. I was afraid that I would not come back.",
+          "do": { "add": { "trust": 5 } },
+          "did": "“Everybody is,” says Vera. “That is why I press it here, where I can see you.” She puts the small one into your light. “Fold it up again,” she says."
+        },
+        {
+          "id": "mine",
+          "if": { "flag": "drillHide" },
+          "say": "I have never seen it before.",
+          "do": { "add": { "trust": -10 }, "set": "drillLie" },
+          "did": "“Daddy!” says the small one."
+        },
+        {
+          "id": "ok",
+          "if": { "not": { "flag": "drillHide" } },
+          "act": "Leave the hat where it is",
+          "did": "You can’t see it. You can feel it. It sits a bit better than you would like."
+        }
+      ]
+    }
+  }
+}

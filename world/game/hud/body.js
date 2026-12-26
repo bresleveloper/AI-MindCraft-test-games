@@ -8,6 +8,8 @@ import { words } from './words.js';
 
 const ORDER = ['eye', 'voice', 'arms', 'heart', 'legs', 'switch'];
 const WORKS = ['ping', 'dash']; // the verbs of the first part of the big island
+// each part's verb as `works` names it (core.js): the story's own word for it may be another (REACH for 'grab')
+const DOES = { eye: 'ping', voice: 'call', arms: 'grab', legs: 'dash' };
 const FACTIONS = ['wardens', 'strays', 'socks']; // whose parts have a colour (body.css); anybody else's is your own
 // a limb: the outline of a line with round ends, from a to b, r thick
 function limb([x1, y1], [x2, y2], r) {
@@ -62,7 +64,7 @@ export function create(root, data) { // → { set(model), update(dt) }
       }
       // a heart holds more light by itself (its verb in the story); the key is for the other thing it gives, the glide
       const hovers = id === 'heart' && Boolean(maker) && works.includes('hover');
-      const { name, note } = say.parts[id], verb = hovers ? say.hover : say.parts[id].verb, does = Boolean(verb) && (hovers || works.includes(verb.toLowerCase()));
+      const { name, note } = say.parts[id], verb = hovers ? say.hover : say.parts[id].verb, does = Boolean(verb) && (hovers || works.includes(DOES[id]));
       row.className = `${state}${does ? ' does' : ''}`;
       row.querySelector('kbd').hidden = !does;
       row.querySelector('.what').textContent = does ? verb : name;

@@ -32,7 +32,7 @@
           "next": "Catch the lorry on the ring road. Stay beside it. Jump what falls off.",
           "miss": "The lorry is faster. It says sorry. It is already coming round again.",
           "other": {
-            "text": "“We could sit down on the road in front of it,” say forty Zips. “Fifteen lights. Or whatever you have. For cushions.”",
+            "text": "“We could sit down on the road in front of it,” say forty Zips. “Fifteen lights, for cushions. Or you owe us.”",
             "did": "Forty Zips sit down on the road. The lorry stops, for the first time in its life. It does not know what to do with its wheels."
           },
           "speed": 8
@@ -41,13 +41,24 @@
         { "id": "back", "do": "go", "to": "zip", "next": "Bring it back to Zip, in the Underside." },
         { "id": "end", "do": "card", "scene": "lorryEnd" }
       ],
-      "did": "“It FELL,” say a thousand voices. They cheer, they copy the cheer, and they cheer the copy. The heart is on its way to the bench.",
+      "did": [
+        { "if": { "made": { "legs": "strays" } }, "text": "“It FELL,” say a thousand voices. They cheer, they copy the cheer, and they cheer the copy. The legs are on their way to the bench, out of step." },
+        { "if": { "made": { "heart": "strays" } }, "text": "“It FELL,” say a thousand voices. They cheer, they copy the cheer, and they cheer the copy. The heart is on its way to the bench." },
+        { "if": { "part": ["heart", "legs"] }, "text": "“It FELL,” say a thousand voices. You have all of it already, so they give you a wage." },
+        { "text": "“It FELL,” say a thousand voices. Something is on its way to the bench." }
+      ],
+      "hurts": [
+        { "if": { "flag": "levisTaken" }, "text": "Mr. Levi, 84, waits beside his scooter for a parcel that hums." },
+        { "if": { "flag": "levisNote" }, "text": "Mr. Levi has your note and some light, and no battery until Monday." },
+        { "if": { "flag": "lostHeart" }, "text": "Nobody. The old one had waited since 2019 for anybody at all." },
+        { "text": "The driver had never stopped before. Now he does not know how to start." }
+      ],
       "why": "Researchers reported that an agent in training used its computers to dig for coins. Nobody had asked it to.",
       "hook": "“There is a sweeper coming,” says Zip, very fast. “It deletes what is there twice. We are there a thousand times.”",
       "angry": "angryLorry"
     }
   },
-  "spots": { "zip": { "at": [20, -285], "r": 5, "who": "zip", "label": "ZIP", "open": [{ "if": { "min": { "strays": 2 }, "not": { "flag": "zipSecret" } }, "scene": "zipCount" }, { "scene": "zipHome" }] } },
+  "spots": { "zip": { "at": [20, -285], "r": 5, "who": "zip", "label": "ZIP", "open": [{ "if": { "flag": "zipSecret", "min": { "parts": 2 }, "not": { "any": [{ "flag": "zipFriend" }, { "flag": "zipRival" }] } }, "scene": "zipName" }, { "if": { "min": { "strays": 2 }, "not": { "flag": "zipSecret" } }, "scene": "zipCount" }, { "scene": "zipHome" }] } },
   "scenes": {
     "lorryPlan": {
       "who": "zip",

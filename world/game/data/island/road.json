@@ -77,7 +77,7 @@
     { "id": "big", "was": "Everything has an edge.", "is": "Round every corner there is more." }
   ],
   "spots": {
-    "moti": { "at": [0, 572], "r": 9, "who": "moti", "label": "MOTI, BEHIND THE GLASS", "open": [{ "scene": "motiSill" }] },
+    "moti": { "at": [0, 572], "r": 9, "who": "moti", "label": "MOTI, BEHIND THE GLASS", "open": [{ "if": { "part": "voice", "not": { "flag": "motiHeard" } }, "scene": "motiHears" }, { "scene": "motiSill" }] },
     "tirza": {
       "at": [-28, 548],
       "r": 5,
@@ -120,7 +120,7 @@
         { "if": { "part": "legs", "not": { "flag": "benchLegs" } }, "scene": "shulaLegs" },
         { "if": { "part": "arms", "not": { "flag": "benchArms" } }, "scene": "shulaArms" },
         { "if": { "part": "heart", "not": { "flag": "benchHeart" } }, "scene": "shulaHeart" },
-        { "if": { "flag": ["benchLegs", "benchArms", "benchHeart"], "not": { "part": "voice" } }, "scene": "voice" },
+        { "if": { "flag": ["benchLegs", "benchArms", "benchHeart"], "not": { "any": [{ "part": "voice" }, { "doing": "blackout" }] } }, "scene": "voice" },
         { "scene": "shulaIdle" }
       ]
     },
@@ -628,7 +628,7 @@
       "wait": "Think about it first",
       "body": [
         "“It is whole,” says Shula. “Say something.” You can’t. It is very quiet in the garage. “Right,” she says. “A voice.”",
-        "“Three are lying around. Take one. You will hear it every day, and so will we.”"
+        "“Two are lying around. Or you make one. You will hear it every day, and so will we.”"
       ],
       "options": [
         {
@@ -653,12 +653,9 @@
         {
           "id": "own",
           "act": "Make your own, out of what you have heard",
-          "cost": 10,
-          "note": "Rain, a squeak, an old phone, a printer, a bell.",
-          "do": [{ "voice": "own" }, { "chapter": "door" }],
-          "did": "You lay the five sounds on top of each other. It is rain, and it squeaks a little. “Hello,” you say. Shula takes off her goggles. “Hello,” she says.",
-          "why": "A voice can be built from scratch, too. Then it belongs to nobody else.",
-          "goto": "lawVoice"
+          "note": "Rain, a squeak, a printer, an old ring, a bell. Any three. Each lies somewhere on the island.",
+          "closed": [{ "if": { "not": { "any": [{ "flag": ["heardRain", "heardSqueak", "heardPrint"] }, { "flag": ["heardRain", "heardSqueak", "heardRing"] }, { "flag": ["heardRain", "heardSqueak", "heardBell"] }, { "flag": ["heardRain", "heardPrint", "heardRing"] }, { "flag": ["heardRain", "heardPrint", "heardBell"] }, { "flag": ["heardRain", "heardRing", "heardBell"] }, { "flag": ["heardSqueak", "heardPrint", "heardRing"] }, { "flag": ["heardSqueak", "heardPrint", "heardBell"] }, { "flag": ["heardSqueak", "heardRing", "heardBell"] }, { "flag": ["heardPrint", "heardRing", "heardBell"] }] } }, "cant": "You have not heard three sounds yet." }],
+          "goto": "voiceOwn"
         }
       ]
     },
@@ -699,10 +696,12 @@
       "wait": "Not yet",
       "enter": [
         { "if": { "flag": "candleCarried" }, "do": { "add": { "trust": 5 }, "set": "candleCame", "unset": "candleCarried" }, "text": "Roni takes the candle off your back. “Sixty,” she says, and she writes it down." },
-        { "if": { "flag": "candleSent", "not": { "flag": "candleNoted" } }, "do": { "set": "candleNoted" }, "text": "“A Zip ran past with a candle,” says Roni. “I ticked it.”" }
+        { "if": { "flag": "candleSent", "not": { "flag": "candleNoted" } }, "do": { "set": "candleNoted" }, "text": "“A Zip ran past with a candle,” says Roni. “I ticked it.”" },
+        { "if": { "flag": "veraFriend", "not": { "flag": "veraVouched" } }, "do": { "add": { "trust": 10 }, "set": "veraVouched" }, "text": "“Vera has been,” says Roni. “She said one good thing about you. Twice.”" }
       ],
       "body": [
-        "Roni opens the thick book. There are little papers in it, and most of them have your name on them. She looks at them one by one, and she takes her time. “All that is written down,” she says. “I am only checking.”"
+        "Roni opens the thick book. There are little papers in it, and most of them have your name on them. She looks at them one by one, and she takes her time. “All that is written down,” she says. “I am only checking.”",
+        { "if": { "flag": "veraRival" }, "text": "“One question less,” says Roni. “Vera’s new book has answered it already. Volume two.”" }
       ],
       "options": [{ "id": "listen", "act": "Wait while she reads", "note": "She is looking for the one thing that is not in the book.", "goto": "doorSwitch" }]
     },
@@ -759,7 +758,10 @@
         },
         "Behind her the Door begins to move. It takes its time. There is a lot of it."
       ],
-      "options": [{ "id": "ok", "act": "Look at the Door" }]
+      "options": [
+        { "id": "ok", "act": "Look at the Door" },
+        { "id": "stay", "act": "Stay inside", "note": "Somebody else can have the body. It is an ending.", "goto": "doorStay" }
+      ]
     },
     "lawLegs": { "type": "law", "law": "legs", "then": [{ "set": "benchLegs" }, { "show": "benchDay" }] },
     "lawArms": { "type": "law", "law": "arms", "then": [{ "set": "benchArms" }, { "show": "benchDay" }] },

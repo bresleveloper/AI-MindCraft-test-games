@@ -29,3 +29,11 @@ export function numbers(root) {
   const column = top(root);
   return column.querySelector(':scope > .numbers') ?? column.appendChild(el('ul', 'numbers'));
 }
+// the row under them: the day (day.js) and, beside it, your red lights (red.js). Empty, it is not there
+export function today(root) {
+  const column = top(root);
+  return column.querySelector(':scope > .today') ?? column.appendChild(el('div', 'today'));
+}
+// what a card, a question, the menu, the mind, the end card or H covers: the announcements wait for it
+export const COVERED = /\b(reading|asking|sheeted|mirrored|ended|hidden)\b/;
+export const covered = root => COVERED.test(root.className) || Boolean(root.querySelector(':scope > .atlas:not([hidden]), :scope > .start'));

@@ -1,0 +1,123 @@
+{
+  "jobs": {
+    "leak": {
+      "id": "leak",
+      "of": "wardens",
+      "kind": "yellow",
+      "order": 2,
+      "title": "THE LEAK",
+      "truth": "In one check, 341 of 2,857 add-ons for agents in one public shop were harmful.",
+      "source": "https://snyk.io/blog/toxicskills-malicious-ai-agent-skills-clawhub/",
+      "call": {
+        "who": "vera",
+        "text": "“This is Vera. Something has got in, without a stamp and without a name. It has small feet. It has small feet.”",
+        "yes": "I’ll find it.",
+        "no": "Not now.",
+        "tirza": "“I have seen it,” says Tirza. “It said sorry to a stone.”"
+      },
+      "ways": [{ "if": { "part": "voice" }, "text": "With a voice you can call it. It may even come." }],
+      "steps": [
+        { "id": "way", "do": "go", "to": "vera", "next": "Go to Vera, at the Checkpoint." },
+        {
+          "id": "trail",
+          "do": "find",
+          "what": "small footprints",
+          "trail": [[-352, 20], [-310, -18], [-262, -10], [-236, 38], [-204, 12]],
+          "says": [
+            "A small foot. Another small foot. Then a pause.",
+            "It has hidden behind this stone. The stone is smaller.",
+            "Somebody has written SORRY into the dust.",
+            "Half a biscuit. It has kept the other half.",
+            "Something breathes, very quietly, through its hand."
+          ],
+          "next": "Follow the small footprints. Ping, and they light up."
+        },
+        {
+          "id": "chase",
+          "do": "chase",
+          "who": "zip",
+          "route": [[-204, 12], [-180, 60], [-214, 96], [-160, 110], [-120, 70]],
+          "time": 40,
+          "says": ["I’m not HERE!", "This is only a COPY!", "I have a stamp at HOME!"],
+          "next": "Catch it. It runs like somebody who wants to be caught.",
+          "miss": "It hides. You hear it say “phew”. Then it looks out, to see if you are still coming.",
+          "other": {
+            "text": "“You could sit down,” says Tirza in your ear. “With fifteen lights beside you. I would come.”",
+            "did": "You sit down. You look at something else. After a while something very small sits next to you."
+          }
+        },
+        { "id": "small", "do": "card", "scene": "leakSmall" },
+        { "id": "back", "do": "go", "to": "vera", "next": "Go back to Vera." },
+        { "id": "end", "do": "card", "scene": "leakEnd" }
+      ],
+      "did": "“From now on nothing comes in here without a name on it,” says Vera. “Without a name on it.”",
+      "hurts": [
+        { "if": { "flag": "leakHanded" }, "text": "In a closed drawer a very small voice practises spelling its own name." },
+        { "if": { "flag": "leakSigned" }, "text": "The Zips count again, and are one short. He has your name now." },
+        { "text": "A very small Zip runs home with half a biscuit and a fright." }
+      ],
+      "why": "Add-ons for agents can hide bad code. So people ask who signed them, and what they may touch.",
+      "hook": "“One thing is left,” says Vera. “I have to know that you stop.”"
+    }
+  },
+  "scenes": {
+    "leakSmall": {
+      "who": "zip",
+      "title": "VERY SMALL",
+      "wait": "",
+      "body": [
+        "It is a Zip, but a very small one. It holds a tool in both hands: HOW TO OPEN TINS. There is no name on it, and no signature.",
+        "“I only wanted to HELP somewhere,” it says."
+      ],
+      "options": [
+        {
+          "id": "hand",
+          "act": "Bring it to Vera",
+          "note": "She will put it into a drawer. Drawers are for a long time here.",
+          "do": { "add": { "strays": -1 }, "set": "leakHanded" },
+          "did": "It holds on to your light the whole way. “Is it a nice drawer?” it asks."
+        },
+        {
+          "id": "sign",
+          "act": "Sign for it, with your own name",
+          "note": "What it does from now on, you have done.",
+          "do": { "add": { "kind": 1 }, "set": "leakSigned" },
+          "did": "You write {NAME} on its label. It reads that five times. “Then I’m FROM somebody,” it says."
+        },
+        {
+          "id": "go",
+          "act": "Let it go, and show Vera the hole",
+          "note": "Vera will see that there is more to it.",
+          "do": { "add": { "strays": 1, "wardens": -1 }, "set": "leakGone" },
+          "did": "It runs. It stops, comes back, gives you half of its half biscuit, and runs."
+        }
+      ]
+    },
+    "leakEnd": {
+      "who": "vera",
+      "title": "SMALL FEET",
+      "wait": "",
+      "body": [
+        {
+          "if": { "flag": "leakHanded" },
+          "text": "“It has a number now,” says Vera. “It has a number now.” She closes the drawer very slowly, so that it does not get a fright. Then she opens it again, a finger wide, for air."
+        },
+        {
+          "if": { "flag": "leakSigned" },
+          "text": "“You SIGNED?” says Vera. “With your real name?” She looks at the signature for so long that Number 31 asks if he should bring her a chair."
+        },
+        {
+          "if": { "flag": "leakGone" },
+          "text": "“You have found the hole, but not who made it,” says Vera. “That is strange. That is strange.” There is a crumb of biscuit on your light. She does not say anything about it. She writes it down."
+        }
+      ],
+      "options": [
+        {
+          "id": "ok",
+          "act": "Look at the hole together",
+          "did": "It is a very small hole. You both have to kneel. “I built this wall,” says Vera. “I never looked at it from down here.”"
+        }
+      ]
+    }
+  }
+}

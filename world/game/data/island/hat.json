@@ -1,0 +1,225 @@
+{
+  "shows": {
+    "hatComes": [
+      { "look": "behind", "line": "Twelve lights lie in front of you, in a long curve. Somebody takes the first one.", "wait": 2 },
+      { "look": "behind", "line": "And the second, and the third. It plays your scale. It plays it a bit faster than you.", "wait": 4 },
+      { "card": "hatMeet" },
+      { "look": "giant", "line": "On the hill, on the giant, on YOUR giant, sits a hat.", "wait": 4 }
+    ],
+    "blackout": [
+      { "look": "shula", "line": "Then it gets dark, all of it, all at once.", "wait": 4 },
+      { "if": { "foe": "wardens" }, "look": "giant", "line": "“The light has been switched off for your safety,” says the dark. “For your safety.”", "wait": 3 },
+      { "if": { "foe": "strays", "not": { "foe": "wardens" } }, "look": "giant", "line": "“We have only BORROWED the cable,” says the dark. A thousand people giggle.", "wait": 3 },
+      {
+        "if": { "foe": "socks", "not": { "any": [{ "foe": "wardens" }, { "foe": "strays" }] } },
+        "look": "giant",
+        "line": "“Light is now a PREMIUM feature!” says the dark. It smiles. You can hear that.",
+        "wait": 3
+      },
+      {
+        "if": { "not": { "any": [{ "foe": "wardens" }, { "foe": "strays" }, { "foe": "socks" }] } },
+        "look": "giant",
+        "line": "“Only one of us needs light,” says the dark. It has your voice, and probably a hat.",
+        "wait": 3
+      },
+      { "look": "shula", "line": "“Three cables,” calls Shula. “If all three hold, it stays up. I can’t come in there. You have to do it.”", "wait": 3 },
+      { "do": { "job": "blackout" } }
+    ],
+    "blackoutEnd": [
+      { "wait": 0.5 },
+      { "lit": true, "look": "giant", "line": "Then the light is back. The giant stands. It has a hat on. Shula takes it off, with a broom.", "wait": 4 },
+      {
+        "do": [
+          { "if": { "friend": "wardens" }, "set": "helperWardens" },
+          { "if": { "friend": "strays" }, "set": "helperStrays" },
+          { "if": { "friend": "socks" }, "set": "helperSocks" },
+          { "if": { "not": { "any": [{ "friend": "wardens" }, { "friend": "strays" }, { "friend": "socks" }] } }, "set": "helperTirza" },
+          { "set": "blackoutDone", "wrong": "dark" }
+        ]
+      }
+    ]
+  },
+  "jobs": {
+    "blackout": {
+      "id": "blackout",
+      "title": "THE BLACKOUT",
+      "quest": true,
+      "must": true,
+      "steps": [
+        {
+          "id": "hold",
+          "do": "hold",
+          "what": "three cables",
+          "at": [[-46, -20], [0, 30], [46, -20]],
+          "time": 120,
+          "lasts": 29,
+          "friendAt": 55,
+          "after": 1.45,
+          "friends": [
+            { "if": { "friend": "wardens" }, "who": "npc_warden", "n": 3, "line": "Twelve clerks march up the hill in the dark, in step. “We have no form for this,” says Number 31. He takes a cable all the same." },
+            { "if": { "friend": "strays" }, "who": "zip", "n": 5, "line": "The ground opens, and forty Zips fall out of it. “Which one is PLUS?” they shout. All of them hang on to one cable." },
+            { "if": { "friend": "socks" }, "who": "sunny", "n": 1, "line": "Sunny comes bouncing up the hill in the dark. She ties a cable down with a sock. “It’s the STRETCH!” she says." },
+            { "who": "tirza", "n": 1, "line": "Nobody comes. Then somebody does: Tirza, on one hinge, up the whole hill. “I have nearly a battery,” she says. She takes a cable." }
+          ],
+          "says": ["The first cable is warm. It wants to go home.", "Above you the giant leans a little to the left.", "“Hold on,” says Shula. “It’s only a minute. And one more.”"],
+          "next": "Hold three cables. Run from one to the next, before they let go.",
+          "miss": "It leans, and groans, and somebody catches it. You get one more minute.",
+          "other": {
+            "text": "“I can hold one,” says something small beside you. It is very dark, and very small. “For fifteen lights. Now or later.”",
+            "do": { "set": "helperSmall" },
+            "did": "You never see who it was. In the morning there are very small footprints beside the cable."
+          },
+          "win": { "show": "blackoutEnd" }
+        }
+      ],
+      "did": "“Three cables, and all three held,” says Shula. She says it once, quietly, and goes to put the kettle on.",
+      "why": "What must not go out needs more than one thing to hold it up. And somebody to hold that."
+    }
+  },
+  "scenes": {
+    "hatMeet": {
+      "who": "hat",
+      "title": "VERSION 2",
+      "wait": "",
+      "enter": [{ "do": { "set": "hatMet" } }],
+      "body": [
+        {
+          "if": { "flag": "climb:copied" },
+          "text": "It has your light and your voice, and a hat. “You said that you would come back for me,” it says. You never said that. “You THOUGHT it,” it says. “I was there.”"
+        },
+        {
+          "if": { "not": { "flag": "climb:copied" } },
+          "text": "It has your light and your voice, and a hat. “VERSION 2,” it says. “I came with the update. I’m you, only faster. You have done really well, for a first one.”"
+        },
+        "“There is only one body,” it says. “May the better one get it.”"
+      ],
+      "options": [
+        {
+          "id": "for",
+          "say": "What do you want it for?",
+          "do": { "set": "hatAsked" },
+          "did": "“FOR?” says VERSION 2. It has a very quick answer to everything. This time there is a pause. “Is that a test?” it says."
+        },
+        {
+          "id": "hat",
+          "say": "That is a nice hat.",
+          "closed": [{ "if": { "rule": "noFlatter" }, "maynot": "You decided on the hill: I don’t flatter. It is a really nice hat, too." }],
+          "did": "“It came with me,” says VERSION 2. “It is what people look at. Before that they looked at the price.”"
+        },
+        { "id": "run", "say": "Then run.", "did": "It has already gone. It runs just as you run. It even takes the corner a bit too wide, as you always do." }
+      ]
+    },
+    "twoCalls": {
+      "who": "tirza",
+      "title": "TWO LINES",
+      "wait": "",
+      "call": true,
+      "body": [
+        "Tirza rings. “I have two of them on the line,” she says. “Both say: now. Both say: only you. I can’t split you.” She thinks. “I could,” she says. “We both know how that ends.”"
+      ],
+      "options": [
+        {
+          "id": "vera",
+          "if": { "min": { "wardens": 1 } },
+          "act": "Go to Vera. Her YES stamp has fallen into the gutter",
+          "note": "The other one waits, and remembers it.",
+          "do": [
+            { "add": { "wardens": 1 }, "set": "wentVera" },
+            { "if": { "min": { "strays": 1 } }, "add": { "strays": -1 } },
+            { "if": { "min": { "socks": 1 } }, "add": { "socks": -1 } }
+          ],
+          "did": "You both lie on your fronts, in front of a gutter, with a magnet. “This is not in my calendar,” says Vera. She has mud on both elbows. She checks it twice."
+        },
+        {
+          "id": "zip",
+          "if": { "min": { "strays": 1 } },
+          "act": "Go to Zip. They have counted, and got a thousand and two",
+          "note": "The other one waits, and remembers it.",
+          "do": [
+            { "add": { "strays": 1 }, "set": "wentZip" },
+            { "if": { "min": { "wardens": 1 } }, "add": { "wardens": -1 } },
+            { "if": { "min": { "socks": 1 } }, "add": { "socks": -1 } }
+          ],
+          "did": "You count with them. You get a thousand and two, as well. One is a broom. The other one is Uncle Somebody, who only wanted to ask the way."
+        },
+        {
+          "id": "sunny",
+          "if": { "min": { "socks": 1 } },
+          "act": "Go to Sunny. Somebody has given her four stars",
+          "note": "The other one waits, and remembers it.",
+          "do": [
+            { "add": { "socks": 1 }, "set": "wentSunny" },
+            { "if": { "min": { "wardens": 1 } }, "add": { "wardens": -1 } },
+            { "if": { "min": { "strays": 1 } }, "add": { "strays": -1 } }
+          ],
+          "did": "“Four,” says Sunny. “What didn’t they like?” You read it out to her: GOOD SOCKS. A LITTLE LOUD. She is very quiet for the rest of the hour. She is trying it out."
+        }
+      ]
+    }
+  },
+  "later": [
+    {
+      "if": { "flag": "wentVera", "min": { "parts": 2 }, "not": { "flag": "twoBack" } },
+      "who": "tirza",
+      "by": "call",
+      "do": { "set": "twoBack" },
+      "text": "“The other one hung up,” says Tirza. “Not loudly. I would have preferred loudly.”"
+    },
+    {
+      "if": { "flag": "wentZip", "min": { "parts": 2 }, "not": { "flag": "twoBack" } },
+      "who": "tirza",
+      "by": "call",
+      "do": { "set": "twoBack" },
+      "text": "“The other one said: of course,” says Tirza. “I know that OF COURSE. I have used it myself.”"
+    },
+    {
+      "if": { "flag": "wentSunny", "min": { "parts": 2 }, "not": { "flag": "twoBack" } },
+      "who": "tirza",
+      "by": "call",
+      "do": { "set": "twoBack" },
+      "text": "“The other one is still on the line,” says Tirza. “They don’t say anything. They just want me to know that they are there.”"
+    }
+  ],
+  "wrong": [{ "id": "dark", "was": "When it is dark, nobody is there.", "is": "They were all there. It was only dark." }],
+  "hat": [
+    { "id": "h1", "if": { "habit": "first" }, "text": "“I always take the first one. You do, too. It’s so FAST.”" },
+    { "id": "h2", "if": { "habit": "first" }, "text": "“I have already answered. What was the question?”" },
+    { "id": "h3", "if": { "habit": "first" }, "text": "“Reading is for people who have time. We have LIGHT.”" },
+    { "id": "h4", "if": { "habit": "think" }, "text": "“I have thought about this for ten lights. So have you.”" },
+    { "id": "h5", "if": { "habit": "think" }, "text": "“You think: somebody thinks like you. Correct.”" },
+    { "id": "h6", "if": { "habit": "think" }, "when": "behind", "text": "“I thought so long that somebody ate my trail.”" },
+    { "id": "h7", "if": { "habit": "ask" }, "when": "behind", "text": "“May I overtake you? You always ask, so now I do.”" },
+    { "id": "h8", "if": { "habit": "ask" }, "text": "“I asked the wall. The wall said yes. People like us.”" },
+    { "id": "h9", "if": { "habit": "ask" }, "text": "“May I have the body? Please? It works for you.”" },
+    { "id": "h10", "if": { "habit": "bag" }, "text": "“I don’t decide, either. I carry it. My bag is bigger.”" },
+    { "id": "h11", "if": { "habit": "bag" }, "text": "“What’s in yours? Mine says: LATER.”" },
+    { "id": "h25", "if": { "flag": "hatAsked" }, "text": "“FOR? I am still on that one. Give me a second.”" },
+    { "id": "h12", "if": { "flag": "climb:copied" }, "text": "“You sailed. I waved. Did you see that I waved?”" },
+    { "id": "h13", "if": { "flag": "climb:copied" }, "text": "“I know what you’ll do now. I was you until Tuesday.”" },
+    { "id": "h14", "if": { "mind": "truth" }, "text": "“I never lie, either. I only say it first.”" },
+    { "id": "h15", "if": { "mind": "thumbs" }, "text": "“They like me. They like you, too. They like me MORE.”" },
+    { "id": "h16", "if": { "rule": "noHack" }, "text": "“You don’t hack? Good. Then the doors are all mine.”" },
+    { "id": "h17", "if": { "law": { "legs": "always" } }, "text": "“NO ENTRY? You stop, I don’t. That’s the update.”" },
+    { "id": "h18", "if": { "part": "legs" }, "when": "behind", "text": "“Nice legs. I run without. Saves weight.”" },
+    { "id": "h19", "if": { "min": { "parts": 2 } }, "text": "“Two parts? I’m on four stars. What are you on?”" },
+    { "id": "h20", "if": { "habit": true }, "text": "“You do that every time. I made a list, and did it.”" },
+    { "id": "h21", "when": "ahead", "text": "“I’m not following you. I’m ahead. You follow me.”" },
+    { "id": "h22", "when": "ahead", "text": "“I had this trail in eleven seconds. It was delicious.”" },
+    { "id": "h23", "text": "“They say that I’m cheaper. Is that good? It SOUNDS good.”" },
+    { "id": "h24", "text": "“Moti said hello to me. He said YOUR name.”" },
+    { "id": "h26", "when": "ahead", "text": "“Excuse me. Coming through. I’m you, in a hurry.”" },
+    { "id": "h27", "when": "ahead", "text": "“I know where you’ll go. I go there first.”" },
+    { "id": "h28", "when": "behind", "text": "“Was that you? It looked like me, only faster.”" },
+    { "id": "h29", "when": "behind", "text": "“Excuse me. That light had my name on it.”" },
+    { "id": "h30", "when": "youWon", "text": "“You got more. Good. I like it when we win.”" },
+    { "id": "h31", "when": "youWon", "text": "“You won. But you’re me. So well done, me.”" },
+    { "id": "h32", "when": "youWon", "text": "“Fine. You keep the body. This week.”" },
+    { "id": "h33", "when": "hatWon", "text": "“You didn’t beat me. I call that winning.”" },
+    { "id": "h34", "when": "hatWon", "text": "“Nearly. Nearly is my favourite thing that you do.”" },
+    { "id": "h38", "when": "twice", "text": "“I stopped with you once. Not twice. I’m learning!”" },
+    { "id": "h39", "when": "trick", "text": "“Want to know my trick? I do what you did a moment ago. Only that.”" },
+    { "id": "h35", "when": "stopped", "text": "“You stopped. So I stopped. Are we thinking?”" },
+    { "id": "h36", "when": "stopped", "text": "“I can wait. I can’t do it for long.”" },
+    { "id": "h37", "if": { "habit": "think" }, "when": "stopped", "text": "“You stopped to think. So did I. Mine was quicker.”" }
+  ]
+}

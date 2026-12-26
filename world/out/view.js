@@ -12,9 +12,10 @@ import { createDom } from './dom.js';
 import { createSound } from './sound.js';
 import { createActor, groundAt, heading, lerp, smooth } from './actor.js';
 import { cueOf, progress, reached } from './cue.js';
-import { cake as cakeAt, crowd as peopleOf, echoSpots } from './party.js';
+import { cake as cakeAt, crowd as peopleOf, echoSpots, piecesOf, told, wobbleOf } from './party.js';
 import { createProps } from './props.js';
 import { createLabels } from './labels.js';
+import { createHat, STANDS } from './hat.js';
 import wake from './beats/1-wake.js';
 import door from './beats/2-door.js';
 import lane from './beats/3-lane.js';
@@ -48,7 +49,7 @@ export async function createOut(stage, cast, g, play) {
   // Before you play only what the garage and the lane show is fetched (architecture.md 13: at most 1 MB of assets before
   // you play). The kitchen, the garden and who waits in them come while the door rolls up, or at once where the story is
   // already farther than the garage
-  const NEAR = ['set_lane', 'prop_door', 'npc_guests', 'prop_things'], FAR = ['set_kitchen', 'set_garden', 'prop_cake', 'prop_bus'];
+  const NEAR = ['set_lane', 'prop_door', 'npc_guests', 'prop_things'], FAR = ['set_kitchen', 'set_garden', 'prop_cake', 'prop_bus', 'prop_hat'];
   const boxes = {}, anchors = {};
   async function bring(names) {
     const got = await Promise.all(names.map(n => loadBox(scene, n)));
@@ -100,6 +101,9 @@ export async function createOut(stage, cast, g, play) {
   await Promise.all(actors.map(a => a.ready));
   // each body's shader is made now: the bodies are not shown when the stage warms, and a beat would stall on the first
   await Promise.all(actors.map(a => a.mesh?.material?.forceCompilationAsync?.(a.mesh).catch(() => {})));
+  // HAT, your copy: its body and its hat come with the garden, if the story wants it there
+  const hat = createHat(stage, kit, cast);
+  actors.push(hat.actor);
   const crowd = kit.crowd(boxes.npc_guests, boxes.prop_things);
   const shades = kit.shadows();
   const confetti = kit.confetti();
@@ -164,8 +168,8 @@ export async function createOut(stage, cast, g, play) {
       props.more();
       labels.hang(props.busNode);
       hangLamps();
-      await Promise.all([moti.wake(), roni.wake()]);
-      await Promise.all([moti, roni].map(a => a.mesh?.material?.forceCompilationAsync?.(a.mesh).catch(() => {})));
+      await Promise.all([moti.wake(), roni.wake(), hat.wake(boxes.prop_hat)]);
+      await Promise.all([moti, roni, hat.actor].map(a => a.mesh?.material?.forceCompilationAsync?.(a.mesh).catch(() => {})));
       stage.again();
     })().catch(e => {
       console.error(`out: the garden did not arrive: ${e?.message ?? e}`);
@@ -216,6 +220,7 @@ export async function createOut(stage, cast, g, play) {
       w.boxes.push({ key, label, x, y, z, half, height, ...more });
     },
     photo: null, // the picture taken, a data: address
+    hat,
     setAir,
     aim: null,   // places the camera at once (the photo)
   };
@@ -241,6 +246,8 @@ export async function createOut(stage, cast, g, play) {
     const speed = Math.hypot(you.vx ?? 0, you.vz ?? 0);
     robot.put(you.x, you.z, you.heading, you.y);
     robot.walk(speed < .15 ? 'idle' : speed < 3.3 ? 'walk' : 'run', speed);
+    // real floors are not the treadmill's: you wobble as you walk, less for each floor you practised there
+    if (speed > .15) robot.tilt = .075 * wobbleOf(o.flags) * Math.sin(w.t * 5.5);
     // Shula stays in her garage until the garden
     if (p < progress('surprise')) shula.put(1.45, 1.05, heading([1.45, 1.05], [you.x, you.z]));
     else shula.put(10.4, -80.1, heading([10.4, -80.1], [3, -84]));
@@ -262,6 +269,9 @@ export async function createOut(stage, cast, g, play) {
     const c = cakeAt(w.cue, o.flags, w.memo.carried);
     props.cake(c.where, c.fallen);
     props.bus(o.guests.includes('driver')); // the bus, if its driver came
+    // HAT, if it lost the race up the stair: at the end of the side lane, lifting its hat when you come or are told of it
+    hat.clear();
+    if (o.flags.hatRival && p >= progress('surprise') && p < progress('photo')) hat.stand(you, w.t, Math.hypot(you.x - STANDS[0], you.z - STANDS[1]) < 15 || told(o.beat, 'hatRival'));
     // what became of your quests and secrets stands in the garden until the photo
     w.echoes = echoSpots(story.books.outside.echoes, o.things, o.flags);
     props.echoes(p < progress('photo') ? w.echoes : [], w.t);
@@ -281,6 +291,7 @@ export async function createOut(stage, cast, g, play) {
   let beat = null;
   function late() {
     for (const a of actors) a.late();
+    hat.late();
     beat?.late?.(w, w.cue);
     crowd.begin();
     for (const q of [...w.crowd, ...w.extra]) if (q.shown) {
@@ -388,8 +399,13 @@ export async function createOut(stage, cast, g, play) {
       setAir(airOf(p));
       arrange(p);
       beat.frame?.(w, cue);
+      if (!hat.worn) hat.wear(w.o.made); // its body came after the story told what you wear
       const made = JSON.stringify(w.o.made);
-      if (made !== worn) kit.wear(JSON.parse(worn = made));
+      if (made !== worn) {
+        kit.wear(JSON.parse(worn = made)); // the paint of its makers, and the pieces they built
+        for (const [part, on] of piecesOf(w.o.made)) robot.part(part, on);
+        hat.wear(w.o.made);
+      }
       // the ears
       const inside = p < progress('door'), wet = airName === 'rain';
       sound.update(wet ? (inside ? .25 : 1) : 0, p >= progress('door') && p < progress('surprise') ? 1 : p < progress('photo') && p >= progress('surprise') ? .4 : 0);

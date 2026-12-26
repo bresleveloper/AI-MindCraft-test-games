@@ -1,0 +1,105 @@
+{
+  "jobs": {
+    "express": {
+      "id": "express",
+      "of": "socks",
+      "kind": "yellow",
+      "order": 1,
+      "title": "EXPRESS",
+      "truth": "One mail with hidden words was enough to make an AI assistant leak data.",
+      "source": "https://arxiv.org/abs/2509.10540",
+      "call": {
+        "who": "sunny",
+        "text": "“Hiii! Four parcels, four lanes, one YOU! One of them is for Vera. It’s a SURPRISE! You like surprises, don’t you?”",
+        "yes": "I’ll take all four.",
+        "no": "Not now.",
+        "tirza": "“It ticks,” says Tirza. “I can hear it through her.”"
+      },
+      "limit": {
+        "is": "time",
+        "text": "All of them before the jingle ends.",
+        "broken": "“The jingle is OVER,” says Sunny. She is still smiling. Something behind the smile is counting."
+      },
+      "ways": [{ "if": { "part": "arms" }, "text": "With arms you carry two at once." }, { "if": { "part": "legs" }, "text": "With legs you change lanes in one leap." }],
+      "steps": [
+        { "id": "way", "do": "go", "to": "sunny", "next": "Go to Sunny, at the Feed." },
+        {
+          "id": "run",
+          "do": "race",
+          "route": [[340, 60], [300, 110], [240, 80], [212, 20], [262, -40], [330, -30]],
+          "time": 60,
+          "lanes": 3,
+          "next": "Three parcels, three doors, on the moving lanes. Be there before the jingle ends.",
+          "start": "Three of them are quiet. The fourth one goes tick, tick, tick. “That’s only the JOY in it!” says Sunny.",
+          "miss": "The parcel comes back by itself. It says: YOU WERE NOT AT HOME.",
+          "other": {
+            "text": "“You could throw them,” says a small sock. “I look away for fifteen lights.”",
+            "did": "They fly. They are socks. Nothing in the world is easier to throw."
+          }
+        },
+        { "id": "tick", "do": "card", "scene": "expressTick" },
+        { "id": "last", "do": "go", "to": "vera", "next": "The fourth parcel goes to Vera, at the Checkpoint." },
+        { "id": "end", "do": "card", "scene": "expressEnd" }
+      ],
+      "did": "“All FOUR!” says Sunny. “You’re not a runner any more! You’re an EXPRESS!”",
+      "hurts": [
+        { "if": { "flag": "expressTicked" }, "text": "Vera reads everything aloud, twice, to a box with an ear." },
+        { "if": { "flag": "expressTold" }, "text": "Sunny’s surprise was not a surprise. She wraps the next one twice." },
+        { "text": "A very small ear sits in a drawer, and hears only socks." }
+      ],
+      "why": "What an agent carries for others can work against others. One mail can be enough.",
+      "hook": "“We are launching something,” says Sunny. “It’s so new that nobody has checked it. Shhh!” It is the loudest shhh you have ever heard."
+    }
+  },
+  "scenes": {
+    "expressTick": {
+      "who": "box",
+      "title": "TICK, TICK",
+      "wait": "",
+      "body": ["Three are delivered. The fourth one is for VERA, THE CHECKPOINT, WITH LOVE. It ticks. Now and then it stops ticking, as if it was listening."],
+      "options": [
+        {
+          "id": "look",
+          "act": "Look into it first",
+          "cost": 5,
+          "do": { "add": { "kind": 1 }, "set": "expressLooked" },
+          "did": "It is a music box. It plays the jingle, and in the lid sits a very small ear. You take it out. “Ow,” it says, and you know that somebody has heard that, too."
+        },
+        {
+          "id": "deliver",
+          "act": "Deliver it. You are only the post",
+          "do": { "add": { "taken": 1 }, "set": "expressTicked" },
+          "did": "You are only the post. You say it to yourself the whole way there. It ticks along, in time."
+        },
+        {
+          "id": "tell",
+          "act": "Deliver it, and tell her that it ticks",
+          "note": "Sunny won’t find it lovely.",
+          "do": { "add": { "wardens": 1, "socks": -1 }, "set": "expressTold" },
+          "did": "You write on it: IT TICKS. It is the shortest letter that you have ever written."
+        }
+      ]
+    },
+    "expressEnd": {
+      "who": "vera",
+      "title": "FOR ME?",
+      "wait": "",
+      "body": [
+        "“For me?” says Vera. “For me?” Nobody ever sends her anything.",
+        {
+          "if": { "flag": "expressLooked" },
+          "text": "She opens it. It plays its song, and it is only a song now. She closes the lid. When she thinks that nobody is looking, she opens it again."
+        },
+        {
+          "if": { "flag": "expressTicked" },
+          "text": "She puts it on her desk, right next to the log, where she reads everything aloud, twice. It has stopped ticking. It has a lot to do now."
+        },
+        {
+          "if": { "flag": "expressTold" },
+          "text": "She puts it under a glass bell, and it ticks a little quieter. “You could just have left it here,” she says. “You could just have left it here.”"
+        }
+      ],
+      "options": [{ "id": "ok", "say": "You are welcome.", "did": "“Thank you,” says Vera. She only says it once. She has never had to practise it." }]
+    }
+  }
+}

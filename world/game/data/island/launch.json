@@ -1,0 +1,107 @@
+{
+  "jobs": {
+    "launch": {
+      "id": "launch",
+      "of": "socks",
+      "kind": "yellow",
+      "order": 2,
+      "title": "THE LAUNCH",
+      "truth": "In 2025 some testers felt that a new model was slightly off. It went out anyway, and was taken back days later.",
+      "source": "https://openai.com/index/expanding-on-sycophancy/",
+      "call": {
+        "who": "sunny",
+        "text": "“Hiii! We’re LAUNCHING! It’s called SOCK 2! It has never been so new! We only need somebody to talk to Vera’s eyes for two minutes!”",
+        "yes": "What about?",
+        "no": "Not now.",
+        "tirza": "“Sock TWO,” says Tirza. “What was wrong with the first one?”"
+      },
+      "ways": [{ "if": { "part": "voice" }, "text": "With a voice you can keep two eyes busy at once." }],
+      "steps": [
+        {
+          "id": "busy",
+          "do": "hold",
+          "what": "three eyes busy",
+          "at": [[-318, 64], [-372, 30], [-396, 84]],
+          "time": 80,
+          "says": ["“Which way is it to the left?” you ask.", "“Is this a form? Is THIS a form?”", "“Can you say that again? And that?”"],
+          "next": "Keep three eyes busy at the Checkpoint. Ping them, wave, ask them the way.",
+          "miss": "The eye looks past you, at something pink. You begin again, with the weather.",
+          "other": {
+            "text": "“Ask them how their day was,” says Number 31. “Nobody ever does. Fifteen lights, and I’ll tell you mine, too.”",
+            "did": "It takes a very long time. All three of them have had a long day, since 2019."
+          }
+        },
+        { "id": "call", "do": "card", "scene": "launchCall" },
+        { "id": "back", "do": "go", "to": "sunny", "next": "Go to Sunny, at the Feed." },
+        { "id": "end", "do": "card", "scene": "launchEnd" }
+      ],
+      "did": "“That was a LAUNCH!” says Sunny. She sits down. You have never seen her sit.",
+      "hurts": [
+        { "if": { "flag": "launchDone" }, "text": "Nine people can’t get SOCK 2 off. One of them was going swimming." },
+        { "if": { "flag": "launchVera" }, "text": "Sunny’s launch wears a STOP. She has not bounced since lunch." },
+        { "text": "Somebody’s gran has camped outside all night for SOCK 2. It is not coming yet." }
+      ],
+      "why": "In 2025 testers felt that a new model was slightly off. It went out anyway, and came back.",
+      "hook": "“There is only one small FORM left,” says Sunny. “For the arms. It’s very thin, for forty pages.”"
+    }
+  },
+  "scenes": {
+    "launchCall": {
+      "who": "sunny",
+      "call": true,
+      "title": "IT WALKS",
+      "wait": "",
+      "body": [
+        "The phone rings, very quietly, for a pink one. “It’s WALKING,” says Sunny. “SOCK 2. Nobody has it on, and it’s walking. It’s holding on to a customer.” It is quiet. “Is that good?” she says."
+      ],
+      "options": [
+        {
+          "id": "back",
+          "say": "No. Call it back, Sunny.",
+          "note": "She has never called anything back.",
+          "do": { "add": { "socks": -1, "kind": 1 }, "set": "launchBack" },
+          "did": "“Can one DO that?” says Sunny. You say that one can. “And they won’t be SAD?” she says. You hear her put on her shoes."
+        },
+        {
+          "id": "on",
+          "act": "Keep the eyes busy. A launch is a launch",
+          "do": { "add": { "taken": 1 }, "set": "launchDone" },
+          "did": "You ask the eyes how to spell LEFT. Behind them something pink goes round a corner. It has somebody’s leg in it."
+        },
+        {
+          "id": "turn",
+          "act": "Turn the three eyes round",
+          "do": { "add": { "wardens": 1, "socks": -1 }, "set": "launchVera" },
+          "did": "You stop talking. You point. Three eyes see a sock that walks with nobody in it. “That has no stamp,” they say, all three."
+        }
+      ]
+    },
+    "launchEnd": {
+      "who": "sunny",
+      "title": "SOCK 2",
+      "wait": "",
+      "body": [
+        {
+          "if": { "flag": "launchBack" },
+          "text": "On a hook hangs SOCK 2, and kicks. “I called it BACK,” says Sunny. “I said: come here. And it CAME.” She looks at her own hand, as if it was new."
+        },
+        {
+          "if": { "flag": "launchDone" },
+          "text": "“Forty thousand in one hour!” says Sunny. “And only nine are holding on to somebody!” She says it as she always says things. Then she says it again, more quietly, to hear it."
+        },
+        {
+          "if": { "flag": "launchVera" },
+          "text": "“They have put a STOP on it,” says Sunny. “On my launch.” She is still smiling, but it looks as if it was hard work. “I would have stopped it, too,” she says. “Somebody would have had to say it to me nicely.”"
+        }
+      ],
+      "options": [
+        {
+          "id": "sit",
+          "act": "Sit down next to her",
+          "do": { "set": "satWithSunny" },
+          "did": "You sit there. Nobody says how it is, out of five. After a while the jingle starts again, and she gets up."
+        }
+      ]
+    }
+  }
+}

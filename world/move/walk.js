@@ -1,7 +1,7 @@
 // The feet. walk.step(state, input, dt) moves the state and returns what happened; picture and sound only react.
 // input: { up, down, left, right, jump (pressed this step), jumpHeld, yaw (view), classic, ping, dash, grab, call }
 import { TUNE as T } from '../tune.js';
-import { blockers, freshToys, launch, ride, touch } from './toys.js';
+import { blockers, freshToys, launch, ride, touch, zip } from './toys.js';
 import { endDash, freshMoves, step as verbs } from './verbs.js';
 import { ARRIVE, ceilingAt, coast, floorAt, heightAt, pushOut, slopeAt, START, TOUCH } from '../world/here.js';
 import { BODY } from '../world/shapes.js';
@@ -42,7 +42,7 @@ export function place(s, { x, z, y, heading = 0 }) {
     x, y: floor.y, z, vx: 0, vy: 0, vz: 0, speed: 0, heading, turnRate: 0, ground: true, surface: floor.kind,
     air: 0, coyote: 0, buffer: 0, jumping: false, apex: floor.y, runTime: 0, depth: Math.max(0, -floor.y),
     line: null, stride: 0, key: -1, under: floor.index, curve: 0, push: 0, shoved: 0, still: 0, lap: null,
-    dash: null, dashWish: 0, pingWish: 0, airDashed: false, lane: null, hover: false, holeAt: null,
+    dash: null, dashWish: 0, pingWish: 0, airDashed: false, lane: null, hover: false, holeAt: null, zip: null, grabWish: 0, callWish: 0, pull: 0,
   });
 }
 
@@ -61,6 +61,11 @@ export function step(s, input, dt) {
     input = { ...input, ...STILL_KEYS };
   }
   events.push(...verbs(s, input, dt)); // ping and dash (verbs.js); a dash sets s.dash, and it carries you this step
+  if (s.zip) { // on a cable: it carries you, the feet rest (toys.js)
+    zip(s, input, events, dt);
+    touch(s, events, dt);
+    return events;
+  }
 
   // ---- where you want to go ----
   let dir = null, back = false;

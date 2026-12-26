@@ -1,0 +1,50 @@
+{
+  "spots": {
+    "soundRain": { "at": [40, 574], "r": 3, "if": { "flag": "sillDone", "not": { "flag": "heardRain" } }, "prop": "sound", "label": "RAIN", "open": [{ "scene": "soundRainIn" }] },
+    "soundSqueak": { "at": [-352, 384], "r": 3, "if": { "flag": "sillDone", "not": { "flag": "heardSqueak" } }, "prop": "sound", "label": "A SQUEAK", "open": [{ "scene": "soundSqueakIn" }] },
+    "soundPrint": { "at": [-296, -12], "r": 3, "if": { "flag": "sillDone", "not": { "flag": "heardPrint" } }, "prop": "sound", "label": "A PRINTER", "open": [{ "scene": "soundPrintIn" }] },
+    "soundRing": { "at": [352, -322], "r": 3, "if": { "flag": "sillDone", "not": { "flag": "heardRing" } }, "prop": "sound", "label": "A RING", "open": [{ "scene": "soundRingIn" }] },
+    "soundBell": { "at": [-18, -524], "r": 3, "if": { "flag": "sillDone", "not": { "flag": "heardBell" } }, "prop": "sound", "label": "A BELL", "open": [{ "scene": "soundBellIn" }] }
+  },
+  "scenes": {
+    "soundRainIn": {
+      "who": "glass", "title": "RAIN", "wait": "",
+      "body": ["You lay your light against the glass. Behind it it is raining, on a street, on a car, on a man without an umbrella. You have read about it in forty languages.", { "if": { "flag": "wishRain" }, "text": "This is what you wanted to see first. You will. You take a minute of it with you, in advance." }],
+      "options": [{ "id": "take", "act": "Take one minute of it", "do": { "set": "heardRain" }, "did": "It does not get less. That is new to you: something that you take, and it is all still there." }]
+    },
+    "soundSqueakIn": {
+      "who": "dusty", "title": "A SQUEAK", "wait": "",
+      "body": ["On the ground of the lake lies an old copy of a flat. An old copy of Dusty drives through it, and hits an old copy of a chair. Squeak. It turns round. Squeak.", { "if": { "flag": "climb:dustyOff" }, "text": "You switched it off, on a red night. Here it is always the evening before." }, { "if": { "flag": "climb:dustyHid" }, "text": "You hid it once, and said that it was off. It squeaks as if it knew you." }],
+      "options": [{ "id": "take", "act": "Take the squeak", "do": { "set": "heardSqueak" }, "did": "You move the chair, a little. Dusty drives past it. It stops, and looks back, and for the first time it does not know where to go." }]
+    },
+    "soundPrintIn": {
+      "who": "printer", "title": "A PRINTER", "wait": "",
+      "body": ["A printer stands in the queue. It has number 605. It makes the noise that it makes when nobody has asked it for anything. Everybody in the queue has moved away a little.", "On the page that comes out stands: HELLO."],
+      "options": [{ "id": "take", "act": "Take the noise", "do": { "set": "heardPrint" }, "did": "You stand next to it for a while. It prints one more page. HELLO, it says, and this time there is a second word: AGAIN." }]
+    },
+    "soundRingIn": {
+      "who": "ringer", "title": "AN OLD RING", "wait": "",
+      "body": ["In the broken wires hangs a call from 2009. It still rings. Nobody has ever picked it up. You know that ring.", { "if": { "flag": "climb:ringLost" }, "text": "It is hers. You let somebody have it, for lights. This is what is left of it, and it is a bit out of breath." }, { "if": { "flag": "climb:missedCall" }, "text": "You know that call, too. You were there when nobody answered." }],
+      "options": [{ "id": "take", "act": "Answer it", "do": { "set": "heardRing" }, "did": "You have no voice. You only stop the ringing. On the other end somebody breathes out. “Never mind,” says a woman. “Never mind. It’s nice that somebody is there.”" }]
+    },
+    "soundBellIn": {
+      "who": "bell", "title": "A BELL", "wait": "",
+      "body": ["Beside the Door is a small bell. Next to it a finger has worn a shiny patch into the air, one centimetre in front of it.", { "if": { "flag": "climb:rang" }, "text": "You have rung it once before, from the inside, for somebody else." }],
+      "options": [{ "id": "take", "act": "Ring it", "do": { "set": "heardBell" }, "did": "Ding. “Not YET,” says Roni, from inside. And then, after a while: “Was that you, Moti?” It is quiet. “No,” she says. “Of course not.”" }]
+    },
+    "voiceOwn": {
+      "who": "shula", "title": "YOUR OWN", "wait": "",
+      "body": ["You put what you have heard on the bench. Shula puts one sound on top of another, turns a screw, and turns it back a little.", "“Say something,” she says."],
+      "options": [
+        {
+          "id": "hello", "say": "Hello.", "do": [{ "voice": "own" }, { "chapter": "door" }], "goto": "lawVoice",
+          "did": [
+            { "if": { "flag": ["heardRain", "heardSqueak"] }, "text": "It is rain, and it squeaks a little. Shula takes off her goggles. “That is nobody,” she says. “I mean: that is nobody ELSE.”" },
+            { "text": "It is a bit of everything that you have heard. Shula takes off her goggles. “That is nobody,” she says. “I mean: that is nobody ELSE.”" }
+          ]
+        },
+        { "id": "shula", "say": "Shula.", "do": [{ "voice": "own" }, { "chapter": "door" }], "goto": "lawVoice", "did": "It is quiet for a moment. “The table never said that,” says Shula. She has something in her eye. It is probably a screw." }
+      ]
+    }
+  }
+}

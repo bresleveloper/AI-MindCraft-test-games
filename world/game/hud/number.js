@@ -15,7 +15,7 @@ export function figure(root, data, key, own) {
   item.hidden = true;
   numbers(root).append(item);
 
-  let shown = null, goal = null, frame = 0, changes = 0, chip = null;
+  let shown = null, goal = null, frame = 0, changes = 0, chip = null, owed = null;
   const paint = n => { shown = n; value.textContent = String(n); };
 
   function count(next) {
@@ -63,10 +63,13 @@ export function figure(root, data, key, own) {
     cap.textContent = m.cap ? say.of.replace('{cap}', m.cap) : '';
     called.textContent = m.name ?? name.name ?? key.toUpperCase();
     tip.textContent = m.tip ?? say.tips[key] ?? name.tip ?? '';
-    const rest = typeof m.left === 'string' ? m.left : '';
+    // what you owe is always told, and jumps as it shrinks or grows (judge M3, fault 7)
+    const owe = m.owe?.text ?? '', rest = owe || (typeof m.left === 'string' ? m.left : '');
     left.textContent = rest;
-    item.classList.toggle('told', Boolean(rest) && Boolean(changes >= 2 || m.low));
-    item.classList.toggle('low', Boolean(m.low));
+    item.classList.toggle('told', Boolean(rest) && Boolean(owe || changes >= 2 || m.low));
+    item.classList.toggle('low', Boolean(m.low || owe));
+    if (owe && owed !== m.owe.n && !calm.matches) left.animate([{ scale: 1 }, { scale: 1.3, offset: .35 }, { scale: 1 }], 500);
+    owed = m.owe?.n ?? null;
   }
   return { set, update() {} };
 }

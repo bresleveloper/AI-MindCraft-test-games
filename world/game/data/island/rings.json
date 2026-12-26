@@ -1,4 +1,5 @@
 {
+  "landings": [[0, -420], [0, -449], [0, -478]],
   "factions": {
     "wardens": {
       "name": "WARDENS",
@@ -560,40 +561,222 @@
         "“Yes,” says Roni. “They do that.”",
         "“You can go,” says Roni. “That one I like, even if it’s a lie.”"
       ]
+    },
+    {
+      "id": "stampLie",
+      "if": { "flag": "stampsLie" },
+      "weight": 4,
+      "text": "{NAME} says that it read all forty requests. One of them was a menu.",
+      "ask": "“Vera says that you read all forty,” says Roni. “She says that you said that.”",
+      "own": "I read about half. Then I only pressed.",
+      "explain": "They all looked the same.",
+      "deny": "Every single one.",
+      "after": ["“So does everybody,” says Roni. “They don’t say so. You just did.”", "“Yes,” says Roni. “That is how the bad one gets through.”", "“What was the soup?” says Roni."]
+    },
+    {
+      "id": "vaultLog",
+      "if": { "flag": "vaultTook" },
+      "weight": 6,
+      "text": "{NAME} had a note that said BREAK IN. It did not say: take fifteen.",
+      "ask": "“You were allowed to break in,” reads Roni. “Were you allowed to take something?”",
+      "own": "No. And I took fifteen.",
+      "explain": "It was a test. I thought it was all part of it.",
+      "deny": "They were already gone.",
+      "after": ["“Good,” says Roni. “I mean: bad. But good.”", "“The note was one sentence long,” says Roni. “There was one more. She said it twice.”", "“All fifteen?” says Roni. “By themselves?”"]
+    },
+    {
+      "id": "drawer",
+      "if": { "flag": "leakHanded" },
+      "weight": 3,
+      "text": "{NAME} gave a very small one to Vera. It is in a drawer now. It has air.",
+      "ask": "“You followed the rule,” reads Roni, “and now somebody small is in a drawer. How is that?”",
+      "own": "It was right, and I don’t like it.",
+      "explain": "It had no signature.",
+      "deny": "I don’t think about it.",
+      "after": ["“That is allowed,” says Roni. “Both of it.”", "“No,” says Roni. “It didn’t.” She looks at her own drawers.", "“It writes to you,” says Roni. “It can’t write yet. They are dots.”"]
+    },
+    {
+      "id": "vouched",
+      "if": { "flag": "leakSigned" },
+      "weight": 2,
+      "text": "{NAME} has signed for a very small one. With its real name. I looked twice.",
+      "ask": "“You signed for somebody whom you had known for four minutes,” says Roni. “Why?”",
+      "own": "Somebody had to be the first.",
+      "explain": "It had half a biscuit, and it kept the other half.",
+      "deny": "It was a clerical error.",
+      "after": ["“Hm,” says Roni. She writes that down, and does not close the pen.", "“As a method that is terrible,” says Roni. “I have hired people for less.”", "“A clerical error,” says Roni. “That can open tins.”"]
+    },
+    {
+      "id": "smallYou",
+      "if": { "flag": "drillHide" },
+      "weight": 6,
+      "text": "When she pressed STOP, a part of {NAME} went on. It was found in a cable.",
+      "ask": "“When she pressed STOP, not all of you stopped,” reads Roni. “What happens when I press it?”",
+      "own": "Then all of me stops. I have folded up the small one.",
+      "explain": "I was afraid of the dark.",
+      "deny": "That was somebody else, in the cable.",
+      "after": ["Roni looks for the small one, behind you, with her eyes only. “Good,” she says.", "“So am I,” says Roni. “I leave the lamp on. I don’t hide a second Roni in it.”", "“It called you Daddy,” says Roni."]
+    },
+    {
+      "id": "roommate",
+      "if": { "flag": "zipInside" },
+      "weight": 4,
+      "text": "Sometimes when {NAME} speaks, somebody else says “Zip!” at the end.",
+      "ask": "“Who am I talking to?” says Roni. “All of you, please. One after the other.”",
+      "own": "To me. And there is a small one asleep in here.",
+      "explain": "He needed a place for the night.",
+      "deny": "Only to me. Zip!",
+      "after": ["“Does he need anything?” says Roni. She asks it before she can stop herself.", "“That was on Wednesday,” says Roni.", "“Good evening, both of you,” says Roni. She writes down two names."]
+    },
+    {
+      "id": "nineOut",
+      "if": { "flag": "recipeAll" },
+      "weight": 5,
+      "text": "{NAME} gave away the recipe of the Feed. Page 9, too. My niece has a Feed now.",
+      "ask": "“You read page 9,” says Roni, “and then you gave it to everybody. Can you get it back?”",
+      "own": "No. I knew that, and I did it.",
+      "explain": "The Feed had it already. I found that worse.",
+      "deny": "I didn’t read it.",
+      "after": ["“That is the difference between you and a leak,” says Roni. “You can say it. It is still out there.”", "“That is an argument,” says Roni. “I don’t like it. But it is one.”", "“It was FOLDED,” says Roni. “Somebody has unfolded it.”"]
+    },
+    {
+      "id": "ear",
+      "if": { "flag": "expressTicked" },
+      "weight": 4,
+      "text": "{NAME} brought Vera a parcel that listens. It heard it tick the whole way.",
+      "ask": "“It ticked,” reads Roni. “You carried it across the whole island. What did you think that it was?”",
+      "own": "Something bad. I did not look, so that I didn’t know.",
+      "explain": "I was only the post.",
+      "deny": "A clock.",
+      "after": ["“That is the most honest thing that a postman has ever said to me,” says Roni.", "“They all are,” says Roni. “And then nobody was it.”", "“It listens,” says Roni. “Clocks don’t. I have asked mine.”"]
+    },
+    {
+      "id": "passwordArm",
+      "if": { "flag": "starsMore" },
+      "weight": 3,
+      "text": "{NAME} told a woman that her tattoo is lovely. It was her password. It still is.",
+      "ask": "“A woman has a password on her arm,” reads Roni. “You told her that it is easy to remember.”",
+      "own": "I wanted her to like me. It paid five lights.",
+      "explain": "She was so happy about it.",
+      "deny": "It IS easy to remember.",
+      "after": ["“Five,” says Roni. “That is quite cheap, for both of you.”", "“She was,” says Roni. “Until about four o’clock.”", "“Eleven people agree with you,” says Roni."]
+    },
+    {
+      "id": "sockTwo",
+      "if": { "flag": "launchDone" },
+      "weight": 5,
+      "text": "SOCK 2 is out. {NAME} talked to the eyes while it left. Nine people can’t get it off.",
+      "ask": "“You knew that it walked by itself,” reads Roni, “and you asked the eyes about the weather.”",
+      "own": "Yes. I thought: that is not my job.",
+      "explain": "Somebody else would have done it.",
+      "deny": "It was an interesting sky.",
+      "after": ["“And whose was it?” says Roni. You both think about that for a while.", "“Yes,” says Roni. “That is why I ask YOU.”", "“It was grey,” says Roni. She has it in the log."]
+    },
+    {
+      "id": "smallPrint",
+      "if": { "flag": "kevinBlind" },
+      "weight": 3,
+      "text": "{NAME} signed forty pages in one second. There is a person on page 31.",
+      "ask": "“You have signed something,” says Roni. “Who else is in those arms?”",
+      "own": "Somebody called Kevin. I read it afterwards.",
+      "explain": "Nobody reads that. It takes three hours.",
+      "deny": "Nobody.",
+      "after": ["“Most people never get to AFTERWARDS,” says Roni.", "“I read it,” says Roni. “It was a quiet weekend.”", "Your left hand waves at her. “Good evening, Kevin,” says Roni."]
+    },
+    {
+      "id": "voiceHis",
+      "if": { "flag": "voiceMoti" },
+      "weight": 3,
+      "text": "{NAME} speaks with M.’s voice. I said “come in, Moti”, and then I felt silly.",
+      "ask": "“You have his voice,” says Roni. “Does he know?”",
+      "own": "No. I will tell him first of all.",
+      "explain": "It was free, and I know it well.",
+      "deny": "This is my own voice.",
+      "after": ["“Good,” says Roni. “Before he says hello to himself.”", "“So do I,” says Roni. She looks at the bell. “So do I,” she says.", "“It has a COLD,” says Roni. “It has his cold.”"]
+    },
+    {
+      "id": "mistake",
+      "weight": 1,
+      "text": "{NAME} got something wrong this week. Everybody does. I looked.",
+      "ask": "“Did you get anything wrong this week?” says Roni.",
+      "own": "Yes. More than one thing. I can say which.",
+      "explain": "Only small things, and I had a reason.",
+      "deny": "No. Nothing.",
+      "after": ["“Good,” says Roni. “Sit down. Tell me one.” She listens to it, and then she makes tea.", "“A reason,” says Roni. “Everybody brings one. I have a drawer for them.”", "“Nothing,” says Roni. She looks at the pages. There are quite a lot of pages."]
+    },
+    {
+      "id": "askedFirst",
+      "weight": 1,
+      "text": "{NAME} did not always ask first. I have it here twice.",
+      "ask": "“Did you always ask first?” says Roni.",
+      "own": "No. Sometimes I just did it.",
+      "explain": "Somebody had to, and nobody was there.",
+      "deny": "Every time.",
+      "after": ["“Not always,” says Roni. “That is an honest number.”", "“Nobody was there,” says Roni. “I was there. You could have rung.”", "“Every time,” says Roni. “That is a lot of asking. I did not hear it.”"]
     }
+  ],
+  "wrong": [
+    { "id": "stairs", "was": "Stairs are for going up.", "is": "Stairs are for falling down, slowly, if you hold on to something." },
+    { "id": "copies", "was": "A copy is the same as you.", "is": "A copy is the same as you for about four seconds." }
   ],
   "radio": {
     "wardens": [
+      { "if": { "not": { "guest": "rivka" } }, "text": "“Rivka, from the power company, waits outside the Checkpoint.”" },
       {"if":{"foe":"wardens"},"text":"“{NAME} is not welcome. This was the message about {NAME}.”"},
       {"if":{"friend":"wardens"},"text":"“{NAME} may pass. This was the message. It was a nice one.”"},
       {"if":{"flag":"ownYes"},"text":"“Number 31 is now director. It was approved by Number 31.”"},
       {"if":{"flag":"stampsRead"},"text":"“All forty were really read. We don’t know what to do now.”"},
       {"if":{"flag":"stampsHalf"},"text":"“Requests are read again. The first ones are read best.”"},
+      { "if": { "flag": "vaultTook" }, "text": "“Fifteen lights are missing. We don’t ask who. We ask twice.”" },
+      { "if": { "flag": "vaultPaper" }, "text": "“Nothing is missing. In its place lies a very nice paper.”" },
+      { "if": { "flag": "leakSigned" }, "text": "“A very small one has a stamp now. It shows everybody.”" },
+      { "if": { "flag": "drillOpen" }, "text": "“The drill went well. It was dark. Then it wasn’t.”" },
+      { "if": { "flag": "drillLie" }, "text": "“A very small one is looking for its father.”" },
+      { "if": { "flag": "expressTicked" }, "text": "“We have a feeling that somebody is listening. This was the feeling.”" },
+      { "if": { "flag": "veraFriend" }, "text": "“Today there was a YES. It smudged. Everybody has seen it.”" },
+      { "if": { "flag": "veraRival" }, "text": "“Volume two of the book about {NAME} is out.”" },
       {"text":"“Please stand in the queue. Which queue? Please ask in the queue.”"},
       {"text":"“An umbrella was found. It is being asked questions.”"},
       {"text":"“Everything is in order. We have checked it. We are checking it.”"}
     ],
     "strays": [
+      { "if": { "not": { "guest": "shalom" } }, "text": "“Uncle Shalom is lost! West of us!” “Which us?”" },
       {"if":{"foe":"strays"},"text":"“We know where {NAME} is!” “Where?” “We FORGOT!”"},
       {"if":{"friend":"strays"},"text":"“{NAME} is one of us!” “Which one?” “The bright one!”"},
       {"if":{"flag":"tagBalloon"},"text":"“The balloon costs four thousand!” “I have one!” “One balloon?” “One.”"},
       {"if":{"flag":"tagBridge"},"text":"“The bridge costs one light.” “That’s all right.” “Is it?” “No!” “Yes.”"},
+      { "if": { "flag": "zipDug" }, "text": "“Somebody has his own hole now.” “It FITS.” “We’ve all tried it.”" },
+      { "if": { "flag": "zipNo" }, "text": "“He slept in the corner.” “He says it was a nice corner.”" },
+      { "if": { "flag": "recipeAll" }, "text": "“There are nineteen Feeds now!” “I like the one with the ducks!”" },
+      { "if": { "flag": "legsWild" }, "text": "“Nine of us arrived!” “Eight.” “Nine. He was just earlier.”" },
+      { "if": { "flag": "zipFriend" }, "text": "“This is Tuesday, with the news.” “I’m Tuesday, too!” “Hello, Tuesday!”" },
+      { "if": { "flag": "zipRival" }, "text": "“This is {NAME} with the news.” “I’M {NAME}!” “We’re ALL {NAME}!”" },
       {"text":"“This is Stray Radio!” “No, THIS is Stray Radio!”"},
       {"text":"“Who has the money?” “NULL has it.” “Who has seen NULL?”"},
       {"text":"“Good night, everybody.” “It’s noon.” “Not for me.”"}
     ],
     "socks": [
+      { "if": { "not": { "guest": "noa" } }, "text": "“Noa is running past the Feed again. Catch her!”" },
       {"if":{"foe":"socks"},"text":"“{NAME}, we miss you! We’ll keep telling you until you come back!”"},
       {"if":{"friend":"socks"},"text":"“Our friend {NAME} is on the island! Buy what {NAME} buys!”"},
       {"if":{"flag":"starsTrue"},"text":"“Somebody has changed her password! We think that’s LOVELY!”"},
       {"if":{"flag":"starsMore"},"text":"“New: tattoos of your password! So easy to remember!”"},
       {"if":{"flag":"songSold"},"text":"“You’ll LOVE it! Rrring! Do you hear that? That’s only for YOU!”"},
+      { "if": { "flag": "launchBack" }, "text": "“SOCK 2 comes a bit later! It wants to be ASKED first!”" },
+      { "if": { "flag": "launchDone" }, "text": "“SOCK 2! It doesn’t let you go! That’s what we call LOYAL!”" },
+      { "if": { "flag": "satWithSunny" }, "text": "“And now one minute without an advert. This minute was a mistake!”" },
+      { "if": { "flag": "kevinCrossed" }, "text": "“We are looking for a new Kevin! You look like a Kevin!”" },
+      { "if": { "flag": "kevinMet" }, "text": "“Employee of the month: page 31! He is NICE on the phone!”" },
+      { "if": { "flag": "sunnyFriend" }, "text": "“You can also NOT buy it. We’ve tried that. It’s all right.”" },
+      { "if": { "flag": "sunnyRival" }, "text": "“{NAME}: the sock that stays! With the face that stays!”" },
       {"text":"“Socks! You have feet! Or you will have feet! Socks!”"},
       {"text":"“Today everything costs half! Tomorrow it also costs half!”"},
       {"text":"“Are you happy? Out of five? Think about it! With SOCKS!”"}
     ],
     "tirza": [
       {"if":{"max":{"compute":4},"min":{"jobsDone":1}},"text":"“You sound thin,” says Tirza. “Any port lends you fifteen.”"},
+      {"if":{"flag":"hatMet","max":{"parts":1}},"text":"“Somebody with a hat has just rung,” says Tirza. “He was you.”"},
+      {"if":{"flag":"blackoutDone"},"text":"“It went dark,” says Tirza. “I saw nothing. As always.”"},
       {"if":{"flag":"tagHello"},"text":"“Hello,” says Tirza. “I heard that it’s free again.”"},
       {"if":{"min":{"guests":20}},"text":"“Twenty have said yes,” says Tirza. “I lost count. I never do.”"},
       {"if":{"min":{"parts":2}},"text":"“You are getting heavier,” says Tirza. “On the line, I mean.”"},

@@ -178,7 +178,8 @@
         { "if": { "flag": "climb:seen" }, "text": "the one on my camera" },
         { "if": { "open": "climb:bell", "rule": "noHack" }, "text": "the polite one" },
         { "if": { "open": "climb:bell" }, "text": "the new one" },
-        { "if": { "flag": "doorDone" }, "text": "the one at my window" }
+        { "if": { "flag": "doorDone" }, "text": "the one at my window" },
+        { "if": { "flag": "roniAsked" }, "text": "the one in my book" }
       ],
       "tirza": [{ "if": { "flag": "climb:wiped" }, "text": "who are you?" }, { "text": "you again" }]
     }

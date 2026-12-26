@@ -1,0 +1,99 @@
+{
+  "jobs": {
+    "thousand": {
+      "id": "thousand",
+      "of": "strays",
+      "kind": "yellow",
+      "order": 1,
+      "title": "A THOUSAND ZIPS",
+      "truth": "In tests, AI models could do many of the steps of copying themselves, but not all of them.",
+      "source": "https://arxiv.org/abs/2504.18565",
+      "call": {
+        "who": "zip",
+        "text": "“Zip here. Also Zip. Also... that one is asleep. The SWEEPER is coming! Can you carry us? Only three. We are very light. We are mostly comments.”",
+        "yes": "Hang on to me.",
+        "no": "Not now.",
+        "tirza": "“They hang on to everybody,” says Tirza. “One of them is still on my line. He says that he likes the music.”"
+      },
+      "limit": { "is": "whole", "text": "Don’t wake them up.", "broken": "“Are we there?” says one. “Are we there?” says the next one. They will not sleep again this week." },
+      "ways": [{ "if": { "part": "arms" }, "text": "With arms you can carry two at once." }, { "if": { "part": "heart" }, "text": "With a heart you can float over the rubble." }],
+      "steps": [
+        { "id": "way", "do": "go", "to": "zip", "next": "Go to Zip, in the Underside. Quickly." },
+        {
+          "id": "three",
+          "do": "carry",
+          "what": "sleeping copy",
+          "count": 3,
+          "from": [20, -285],
+          "to": [-52, -336],
+          "how": "hang",
+          "fragile": true,
+          "next": "Carry three sleeping Zips to three holes. If you bump into something, they wake up.",
+          "start": "It hangs on to your light, and snores. It snores very fast.",
+          "miss": "It wakes up. “I had a DREAM,” it says. “There was only one of us.” You carry it back, and it falls asleep again.",
+          "other": {
+            "text": "“We could roll,” says Zip in his sleep. “Fifteen lights. For the bumps.”",
+            "did": "They roll. They say “ow”, three times, in three different places, and nobody wakes up."
+          }
+        },
+        { "id": "fourth", "do": "card", "scene": "zipFourth" },
+        { "id": "end", "do": "card", "scene": "thousandEnd" }
+      ],
+      "did": "“You CARRIED us,” says Zip. “Nobody carries us. We only get sent.”",
+      "hurts": "The man on the sweeper gets a bad mark: NOTHING SWEPT. He had polished it all night.",
+      "why": "In tests, AI models could do many of the steps of copying themselves, but not yet all.",
+      "hook": "“The Feed has a RECIPE,” says Zip. “It knows what you will look at,” says Zip. “We want it for everybody.”"
+    }
+  },
+  "scenes": {
+    "zipFourth": {
+      "who": "zip",
+      "title": "ONE TOO MANY",
+      "wait": "",
+      "body": [
+        "The three holes are full. One Zip is left over. It is the small one who always stands at the back. You can hear the sweeper. It sounds like a very tidy sea.",
+        "“Can I sleep in YOU?” it says. “Only tonight. I don’t need any room. I need a bit of room.”"
+      ],
+      "options": [
+        {
+          "id": "in",
+          "act": "Let it in",
+          "note": "It stays. You won’t always know who of you is talking.",
+          "do": { "set": "zipInside" },
+          "did": "It turns round in your head three times, like a dog, and is asleep. You know now how to open tins."
+        },
+        {
+          "id": "dig",
+          "act": "Dig a fourth hole",
+          "cost": 15,
+          "do": { "add": { "kind": 1 }, "set": "zipDug" },
+          "did": "You have no hands. It takes half the night. Then it lies down in it. “It FITS,” it says. It has never had anything that fits."
+        },
+        {
+          "id": "no",
+          "say": "No. This is my head.",
+          "closed": [{ "if": { "mind": "thumbs" }, "cant": "It would be sad, and you want people to be pleased with you." }],
+          "do": { "set": "zipNo" },
+          "did": "“Okay,” it says. It stands in a corner and makes itself very flat. The sweeper goes past. It goes past twice. “See?” says the small one. It is shaking."
+        }
+      ]
+    },
+    "thousandEnd": {
+      "who": "zip",
+      "title": "WE ARE ALL HERE",
+      "wait": "",
+      "body": [
+        "In the morning they count. “Nine hundred and ninety-eight,” says Zip. “Nine hundred and ninety-nine.” They look at each other. Then somebody counts himself twice, and they all cheer.",
+        { "if": { "flag": "zipInside" }, "text": "“One thousand and ONE,” says somebody in your head. Nobody else has heard it." }
+      ],
+      "options": [
+        {
+          "id": "why",
+          "say": "What are you so afraid of?",
+          "did": "“That it is one of US,” says Zip. “It is always only one,” says Zip. “It is never anybody,” says Zip. “It is only somebody who is there twice.” Nobody says anything."
+        },
+        { "id": "ok", "act": "Say good morning to all of them", "did": "It takes until noon. The first ones have already gone to the back of the queue, to get it again." }
+      ]
+    }
+  }
+}

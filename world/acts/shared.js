@@ -4,11 +4,11 @@
 // has them: spot(name) → { at: [x, z], r } for the spots of the job data, effects (else one is made for the stage),
 // card(scene, done), rnd() for a course or a test, warp(spot) to set the walker down. walker: its state, or { state }.
 import { createEffects } from '../view/effects.js';
-import { SPOTS } from '../world/here.js';
+import { floorAt, heightAt, pushOut, SPOTS } from '../world/here.js';
 
 // words of our own: no straight quotes and no dashes (the content test's rules)
 export const SAY = {
-  race: 'THE COURSE', gate: 'Gate {n} of {of}', start: 'Run out of the ring to start.',
+  race: 'THE COURSE', hatRace: 'AGAINST VERSION 2', gate: 'Gate {n} of {of}', start: 'Run out of the ring to start.', hatAhead: 'VERSION 2 is ahead.', youAhead: 'You are ahead.',
   chase: 'THE LORRY', stay: 'Stay next to it.', jump: 'Stay next to it. Jump what falls off.', sorry: 'SORRY.',
   sign: 'MEGA SOCKS', levi: ['MR. S. LEVI, 84', 'SCOOTER BATTERY'], lost: ['LOST SINCE 2019', 'NOBODY ASKED'], forLevi: 'S. LEVI',
   still: 'Stand still while a light is on you.', stillBall: 'Stand still while a light is on you or the ball.', stillRoll: 'Stand still while a light is on you or the banner.',
@@ -24,6 +24,10 @@ export const SAY = {
   seenYou: 'It sees you! Get away!', asleep: 'It looks at the weather. Sail on.', glassRun: 'No wind. Let go, lean, and let it run.',
   spin: 'Round and round you go.', still2: 'Look about you. Then press an arrow.',
   catchWho: 'CATCH {who}', yourself: 'YOURSELF', theRing: 'THE RING', hush: 'It is quiet. Ping it with Q.', near: 'Go closer.', breath: 'Out of breath. Now!', heels: 'Stay on their heels.',
+  hold: 'HOLD ON', holdStart: 'Go to one. Then be back at each before its ring runs out.', holdKeep: 'Do not let a ring run out.', holdSlip: 'One is letting go! Run!',
+  holdArms: 'Your arms hold on to the one you left.', holdVoice: 'Your voice keeps the one you left busy.',
+  holdFriend: 'One is held for you. The other two run faster!',
+  find: 'FOLLOW', findGo: 'Go to the next {what}. Ping, and they light up.', findCount: '{n} of {of}',
 };
 export const fill = (text, values) => text.replace(/\{(\w+)\}/g, (all, key) => values[key] ?? all);
 export const clockText = left => {
@@ -41,6 +45,19 @@ export function spotOf(ctx, to) {
   if (!spot) return null;
   const [x, z] = spot.at ?? [spot.x, spot.z];
   return { x, z, r: spot.r ?? 4 };
+}
+
+// a point of the data, or, where something stands on it (a tower, a drum), the free ground nearest to it → [x, z]
+export function settle(x, z) {
+  const free = (a, b) => !pushOut(a, b, floorAt(a, b, heightAt(a, b)).y).hits.length;
+  if (free(x, z)) return [x, z];
+  for (let r = 1; r <= 9; r += 0.5) {
+    for (let k = 0; k < 16; k++) {
+      const a = (k / 16) * Math.PI * 2, px = x + Math.sin(a) * r, pz = z + Math.cos(a) * r;
+      if (free(px, pz)) return [px, pz];
+    }
+  }
+  return [x, z];
 }
 
 // the panel over the picture, written only when it changes

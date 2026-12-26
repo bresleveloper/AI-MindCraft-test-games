@@ -11,6 +11,7 @@ import { thingShader } from '../../view/kit.js';
 import { BODY_VERTEX, createShades, instance, loadBox, skinned } from '../../view/digital.js';
 import { PLACES } from '../map.js';
 import { heightAt } from '../land.js';
+import { BENCH, benchHides } from '../places/bench.js';
 
 export const door = { force: null, lift: 20, rate: 45 }; // rate: m/s
 const FOOT = 60.3, Z = -560, SLAT = 20, WIDE = 170, HIGH = 140; // the Door (its foot is LAND's level top)
@@ -129,11 +130,14 @@ void main(){
 
 // ART's two: the kind of a face is in uv.x (3 and 4 give light), the colour of a vertex is its own
 const BODY_FRAGMENT = `
-varying vec3 vP, vN, vC; varying vec2 vK; uniform vec4 uHole, uRingF;
+varying vec3 vP, vN, vC; varying vec2 vK; uniform vec4 uHole, uRingF; uniform float uSee;
 void main(){
   vec3 V=vP-uEye; float dist=length(V); V/=dist; vec3 n=normalize(vN); if(dot(n,V)>0.) n=-n;
   // the low shelf of the bench is left out in the middle, and it and the drawers along the way from west to east: the
   // ways go through there (isle/places/bench.js leaves the same corridor free)
+  // when the bench would hide you, its top and all on it turn to glass (dithered); close to the lens it goes altogether
+  bool mine=abs(vP.x-uHole.x)<19.&&abs(vP.z-uHole.z)<8.;
+  if(mine&&uSee>0.&&(vP.y>uHole.y+3.4||dist<4.)&&fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))<uSee*.86) discard;
   if(vP.y>uHole.y+.7&&vP.y<uHole.y+3.95&&(abs(vP.x-uHole.x)<uHole.w&&abs(vP.z-uHole.z)<4.4||abs(vP.x-uHole.x)<16.&&abs(vP.z-uHole.z)<1.9)) discard;
   int k=int(vK.x+.5); vec3 body=vC, c; float facing=sat(dot(n,-V));
   if(k==3) c=body*1.7; else if(k==4) c=body*2.6; else {
@@ -485,10 +489,12 @@ export async function createMarks(stage, kit) {
   lamps.mesh.alwaysSelectAsActiveMesh = true;
 
   // ---------------------------------------------------------------- ART's bench and sock
-  let lamp = null, rest = null, head = null, turned = 0;
+  let lamp = null, rest = null, head = null, turned = 0, bodySkin = null, see = 0;
   try {
-    const skin = skinned(stage, 'isle marks glb', BODY_VERTEX, BODY_FRAGMENT, { uniforms: ['uHole', 'uRingF'] });
-    skin.setVector4('uHole', new B.Vector4(PLACES.bench[0], heightAt(...PLACES.bench), PLACES.bench[1], 4.7));
+    const skin = skinned(stage, 'isle marks glb', BODY_VERTEX, BODY_FRAGMENT, { uniforms: ['uHole', 'uRingF', 'uSee'] });
+    skin.setVector4('uHole', new B.Vector4(BENCH[0], heightAt(...BENCH), BENCH[1], 4.7));
+    skin.setFloat('uSee', 0);
+    bodySkin = skin;
     skin.setVector4('uRingF', uRingF);
     const [benchBox, sockBox] = await Promise.all([loadBox(scene, 'lm_bench'), loadBox(scene, 'lm_sock')]);
     const stand = (box, name, x, z, clip, reach) => {
@@ -501,11 +507,11 @@ export async function createMarks(stage, kit) {
       (one.groups[clip] ?? Object.values(one.groups)[0])?.start(true, 1);
       return one;
     };
-    const bench = stand(benchBox, 'isle bench', ...PLACES.bench, 'idle', 45);
+    const bench = stand(benchBox, 'isle bench', ...BENCH, 'idle', 45);
     stand(sockBox, 'isle sock', 368, -52, 'sway', 130);
     lamp = bench.node('lamp_base'); head = bench.node('lamp_head') ?? lamp;
     if (lamp) rest = lamp.rotationQuaternion?.clone() ?? B.Quaternion.FromEulerVector(lamp.rotation);
-    const shades = createShades(stage, 8), [bx, bz] = PLACES.bench, by = heightAt(bx, bz) + .06;
+    const shades = createShades(stage, 8), [bx, bz] = BENCH, by = heightAt(bx, bz) + .06;
     for (const [dx, dz] of [[-15.4, -4.3], [-15.4, 4.3], [15.4, -4.3], [15.4, 4.3]]) shades.take().put(bx + dx, by, bz + dz, 3.2, .55);
     shades.take().put(bx + 10.6, by, bz + 1, 8, .5);
     shades.take().put(bx - 3, by, bz, 13, .3);
@@ -514,7 +520,7 @@ export async function createMarks(stage, kit) {
 
   // the lamp follows you, after the bench's own clip has had its say
   scene.onAfterAnimationsObservable.add(() => {
-    const me = stage.now.me;
+    const me = stage.now.player;
     if (!lamp || !me) return;
     const at = lamp.getAbsolutePosition();
     const want = Math.atan2(me.x - at.x, me.z - at.z) - Math.atan2(.55, .42); // where it points at rest
@@ -565,10 +571,15 @@ export async function createMarks(stage, kit) {
     if (u < 1) uThing.set(thing.dir * (-105 + 210 * u), thing.kind, tw, th + (thing.kind === 1 ? 0 : Math.abs(Math.sin(u * 40)) * .7));
     else uThing.set(0, 0, 0, 0);
     // the lamp's beam, when you are near the bench
-    const me = now.me;
+    const me = now.player;
     if (head && me) {
-      const at = head.getAbsolutePosition(), near = Math.hypot(me.x - PLACES.bench[0], me.z - PLACES.bench[1]);
+      const at = head.getAbsolutePosition(), near = Math.hypot(me.x - BENCH[0], me.z - BENCH[1]);
       uLamp.set(at.x, at.y, at.z, Math.max(0, Math.min(1, (90 - near) / 30)) * (now.dark > .5 ? 0 : 1));
+    }
+    // the bench turns to glass when it would hide you
+    if (bodySkin && me && stage.eye) {
+      see += Math.max(-dt * 5, Math.min(dt * 5, (benchHides(stage.eye, me) ? 1 : 0) - see));
+      bodySkin.setFloat('uSee', see);
     }
     // sparks
     under.forEach((i, n) => {

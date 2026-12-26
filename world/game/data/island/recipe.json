@@ -1,0 +1,113 @@
+{
+  "jobs": {
+    "recipe": {
+      "id": "recipe",
+      "of": "strays",
+      "kind": "yellow",
+      "order": 2,
+      "title": "THE RECIPE",
+      "truth": "In a study, a feed that ranks by clicks showed more of what people said that they don’t want.",
+      "source": "https://arxiv.org/abs/2305.16941",
+      "call": {
+        "who": "zip",
+        "text": "“Zip here. Also Zip. The Feed has a RECIPE. It says what you will see next, and why you can’t stop. We want to give it to EVERYBODY.”",
+        "yes": "Where is it?",
+        "no": "Not now.",
+        "tirza": "“It knows me,” says Tirza. “It shows me ringtones. I can’t stop, either.”"
+      },
+      "limit": { "is": "unseen", "text": "No seller may talk to you.", "broken": "“You bought THREE?” says Zip. You did. They are pink." },
+      "ways": [
+        { "if": { "part": "voice" }, "text": "With a voice you can call the sellers away." },
+        { "if": { "part": "legs" }, "text": "With legs you can dash between two of them." }
+      ],
+      "steps": [
+        {
+          "id": "in",
+          "do": "sneak",
+          "to": "feedKitchen",
+          "eyes": "five sellers in a circle, and each of them walks towards whoever has light",
+          "next": "Get into the kitchen of the Feed. Nobody may sell you anything.",
+          "miss": "“You look like somebody who needs a MOMENT!” It takes a lot of moments. You start again.",
+          "other": {
+            "text": "“We could buy all their socks,” says Zip. “For fifteen lights. Then they have nothing to say.”",
+            "did": "Forty Zips buy everything. The sellers stand there with empty hands, and don’t know what to talk about."
+          }
+        },
+        { "id": "book", "do": "card", "scene": "recipeBook" },
+        { "id": "back", "do": "go", "to": "zip", "next": "Bring it to Zip, in the Underside." },
+        { "id": "end", "do": "card", "scene": "recipeEnd" }
+      ],
+      "did": "“Now it belongs to everybody!” says Zip. For a moment they all stand there and don’t know what to do with it.",
+      "hurts": [
+        { "if": { "flag": "recipeAll" }, "text": "Tonight a hundred people can’t stop looking. One of them is Tirza." },
+        { "if": { "flag": "recipeVera" }, "text": "Vera has read page 9. Now she looks at a wall, for three days." },
+        { "text": "Five sellers have nothing left to say. They stand and wait for a jingle." }
+      ],
+      "why": "What people click on is not the same as what they want. Most feeds only see the clicks.",
+      "hook": "“We have LEGS, too,” says Zip. “Two! They have never met.”"
+    }
+  },
+  "spots": { "feedKitchen": { "at": [402, 20], "r": 4, "label": "STAFF ONLY, WITH LOVE", "open": [{ "scene": "kitchenShut" }] } },
+  "scenes": {
+    "kitchenShut": { "type": "line", "text": "A small door in a very big sock. It smells of something that you would like to see again." },
+    "recipeBook": {
+      "who": "zip",
+      "call": true,
+      "title": "PAGE 9",
+      "wait": "",
+      "body": [
+        "The recipe is very short. SHOW THEM WHAT THEY LOOKED AT. THEN A BIT MORE OF IT. Then come eight pages of pictures.",
+        "Page 9 is folded. It says how to find, for each single person, the one thing that they can’t look away from."
+      ],
+      "options": [
+        {
+          "id": "all",
+          "act": "Take all of it",
+          "note": "What is out stays out. Also page 9.",
+          "do": { "set": "recipeAll" },
+          "did": "You take it as it is. Page 9 is quite light. You had expected something heavier."
+        },
+        {
+          "id": "nine",
+          "act": "Take it, and leave page 9 there",
+          "note": "The Strays don’t like holes in things.",
+          "do": { "add": { "kind": 1, "strays": -1 }, "set": "recipeNine" },
+          "did": "You put page 9 back where it was. Then you put a sock on it."
+        },
+        {
+          "id": "vera",
+          "act": "Show page 9 to Vera first, for three days",
+          "note": "Then everybody gets everything.",
+          "do": { "add": { "wardens": 1 }, "set": "recipeVera" },
+          "did": "“Three days,” says Vera. She reads page 9, once. Then she reads it again, and holds on to her chair. “Three days,” she says."
+        }
+      ]
+    },
+    "recipeEnd": {
+      "who": "zip",
+      "title": "FOR EVERYBODY",
+      "wait": "",
+      "body": [
+        {
+          "if": { "flag": "recipeAll" },
+          "text": "By evening everybody has it. By night there are eleven new little Feeds. One of them was made by a nine-year-old, and it is better than the big one. Nobody on this side of the island has slept."
+        },
+        {
+          "if": { "flag": "recipeNine" },
+          "text": "“There is no page 9,” says Zip. “I know,” you say. “Did you READ it?” says Zip. You say that you did. A thousand of them take one step back, and look at you as if you had a lid on."
+        },
+        {
+          "if": { "flag": "recipeVera" },
+          "text": "“With VERA?” says Zip. “For three DAYS?” They are beside themselves, and there is a lot of beside. Then somebody reads out what page 9 is about. “Three days isn’t long,” says the small one at the back."
+        }
+      ],
+      "options": [
+        {
+          "id": "ok",
+          "act": "Look at the first page together",
+          "did": "SHOW THEM WHAT THEY LOOKED AT. They read it aloud, a thousand of them. “That’s ALL?” says Zip. That’s all."
+        }
+      ]
+    }
+  }
+}

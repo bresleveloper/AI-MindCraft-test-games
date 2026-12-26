@@ -33,6 +33,7 @@ export const SAY = {
     seller: 'A seller of the {gang}. If a pink ring finds you, run.',
   },
   caught: 'The {gang} got you.',
+  badge: 'The eye sees your badge, and looks politely at a wall.',
   clerk: ['“STOP,” says the Warden. “Who said that you may?”', '“STOP,” says the Warden. “Do you have a form for this?”'],
   chase: 'The thief has your lights. Catch it, or ping and it drops them.',
   stood: 'You had no light to lose, so you stand still.',
@@ -51,7 +52,7 @@ export function createGangs({ hand, hud, you, audio, view, turf, quiet, safe, te
   const words = () => story.ui.troubles ?? {};
   const watch = watching.createWatch?.(state()) ?? null;
   const turns = new Map(), taught = new Set(), marks = new Map(), later = [];
-  let rest = SETTLE, grace = 0, stood = 0, loose = null, stolen = null, hitting = null, got = null;
+  let rest = SETTLE, grace = 0, stood = 0, loose = null, stolen = null, hitting = null, got = null, wiped = false;
   let holders = null, drawn = '', redrawn = null, justDone = null, turfJob = null, edge = '', spillShown = 0, spoken = 0, radioIn = RADIO[0], radios = 0;
 
   // one of several lines, in turn and never by chance
@@ -105,8 +106,10 @@ export function createGangs({ hand, hud, you, audio, view, turf, quiet, safe, te
     const kind = kindOf(e), by = e.by, from = [e.x ?? you.x, e.z ?? you.z], lights = state().num.compute;
     hitting = e;
     got = null;
+    wiped = false;
     hand.apply({ type: 'hit', by, kind });
     hitting = null;
+    if (wiped) { grace = GRACE; return; } // that was the third red light: CLEARED says it all
     const n = got?.n ?? Math.max(0, lights - state().num.compute);
     grace = GRACE;
     marks.clear();
@@ -166,6 +169,11 @@ export function createGangs({ hand, hud, you, audio, view, turf, quiet, safe, te
         break;
       case 'greet':
         audio.play('greet', { voice: e.by });
+        break;
+      case 'badge': // from +2 with the Wardens: its eyes see your badge and look elsewhere
+        marks.delete(id);
+        audio.play('badge');
+        say(words().eye?.badge ?? SAY.badge);
         break;
       case 'drop': case 'caught': // your ping made it let go, or you ran it down (then there is more in it)
         if (!stolen) break;
@@ -291,7 +299,14 @@ export function createGangs({ hand, hud, you, audio, view, turf, quiet, safe, te
     // what the rules say: the lights of a hit, the fee of a sticker, a line on the radio
     rule(e) {
       if (e.type === 'job' && e.now === 'done') justDone = e.id; // and on to isle.js, which rings about what comes next
-      if (hitting && ['spill', 'hit', 'red'].includes(e.type)) { got = { n: e.type === 'red' ? 0 : e.n ?? 10 }; return true; }
+      if (hitting && (e.type === 'spill' || e.type === 'hit')) { got = { n: e.n ?? 10 }; return true; }
+      if (hitting && e.type === 'red') { got ??= { n: 0 }; return false; } // a red light is shown by isle.js
+      if (e.type === 'cleared') { // what lay about is gone, and nothing more is to be said of it
+        wiped = true;
+        later.length = 0;
+        if (loose) { loose = null; hud.piece('spill', null); }
+        return false;
+      }
       if (e.type === 'sticker' || e.type === 'turf') return true; // drawn from the state, in refresh()
       if (e.type === 'fee') {
         once('fee', words().seller?.fee);

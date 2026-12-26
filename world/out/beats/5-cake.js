@@ -1,6 +1,7 @@
 // Beat 5: eleven steps from the kitchen to the table in the garden, with sixty candles in your hands. How it ends is
 // what you chose. OUT's file.
 import { along, groundAt, heading, length, lerp, smooth } from '../actor.js';
+import { wobbleOf } from '../party.js';
 import { hands, HERE } from './4-kitchen.js';
 
 // it ends at the table's east end, more than 6 m from the middle of the garden: the garden's card would open there
@@ -35,7 +36,9 @@ export default {
     const moving = m.s < end - .01 && speed > 0;
     if (m.id && !moving) m.t += w.dt;
     const p = along(PATH, m.s);
-    const sway = m.id === 'hand' && moving ? Math.sin(w.t * 5) * .28 : 0;
+    // the floors you did not practise on the treadmill: you stagger, and the cake with you (a quarter less each)
+    const shake = moving ? wobbleOf(w.o.flags) : 0, stagger = Math.sin(w.t * 3.3) * shake;
+    const sway = (m.id === 'hand' && moving ? Math.sin(w.t * 5) * .28 : 0) + stagger * .2;
     const side = [Math.cos(p.yaw), -Math.sin(p.yaw)];
     const x = p.x + side[0] * sway, z = p.z + side[1] * sway;
     let yaw = p.yaw + (m.id === 'hand' && moving ? Math.sin(w.t * 5) * .2 : 0);
@@ -45,13 +48,13 @@ export default {
     }
     w.robot.put(x, z, yaw, groundAt(x, z));
     w.robot.walk(moving ? 'walk' : 'idle', moving ? speed : 0);
-    w.robot.tilt = moving && m.id === 'hand' ? Math.sin(w.t * 5) * .09 : 0;
+    w.robot.tilt = (moving && m.id === 'hand' ? Math.sin(w.t * 5) * .09 : 0) + stagger * .1;
     w.robot.both(.62, 1.05, -.04);
     w.robot.look();
     w.roni.put(8.9, -80.5, heading([8.9, -80.5], [x, z])); // she waits at the table, holding her breath
     w.roni.mood('closed');
     const h = hands(w);
-    const wobble = moving ? Math.sin(w.t * 7) * .05 : Math.sin(w.t * 2.2) * .025;
+    const wobble = moving ? Math.sin(w.t * 7) * (.02 + .11 * shake) : Math.sin(w.t * 2.2) * .025;
     w.props.hold(h.x, h.y + (m.id === 'hand' ? .12 : 0), h.z, 0, wobble);
     if (!m.id || moving) return;
 

@@ -8,7 +8,10 @@
 //   keptFree(x, z) → the story walks there: nothing tall or scattered (the exam's floor, the course, the lorry's ring)
 //   PORTS    seven sockets you sign in at and jump to (plan, M2-8): { id, x, z, name }. The rules know them by id
 // TOYS and MASTS: none here (the toys stand in the place files).
+//   TUNNELS  the strays' friend's power (from +2, plan M3-8): six holes that are there only while you have it.
+//            openTunnels(lists, on) puts them into these lists of toys, or takes them out
 import { shown } from './land.js';
+import { PLACES } from './map.js';
 
 // twelve along a curve from a to z that bends past `via`
 function curve(id, a, via, z) {
@@ -71,3 +74,23 @@ export const keptFree = (x, z) => (x > -378 && x < -328 && z > 20 && z < 64) // 
   || (x > 333 && x < 412 && z > -32 && z < 72)                               // the course (the Feed)
   || (z < -386 && Math.abs(x) < 130)                                         // the longest stairs and the Door
   || ringAway(x, z) < 6;
+
+// ---- TUNNELS: "six holes, straight through the island". Three pairs far apart. They are nowhere until the strays are
+// your friends (view/trails.js draws them and keeps the lists: the walker's, and the Underside's for the maps) ----
+const PAIRS = [ // [where it goes to from the other mouth, x, z, the words on the other mouth's board]
+  [['checkpoint', -300, 38, 'THE CHECKPOINT'], ['feed', 262, 58, 'THE FEED']],
+  [['underside', -30, -234, 'THE UNDERSIDE'], ['switchboard', 30, 196, 'THE SWITCHBOARD']],
+  [['cache', -312, 350, 'THE CACHE'], ['links', 318, -316, 'DEAD LINKS']],
+];
+// out of a mouth you look towards the middle of its place (a heading: 0 is north, -z). `face`: the same at this mouth, for
+// its board, which stands behind it, seen from the place
+const facing = ([at, x, z]) => Math.atan2(-(PLACES[at][0] - x), -(PLACES[at][1] - z));
+export const TUNNELS = PAIRS.flatMap(([a, b], i) => [[a, b, 1], [b, a, 2]].map(([from, to, k]) =>
+  ({ kind: 'hole', id: `tunnel${i + 1}${k}`, x: from[1], z: from[2], r: 1.4, to: [to[1], to[2]], yaw: facing(to), word: to[3], face: facing(from) })));
+export function openTunnels(lists, on) {
+  for (const toys of lists) for (const hole of TUNNELS) {
+    const at = toys.indexOf(hole);
+    if (on && at < 0) toys.push(hole);
+    else if (!on && at >= 0) toys.splice(at, 1);
+  }
+}

@@ -35,8 +35,9 @@ export function group(w) {
   });
 }
 
-// the picture: eight moments laid over each other while you move a little, then the boxes of your eye
-export function capture(w) {
+// the picture: eight moments laid over each other while you move a little, then the boxes of your eye.
+// more: [[label, { x, y, z }, half, height, gold]] for whoever else your eye finds. keep: stored for after a reload
+export function capture(w, { more = [], keep = true } = {}) {
   const { stage } = w, canvas = stage.engine.getRenderingCanvas();
   const before = { ...stage.eye };
   w.aim({ ...LOOK, sx: 0, sy: 0 });
@@ -77,9 +78,10 @@ export function capture(w) {
   box(W.person, { x: w.shula.x, y: 0, z: w.shula.z }, .4, 1.92);
   box(W.dog, { x: w.dog.x, y: 0, z: w.dog.z }, .26, .92);
   box(W.you, { x: w.robot.x, y: 0, z: w.robot.z }, .46, 2.12, true);
+  for (const one of more) box(...one);
   w.aim(before);
   const data = out.toDataURL('image/jpeg', .86);
-  if (!w.test) try { localStorage.setItem(KEY, data); } catch { /* storage can be off */ }
+  if (keep && !w.test) try { localStorage.setItem(KEY, data); } catch { /* storage can be off */ }
   return data;
 }
 

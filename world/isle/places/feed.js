@@ -57,12 +57,14 @@ export const BALLOONS = [
   { x: 298, z: -52, from: .2, up: 10.5, r: 1.55 }, { x: 392, z: -40, from: 3, up: 9, r: 1.3 },
 ];
 
-// ---- the sellers (cast/watch.js): none within 25 m of a port, a guest or anybody with something to say ----
+// ---- the sellers (cast/watch.js): none within 25 m of a port, a guest or anybody with something to say. One walks across
+// each of the four ways into the middle of the Feed, so that you meet them however you cross it (J2 fault 10) ----
 const seller = (id, path) => ({ id: `feed ${id}`, by: 'socks', kind: 'seller', x: path[0][0], z: path[0][1], path });
 export const POSTS = [
-  seller('sock north', [[338, 86], [352, 114]]),
-  seller('sock west', [[276, -50], [266, -28]]),
-  seller('sock far', [[390, 114], [376, 132]]),
+  seller('sock west', [[286, 38], [288, 14]]),
+  seller('sock port', [[338, -4], [366, -8]]),
+  seller('sock far', [[376, 10], [374, 44]]),
+  seller('sock north', [[362, 76], [338, 82]]),
 ];
 export const SPOTS = {};
 

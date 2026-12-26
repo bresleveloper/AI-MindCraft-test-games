@@ -15,6 +15,7 @@ import { save } from './save.js';
 import { createNames, createTag, hang } from './screen.js';
 import { createPlayer, readingTime } from './shows.js';
 import { createUi } from './ui.js';
+import { heard } from './voice.js';
 
 export const SAY = { said: '{who}: {text}' }; // somebody who talks as you pass by
 
@@ -115,6 +116,10 @@ export function createHand(g, hooks = {}) {
     things = game.things();
     stage.now.about = model && about ? placeOf(about) : null;
     hooks.refreshed?.(model, had);
+    // a voice that you made yourself is heard at the photo and under the last card (plan, M3-5)
+    if (model && model.id !== had?.id && game.state.voice === 'own' && (model.id === 'outPhoto' || model.end)) {
+      setTimeout(() => audio.play('own', { voice: heard(game.state.flags) }), model.end ? 1600 : 500);
+    }
     if (had && !model) write();
   }
 
@@ -124,9 +129,17 @@ export function createHand(g, hooks = {}) {
     if (option) hooks.picked?.(option);
   }
 
-  // captions: several at once follow one another, each for as long as it takes to read
+  // captions: several at once follow one another, each for as long as it takes to read. While the world holds them back
+  // (hooks.hush: HAT's race) they wait; what is said aloud (a show's line, the race's own) comes up at once, over them
+  let aloud = false;
+  function sayAloud(text) {
+    const was = aloud;
+    aloud = true;
+    try { apply(beat({ line: text })); } finally { aloud = was; }
+  }
   function speak(lines) {
-    if (queue.length) { queue.push(...lines); return; }
+    if (aloud) { ui.line(lines.join('\n')); hold = readingTime(lines.join(' ')); return; }
+    if (queue.length || hooks.hush?.()) { queue.push(...lines); return; }
     const [first, ...rest] = lines;
     ui.line(first);
     hold = readingTime(first);
@@ -199,13 +212,13 @@ export function createHand(g, hooks = {}) {
 
   // ---- the shows ----
   const player = createPlayer({
-    show: id => book().shows?.[id],
+    show: id => { const list = book().shows?.[id]; return hooks.beats?.(id, list) ?? list; },
     holds: c => Boolean(game.holds(c)),
     effects: list => apply(beat({ do: list })),
     sound: name => audio.play(name),
     look,
     picture: (id, layers) => hooks.picture?.(id, layers),
-    line: text => apply(beat({ line: text })),
+    line: text => sayAloud(text),
     next: text => { nextText = text ?? null; hooks.next?.(); },
     hint,
     card: scene => { apply(beat({ card: scene })); return Boolean(current); },
@@ -231,7 +244,8 @@ export function createHand(g, hooks = {}) {
 
   function walk() {
     if (open() || player.busy || pending || hooks.walkable?.() === false) { standing = null; ui.prompt(false); return; }
-    const away = t => Math.hypot(you.x - t.at[0], you.z - t.at[1]);
+    // a landing of the Long Stair is a line across the whole stair (96 m wide), not a ring round its middle
+    const away = t => (t.landing && Math.abs(you.x - t.at[0]) < 47 ? Math.abs(you.z - t.at[1]) : Math.hypot(you.x - t.at[0], you.z - t.at[1]));
     const here = things.filter(t => {
       const d = away(t);
       if (d >= t.r + AWAY) shut.delete(t.id);
@@ -334,7 +348,7 @@ export function createHand(g, hooks = {}) {
   function update(dt) {
     if (!begun || gone) return;
     player.update(you, dt);
-    if (queue.length && !open() && (hold -= dt) <= 0) {
+    if (queue.length && !hooks.hush?.() && !open() && (hold -= dt) <= 0) {
       const text = queue.shift();
       ui.line(text);
       hold = readingTime(text);
@@ -376,6 +390,7 @@ export function createHand(g, hooks = {}) {
     get about() { return about; },
     book, ui, fx, player, apply, refresh, open, spot, placeOf, face, turn, write,
     say: text => apply(beat({ line: text })), // a line of the data, with its names filled in
+    sayAloud, // one that comes up even while the others are held (HAT's race)
     unshut: id => shut.delete(id),            // it opens by itself when you walk into it
     leapt: () => { leapt = true; },
     openThing,

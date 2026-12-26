@@ -156,6 +156,36 @@ const RECIPES = {
     (CALLS[GANG[voice] ?? voice] ?? RECIPES.ringtone)(kit);
   },
 
+  // ---- the sounds that a voice can be made of (plan, M3-5): the squeak and the old ring are above ----
+  rain: ({ hiss, tone }) => { // on a street behind glass
+    hiss({ type: 'lowpass', freq: 1800, dur: 1.6, attack: 0.3, peak: 0.07 });
+    hiss({ at: 0.1, type: 'highpass', freq: 5000, dur: 1.4, attack: 0.25, peak: 0.02 });
+    [0.2, 0.45, 0.52, 0.8, 1.05, 1.3].forEach((at, i) => tone(1800 + (i % 3) * 400, { at, dur: 0.03, attack: 0.001, type: 'sine', peak: 0.016 }));
+  },
+  printer: ({ tone, hiss }) => { // it prints though nobody asked: two runs of the head
+    for (let i = 0; i < 10; i++) {
+      const at = i * 0.085 + (i > 4 ? 0.22 : 0);
+      hiss({ at, type: 'bandpass', freq: 2400, q: 3, dur: 0.05, attack: 0.002, peak: 0.09 });
+      tone(i % 2 ? 196 : 165, { at, dur: 0.06, attack: 0.002, type: 'square', peak: 0.025, cut: 900 });
+    }
+  },
+  doorbell: ({ tone }) => { // the small bell beside the Door
+    for (const [ratio, peak, dur] of [[1, 0.09, 1.4], [2.76, 0.035, 0.6]]) tone(note(17) * ratio, { dur, type: 'sine', peak });
+  },
+  // the voice that you make: two soft syllables, "hel-lo", with what you heard laid into them
+  own: (kit, s, voice) => {
+    const parts = Array.isArray(voice) && voice.length ? voice : ['rain', 'squeak', 'doorbell'];
+    parts.slice(0, 3).forEach((part, i) => RECIPES[part]?.({
+      tone: (f, o = {}) => kit.tone(f, { ...o, at: (o.at ?? 0) * 0.6 + i * 0.16, peak: (o.peak ?? 0.1) * 0.45 }),
+      hiss: o => kit.hiss({ ...o, at: (o?.at ?? 0) * 0.6 + i * 0.16, peak: (o?.peak ?? 0.1) * 0.45 }),
+      hush: () => {},
+    }, s));
+    kit.tone(note(12), { at: 0.05, dur: 0.24, attack: 0.03, type: 'triangle', peak: 0.1, to: note(13) });
+    kit.tone(note(12) * 2, { at: 0.05, dur: 0.2, attack: 0.03, type: 'sine', peak: 0.025, to: note(13) * 2 });
+    kit.tone(note(10), { at: 0.34, dur: 0.6, attack: 0.05, type: 'triangle', peak: 0.11, to: note(9) });
+    kit.tone(note(10) * 2, { at: 0.34, dur: 0.5, attack: 0.05, type: 'sine', peak: 0.03, to: note(9) * 2 });
+  },
+
   // ---- being caught (bible, section 10) ----
   tick: ({ tone, hiss, hush }) => { // the eye's warning, 1.2 s: ticks that come faster, and something that winds up under them
     hush(1.3, 0.35);

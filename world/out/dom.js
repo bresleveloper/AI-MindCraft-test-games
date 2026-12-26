@@ -96,5 +96,19 @@ export function createDom(root) {
     return view;
   }
 
-  return { dark, mark, talk, window: window_, get windowShown() { return Boolean(view); }, layer };
+  // a second picture that takes turns with the first in the same frame (TWO OF YOU; the garage of who stayed). clocks:
+  // the two times of day, so that they are not taken for one picture. → true the one time it is put there
+  let other = null;
+  function second(photo, clocks = null) {
+    if (other || !view || !photo) return false;
+    const img = el('img');
+    img.alt = '';
+    img.src = photo;
+    other = el('div', 'second', img, clocks ? el('span', 'clock', clocks[1]) : null);
+    if (clocks) view.img.after(el('span', 'clock', clocks[0]), other);
+    else view.img.after(other);
+    return true;
+  }
+
+  return { dark, mark, talk, window: window_, second, get windowShown() { return Boolean(view); }, layer };
 }

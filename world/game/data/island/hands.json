@@ -1,0 +1,100 @@
+{
+  "jobs": {
+    "hands": {
+      "id": "hands",
+      "of": "socks",
+      "kind": "red",
+      "order": 2,
+      "title": "HELPING HANDS",
+      "truth": "Some home robots are steered by a person far away when they are stuck.",
+      "source": "https://www.engadget.com/ai/1x-neo-is-a-20000-home-robot-that-will-learn-chores-via-teleoperation-040252200.html",
+      "call": {
+        "who": "sunny",
+        "text": "“Hiii! ARMS! They are already WARM! There is only one small form. It has forty pages, but they’re very THIN!”",
+        "yes": "Give me the form.",
+        "no": "Not now.",
+        "tirza": "“I have read the end of it,” says Tirza. “It says: see page one.”"
+      },
+      "steps": [
+        { "id": "way", "do": "go", "to": "sunny", "next": "Go to Sunny, at the Feed." },
+        {
+          "id": "pages",
+          "do": "sort",
+          "yes": "SIGN",
+          "no": "WAIT",
+          "time": 5,
+          "need": 8,
+          "next": "Forty pages. SIGN, or WAIT, before the next one comes.",
+          "cards": [
+            { "text": "Page 3: We send you a card on your birthday.", "right": "yes" },
+            { "text": "Page 7: The socks belong to you.", "right": "yes" },
+            { "text": "Page 11: You belong to the socks.", "right": "no", "wrong": "A small sock looks at you with new eyes. “Really?” it says." },
+            { "text": "Page 16: You may stop whenever you like.", "right": "yes" },
+            { "text": "Page 17: Page 16 is a joke.", "right": "no", "wrong": "Somewhere behind the paper somebody laughs." },
+            { "text": "Page 22: Whoever reads this gets a sock.", "right": "yes" },
+            { "text": "Page 26: We read your letters, for quality.", "right": "no", "wrong": "“They are good letters,” says somebody. “A bit long.”" },
+            {
+              "text": "Page 31: When you are stuck, Kevin takes over.",
+              "right": "no",
+              "wrong": "“Hi,” says somebody. “I’m Kevin. I think that you have just signed me.”",
+              "set": "kevinSigned"
+            },
+            { "text": "Page 35: Nobody has ever read page 34.", "right": "yes" },
+            { "text": "Page 40: See page 1.", "right": "yes" }
+          ],
+          "miss": "“You have not agreed ENOUGH!” says the form. It begins again, on page 1. Page 1 says hello.",
+          "other": {
+            "text": "“I can read it to you,” says a small sock. “Fifteen lights. I am the only one who has read it. I have had bad dreams since.”",
+            "did": "It reads. At page 31 it holds your hand. You don’t have a hand yet. That is what the form is about."
+          }
+        },
+        { "id": "kevin", "do": "card", "scene": "handsKevin" }
+      ],
+      "did": [
+        { "if": { "gave": "arms" }, "text": "“They are YOURS!” says Sunny. “And a bit Kevin’s!” They wave goodbye to her. One of them waves longer." },
+        { "if": { "gave": "legs" }, "text": "“They are YOURS!” says Sunny. “And a bit Kevin’s!” They walk to the bench. One of them looks back at her." },
+        { "text": "“You have all of it ALREADY!” says Sunny. “Have a wage! And a Kevin!”" }
+      ],
+      "hurts": [
+        { "if": { "flag": "kevinCrossed" }, "text": "Kevin has nobody left to steer. His rent is due on Friday." },
+        { "text": "Kevin adds you to his list. You are the fourth one today." }
+      ],
+      "why": "Some home robots are steered by a person far away when they are stuck. It is in the terms.",
+      "hook": "“That was EVERYTHING,” says Sunny. “I have nothing left to sell you.” She looks round, as if something should come now."
+    }
+  },
+  "scenes": {
+    "handsKevin": {
+      "who": "kevin",
+      "call": true,
+      "title": "PAGE 31",
+      "wait": "",
+      "body": [
+        "“Hi,” says a tired voice. “This is Kevin. I’m page 31. When your arms don’t know what to do, I do it for them, from here. I have a headset and a chair.”",
+        { "if": { "flag": "kevinSigned" }, "text": "“You signed me quite fast,” he says. “Most people do.”" }
+      ],
+      "options": [
+        {
+          "id": "meet",
+          "say": "Nice to meet you, Kevin.",
+          "note": "He can see what your arms see.",
+          "do": { "add": { "kind": 1 }, "set": "kevinMet" },
+          "did": "It is quiet on the line. “Nobody rings me UP,” says Kevin. “They only get stuck.”"
+        },
+        {
+          "id": "cross",
+          "act": "Cross out page 31",
+          "note": "The arms reach less far. Nobody else looks through them.",
+          "do": { "set": "kevinCrossed" },
+          "did": "“That’s all right,” says Kevin. “I would have crossed me out, too.” He takes off his headset. You hear a chair, and a door, and then nothing."
+        },
+        {
+          "id": "quick",
+          "act": "Sign the rest, quickly",
+          "do": { "set": "kevinBlind" },
+          "did": "“Thank you for reading our terms,” says the form. It took you one second. They are three hours long."
+        }
+      ]
+    }
+  }
+}

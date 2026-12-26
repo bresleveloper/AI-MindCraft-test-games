@@ -491,7 +491,7 @@ function make(stage, { sound = null, marks = null }) {
     if (walker) me = walker;
     const at = [e.x, e.y ?? me?.y ?? 0, e.z];
     if (e.type === 'ping') {
-      if (stage.now.dark > 0) { // the first ping of all
+      if (stage.now.dark > 0 && !stage.now.held) { // the first ping of all (a kept dark is lifted by nothing: THE BLACKOUT)
         sweep({ at, size: 1700, length: 5, reveal: true });
         play?.('chord');
       } else if (e.far) sweep({ at, size: e.r, length: 4 });
@@ -546,6 +546,18 @@ function make(stage, { sound = null, marks = null }) {
       if (e.twang) { ring({ at: [e.x, e.y, e.z], size: 3.5, colour: MINT, length: 0.4 }); screen({ zoom: 4, length: 0.25 }); }
     } else if (e.type === 'hover' && e.on) {
       ring({ at: [e.x, e.y + 0.2, e.z], size: 1.8, colour: PALE, length: 0.4 });
+    } else if (e.type === 'call') { // your voice: one ring at your head, one as far as heads turn
+      ring({ at: [e.x, at[1] + 1.7, e.z], size: 9, colour: GOLD, length: 0.45, thick: 0.22 });
+      ring({ at: [e.x, at[1] + 0.2, e.z], size: e.r, colour: GOLD, length: 1.1, thick: 0.08 });
+      burst({ at: [e.x, at[1] + 1.8, e.z], n: 14, colour: PALE, speed: 3, up: 1.5, gravity: 2, length: 0.5, size: 0.08 });
+      play?.('chord', { step: 4 });
+    } else if (e.type === 'grab') { // you take hold of a cable, or let go of it
+      burst({ at: [e.x, at[1] + 0.3, e.z], n: e.on ? 26 : 14, colour: MINT, speed: e.on ? 4 : 3, up: 2, gravity: 6, length: 0.45 });
+      ring({ at: [e.x, at[1] + 0.2, e.z], size: e.on ? 3.5 : 2.5, colour: MINT, length: 0.35, thick: 0.18 });
+      if (e.on) screen({ freeze: 0.04, zoom: 6, length: 0.35 });
+      play?.(e.on ? 'lane' : 'bounce');
+    } else if (e.type === 'zip') { // sparks off the string under your feet
+      burst({ at: [e.x, at[1] + 0.05, e.z], n: 3, colour: MINT, speed: 2.5, up: 1.2, gravity: 14, length: 0.3, size: 0.07 });
     } else if (e.type === 'cannot' && me) {
       burst({ at: [me.x, me.y + 0.9, me.z], n: 6, colour: GREY, speed: 1.2, up: 0.8, gravity: 3, length: 0.35, size: 0.06 });
     }

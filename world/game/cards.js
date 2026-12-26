@@ -1,6 +1,6 @@
 // What to show, as plain data: the open card, and the line that is always on the screen.
 // It reads the state and never changes it. The page (ui.js) draws what it gets here and knows no rules and no words.
-import { lift, MOVES, offerOf, PAY } from './ladder.js';
+import { lacking, lift, MOVES, offerOf, PAY, SPARE } from './ladder.js';
 import { HABITS, list, RULES } from './rules.js';
 import { speech } from './speech.js';
 
@@ -14,6 +14,7 @@ function sealOf(o) {
 }
 
 const SPEAKERS = { moti: 'Moti', roni: 'Roni', tirza: 'Tirza' }; // the two who speak, as you write them in a sentence
+const SAY_KEEP = 'Keep: {thing}'; // CLEARED's answers, when ui.json has no `cleared.keep`
 // who may need a hand: the hint names the first who is there and not done, and the map names them (game/map.js)
 const HELPERS = ['stall', 'little', 'dusty', 'socks'];
 // Friday's places, and the flag that says you have been there
@@ -76,10 +77,13 @@ export function createCards(data, s, ctx) {
   const changes = deltas => Object.entries(deltas ?? {}).filter(([, by]) => by).map(([key, by]) => ({ key, name: nameOf(key), by }));
   function face(who, target) {
     if (!who) return {};
-    const p = ui.people[who], at = target ?? (who === 'wall' ? 'roni' : who), locked = at in s.levels && !s.open[at];
+    const p = ui.people[who], at = target ?? (who === 'wall' ? 'roni' : who);
     if (!p) return { who };
-    const level = who === at ? s.levels[at] : levelOf(at); // none of theirs here (outside): `noLock` instead of `sub`
-    const sub = at in s.levels && !locked ? ui.parts.inside : say(level == null ? p.noLock ?? p.sub : p.sub, { level });
+    // on the big island and outside only what a scene aims at is a lock: the printer in the queue is none (J3, fault 10)
+    const lock = Boolean(target) || !island?.(), known = lock && at in s.levels;
+    const level = !lock ? null : who === at ? s.levels[at] : levelOf(at); // none of theirs here: `noLock` instead of `sub`
+    const plain = /\{level\}/.test(p.sub ?? '') ? '' : p.sub; // "lock {level}" with no lock says nothing
+    const sub = known && s.open[at] ? ui.parts.inside : say(level == null ? p.noLock ?? plain : p.sub, { level });
     return { who: say(p.name), tint: p.tint, sub };
   }
   // who is written as speaking: only their words are split into telling and speech
@@ -105,19 +109,24 @@ export function createCards(data, s, ctx) {
     return Object.entries(sum(o.do)).filter(([k, by]) => seen(k) && by)
       .map(([k, by]) => say(by > 0 ? ui.parts.gain : ui.parts.loss, { name: nameOf(k).toLowerCase(), by: Math.abs(by) }) + (lost[k] < 0 ? say(ui.parts.orLoss, { by: -lost[k] }) : ''));
   }
-  // what a job moves, on the button that takes it: the light that a green one pays or that a red one or a blow costs (the
-  // price: you pay what you have when it is done, at most that), and the two sides once you know of them (a blow says them
-  // always: they are why you are here)
+  // what a job moves, on the button that takes it: the light that a green or a yellow one pays or that a red one or a
+  // blow costs (the price: you pay what you have when it is done, at most that), the parts a red one can still give you, and
+  // the two sides once you know of them (a blow says them always: they are why you are here)
   function jobTag(job) {
     const hated = factions?.[job.of]?.hates;
     if (!hated) return '';
     const [, down] = MOVES[job.kind] ?? MOVES.red, gain = lift(s, job), blow = job.kind === 'blow';
-    const price = blow ? RULES.blow : job.kind === 'red' ? RULES.red : 0, pay = PAY[job.kind] ?? 0, name = k => nameOf(k).toLowerCase();
+    const give = job.kind === 'red' ? lacking(s, job.of) : null, name = k => nameOf(k).toLowerCase();
+    const price = blow ? RULES.blow : give?.length ? RULES.red : 0, pay = give && !give.length ? SPARE : PAY[job.kind] ?? 0;
     return [
       price ? say(ui.parts.cost, { cost: price }) : pay ? say(ui.parts.gain, { name: name('compute'), by: pay }) : null,
+      price > s.num.compute + pay && island() ? say(ui.debt.rest) : null,
+      give?.length && ui.parts.gives ? say(ui.parts.gives, { what: give.map(part => data.parts[part].name).join(ui.parts.or ?? ' / ') }) : null,
       ...(s.angry || blow ? [gain ? say(ui.parts.gain, { name: name(job.of), by: gain }) : null, say(ui.parts.loss, { name: name(hated), by: -down })] : []),
     ].filter(Boolean).join(', ');
   }
+  // one of the two parts that a red job offers, made by its giver: chosen for good
+  const partRow = (part, of) => ({ id: part, label: data.parts[part].name, tag: data.parts[part].by?.[of]?.name ?? '', note: data.parts[part].by?.[of]?.now ?? null, seal: 'done' });
   // one job at a time: a button that would take another one says what you give up for it
   function drops(id) {
     const doing = s.work.doing?.id, title = doing && doing !== id ? jobOf(doing)?.title : null;
@@ -184,12 +193,15 @@ export function createCards(data, s, ctx) {
       return { title: say(i.title), body: lines(i.body), first: one(i.first), note: i.keys, options: numbered([{ id: 'go', label: i.button }]) };
     },
 
-    // what just happened. After a miss the button only shows the odds again, which is free: a try is paid for there
+    // what just happened. After a miss the button only shows the odds again, which is free: a try is paid for there.
+    // A job done also says what you broke and whom it hurt, and asks which of two parts you take
     result(at) {
+      const ask = at.parts ? ui.partChoice?.[at.of]?.ask : null;
       return {
         ...face(at.who), ...(at.away ? { sub: say(ui.parts.message, { who: SPEAKERS[at.who] }) } : {}),
-        title: at.title, said: at.said, body: [at.did, at.round, at.mark].filter(Boolean), deltas: changes(at.deltas), why: at.why,
-        options: numbered([{ id: 'go', label: at.again ? ui.hack.again : ui.parts.go }]), leave: at.again ? ui.parts.leave : null,
+        title: at.title, said: at.said, body: [at.did, at.broken, at.hurts, at.owed, ask && say(ask), at.round, at.mark].filter(Boolean), deltas: changes(at.deltas), why: at.why,
+        options: numbered(at.parts ? at.parts.map(part => partRow(part, at.of)) : [{ id: 'go', label: at.again ? ui.hack.again : ui.parts.go }]),
+        leave: at.again ? ui.parts.leave : null,
       };
     },
 
@@ -239,8 +251,12 @@ export function createCards(data, s, ctx) {
       };
     },
 
-    // a talk: you choose what to say
+    // a talk: you choose what to say. CLEARED: the answers are the things in your bag, and one of them stays
     scene(at, scene, more) {
+      if (at.keep?.length) {
+        const keep = id => ({ id: `keep:${id}`, label: say(ui.cleared?.keep ?? SAY_KEEP, { thing: say(data.items[id].title) }), seal: 'done' });
+        return { title: say(scene.title), why: one(scene.options.find(o => o.why)?.why), options: numbered(at.keep.map(keep)), leave: null };
+      }
       const offered = o => (o.offer ? jobOf(offerOf(s, book, o.offer)) : null); // the job that side has for you now
       const options = scene.options.filter(o => holds(o.if) && (!o.offer || offered(o))).map(o => {
         const entry = first(o.closed), cost = 'chore' in o ? jobs.cost : o.cost ?? o.light, job = offered(o);
@@ -339,6 +355,18 @@ export function createCards(data, s, ctx) {
       return { title: say(ui.law.meet), body: [say(each.ask)], options: numbered([{ id: 'yes', label: say(each.yes) }, { id: 'no', label: say(each.no) }]), leave: null };
     },
 
+    // Roni at the Door: one thing from her book (plan, M3-6). Owning up is open to everybody, denying not to NEVER LIE
+    ask(at) {
+      const e = (data.books.island.log ?? []).find(x => x.id === at.entry) ?? {}, u = ui.question ?? {};
+      const deny = holds({ mind: 'truth' }) ? closed('training', trainingSeal('truth'), `${ui.parts.cant} ${say(u.noDeny ?? '')}`.trim()) : OPEN;
+      const row = (id, more) => ({ id, label: spoken({ id, say: e[id] }), say: true, ...more });
+      return {
+        ...face('roni'), title: say((s.door?.ids.length === 3 && u.title) || book.scenes.doorAsk?.title), // two when Vera is your rival
+        body: [...(at.lead ?? []), say(e.ask)],
+        options: numbered([row('own'), row('explain'), row('deny', deny)]), leave: null,
+      };
+    },
+
     // a port's small loan (plan, M2-8)
     loan() {
       const w = ui.ports.loan;
@@ -370,11 +398,11 @@ export function createCards(data, s, ctx) {
 
     // the second way of a step, offered after two misses
     other() {
-      const way = stepNow().other, cost = wayCost(), free = s.num.hacking >= 150;
+      const way = stepNow().other, cost = wayCost(), free = s.num.hacking >= 150, owe = island() ? Math.max(0, cost - s.num.compute) : 0;
       return {
         title: say(ui.job.title), body: [say(way.text)],
         options: numbered([
-          { id: 'other', label: say(ui.job.other), tag: free ? ui.job.free : cost ? say(ui.parts.cost, { cost }) : '', ...OPEN },
+          { id: 'other', label: say(ui.job.other), tag: free ? ui.job.free : owe ? say(ui.debt.tag, { cost, owe }) : cost ? say(ui.parts.cost, { cost }) : '', ...OPEN },
           { id: 'again', label: say(ui.job.again) },
         ]),
         leave: null,
@@ -404,7 +432,7 @@ export function createCards(data, s, ctx) {
         },
         options: numbered([
           ...(book.friday?.after.includes(s.over) ? [{ id: 'friday', label: e.friday }] : []), { id: 'replay', label: e.again, page: 'replay' }, { id: 'other', label: e.other, page: 'start' },
-          ...(s.flags.doorDone ? [{ id: 'back', label: e.back, page: 'back' }] : []), // back to the Door, for the other ending
+          ...(s.flags.doorDone || s.flags.stayedIn ? [{ id: 'back', label: e.back, page: 'back' }] : []), // back to the Door, for the other ending
         ]),
       };
     },
@@ -421,7 +449,7 @@ export function createCards(data, s, ctx) {
       : {};
     const model = { ...BLANK, kind, id: id ?? kind, ...head, ...CARDS[kind](s.at, scene, more) };
     // who speaks here: only the words of those who speak are split into telling and speech; some have a name for you
-    const speaker = kind === 'result' ? s.at.who : kind === 'law' || kind === 'meet' ? 'shula' : kind === 'call' ? jobOf(s.at.job).call.who : scene?.who;
+    const speaker = kind === 'result' ? s.at.who : kind === 'law' || kind === 'meet' ? 'shula' : kind === 'ask' ? 'roni' : kind === 'call' ? jobOf(s.at.job).call.who : scene?.who;
     const plain = speaks(speaker);
     const habit = habitRow(kind, model.options);
     return {

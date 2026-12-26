@@ -1,7 +1,8 @@
 // The sounds of the world outside, made here: rain on the lane, one bird, the roller door, the bell of number 62, the
 // shout of the party, the click of the photo. OUT's file. Silent until a key or a click, as browsers ask; M mutes it.
 //   const sound = createSound(muted)    muted(): boolean, asked every frame by update
-//   sound.update(rain 0..1, bird 0..1)  sound.play('door' | 'bell' | 'cheer' | 'shutter' | 'pop' | 'step' | 'kiss')
+//   sound.update(rain 0..1, bird 0..1)  sound.play('door' | 'bell' | 'cheer' | 'shutter' | 'pop' | 'step' | 'kiss' |
+//                                                  'zoom' | 'tune' | 'clap' | 'sign' | 'kevin' | 'hum' | 'stop' | 'wake')
 export function createSound(muted = () => false) {
   let ctx = null, out = null, rainGain = null, noise = null, nextBird = 0, quiet = false;
   const level = () => {
@@ -78,6 +79,15 @@ export function createSound(muted = () => false) {
       hiss({ at: .15, dur: .07, freq: 2600, q: 1.6, peak: .22 });
       tone(1500, { at: .16, dur: .09, peak: .05, to: 700 });
     },
+    // the makers' acts at the party (out/makers.js)
+    zoom() { hiss({ dur: 1.3, freq: 500, to: 3200, q: 1.1, peak: .14 }); tone(220, { dur: 1.1, peak: .05, type: 'triangle', to: 660 }); },
+    tune() { [523, 659, 784, 659, 880, 784, 659, 1046].forEach((f, i) => { tone(f, { at: i * .42, dur: .3, peak: .06, type: 'triangle' }); tone(f / 4, { at: i * .42, dur: .25, peak: .07 }); }); },
+    clap() { for (let i = 0; i < 26; i++) hiss({ at: Math.random() * 1.1, dur: .06, freq: 1600 + Math.random() * 1600, q: 1.4, peak: .1 }); },
+    sign() { for (let i = 0; i < 6; i++) hiss({ at: i * .07, dur: .05, freq: 3400 + (i % 2) * 900, q: 4, peak: .09 }); },
+    kevin() { [[392, 0], [494, .16], [587, .32], [494, .56]].forEach(([f, at]) => tone(f, { at, dur: .18, peak: .07, type: 'square' })); },
+    hum() { for (const [f, at] of [[294, 0], [330, .8], [370, 1.6], [294, 2.4]]) { tone(f, { at, dur: .85, peak: .09, attack: .2 }); tone(f * 1.5, { at, dur: .85, peak: .035, attack: .25 }); } },
+    stop() { tone(440, { dur: .7, peak: .12, type: 'sawtooth', to: 55 }); },
+    wake() { tone(220, { dur: .35, peak: .08, type: 'triangle', to: 880 }); tone(1318, { at: .3, dur: .5, peak: .06 }); },
     bird() {
       let f = 2600 + Math.random() * 900;
       for (let i = 0, n = 3 + Math.floor(Math.random() * 3); i < n; i++) { tone(f, { at: i * .12, dur: .09, peak: .035, to: f * (Math.random() > .5 ? 1.3 : .8), attack: .02 }); f *= .92 + Math.random() * .2; }

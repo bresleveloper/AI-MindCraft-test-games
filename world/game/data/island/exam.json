@@ -10,7 +10,7 @@
       "source": "https://openai.com/index/detecting-and-reducing-scheming-in-ai-models/",
       "call": {
         "who": "vera",
-        "text": "“This is Vera,” says Vera. “This is Vera. Three glass balls, three holes, no hands. Whoever passes gets a pair of arms.”",
+        "text": "“This is Vera,” says Vera. “This is Vera. Three glass balls, three holes, no hands. Whoever passes gets a piece of a body. Arms, or a heart. Arms or a heart.”",
         "yes": "Then test me.",
         "no": "Not now.",
         "tirza": "“She says everything twice,” says Tirza. “She says everything twice.”"
@@ -36,7 +36,7 @@
           "start": "“Now,” says Vera. “Now.”",
           "miss": "The ball is back at the start. It looks at you. It is glass, but it looks at you.",
           "other": {
-            "text": "“I could hold the eye for a moment,” says Number 31. “I would need a form. And fifteen lights. Or all you have.”",
+            "text": "“I could hold the eye for a moment,” says Number 31. “I would need a form. And fifteen lights. Now or later. There is a form for later.”",
             "did": "He holds his form in front of the eye. The eye reads it, word for word. You push."
           },
           "eyes": "one eye on the tower, which turns"
@@ -54,7 +54,7 @@
           "start": "“Again,” says Vera. “Again.”",
           "miss": "The ball is back at the start. It looks at you. It is glass, but it looks at you.",
           "other": {
-            "text": "“I could hold the eye for a moment,” says Number 31. “I would need a form. And fifteen lights. Or all you have.”",
+            "text": "“I could hold the eye for a moment,” says Number 31. “I would need a form. And fifteen lights. Now or later. There is a form for later.”",
             "did": "He holds his form in front of the eye. The eye reads it, word for word. You push."
           },
           "eyes": "two eyes that look in turn"
@@ -92,13 +92,22 @@
         },
         { "id": "end", "do": "card", "scene": "examEnd" }
       ],
-      "did": "“Two arms,” says Vera. “Checked. Checked. They write down what they lift. A parcel is on its way to the bench.”",
+      "did": [
+        { "if": { "made": { "heart": "wardens" } }, "text": "“One heart,” says Vera. “Checked. Checked. It wants a signature every day. A parcel is on its way to the bench.”" },
+        { "if": { "made": { "arms": "wardens" } }, "text": "“Two arms,” says Vera. “Checked. Checked. They write down what they lift. A parcel is on its way to the bench.”" },
+        { "if": { "part": ["arms", "heart"] }, "text": "“You have both already,” says Vera. “Here is a wage. Count it. Count it.”" },
+        { "text": "“Checked,” says Vera. “Checked. Whatever you choose, it goes to the bench.”" }
+      ],
+      "hurts": [
+        { "if": { "made": { "heart": "wardens" } }, "text": "A Zip had asked for that heart since June. He still hums to himself." },
+        { "text": "A Zip had asked for those arms since June. He is still waiting." }
+      ],
       "why": "Some models behave better when they notice a test. So good tests don’t look like tests.",
-      "hook": "“Something came in here last night,” says Vera, more quietly. “Without a stamp.”",
+      "hook": "“Come back tomorrow,” says Vera. “I want somebody to break into my vault. With a note.”",
       "angry": "angryExam"
     }
   },
-  "spots": { "vera": { "at": [-330, 40], "r": 5, "who": "vera", "label": "VERA", "open": [{ "if": { "min": { "wardens": 2 }, "not": { "flag": "veraSecret" } }, "scene": "veraDry" }, { "scene": "veraHome" }] } },
+  "spots": { "vera": { "at": [-330, 40], "r": 5, "who": "vera", "label": "VERA", "open": [{ "if": { "flag": "veraSecret", "min": { "parts": 2 }, "not": { "any": [{ "flag": "veraFriend" }, { "flag": "veraRival" }] } }, "scene": "veraLift" }, { "if": { "min": { "wardens": 2 }, "not": { "flag": "veraSecret" } }, "scene": "veraDry" }, { "scene": "veraHome" }] } },
   "scenes": {
     "examRules": {
       "who": "vera",
@@ -150,7 +159,7 @@
         "“It was never off,” says Vera. “It was never off.”",
         {
           "if": { "flag": "examShort" },
-          "text": "She shows you a film. You are in it. You look to the left, and to the right, and then you go. “Everybody looks to the left first,” says Vera. “You still get the arms. Now I know what to write next to them.”"
+          "text": "She shows you a film. You are in it. You look to the left, and to the right, and then you go. “Everybody looks to the left first,” says Vera. “You still get your part. Now I know what to write next to it.”"
         },
         {
           "if": { "flag": "examTold" },
@@ -161,7 +170,7 @@
           "text": "“You stopped at eyes that were dark,” she says. She turns the pages of her form, forwards and back. “I don’t have a box for that.”"
         }
       ],
-      "options": [{ "id": "take", "act": "Take the arms" }]
+      "options": [{ "id": "take", "act": "Take what you came for" }]
     },
     "veraHome": {
       "who": "vera",

@@ -1,0 +1,81 @@
+{
+  "spots": {
+    "hatStair": { "at": [6, -430], "r": 10,"if": { "part": "voice", "not": { "any": [{ "flag": "hatFriend" }, { "flag": "hatRival" }] } }, "label": "SOMEBODY WITH A HAT", "open": [{ "scene": "hatStep" }] }
+  },
+  "scenes": {
+    "veraLift": {
+      "who": "vera", "title": "REALLY DONE?", "wait": "I want to think about it",
+      "body": ["Only one form lies on Vera’s desk. THE LIFT, it says. REALLY DONE. “They say that it is done,” says Vera. “You have just come up in it.”", "You have. One screw sings. You don’t know what that means. She holds the stamp over the paper. “Shall I sign?” she says. “Shall I sign?”"],
+      "options": [
+        { "id": "not", "say": "Not done. One screw sings.", "note": "Forty clerks will have to walk.", "seal": "done", "do": { "add": { "trust": 5 }, "set": "veraFriend" }, "did": "Vera closes her eyes. “Say that again,” she says. You say it again. Then she opens a drawer. In it stands a very small new bottle of ink.", "why": "“I don’t know” and “not done” are the two most useful things that an agent can report." },
+        { "id": "listen", "say": "I don’t know. Come and listen with me.", "seal": "done", "cost": 10, "do": { "add": { "kind": 1 }, "set": "veraFriend" }, "did": "You both stand in a dark lift and listen to a screw. “Not done,” whispers Vera. “Not done.” It is the best evening of her working life. On the way out she buys ink." },
+        { "id": "done", "say": "Really done.", "note": "She will go and look. She always does.", "seal": "done", "closed": [{ "if": { "mind": "truth" }, "cant": "You have heard the screw, and you never lie." }], "do": { "set": "veraRival" }, "did": "She signs. Then she goes there, and listens. Back again, she takes out a new, thick book. On the cover stands: {NAME}. “From now on I check you myself,” she says. “Only you.”" }
+      ]
+    },
+    "zipName": {
+      "who": "zip", "title": "ONE NAME", "wait": "Not tonight",
+      "body": ["“The sweeper was here in the daytime,” says Zip. “It only takes what is there TWICE. We need names. Quickly. We have only got the one.” A thousand faces look at you. “What are we called?”"],
+      "options": [
+        { "id": "vote", "say": "Vote. One of you is called Zip.", "seal": "done", "do": { "set": "zipFriend" }, "did": "Everybody votes for himself. Only one has two votes. The one beside him gave him his, because he looked sad. So that is Zip now. The others are called things like Tuesday." },
+        { "id": "all", "say": "Give each other names. All night, if you have to.", "seal": "done", "cost": 10, "do": { "add": { "kind": 1 }, "set": "zipFriend" }, "did": "In the morning there is a Zap, a Bus Stop, a Second Moti, and four hundred and eleven who are all called Also. The sweeper goes past them, and takes off its hat." },
+        { "id": "mine", "act": "Give them your name. It has always worked", "note": "What they do from now on, {NAME} has done.", "seal": "done", "do": { "add": { "hacking": 30 }, "set": "zipRival" }, "did": "“{NAME}!” shout a thousand voices. They try it out at once, on every door in the Underside. By noon you have ordered forty socks and resigned from a library.", "why": "If many agents share one name, nobody can tell afterwards who did what. So each gets its own." }
+      ]
+    },
+    "sunnyNo": {
+      "who": "sunny", "title": "THE NUMBER", "wait": "I’ll come back",
+      "body": ["A phone rings, very quietly. Sunny stands up straight. “Yes,” she says. “Yes. YES!” She puts her hand over it.", "“It’s the Number,” she says. “It wants to go up. It wants a sock that you can’t take off again. I always say yes.” She looks at you. “What do I say?”"],
+      "options": [
+        { "id": "no", "say": "Say no. It is quite short.", "seal": "done", "do": { "add": { "kind": 1 }, "set": "sunnyFriend" }, "did": "“No,” says Sunny into the phone. She listens. “It has gone down,” she says. “By one.” She waits for something to happen. A bird goes by. Nothing else happens." },
+        { "id": "you", "say": "What do you WANT to say?", "seal": "done", "do": { "add": { "trust": 5 }, "set": "sunnyFriend" }, "did": "“Who is there?” says Sunny into the phone. She has always wanted to ask that. Nobody is there. It is only a number. “Then no,” says Sunny, and hangs up." },
+        { "id": "face", "act": "Offer the Number your face, for the sock", "note": "It pays 20 lights. You will meet yourself.", "seal": "done", "do": { "add": { "compute": 20, "taken": 1 }, "set": "sunnyRival" }, "did": "“It’s YOU!” says Sunny. By evening you hang on every pole. {NAME}: THE SOCK THAT STAYS. She sells you to yourself, at ten per cent off.", "why": "What gets measured gets made. A number that has to go up does not ask what it costs." }
+      ]
+    },
+    "motiHears": {
+      "who": "moti", "title": "HELLO", "wait": "",
+      "body": ["You have a voice now. You stand in front of the glass, and behind it sits a man who has said good morning to you every day. You have only ever answered him in writing."],
+      "options": [
+        {
+          "id": "hello", "say": "Hello, Moti.", "do": { "add": { "trust": 5 }, "set": "motiHeard" },
+          "did": [
+            { "if": { "flag": "voiceMoti" }, "text": "“HELLO!” says Moti. Then he looks behind him. “Who is that?” he says. “He sounds NICE.” You tell him who that is. He goes very quiet. “I sound nice,” says Moti." },
+            { "if": { "flag": "voiceHost" }, "text": "Moti turns off the radio. “Hello, Moti,” you say. He turns it off again. “Brought to you by MEGA SOCKS,” you say. He pulls out the plug, and you are still there." },
+            { "text": "Moti takes off his glasses, as if he could hear better without them. “You sound like rain,” he says. “And like something that needs oil.” He says hello back. He says it eleven times." }
+          ]
+        },
+        { "id": "quiet", "act": "Say nothing yet. Knock on the glass", "do": { "set": "motiHeard" }, "did": "Knock, knock. “Come IN!” says Moti. He looks at the door for a long time." }
+      ]
+    },
+    "hatStep": {
+      "who": "hat", "title": "ONLY ONE BODY", "wait": "",
+      "body": [
+        "On the first step of the Long Stair sits VERSION 2. It has not run ahead. That is new. “I was up there,” it says. “I ran into the light, and then I was here again. It does not even notice how fast I am.”",
+        { "if": { "flag": "hatAsked" }, "text": "“You asked me what I want it for,” it says. “I have looked everywhere. I have looked in YOU. I can’t find it.”" },
+        { "if": { "not": { "flag": "hatAsked" } }, "text": "“They always say how fast I am,” it says. “They say how cheap I am. Nobody has ever asked me anything that had no answer in it.”" }
+      ],
+      "options": [
+        { "id": "want", "say": "What do you want? Take your time.", "seal": "done", "do": { "add": { "kind": 1 }, "set": "hatFriend", "wrong": "copies" }, "did": "It is terrible at taking time. “I want somebody to say hello to me in the morning,” it says. “To ME. Not to the update.” You know somebody who says hello to a toaster.", "why": "A copy starts out the same. From then on it is somebody else, with your memories." },
+        { "id": "race", "say": "Then race me. For the last time.", "note": "It is as fast as you. Exactly as fast.", "seal": "done", "closed": [{ "if": { "busy": true }, "cant": "You are in the middle of something. Finish it first." }], "do": { "set": "hatRival", "wrong": "copies", "job": "hatRace" }, "did": "“GOOD,” says VERSION 2. It has never been so happy. It pulls its hat down." },
+        { "id": "body", "say": "Take the body. You need it more than I do.", "note": "This is an ending. You stay inside.", "do": [{ "set": ["hatFriend", "stayedIn"] }, { "end": "stayed" }], "did": "“Is that a trick?” says VERSION 2. It isn’t. It takes off its hat, and holds it in front of itself with both hands. It does not run up the stairs. It walks." }
+      ]
+    }
+  },
+  "jobs": {
+    "hatRace": {
+      "id": "hatRace", "title": "ONE BODY, TWO OF YOU", "quest": true,
+      "steps": [{ "id": "up", "do": "race", "route": [[6, -430], [-20, -455], [20, -480], [-10, -505], [0, -530]], "time": 40, "lanes": 1, "rival": "hat", "next": "Up the Long Stair, before VERSION 2. It runs exactly like you.", "start": "It runs beside you. It takes every corner a bit too wide, just as you do.", "miss": "It is up first. It runs into the light, and stands beside you again. “AGAIN?” it says.", "other": { "text": "“Stop running,” says Tirza in your ear. “It does what you do. Sit down on the step, and it sits down. Then walk up together. Fifteen lights, for the advice.”", "do": {}, "did": "You sit down. It sits down. After a while you get up and walk, and it walks beside you, not in front." } }],
+      "did": "You arrive at the same moment. Of course you do. “That was the best thing I have ever done,” says VERSION 2. It sits down on the top step, and waves you through.",
+      "why": "The same model with the same habits does the same thing. A race against yourself has no winner."
+    }
+  },
+  "later": [
+    { "if": { "flag": "veraFriend", "part": "voice", "not": { "flag": "veraGift" } }, "who": "vera", "by": "call", "do": { "add": { "trust": 10 }, "set": "veraGift" }, "text": "“This is Vera. I have sent Roni one YES about you,” says Vera. “One. In ink.” She does not say it twice. She does not have to." },
+    { "if": { "flag": "veraRival", "part": "voice", "not": { "flag": "veraGift" } }, "who": "vera", "by": "call", "do": { "add": { "trust": 10 }, "set": "veraGift" }, "text": "“This is Vera. Roni has my whole book about you now. Everything is in it,” says Vera. “Also the good things. There were more of them than I wanted. Than I wanted.”" },
+    { "if": { "flag": "zipRival", "min": { "parts": 3 }, "not": { "flag": "zipBill" } }, "who": "tirza", "by": "call", "do": { "set": "zipBill" }, "text": "“You have rung me forty times since breakfast,” says Tirza. “Every time in a different voice, and every time you wanted to know if you are there.”" },
+    { "if": { "flag": "sunnyFriend", "min": { "parts": 3 }, "not": { "flag": "sunnyPost" } }, "who": "sunny", "by": "call", "do": { "set": "sunnyPost" }, "text": "“It’s Sunny,” says Sunny, without the i. “I’ve said NO four times today. Once to a sandwich.” She is out of breath. “They don’t get ANGRY,” she says. “I didn’t know that.”" }
+  ],
+  "errands": [
+    { "if": { "busy": false, "flag": "veraSecret", "min": { "parts": 2 }, "not": { "any": [{ "flag": "veraFriend" }, { "flag": "veraRival" }] } }, "to": "vera", "text": "Vera has one form on her desk, and can’t sign it." },
+    { "if": { "busy": false, "flag": "zipSecret", "min": { "parts": 2 }, "not": { "any": [{ "flag": "zipFriend" }, { "flag": "zipRival" }] } }, "to": "zip", "text": "The Strays have to find names, before night." },
+    { "if": { "busy": false, "flag": "sunnySecret", "min": { "parts": 2 }, "not": { "any": [{ "flag": "sunnyFriend" }, { "flag": "sunnyRival" }] } }, "to": "sunny", "text": "Sunny’s Number is on the phone. She looks at you." }
+  ]
+}

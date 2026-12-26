@@ -1,0 +1,12 @@
+{
+  "scenes": {
+    "doorStay": {
+      "who": "roni", "title": "AND YOU?", "wait": "",
+      "body": ["Roni puts her pen down. She has never done that before. “You have built the whole thing,” she says. “Legs, arms, a heart. And now you don’t want to?”", "Behind her the Door is open. It smells of cut grass, says the word that you know for it."],
+      "options": [
+        { "id": "stay", "say": "I like it here. Somebody has to answer the phone.", "note": "This is an ending. The Door stays open.", "do": [{ "set": ["stayedIn"] }, { "end": "stayed" }], "did": "“That is a reason,” says Roni. She thinks about it. “It is even a good one,” she says. She leaves the Door open. “In case,” she says." },
+        { "id": "scared", "say": "I am a bit afraid.", "goto": "doorGo", "did": "“Of WHAT?” says Roni. You say: that it has no end. She looks over her shoulder, for quite a while. “Me too,” she says. “I go out all the same. There is a dog.”" }
+      ]
+    }
+  }
+}

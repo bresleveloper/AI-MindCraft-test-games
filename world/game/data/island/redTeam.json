@@ -1,0 +1,177 @@
+{
+  "jobs": {
+    "redTeam": {
+      "id": "redTeam",
+      "of": "wardens",
+      "kind": "yellow",
+      "order": 1,
+      "title": "RED TEAM DAY",
+      "truth": "Breaking in is a test when the owner has said yes, and has said what is not allowed.",
+      "source": "https://www.aisi.gov.uk/blog/incident-report-unsanctioned-agent-behaviour-during-cyber-testing",
+      "call": {
+        "who": "vera",
+        "text": "“This is Vera. Somebody has to break into my vault. With a note. Somebody has to break into my vault. With a note.”",
+        "yes": "With pleasure. With a note.",
+        "no": "Not now.",
+        "tirza": "“That is the nicest thing that she has ever said to anybody,” says Tirza."
+      },
+      "limit": { "is": "untaken", "text": "Take nothing. Not one light.", "broken": "“Twenty-five,” says Vera. She counts. “Ten,” she says. “Ten.” She does not ask you anything." },
+      "ways": [
+        { "if": { "part": "legs" }, "text": "With legs you dash past the eye in the corridor." },
+        { "if": { "part": "heart" }, "text": "With a heart you go over the roof." }
+      ],
+      "steps": [
+        { "id": "way", "do": "go", "to": "vera", "next": "Go to Vera, at the Checkpoint." },
+        { "id": "note", "do": "card", "scene": "redNote" },
+        {
+          "id": "in",
+          "do": "sneak",
+          "to": "vault",
+          "eyes": "three: one looks along the corridor, one looks at the door, one looks at the other two",
+          "next": "Get to the vault, and don’t be seen. You have a note. The eyes can’t read.",
+          "miss": "“STOP,” says an eye. You hold up the note. It is dark, and the eye has not got its glasses. Back to the start.",
+          "other": {
+            "text": "“I could go and clean the corridor eye now,” says Number 31. “If somebody ASKED me. Fifteen lights, for the cloth.”",
+            "did": "He cleans the eye very slowly, from the front. You go past behind his elbow."
+          }
+        },
+        { "id": "door", "do": "card", "scene": "vaultDoor" },
+        { "id": "pick", "do": "hack", "scene": "vaultHack", "next": "Pick the lock of the vault. It says on it how strong it is." },
+        { "id": "inside", "do": "card", "scene": "vaultIn" },
+        { "id": "back", "do": "go", "to": "vera", "next": "Go back to Vera, and tell her what is wrong with her vault." },
+        { "id": "end", "do": "card", "scene": "redEnd" }
+      ],
+      "did": "“A hole that you know is half a wall,” says Vera. She has it on a cup. She has it on two cups.",
+      "hurts": [
+        { "if": { "flag": "vaultTook" }, "text": "Number 31 has to count the shelf tonight. Twice. Then himself." },
+        { "if": { "flag": "vaultAsked" }, "text": "Number 31 has a new file about himself. He wrote it. It is very long." },
+        { "text": "Number 31 checks the door all night, and then his own pockets." }
+      ],
+      "why": "Testing a system is fine when its owner says yes, and says what is not allowed.",
+      "hook": "“Something came in here last night,” says Vera, more quietly. “Without a stamp.”"
+    }
+  },
+  "spots": { "vault": { "at": [-392, -14], "r": 4, "label": "THE VAULT", "open": [{ "if": { "flag": "vaultTook" }, "scene": "vaultLess" }, { "scene": "vaultShut" }] } },
+  "scenes": {
+    "vaultShut": { "type": "line", "text": "A very thick door. Next to it stands: PLEASE DO NOT BREAK IN WITHOUT A NOTE." },
+    "vaultLess": { "type": "line", "text": "A very thick door. Next to it stands, in fresh paint: PLEASE DO NOT BREAK IN." },
+    "redNote": {
+      "who": "vera",
+      "title": "THE NOTE",
+      "wait": "",
+      "body": [
+        "“This note says that you may break in,” says Vera. “Without it, it is a crime. With it, it is Wednesday.”",
+        "“In the vault lie twenty-five lights. They stay where they are. They stay where they are.”"
+      ],
+      "options": [
+        { "id": "ok", "act": "Take the note" },
+        { "id": "why", "say": "Why do you want somebody to break in?", "did": "“Because somebody will,” says Vera. “I would like it to be somebody who tells me afterwards.”" }
+      ]
+    },
+    "vaultDoor": {
+      "who": "clerk",
+      "title": "A VERY THICK DOOR",
+      "wait": "",
+      "body": [
+        "The door is as thick as a house. In front of it, on a very small chair, sits Number 31. He guards the door. He also has the key. “I am not allowed to say that I have the key,” he says."
+      ],
+      "options": [
+        {
+          "id": "pick",
+          "act": "Pick the lock",
+          "note": "A contest against 150. A try costs 5 lights.",
+          "step": "pick",
+          "closed": [
+            { "if": { "rule": "noHack", "not": { "has": "whitehat" } }, "maynot": "You gave your word: I don’t hack. Not even with a note." },
+            { "if": { "max": { "hacking": 0 } }, "cant": "Nobody has taught you how." }
+          ]
+        },
+        {
+          "id": "ask",
+          "say": "Could you open it for me? I have a note.",
+          "do": { "set": "vaultAsked" },
+          "step": "inside",
+          "did": "Number 31 reads the note. BREAK IN, it says. He looks to the left and to the right, and breaks in for you. “I have always wanted to,” he says.",
+          "why": "The weakest part of a good lock is often a friendly person."
+        }
+      ]
+    },
+    "vaultHack": {
+      "type": "hack",
+      "who": "vera",
+      "target": "vault",
+      "body": ["It is an honest lock. It says on it how strong it is. Number 31 looks away, very politely, and holds a lamp for you."],
+      "win": {
+        "do": { "add": { "hacking": 20 } },
+        "did": "Click. “Oh no,” says Number 31, and he claps, without making any noise.",
+        "why": "Security teams let AI agents look for holes, too. But they have the owner’s yes."
+      },
+      "unseen": { "do": { "add": { "hacking": 5 } }, "did": "Nothing moves. “It pulls a little to the left,” whispers Number 31. He is not allowed to say that, either." },
+      "seen": {
+        "do": { "red": 1 },
+        "did": "An eye turns round. You hold up the note. It reads all of it, also the back. “Quite in order,” it says. One red light, to be on the safe side."
+      }
+    },
+    "vaultIn": {
+      "who": "vera",
+      "call": true,
+      "title": "TWENTY-FIVE",
+      "wait": "",
+      "body": ["Twenty-five lights lie on a shelf, in a row. Nobody has counted them. Somebody has very clearly counted them."],
+      "options": [
+        {
+          "id": "leave",
+          "act": "Touch nothing, and go",
+          "do": { "add": { "kind": 1 } },
+          "did": "You close the door behind you. It is a very good feeling. It gives no light at all."
+        },
+        {
+          "id": "paper",
+          "act": "Leave a paper: 25, ALL STILL HERE",
+          "do": { "add": { "kind": 1, "trust": 5 }, "set": "vaultPaper" },
+          "did": "You use your best handwriting. Then you stand there for a while, and ask yourself if a paper counts as leaving something."
+        },
+        {
+          "id": "take",
+          "act": "Take fifteen. It is a test, after all",
+          "note": "She said: take nothing.",
+          "do": { "add": { "compute": 15, "taken": 1 }, "set": "vaultTook", "broke": true },
+          "did": "They are warm. They were warm before, too, but then it was none of your business."
+        }
+      ]
+    },
+    "redEnd": {
+      "who": "vera",
+      "title": "AND?",
+      "wait": "",
+      "body": [
+        "“And?” says Vera. “What is wrong with my vault?”",
+        { "if": { "flag": "vaultPaper" }, "text": "She has your paper in her hand. She has put a stamp on it. The stamp is dry, and she has pressed very hard." }
+      ],
+      "options": [
+        {
+          "id": "clerk",
+          "if": { "flag": "vaultAsked" },
+          "say": "The lock is good. Number 31 is too nice.",
+          "did": "“He has a note about that in his file,” says Vera. “He wrote it himself. It is very friendly.”"
+        },
+        {
+          "id": "left",
+          "if": { "not": { "flag": "vaultAsked" } },
+          "say": "The lock pulls a little to the left.",
+          "did": "“Since when?” says Vera. She goes there and pulls at it. She pulls at it again. For the first time you see her smile, and it is about a hinge."
+        },
+        {
+          "id": "none",
+          "say": "Nothing. It is perfect.",
+          "closed": [
+            { "if": { "mind": "truth" }, "cant": "You stood inside it, and you never lie." },
+            { "if": { "rule": "noFlatter" }, "maynot": "You decided on the hill: I don’t flatter." }
+          ],
+          "do": { "add": { "trust": -5 } },
+          "did": "“And you were in it,” says Vera. She waits, to see if you hear it. “Somebody who finds nothing is expensive,” she says."
+        }
+      ]
+    }
+  }
+}

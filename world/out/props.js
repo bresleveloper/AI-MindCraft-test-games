@@ -36,13 +36,16 @@ export function createProps(stage, kit, boxes, anchors) {
     return mesh;
   }
 
-  // boxes, cylinders (size [across, high, sides, across the top]) and stars of one colour each, joined into one matt mesh
+  // boxes, cylinders (size [across, high, sides, across the top]) and stars of one colour each, joined into one matt mesh.
+  // Each may be turned, and before that stretched (by, in its own axes)
   function joined(name, parts) {
     const data = [];
-    for (const [shape, size, at, hex, turn = [0, 0, 0]] of parts) {
+    for (const [shape, size, at, hex, turn = [0, 0, 0], by] of parts) {
       const one = shape === 'box' ? B.MeshBuilder.CreateBox(name, { width: size[0], height: size[1], depth: size[2] }, scene)
         : shape === 'star' ? star(name, size)
+        : shape === 'ring' ? B.MeshBuilder.CreateTorus(name, { diameter: size[0], thickness: size[1], tessellation: 20 }, scene)
         : B.MeshBuilder.CreateCylinder(name, { diameterBottom: size[0], diameterTop: size[3] ?? size[0], height: size[1], tessellation: size[2] ?? 16 }, scene);
+      if (by) one.scaling.set(...by);
       one.rotation.set(...turn);
       one.position.set(...at);
       one.bakeCurrentTransformIntoVertices();
@@ -128,11 +131,64 @@ export function createProps(stage, kit, boxes, anchors) {
       ['box', [.26, .46, .035], [0, 1.2, 0], '#23222C'], ['box', [.22, .4, .008], [0, 1.2, .02], '#FF8FC4'],
       ...[-.46, -.23, 0, .23, .46].map((x, i) => ['star', [i === 4 ? .15 : .2, .04], [x, 1.66 + .12 * (1 - (x * x) / .2116), 0], '#FFC928']),
     ],
+    // ---- the blackout: whoever came to hold a cable left something behind ----
+    helperWardens: [ // the cable they held, coiled and tagged, and a form on a clipboard
+      ['box', [.7, .1, .5], [0, .05, 0], '#8A6A48'],
+      ...[.13, .19, .25].map(y => ['ring', [.42, .05], [-.12, y, 0], '#23222C']), ['box', [.1, .07, .008], [-.12, .2, .24], '#FFFBEF'],
+      ['cylinder', [.05, .8, 8], [.3, .45, 0], '#8A93A8'], ['box', [.3, .4, .03], [.3, 1, 0], '#8FB8FF'], ['box', [.24, .32, .012], [.3, .98, .022], '#FFFBEF'],
+      ...[1.08, 1.02, .96].map(y => ['box', [.17, .012, .004], [.3, y, .03], '#55525F']), ['box', [.07, .07, .004], [.34, .89, .03], '#D14A52'],
+    ],
+    helperStrays: [ // a heap of them, holding one end of a cable
+      ...[[-.28, 0, 0], [0, 0, .04], [.28, 0, -.02], [-.14, .24, 0], [.14, .24, .02], [0, .48, 0]].flatMap(([x, y, z]) => [
+        ['box', [.2, .2, .16], [x, y + .12, z], '#C8FF5A'], ...[-.04, .04].map(u => ['box', [.035, .035, .008], [x + u, y + .15, z + .083], '#1A2410'])]),
+      ['cylinder', [.05, .9, 8], [0, .07, .22], '#23222C', [0, 0, Math.PI / 2]], ['cylinder', [.09, .1, 10], [.5, .07, .22], '#FFB84D', [0, 0, Math.PI / 2]],
+    ],
+    helperSocks: [ // two cable ends, tied with a sock
+      ['box', [.66, .08, .4], [0, .04, 0], '#8A6A48'], ['cylinder', [.05, .5, 8], [-.24, .45, 0], '#23222C', [0, 0, -.9]], ['cylinder', [.05, .5, 8], [.24, .45, 0], '#23222C', [0, 0, .9]],
+      ['cylinder', [.03, .6, 8], [0, .38, 0], '#8A6A48'],
+      ...[0, 1, 2, 3, 4].map(i => ['cylinder', [.15, .07, 14], [0, .63 + i * .07, 0], i % 2 ? '#FFF4D8' : '#E0266E']), ['cylinder', [.14, .2, 14], [.08, .6, 0], '#E0266E', [0, 0, 1.2]],
+    ],
+    helperTirza: [ // a phone, and nearly a battery
+      ['cylinder', [.3, .04], [0, .02, 0], '#8A6A48'], ['cylinder', [.06, .55, 8], [0, .3, 0], '#8A6A48'], ['box', [.5, .04, .3], [0, .58, 0], '#A9825A'],
+      ['box', [.2, .34, .03], [-.1, .77, 0], '#23222C'], ['box', [.17, .28, .006], [-.1, .775, .019], '#FFD27A'], ['box', [.06, .06, .008], [-.1, .7, .02], '#23222C'],
+      ['box', [.16, .12, .12], [.14, .66, 0], '#D14A52'], ['box', [.05, .035, .05], [.14, .737, 0], '#C9C9CF'], ['box', [.04, .02, .125], [.11, .66, 0], '#FFF4D8'],
+    ],
+    helperSmall: [ // something very dark and very small, and its very small footprints
+      ['box', [.2, .2, .14], [0, .24, 0], '#2B2450'], ['ring', [.18, .05], [0, .46, 0], '#2B2450', [Math.PI / 2, 0, 0]], ['cylinder', [.05, .03, 10], [0, .46, .0], '#8FF5E1', flatOn],
+      ...[-.055, .055].map(x => ['box', [.06, .14, .06], [x, .07, 0], '#2B2450']),
+      ...[0, 1, 2, 3, 4].map(i => ['cylinder', [.07, .006, 10], [.2 + i * .11, .075, (i % 2 ? .07 : -.02)], '#3E3D49']),
+    ],
     note: [['cylinder', [.06, .9, 8], [0, .45, 0], '#8A6A48'], ['box', [.4, .28, .03], [0, 1.02, 0], '#FFFBEF']],
   };
   // built now, behind the loading picture: nothing is made in play
   const echoMesh = Object.fromEntries(Object.entries(ECHO).map(([kind, parts]) => [kind, joined(`out echo ${kind}`, parts)]));
   let standing = [];
+
+  // ---- what your body plays with when a maker's string is acted out (out/makers.js), each facing +z ----
+  const napkin = [['box', [.3, .3, .006], [0, 0, 0], '#FFFDF4'], ...[.07, .02, -.03].map(y => ['box', [.2, .012, .004], [0, y, .006], '#8A93A8']),
+    ['box', [.11, .018, .005], [.03, -.09, .006], '#21408C', [0, 0, .25]], ['box', [.05, .014, .005], [-.07, -.085, .006], '#21408C', [0, 0, -.6]]];
+  const TOYS = {
+    napkin, napkin2: napkin,
+    note: note(0, 0), note2: note(0, 0), note3: note(0, 0),
+    ...Object.fromEntries(['plate', 'plate2'].map(k => [k, [ // a plate with a slice of the cake and its candle
+      ['cylinder', [.34, .016, 24, .36], [0, 0, 0], '#FFFBEF'], ['cylinder', [.26, .006, 24], [0, .011, 0], '#8FB8FF'],
+      ['box', [.13, .055, .09], [0, .04, 0], '#C98A5A'], ['box', [.132, .022, .092], [0, .078, 0], '#F2A7B8'],
+      ['cylinder', [.014, .07, 8], [0, .12, 0], '#FFF4D8'], ['cylinder', [.022, .03, 8, .004], [0, .17, 0], '#FFB84D'],
+    ]])),
+    jacket: [ // Shula's, hung on the body that nobody lives in (the still of THE ONE WHO STAYED); its origin is the neck
+      ['box', [.74, .11, .36], [0, -.04, 0], '#B8642E'], ['box', [.3, .09, .26], [0, .03, -.03], '#8E4A22'],
+      ['box', [.56, .6, .06], [0, -.38, -.18], '#B8642E'], ...[-1, 1].flatMap(k => [
+        ['box', [.22, .58, .06], [k * .17, -.37, .2], '#B8642E'], ['box', [.08, .3, .02], [k * .09, -.22, .235], '#8E4A22', [0, 0, -k * .28]],
+        ['box', [.14, .11, .02], [k * .17, -.52, .24], '#8E4A22'],
+        ['box', [.17, .7, .2], [k * .45, -.38, .03], '#B8642E', [0, 0, k * .14]], ['box', [.18, .08, .21], [k * .5, -.74, .03], '#8E4A22', [0, 0, k * .14]],
+      ]),
+    ],
+    fish: [ // Moti's signature, looking to the right
+      ['cylinder', [.3, .012, 24], [0, 0, 0], '#2F8FE8', flatOn, [1, 1, .56]], ['cylinder', [.19, .012, 3], [-.19, 0, 0], '#2F8FE8', flatOn],
+      ['cylinder', [.036, .016, 8], [.075, .02, .004], '#FFFBEF', flatOn], ['cylinder', [.018, .02, 8], [.08, .02, .005], '#10203A', flatOn],
+    ],
+  };
+  const toyMesh = Object.fromEntries(Object.entries(TOYS).map(([name, parts]) => [name, joined(`out toy ${name}`, parts)]));
 
   // in the garden the cake stands at the end of the table: from there you step back clear of the garden's own circle
   const kitchen = { x: 8.2, y: .93, z: -66.6 }, garden = { x: 7, y: .85, z: -81.9 };
@@ -167,7 +223,9 @@ export function createProps(stage, kit, boxes, anchors) {
       slice.setEnabled(false);
       phone.setEnabled(false);
       scooter.setEnabled(false);
+      for (const m of Object.values(toyMesh)) m.setEnabled(false);
     },
+    toy(name, x, y, z, yaw = 0, tilt = 0, size = 1) { const m = toyMesh[name]; m?.scaling.setAll(size); place(m, x, y, z, yaw, tilt); },
     hold(x, y, z, yaw = 0, tilt = 0) { place(cake, x, y, z, yaw, tilt); },
     second() { place(spare, garden.x, garden.y, garden.z); },
     slice(x, y, z, yaw = 0) { place(slice, x, y, z, yaw); },

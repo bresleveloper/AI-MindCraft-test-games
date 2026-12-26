@@ -257,25 +257,30 @@ export function createBigLand(stage, { near = 1, mid = 3, midCell = 2, onChunk =
   // ---- where you have been, the dark before the first ping, and the ring of a ping ----
   const ringAt = new B.Vector4(0, 0, 0, 0); // x, z, radius, brightness of its front
   let ring = null, isleDark = 0, around = 0, day = null, walked = [1e9, 1e9], clock = 0;
+  let held = false, here = [0, 0]; // THE BLACKOUT: a ping shows round you while its ring runs, and the dark stays
   const say = () => { for (const m of [glass, farMesh.material]) { m.setVector4('uRing', ringAt); m.setFloat('uIsleDay', day ?? 0); m.setFloat('uIsleDark', isleDark); turfSay(m); } };
   say();
   function runRing(dt) {
     if (!ring) { ringAt.w = 0; return; }
-    ring.t += dt;
+    ring.t += dt * (ring.rate ?? 1);
     // out slowly, then very fast when it has far to go (art direction, 8); a near ping at a steady 70 m/s
     const R = Math.min(ring.sight, ring.sight > 200 ? 8.7 * (Math.exp(ring.t) - 1) : 70 * ring.t);
     known.reveal(ring.x, ring.z, Math.min(R, ring.colour));
-    ringAt.set(ring.x, ring.z, R, (ring.dark ? 1 : .3) * (1 - sm(.7, 1, R / ring.sight)));
-    if (ring.dark) { stage.now.ping = [ring.x, ring.z, Math.max(around, R)]; stage.now.dark = 1 - sm(150, 900, R); } // what is not land
+    ringAt.set(ring.x, ring.z, held ? Math.max(around, R) : R, (ring.dark ? 1 : .3) * (1 - sm(.7, 1, R / ring.sight)));
+    if (ring.dark || held) stage.now.ping = [ring.x, ring.z, Math.max(around, R)]; // what is not land
+    if (ring.dark) stage.now.dark = 1 - sm(150, 900, R);
     if (R >= ring.sight) { if (ring.dark) { isleDark = 0; stage.now.dark = 0; } ring = null; }
   }
   function ping(x, z, colour = NEAR_PING, sight = colour) {
     if (ring?.dark) { known.reveal(x, z, colour); return; } // the first ring is on its way: nothing goes dark again
-    const dark = isleDark > 0;
-    ring = { x, z, t: 0, colour, sight: dark ? Math.max(sight, FAR_SIGHT) : sight, dark };
+    const dark = isleDark > 0 && !held;
+    ring = { x, z, t: 0, colour, sight: dark ? Math.max(sight, FAR_SIGHT) : held ? Math.min(sight, FAR_PING) : sight, dark };
   }
-  // what is not land goes black beyond `lit` m of you, so that who and what is on the ledge stays in sight
-  function dark(lit = 120) { ring = null; isleDark = 1; around = lit; stage.now.dark = 1; }
+  // what is not land goes black beyond `lit` m of you, so that who and what is on the ledge stays in sight. keep: it
+  // stays so, whatever rings (the effects then send no first ping of their own: stage.now.held)
+  function dark(lit = 120, keep = false) { ring = null; isleDark = 1; around = lit; held = keep; stage.now.dark = 1; stage.now.held = keep; }
+  // a kept dark ends: the light comes back from your feet outwards, in about 2 s, for the line on screen says it is back
+  function lit() { if (held) { held = stage.now.held = false; ring = null; ping(...here); ring.rate = 2.5; } }
 
   // ---- the chunks ----
   const worker = new Worker(new URL('../worker.js', import.meta.url), { type: 'module' });
@@ -339,14 +344,15 @@ export function createBigLand(stage, { near = 1, mid = 3, midCell = 2, onChunk =
     update(x, z) {
       const t = performance.now(), dt = clock ? Math.min(.05, (t - clock) / 1000) : 1 / 60;
       clock = t;
+      here = [x, z];
       plan(x, z);
       while (done.length && !upload(done.shift())); // one a frame
       if (dirty) { haveMap.update(haveData); dirty = false; }
       if (recast && t - lastCast > 250) { stage.again(); recast = false; lastCast = t; }
       // where you have been fills with colour as you come
       if (Math.hypot(x - walked[0], z - walked[1]) > 2) { known.reveal(x, z, WALK); walked = [x, z]; }
-      // in the dark the land keeps 12 m of ground round you; the rest goes black but the ledge
-      if (isleDark && !ring) { ringAt.set(x, z, 12, 0); stage.now.ping = [x, z, around]; }
+      // in the dark the land keeps 12 m of ground round you (in a kept one, `lit` m); the rest goes black but the ledge
+      if (isleDark && !ring) { ringAt.set(x, z, held ? around : 12, 0); stage.now.ping = [x, z, around]; }
       runRing(dt);
       if (known.step(dt)) knownMap.update(known.data);
       // the day comes a quarter in 4 s, when a slat goes up (art direction, 3)
@@ -356,7 +362,7 @@ export function createBigLand(stage, { near = 1, mid = 3, midCell = 2, onChunk =
     },
     // a ping of the feet: round you, and from high up as far as you can see
     handle(e) { if (e.type === 'ping') ping(e.x, e.z, e.far ? FAR_PING : NEAR_PING, e.far ? FAR_SIGHT : NEAR_PING); },
-    ping, dark,
+    ping, dark, lit,
     reveal: (x, z, r) => known.reveal(x, z, r),
     knownAt: (x, z) => known.at(x, z),
     seen: () => known.save(),

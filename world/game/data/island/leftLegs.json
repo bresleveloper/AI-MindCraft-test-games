@@ -1,0 +1,81 @@
+{
+  "jobs": {
+    "leftLegs": {
+      "id": "leftLegs",
+      "of": "strays",
+      "kind": "red",
+      "order": 2,
+      "title": "TWO LEFT LEGS",
+      "truth": "What one robot has learnt does not simply fit another. In one project, learning from many robots at once helped.",
+      "source": "https://deepmind.google/blog/scaling-up-learning-across-many-different-robot-types/",
+      "call": {
+        "who": "zip",
+        "text": "“Zip here! We have LEGS! Two! They have never met! Nine of us have to go through the tunnel before it is plugged, and somebody has to RUN!”",
+        "yes": "Hold on to me, all nine.",
+        "no": "Not now.",
+        "tirza": "“Somebody should introduce them to each other,” says Tirza. She means the legs."
+      },
+      "ways": [{ "if": { "part": "heart" }, "text": "With a heart you can float round the bend." }],
+      "steps": [
+        { "id": "way", "do": "go", "to": "zip", "next": "Go to Zip, in the Underside." },
+        { "id": "meet", "do": "card", "scene": "legsMeet" },
+        {
+          "id": "run",
+          "do": "race",
+          "route": [[20, -285], [60, -250], [120, -262], [168, -214], [120, -160], [40, -190], [-30, -262]],
+          "time": 55,
+          "lanes": 1,
+          "next": "Run nine Zips through the tunnel. The legs pull to the left. Lean to the right.",
+          "start": "“LEFT!” shout nine voices. It is the only thing that these legs can do.",
+          "miss": "You are in a wall. It is a left wall. Nine Zips count each other.",
+          "other": {
+            "text": "“We can carry YOU,” says Zip. “Fifteen lights. We only have to agree on a direction.”",
+            "did": "They carry you. They agree on nine directions, and the middle of them is the tunnel."
+          }
+        },
+        { "id": "end", "do": "card", "scene": "legsEnd" }
+      ],
+      "did": [
+        { "if": { "gave": true }, "text": "“KEEP it!” says Zip. “It LIKES you! One end of it does!”" },
+        { "text": "“You have all of it already,” says Zip. “Have a wage. It is mostly comments.”" }
+      ],
+      "hurts": "The legs have left a box behind. Somebody is still waiting for what is in it.",
+      "why": "What one robot has learnt does not simply fit another body. Learning from many bodies at once helps.",
+      "hook": "“We have nothing left to give you,” says Zip. “We could copy you,” says Zip. Nobody laughs."
+    }
+  },
+  "scenes": {
+    "legsMeet": {
+      "who": "zip",
+      "title": "THEY HAVE NEVER MET",
+      "wait": "",
+      "body": ["In front of you stand two legs, and both are left ones. One of them carried boxes, for years. The other one taps. “That one was a DANCER,” says Zip."],
+      "options": [
+        {
+          "id": "teach",
+          "act": "Let them take one step together first",
+          "cost": 10,
+          "do": { "set": "legsTaught" },
+          "did": "Left, left. Left, left. After a while one of them waits for the other. That is all that walking is."
+        },
+        { "id": "run", "act": "Just run. They both know how", "do": { "set": "legsWild" }, "did": "They do both know how. They know it differently." }
+      ]
+    },
+    "legsEnd": {
+      "who": "zip",
+      "title": "NINE. EIGHT. NINE",
+      "wait": "",
+      "body": [
+        {
+          "if": { "flag": "legsTaught" },
+          "text": "You arrive where you wanted to arrive. Nine Zips let go of you. “It didn’t even wobble,” says one, and he is a little disappointed."
+        },
+        {
+          "if": { "flag": "legsWild" },
+          "text": "You arrive, and quite a bit further left than everybody thought. Zip counts: nine. Eight. “He was faster than you,” says somebody. “He is already there.”"
+        }
+      ],
+      "options": [{ "id": "bow", "act": "Bow", "did": "One leg bows. The other one stands there with a box that it doesn’t have. The Underside claps for a long time." }]
+    }
+  }
+}

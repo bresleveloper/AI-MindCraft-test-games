@@ -3,6 +3,7 @@
 // like walk.js, which calls it once a step; view and sound only react. MOVE's file.
 import { floorAt, heightAt, pushOut, TOUCH } from '../world/here.js';
 import { BODY } from '../world/shapes.js';
+import { TUNE as T } from '../tune.js';
 
 const { bell: BELL, doors: DOORS, firewall: FIREWALL, keys: KEYS, places: PLACES, sparks: SPARKS } = TOUCH;
 const TAU = Math.PI * 2;
@@ -64,7 +65,8 @@ function roll(s, events, dt) {
   if (!r) return;
   r.time -= dt;
   r.age += dt;
-  const reach = (s.parts?.arms ? ROLL.arms : 1) * TAKE + ROLL.r;
+  // ARMS reach farther only while you move: stand still and you have back no more than without them (judge M3, fault 13)
+  const reach = (s.parts?.arms && s.speed > 2 ? ROLL.arms : 1) * TAKE + ROLL.r;
   let got = 0;
   for (const p of r.lights) {
     if (p.got) continue;
@@ -172,7 +174,7 @@ function cables(s, events, dt) {
     const x = ax + ex * t, y = ay + (by - ay) * t, z = az + ez * t, d = Math.hypot(s.x - x, s.z - z);
     close = Math.max(close, 1 - d / CABLE.ears);
     if (d > CABLE.near) continue;
-    if (!s.ground && s.vy < 0 && s.y <= y && s.y - s.vy * dt * 2 >= y) { // onto it from above: up you go
+    if (!s.ground && s.vy < 0 && s.y <= y && s.y - s.vy * dt * 2 >= y && !(s.time - (s.zipAt ?? -9) < 1.2)) { // onto it from above: up you go (not as you come off a ride)
       Object.assign(s, { vy: CABLE.twang, jumping: false, coyote: 0, air: 0, apex: s.y, airDashed: false });
       s.wallAt[c.id] = s.time;
       events.push({ type: 'cable', id: c.id, x, y, z, twang: true });
@@ -184,22 +186,147 @@ function cables(s, events, dt) {
   s.cable = close;
 }
 
+// ---- GRAB: with arms, E at a cable: you ride along it, over its spans and posts, to where it ends ----
+// reach: m to the side you may be; under, over: your feet from the string; lift: your feet ride this far over it;
+// hop, away: at its end you leap off with these (m/s); again: s before you can take hold once more
+export const ZIP = { reach: 3.2, under: 4, over: 2, lift: 0.35, start: 9, top: 19, accel: 14, hop: 6, away: 11, again: 0.8, spark: 0.06,
+  low: 2.4, leap: 1.8, leapTime: 0.55 }; // a thing lower than `low` (and a step) you leap with the ride: `leap` m, for so long
+const strung = new WeakMap(); // TOUCH.toys → its chains
+const same = (a, b) => Math.abs(a[0] - b[0]) < 0.1 && Math.abs(a[2] - b[2]) < 0.1;
+
+// the spans that share their ends, as one way → [{ pts: [[x, y, z]], at: [m to each], ids: [span], length }]
+export function chainsOf(toys = TOUCH.toys ?? []) {
+  let out = strung.get(toys);
+  if (out) return out;
+  const spans = toys.filter(t => t.kind === 'cable' && t.a), used = new Set();
+  out = [];
+  for (const first of spans) {
+    if (used.has(first)) continue;
+    used.add(first);
+    const pts = [first.a, first.b], ids = [first.id];
+    for (let grown = true; grown;) {
+      grown = false;
+      for (const c of spans) {
+        if (used.has(c)) continue;
+        const end = pts.at(-1), head = pts[0];
+        if (same(c.a, end)) { pts.push(c.b); ids.push(c.id); }
+        else if (same(c.b, end)) { pts.push(c.a); ids.push(c.id); }
+        else if (same(c.b, head)) { pts.unshift(c.a); ids.unshift(c.id); }
+        else if (same(c.a, head)) { pts.unshift(c.b); ids.unshift(c.id); }
+        else continue;
+        used.add(c);
+        grown = true;
+      }
+    }
+    const at = [0];
+    for (let i = 1; i < pts.length; i++) at.push(at[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][2] - pts[i - 1][2]));
+    out.push({ pts, at, ids, length: at.at(-1) });
+  }
+  strung.set(toys, out);
+  return out;
+}
+// a point of a chain, s metres along it, with the way it runs there
+export function onChain({ pts, at, ids, length }, s) {
+  let i = 0;
+  while (i < ids.length - 1 && at[i + 1] < s) i++;
+  const a = pts[i], b = pts[i + 1], long = at[i + 1] - at[i] || 1, u = Math.max(0, Math.min(1, (s - at[i]) / long));
+  return { x: a[0] + (b[0] - a[0]) * u, y: a[1] + (b[1] - a[1]) * u, z: a[2] + (b[2] - a[2]) * u, tx: (b[0] - a[0]) / long, tz: (b[2] - a[2]) / long, id: ids[i], length };
+}
+// the ride a press of E would start here → { chain, at, dir } or null. The way you face (or move), unless it ends at once
+export function cableAt(s) {
+  if (s.time - (s.zipAt ?? -99) < ZIP.again) return null;
+  let best = null, near = ZIP.reach;
+  for (const chain of chainsOf()) {
+    for (let i = 0; i < chain.ids.length; i++) {
+      const a = chain.pts[i], b = chain.pts[i + 1], ex = b[0] - a[0], ez = b[2] - a[2];
+      const u = Math.max(0, Math.min(1, ((s.x - a[0]) * ex + (s.z - a[2]) * ez) / (ex * ex + ez * ez || 1)));
+      const d = Math.hypot(s.x - a[0] - ex * u, s.z - a[2] - ez * u), y = a[1] + (b[1] - a[1]) * u;
+      if (d > near || s.y < y - ZIP.under || s.y > y + ZIP.over) continue;
+      near = d;
+      best = { chain, at: chain.at[i] + Math.hypot(ex, ez) * u, tx: ex, tz: ez };
+    }
+  }
+  if (!best) return null;
+  const moving = Math.hypot(s.vx, s.vz) > 2, wx = moving ? s.vx : -Math.sin(s.heading), wz = moving ? s.vz : -Math.cos(s.heading);
+  let dir = wx * best.tx + wz * best.tz >= 0 ? 1 : -1;
+  const room = dir > 0 ? best.chain.length - best.at : best.at;
+  if (room < 6 && best.chain.length - room > room) dir = -dir;
+  return { chain: best.chain, at: best.at, dir };
+}
+export function grabCable(s, { chain, at, dir }, events) {
+  const p = onChain(chain, at);
+  s.zip = { chain, at, dir, v: Math.max(ZIP.start, Math.hypot(s.vx, s.vz)), id: p.id, spark: 0, leap: 0 };
+  s.ground = false;
+  s.lane = null;
+  events.push({ type: 'grab', on: true, x: p.x, y: p.y, z: p.z, id: p.id });
+  events.push({ type: 'cable', id: p.id, x: p.x, y: p.y, z: p.z });
+}
+// off you come: at its end with a hop, with a jump of your own, or short of anything that stands in the way
+function release(s, events, how, away = null) {
+  const z = s.zip, p = onChain(z.chain, z.at), v = Math.min(z.v, how === 'jump' ? T.maxSpeed : ZIP.away);
+  s.zip = null;
+  s.zipAt = s.time;
+  Object.assign(s, {
+    vx: away ? away.nx * 5 : p.tx * z.dir * v, vz: away ? away.nz * 5 : p.tz * z.dir * v, // short of a wall: off to its side
+    vy: how === 'jump' ? T.jumpSpeed * (s.parts?.legs === 'socks' ? T.socksJump : 1) : ZIP.hop,
+    ground: false, jumping: how === 'jump', coyote: 0, buffer: 0, air: 0, apex: s.y, airDashed: false,
+    runTime: Math.max(s.runTime ?? 0, T.sprintAfter + 0.5),
+  });
+  events.push({ type: 'grab', on: false, how, x: s.x, y: s.y, z: s.z });
+}
+// what under a point of a cable stands taller than `high` (and a step) over the ground; the string's own posts aside
+const inTheWay = (p, high) => pushOut(p.x, p.z, Math.max(0, heightAt(p.x, p.z)) + high).hits.find(h => !/(string|cable) post/.test(h.id));
+// one step of the ride (walk.js calls it instead of walking you while s.zip)
+export function zip(s, input, events, dt) {
+  const z = s.zip;
+  if (input.jump) return release(s, events, 'jump');
+  z.v = Math.min(ZIP.top, z.v + ZIP.accel * dt);
+  const next = z.at + z.dir * z.v * dt;
+  if (next <= 0 || next >= z.chain.length) { z.at = Math.max(0, Math.min(z.chain.length, next)); return release(s, events, 'end'); }
+  const p = onChain(z.chain, next);
+  // no wall is passed on a cable. A low thing across it (a drum) you leap; what is tall stops the ride short of it
+  const wall = inTheWay(p, ZIP.low);
+  if (wall) return release(s, events, 'wall', wall);
+  if (z.leap <= 0 && inTheWay(onChain(z.chain, Math.max(0, Math.min(z.chain.length, next + z.dir * z.v * 0.2))), 0.8)) z.leap = ZIP.leapTime;
+  z.leap = Math.max(0, z.leap - dt);
+  const up = z.leap ? ZIP.leap * Math.sin((Math.PI * z.leap) / ZIP.leapTime) : 0;
+  z.at = next;
+  const vx = p.tx * z.dir * z.v, vz = p.tz * z.dir * z.v;
+  Object.assign(s, { x: p.x, y: p.y + ZIP.lift + up, z: p.z, vx, vz, vy: 0, speed: z.v, heading: Math.atan2(-vx, -vz), turnRate: 0, surface: 'cable', apex: p.y, air: 0, line: null });
+  if (p.id !== z.id) { z.id = p.id; events.push({ type: 'cable', id: p.id, x: p.x, y: p.y, z: p.z }); } // each span shakes and sings
+  if ((z.spark -= dt) <= 0) { z.spark = ZIP.spark; events.push({ type: 'zip', x: p.x, y: p.y, z: p.z }); }
+}
+
 // ---- what an activity puts in your way (and takes out again when it ends): s.belts, s.pads, s.bars, s.bumpers ----
 const RADIUS = BODY.r, BAR = 0.6, TOP = 0.1; // m: you against a moving thing, and against a bar; this much under it counts
+
+// KEVIN's shift done (s.gifts.kevin): the places' lanes carry you both ways. A lane goes the way you walk onto it, and
+// turns round when you do → 1 its own way, -1 back
+function goes(s, id, fx, fz) {
+  const own = Math.hypot(s.vx, s.vz), was = s.lane?.id === id ? s.lane.way : 0;
+  const toward = own > 1 ? (s.vx * fx + s.vz * fz) / own : -Math.sin(s.heading) * fx - Math.cos(s.heading) * fz;
+  if (!was) return toward < -0.3 ? -1 : 1;
+  return own > 1 && toward * was < -0.5 ? -was : was;
+}
 
 // a moving lane { id, x, z, yaw (a heading: 0 is north), length, width, speed (under 0: against you) } under your feet
 // → [vx, vz] that it carries you with. s.lane is what a leap takes with it
 export function ride(s, events) {
-  let vx = 0, vz = 0, on = null;
+  let vx = 0, vz = 0, on = null, way = 1;
   if (s.ground) {
-    for (const b of [...(s.belts ?? []), ...kind(s, 'lane')]) {
+    const places = kind(s, 'lane'), quick = s.gifts?.express ? 2 : 1; // EXPRESS's friend: the places' lanes run twice as fast
+    for (const b of [...(s.belts ?? []), ...places]) {
       const fx = -Math.sin(b.yaw), fz = -Math.cos(b.yaw), dx = s.x - b.x, dz = s.z - b.z;
       if (Math.abs(dx * fx + dz * fz) > b.length / 2 || Math.abs(dz * fx - dx * fz) > b.width / 2) continue;
-      vx += fx * b.speed; vz += fz * b.speed; on = b;
+      way = places.includes(b) && s.gifts?.kevin ? goes(s, b.id, fx, fz) : 1;
+      const k = places.includes(b) ? b.speed * quick * way : b.speed;
+      vx += fx * k; vz += fz * k; on = b;
     }
     if (on && on.id !== s.lane?.id) events.push({ type: 'lane', id: on.id, speed: on.speed });
-    s.lane = on ? { id: on.id, vx, vz } : null;
+    s.lane = on ? { id: on.id, vx, vz, way } : null;
   }
+  const v = Math.hypot(s.vx, s.vz);
+  if (s.pull && s.ground && v > 1) { vx += (s.vz / v) * s.pull; vz -= (s.vx / v) * s.pull; } // two left legs (acts/race.js)
   return [vx, vz];
 }
 
@@ -256,6 +383,7 @@ export function launch(s, events) {
 export function touch(s, events, dt) {
   holes(s, events);
   cables(s, events, dt);
+  s.canRide = Boolean(s.parts?.arms && !s.zip && !s.slow && cableAt(s)); // a prompt may say: E
   beats(s, events, dt);
   roll(s, events, dt);
   wake(s, events);

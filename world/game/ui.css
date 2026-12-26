@@ -270,6 +270,9 @@
 .end h2 { font-size: var(--odds); font-weight: 300; letter-spacing: .12em; line-height: 1.15; text-wrap: balance; text-shadow: 0 0 .45em var(--tint); }
 .end header::after { content: ''; display: block; width: 12em; height: 2px; margin: .4em auto .1em; background: linear-gradient(90deg, transparent, var(--tint), transparent); }
 .end .story { grid-area: story; display: grid; align-content: start; gap: .62em; }
+/* a long story is set smaller, or the buttons under it fall off the screen */
+.end .story:has(.talk > :nth-child(8)) { font-size: var(--small); gap: .45em; line-height: 1.32; }
+.end .story:has(.talk > :nth-child(8)) .talk { gap: .3em; }
 .end .self { grid-area: self; padding-top: 1.1em; display: grid; align-content: start; justify-items: center; gap: .85em; text-align: center; }
 .end .after { grid-area: after; display: grid; align-content: start; gap: .9em; }
 .end h3 { font-size: var(--label); font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--tint); }
@@ -430,6 +433,9 @@ body.sailing .keys .walk { display: none; } /* at sea the boat does the going (m
 
 .again { position: absolute; left: 50%; top: 76%; translate: -50% 0; padding: .3em 1.1em .36em; border: 0; border-radius: 99px; background: var(--glass); white-space: nowrap; color: var(--gold); pointer-events: auto; }
 .again:hover { text-decoration: underline; text-underline-offset: .2em; }
+/* E at a cable, F where a call helps (game/isle.js): where you look, under the wisp and over "open this again" */
+.keyhint { position: absolute; left: 50%; top: 71%; translate: -50% 0; display: flex; align-items: center; gap: .55em; padding: .3em 1.1em .34em .55em; border-radius: 99px; background: var(--glass); white-space: nowrap; color: var(--gold); }
+.keyhint[hidden], #game:is(.reading, .mirrored, .sheeted, .asking, .ended, .hidden) > .keyhint { display: none; }
 /* H hid the words: how to get them back, where the keys were. Not under a card: H does nothing there */
 .unhide { display: none; position: absolute; left: .9em; bottom: .8em; padding: .3em 1em .34em; border-radius: 99px; background: var(--glass); font-size: var(--small); color: var(--dim); }
 #game.hidden .unhide { display: block; }

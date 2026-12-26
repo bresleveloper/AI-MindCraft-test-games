@@ -16,6 +16,9 @@
 //                               ring grows) · ask yes known (cards)
 //   body.nod() · body.part(number, on) · body.show(on) · body.dispose() · body.mesh (null until loaded) · body.ready
 //   cast.update(eye, dt) · cast.wear(model) · cast.hear({ type: 'ping', x, z, r }) · cast.talk(seconds)
+// The watch (cast/watch.js) and HAT (cast/hat.js) are stepped by PLAY; their pictures are drawn from here
+//   cast.make('hat', { at, yaw })  HAT sitting somewhere (the Long Stair): your light in a hat, turned to you when near
+//   cast.hear({ type: 'call', x, z, r })  you called out: every head near turns to you, and nods (M3-4)
 import { bodyMaterial, createShades, extrasOf, guestMaterial, hide, instance, loadBox, state } from '../view/digital.js';
 import { YOU } from '../view/agent.js';
 import { floorAt, heightAt, shown } from '../world/here.js';
@@ -73,6 +76,19 @@ export async function createCast(stage, kit, { factions = true } = {}) {
   // who watches where (cast/watch.js): its picture is drawn from here, so that whoever steps the watch gets it for nothing
   const watch = factions ? await Promise.all([import('./watch.js'), import('./watchview.js'), import('../view/effects.js')])
     .catch(e => { console.error(`cast: the watch: ${e?.stack ?? e}`); return null; }) : null;
+  // HAT (cast/hat.js): the same, PLAY steps its mind. Its picture is made now, so that its shaders are ready
+  let rival = null, rivalPicture = null, rivalView = null;
+  const sitting = new Set();
+  if (factions) {
+    try {
+      const [mind, view, fx] = await Promise.all([import('./hat.js'), import('./hatview.js'), import('../view/effects.js')]);
+      rival = mind;
+      rivalView = () => view.createHatView({ stage, kit, effects: fx.createEffects(stage, kit) });
+      rivalPicture = rivalView();
+    } catch (e) {
+      console.error(`cast: HAT: ${e?.stack ?? e}`);
+    }
+  }
 
   // ---- bones that are turned by hand, on top of the clip ----
   const turnOf = node => node.rotationQuaternion ?? B.Quaternion.FromEulerVector(node.rotation);
@@ -110,7 +126,7 @@ export async function createCast(stage, kit, { factions = true } = {}) {
   function stand(one) {
     const { holder } = one.body;
     holder.position.set(one.x, one.y + one.hop, one.z);
-    holder.rotation.y = one.yaw + Math.PI + (one.spec.guest ? one.headYaw : 0); // the bodies face +z
+    holder.rotation.y = one.yaw + Math.PI + one.turned + (one.spec.guest ? one.headYaw : 0); // the bodies face +z
   }
 
   function wake(one, box) {
@@ -178,13 +194,18 @@ export async function createCast(stage, kit, { factions = true } = {}) {
     const startled = time < one.startledUntil ? one.startledBy : null;
     const near = !spec.robot && Math.hypot(me.x - one.x, me.z - one.z) < LOOKS;
     const at = startled ?? one.target ?? (near ? [me.x, me.y + YOU.h, me.z] : null);
-    const want = at ? aim(one.x, one.y + one.headAt, one.z, one.yaw, ...at, spec.robot ? 1.9 : spec.guest ? 3.1 : 1.22) : { yaw: 0, pitch: 0 };
+    // called by name, one that stands turns round to you, not only its head; then back to its own way
+    const calling = startled && time < one.calledUntil && !spec.guest && one.clipName !== 'walk' && one.clipName !== 'run';
+    const round = calling ? Math.atan2(-(at[0] - one.x), -(at[2] - one.z)) - one.yaw : 0;
+    one.turned = damp(one.turned, Math.atan2(Math.sin(round), Math.cos(round)), 5, dt);
+    const want = at ? aim(one.x, one.y + one.headAt, one.z, one.yaw + one.turned, ...at, spec.robot ? 1.9 : spec.guest ? 3.1 : 1.22) : { yaw: 0, pitch: 0 };
     one.headYaw = damp(one.headYaw, want.yaw, spec.guest ? 4 : 9, dt);
     one.headPitch = damp(one.headPitch, want.pitch, 9, dt);
     one.chestYaw = damp(one.chestYaw, spec.robot ? 0 : want.yaw * .35, 3, dt); // the head first, then the shoulders
     // a ring has no face, and a turn about its own middle does not show: it cocks its head far to one side at somebody
     // new, on the neck, and settles to a little of it
     one.tilt = damp(one.tilt, spec.robot && at ? one.side * (.18 + .3 * Math.exp((one.lookedAt - time) * .8)) : 0, 6, dt);
+    if (one.nodAt && time >= one.nodAt) { one.nodAt = 0; one.nodding = .7; }
     one.nodding = Math.max(0, one.nodding - dt);
     const nod = one.nodding > 0 ? Math.sin((1 - one.nodding / .7) * Math.PI * 4) * .2 : 0;
     one.startle = Math.max(0, one.startle - dt);
@@ -243,8 +264,36 @@ export async function createCast(stage, kit, { factions = true } = {}) {
     };
   }
 
-  function make(who, { at = [0, 0], y = null, yaw = 0, solid = false, material = null, guest = who, slot = 0, band = null } = {}) {
+  // HAT sitting and waiting for you: it looks your way when you are near, and tips its hat when it talks
+  function seat({ at = [0, 0], y = null, yaw = 0, name = true } = {}) { // name: false where a label over it says who
+    const one = { x: at[0], z: at[1], y: y ?? ground(at[0], at[1]), yaw, named: name, shown: true, target: null, talking: false, until: 0, picture: rivalView() };
+    sitting.add(one);
+    return {
+      who: 'hat', ready: Promise.resolve(), get mesh() { return one.picture.mesh; },
+      place(x, y, z, h = one.yaw) { Object.assign(one, { x, z, y: y ?? ground(x, z), yaw: h }); },
+      clip: nothing, part: nothing,
+      look(x, y, z) { one.target = x === undefined || x === null ? null : [x, y, z]; },
+      mood(name) { one.talking = name === 'talk'; },
+      nod() { one.until = time + 1.4; },
+      show(on) { one.shown = on; },
+      dispose() { if (sitting.delete(one)) one.picture.dispose(); },
+    };
+  }
+  function seated(dt) {
+    for (const one of sitting) {
+      const me = stage.now.player, near = Math.hypot(me.x - one.x, me.z - one.z) < 14;
+      const at = one.target ?? (near ? [me.x, me.y + YOU.h, me.z] : null);
+      one.picture.draw(one.shown && !rival.hatting()?.racing ? {
+        x: one.x, y: one.y + 1.45, z: one.z, floor: one.y, tx: -Math.sin(one.yaw), tz: -Math.cos(one.yaw), v: 0, mode: 'sit', t: time,
+        ends: 0, lookBack: Boolean(at), you: at, dashing: false, mine: 0, yours: 0, bites: [], ping: null, result: null,
+        says: one.talking || time < one.until, greet: false, nameless: !one.named,
+      } : null, dt);
+    }
+  }
+
+  function make(who, { at = [0, 0], y = null, yaw = 0, solid = false, material = null, guest = who, slot = 0, band = null, name = true } = {}) {
     if (who === 'queue') return couriers({ at, y, yaw });
+    if (who === 'hat' && rivalView) return seat({ at, y, yaw, name });
     const number = GUESTS.indexOf(guest) + 1;
     if (number && !solid && who !== 'npc_guests') return cards.make(who, { at, y, yaw });
     const spec = number ? { file: 'npc_guests', ...PERSON, guest: number > 6 ? FITTED[number - 7] : number } : SPEC[who]; // the ten of M2 stand in a body like theirs
@@ -257,7 +306,7 @@ export async function createCast(stage, kit, { factions = true } = {}) {
       who, spec, n, material, slot, band, x: at[0], z: at[1], y: y ?? ground(at[0], at[1]), yaw, body: null, shade: null, extras: {},
       shown: true, on: false, dead: false, clipName: 'idle', speed: null, phase: (n * .37) % 1, since: 0, mood: null, toggles: new Map(),
       target: null, headAt: 1.5, headYaw: 0, headPitch: 0, chestYaw: 0, tilt: 0, side: 1, lookedAt: 0, nodding: 0, swell: 1,
-      startle: 0, startledBy: null, startledUntil: 0, hop: 0, blinks: 0, blinkAt: 1 + (n * .618) % 3, blinkUntil: 0,
+      startle: 0, startledBy: null, startledUntil: 0, hop: 0, blinks: 0, blinkAt: 1 + (n * .618) % 3, blinkUntil: 0, calledUntil: 0, nodAt: 0, turned: 0,
     };
     all.add(one);
     const ready = loadBox(scene, spec.file)
@@ -323,11 +372,19 @@ export async function createCast(stage, kit, { factions = true } = {}) {
 
   return {
     make,
-    knows: who => Boolean(who === 'queue' || SPEC[who] || GUESTS.includes(who)),
+    knows: who => Boolean(who === 'queue' || (who === 'hat' && rivalView) || SPEC[who] || GUESTS.includes(who)),
     wear: model => worn.set(model),
     talk(seconds = 1.2) { YOU.talk = seconds; },
-    // a ping makes everybody start, and look where it came from
+    // a ping makes everybody start, and look where it came from; a call turns every head, and they nod
     hear(e) {
+      if (e?.type === 'call') {
+        for (const one of all) {
+          if (Math.hypot(one.x - e.x, one.z - e.z) > (e.r ?? 40)) continue;
+          Object.assign(one, { startledBy: [e.x, stage.now.player.y + 1.2, e.z], startledUntil: time + 3, calledUntil: time + 3, nodAt: time + .6 + (one.n % 5) * .11 });
+        }
+        cards.hear(e);
+        return;
+      }
       if (e?.type !== 'ping') return;
       for (const one of all) {
         if (Math.hypot(one.x - e.x, one.z - e.z) > (e.r ?? 25) + 2) continue;
@@ -339,6 +396,8 @@ export async function createCast(stage, kit, { factions = true } = {}) {
       time += dt;
       frame++;
       watchers(eye, dt);
+      rivalPicture?.draw(rival.hatting()?.view() ?? null, dt);
+      seated(dt);
       for (const one of all) {
         if (!one.body) continue;
         const far = Math.hypot(one.x - eye.x, one.z - eye.z), on = one.shown && far < FAR;

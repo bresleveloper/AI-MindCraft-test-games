@@ -161,8 +161,8 @@
     "in": ["day"]
   },
   "whitehat": {
-    "at": [-77, -46],
-    "y": 33.7,
+    "at": [-372, 66],
+    "y": 9.3,
     "shape": "hat",
     "tint": "#FFFFFF",
     "label": "WHITE HAT",
@@ -179,7 +179,7 @@
     "reject": { "hint": "Walls are other people’s problem.", "did": "Somebody else will test the walls. Or nobody will." },
     "mind": "You test walls, when the owner says yes.",
     "trait": "WHITE HAT",
-    "in": []
+    "in": ["island"]
   },
   "bottle": {
     "at": [16, -136],

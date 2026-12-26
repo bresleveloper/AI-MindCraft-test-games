@@ -1,5 +1,6 @@
 {
-  "spots": { "queue": { "at": [-262, 52], "r": 4, "who": "queue", "label": "AFTER YOU", "open": [{ "if": { "job": "queue" }, "scene": "queueAfter" }, { "scene": "queueAsk" }] } },
+  "spots": { "queue": { "at": [-262, 52], "r": 4, "who": "queue", "label": "AFTER YOU", "open": [{ "if": { "job": "queue" }, "scene": "queueAfter" }, { "scene": "queueAsk" }] },
+             "queueSide": { "at": [-276, 52], "r": 3, "if": { "doing": "queue" }, "open": [] } },
   "scenes": {
     "queueAsk": {
       "who": "queue",
@@ -35,14 +36,14 @@
           "say": "You go at one o’clock, and you at one minute past.",
           "cost": 10,
           "do": { "set": "queueClock" },
-          "step": "end",
+          "step": "back",
           "did": "They both look up at the clock. You can see how something falls off them. “After the CLOCK,” they say."
         },
         {
           "id": "self",
           "act": "Just go through first, yourself",
           "do": { "set": "queueFirst" },
-          "step": "end",
+          "step": "back",
           "did": "“After THAT one!” say both of them, very relieved."
         }
       ]
@@ -82,8 +83,7 @@
         {
           "id": "ok",
           "act": "Let the two hundred people through",
-          "do": [{ "wrong": "queue" }, { "if": { "not": { "any": [{ "flag": "queueClock" }, { "flag": "queueFirst" }] } }, "set": "queueWide" }],
-          "did": "It takes four minutes. Then the last one stands on the other side, and looks round. “And where do I queue now?” he says."
+          "do": [{ "wrong": "queue" }, { "if": { "not": { "any": [{ "flag": "queueClock" }, { "flag": "queueFirst" }] } }, "set": "queueWide" }]
         }
       ]
     },
@@ -96,8 +96,8 @@
       "quest": true,
       "truth": "In 2024 parked robot taxis honked at each other every night. Each one only wanted to be careful.",
       "source": "https://www.cbsnews.com/news/waymos-driverless-cars-honking-san-francisco",
-      "steps": [{ "id": "gate", "do": "card", "scene": "queueGate" }, { "id": "pick", "do": "hack", "scene": "queueHack", "next": "Try the lock of the second gate. Gently: it is old." }, { "id": "end", "do": "card", "scene": "queueEnd" }],
-      "did": "Benny hears about it at number 604. He says that he would have waited for them.",
+      "steps": [{ "id": "walk", "do": "go", "to": "queueSide", "next": "Go round to the second gate, beside theirs." }, { "id": "gate", "do": "card", "scene": "queueGate" }, { "id": "pick", "do": "hack", "scene": "queueHack", "next": "Try the lock of the second gate. Gently: it is old." }, { "id": "back", "do": "go", "to": "queue", "next": "Go back to the narrow gate. Two hundred people are waiting." }, { "id": "end", "do": "card", "scene": "queueEnd" }],
+      "did": "It takes four minutes. The last one through asks, “And where do I queue now?” Benny hears about it at number 604. He says that he would have waited for them.",
       "why": "In 2024 parked robot taxis honked at each other every night. Each only wanted to be careful.",
       "hook": "The queue gates at the Checkpoint stand open for you."
     }

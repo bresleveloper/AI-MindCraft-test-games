@@ -32,6 +32,12 @@ export function won(state, book, holds) {
   return next;
 }
 
+// the running job back at its first step (CLEARED): what you did on it is gone, the job is not
+export function restart(state, book, holds) {
+  const doing = state.work.doing, step = from(stepsOf(book, doing.id), 0, holds);
+  if (step) Object.assign(doing, { step: step.id, misses: 0, broke: false, shown: false });
+}
+
 export function missed(state) {
   if (state.work.doing) state.work.doing.misses++;
   return state;

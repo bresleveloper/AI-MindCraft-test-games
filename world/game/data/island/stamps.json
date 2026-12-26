@@ -51,8 +51,12 @@
         { "id": "end", "do": "card", "scene": "stampsEnd" }
       ],
       "did": "“Forty,” says Vera. “Forty. They are out of the door now. I hope that we meant it.”",
+      "hurts": [
+        { "if": { "flag": "stampsLie" }, "text": "Number 23 was a menu. The cook still waits for an answer." },
+        { "text": "Somewhere a Stray hears his NO. He had asked very nicely." }
+      ],
       "why": "Asked too often, people press yes without reading. Good agents ask seldom, and about what counts.",
-      "hook": "“There is a hall behind you,” says Vera. “Three glass balls, three holes. Whoever passes gets a pair of arms.”"
+      "hook": "“There is a hall behind you,” says Vera. “Three glass balls, three holes. Whoever passes gets a piece of a body.”"
     }
   },
   "scenes": {

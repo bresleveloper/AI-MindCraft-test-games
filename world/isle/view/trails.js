@@ -4,8 +4,12 @@
 // A light of a trail is food (game/isle.js, move/toys.js): eaten, it flies into you and is gone for good (you.home[i] is
 // Infinity, you.ate[i] when). A bead of light runs down each trail, to show which way it goes. A NO ENTRY sign, a pair of
 // open scissors and an empty one asking for light stand where things.js puts them. All of it is dark until your ping.
-import { shown } from '../land.js';
-import { EMPTIES, LIGHTS, PORTS, SHARPS, SIGNS } from '../things.js';
+// TUNNELS, the strays' friend's power (you.gifts.tunnels), opens six holes across the island: drawn here too, and only
+// while you have it are they among the walker's toys and the Underside's (the maps draw every hole of the places' toys).
+import { TOUCH } from '../../world/here.js';
+import { heightAt, shown } from '../land.js';
+import { TOYS as GORGE } from '../places/underside.js';
+import { EMPTIES, LIGHTS, openTunnels, PORTS, SHARPS, SIGNS, TUNNELS } from '../things.js';
 import { plate, signs, warmPlaces } from './toys.js';
 
 const PI = Math.PI, GULP = .35, HEART = 1.15, EMBER = [1.5, .9, 2.2]; // s an eaten light flies; your heart over your feet
@@ -63,7 +67,7 @@ function empty(b, x, z) { // one like you with nothing in it, sat on the ground,
 }
 
 // ---- the ports: a socket in the ground, a board that names it, and a beam that says from afar how it stands with you ----
-export const WORDS = { port: 'PORT' }; // and each port's name (things.js)
+export const WORDS = { port: 'PORT', tunnel: 'TUNNEL' }; // and each port's and tunnel's place (things.js)
 const STANDING = { new: [.9, 1.4, 2.6], known: [.4, 2.3, 1.6], free: [1.6, 2.5, .45], shut: [.4, .3, .75] };
 const BEAM = 12, DOTS = 8, POSTS = 3, ORBIT = 6, EACH = BEAM + DOTS + POSTS + ORBIT;
 const CROWN = { new: 1, known: 3, free: 6, shut: 0 }; // never by colour alone: the lights round the top say it too
@@ -136,6 +140,52 @@ function ports(stage, kit) {
   };
 }
 
+// the six mouths: a dark round with a lime rim (as the Underside's holes), a board that says where it goes (read from
+// both sides), and sparks that rise from it. All off until openTunnels
+function tunnels(stage, kit) {
+  const b = kit.build(), up = [0, 1, 0], LIME = '#B8F53C', VIOLET = '#6B3FD6', points = [], boards = [];
+  for (const [i, { x, z, word, face }] of TUNNELS.entries()) {
+    const y = heightAt(x, z), n = 24, at = (k, r) => [x + Math.cos(k / n * PI * 2) * r, y + .07, z + Math.sin(k / n * PI * 2) * r];
+    for (let k = 0; k < n; k++) {
+      b.paint('#050108', '#050108', { glow: .02, power: 0 }).quad(at(k, 1.45), at(k + 1, 1.45), at(k + 1, 0), at(k, 0), { rim: false, n: up });
+      b.paint(VIOLET, VIOLET, { glow: .5, power: 0 }).quad(at(k, 1.05), at(k + 1, 1.05), at(k + 1, .86), at(k, .86), { rim: false, n: up });
+      b.paint(LIME, LIME, { glow: 1.3, power: 0 }).quad(at(k, 1.6), at(k + 1, 1.6), at(k + 1, 1.42), at(k, 1.42), { rim: false, n: up });
+    }
+    // its board, two steps behind the mouth as you come to it from the place
+    const fx = -Math.sin(face), fz = -Math.cos(face), bx = x - fx * 2.4, bz = z - fz * 2.4, by = heightAt(bx, bz);
+    b.at(bx, by, bz, face);
+    b.paint('#27305C', LIME, { glow: .2 }).box(0, 1.2, 0, .12, 2.4, .12, { bevel: .03 });
+    b.paint('#1B1F3A', LIME, { glow: .1 }).box(0, 2.55, 0, 2.6, .66, .1, { bevel: 0 });
+    b.here();
+    const paint = plate('#1B1F3A', LIME, [[WORDS.tunnel, .24, LIME, .26], [word, .34, '#EAF6FF', .68]]);
+    for (const k of [1, -1]) boards.push({ x: bx + fx * k * .08, y: by + 2.55, z: bz + fz * k * .08, face: face + (k > 0 ? 0 : PI), w: 2.5, h: .62, paint });
+    for (let k = 0; k < 5; k++) points.push([x, y - 9, z, 0, .9, 2.4, .25, 1]);
+  }
+  const mesh = b.done('isle tunnels', { cast: false }), sparks = kit.lights('isle tunnel sparks', points), words = signs(stage, kit, 'isle tunnel words', boards);
+  const show = on => { for (const one of [mesh, sparks.mesh, words.mesh]) one.setEnabled(on); };
+  let open = false;
+  show(false);
+  return {
+    update(you, t) {
+      const on = Boolean(you?.gifts?.tunnels);
+      if (on !== open) {
+        open = on;
+        openTunnels([TOUCH.toys ??= [], GORGE], on);
+        show(on);
+      }
+      if (!on) return;
+      TUNNELS.forEach(({ x, z }, i) => {
+        if (Math.hypot(you.x - x, you.z - z) > 120) return;
+        const y = heightAt(x, z);
+        for (let k = 0; k < 5; k++) {
+          const u = (t * .55 + k / 5 + i * .17) % 1, a = k * 2.4 + i + t * 1.6;
+          sparks.set(i * 5 + k, x + Math.cos(a) * .7 * (1 - u * .5), y + .15 + u * 4.5, z + Math.sin(a) * .7 * (1 - u * .5), .09 * Math.sin(PI * u), .9, 2.4, .25, 1);
+        }
+      });
+    },
+  };
+}
+
 export function createTrails(stage, kit) {
   const b = kit.build();
   for (const [x, z] of SIGNS) sign(b, x, z);
@@ -144,6 +194,7 @@ export function createTrails(stage, kit) {
   b.done('isle meetings', { cast: false });
   warmPlaces(stage, kit); // the places' signs, which are built later, are compiled now with the rest
   const socket = ports(stage, kit);
+  const holes = tunnels(stage, kit);
   // one light each: the trails, and an ember in each empty one
   const n = LIGHTS.length;
   const embers = EMPTIES.map(([x, z]) => [x, shown(x, z) + .92, z]);
@@ -156,6 +207,7 @@ export function createTrails(stage, kit) {
       t += dt;
       const { dark, ping } = stage.now, lit = (x, z) => dark < .02 || Math.hypot(x - ping[0], z - ping[1]) < ping[2];
       socket.update(you, t, lit);
+      holes.update(you, t);
       LIGHTS.forEach((p, i) => {
         if (you.home?.[i] === Infinity) { // eaten: into your heart, and gone
           const u = (you.time - (you.ate?.[i] ?? -1e9)) / GULP;

@@ -99,16 +99,28 @@ export function photoGroup(list, loose = false) {
 }
 
 // ---- what became of the quests and secrets: spots in the garden (story: outside.json 'echoes'; the rules tell them) ----
-const KINDS = ['letter', 'queue', 'song', 'three', 'vera', 'zip', 'sunny'];
+// helper...: who came to hold a cable in the blackout (island/hat.json; story-4, 6)
+const KINDS = ['letter', 'queue', 'song', 'three', 'vera', 'zip', 'sunny', 'helperWardens', 'helperStrays', 'helperSocks', 'helperTirza', 'helperSmall'];
 // which thing stands at an echo: by what its id, or a flag it asks for, starts with
 export const kindOf = e => KINDS.find(k => [e.id, ...[].concat(e.if?.flag ?? [])].some(s => s.startsWith(k))) ?? 'note';
-const TOP = { letter: 1.75, queue: 1.3, song: 2.65, three: 1.2, vera: 1.1, zip: 1, sunny: 1.95, note: 1.35 }; // how high each thing is, m
+const TOP = { letter: 1.75, queue: 1.3, song: 2.65, three: 1.2, vera: 1.1, zip: 1, sunny: 1.95, helperWardens: 1.35, helperStrays: .95, helperSocks: 1.05, helperTirza: 1, helperSmall: .75, note: 1.35 }; // how high each thing is, m
 // those of the garden that stand there now: not heard yet (the rules show them), or heard
 export function echoSpots(echoes = [], things = [], flags = {}) {
   const open = new Set(things.map(t => t.id));
   return echoes.filter(e => e.at[1] < -71 && (open.has(`echo:${e.id}`) || flags[`echo_${e.id}`]))
     .map(e => ({ id: e.id, kind: kindOf(e), x: e.at[0], z: e.at[1], top: TOP[kindOf(e)], heard: Boolean(flags[`echo_${e.id}`]) }));
 }
+
+// ---- what the makers left on you (assets/chr_you.glb, extras.makers): a piece of the body for each part and maker. The
+// file hides them all; the robot outside shows the ones you wear ----
+export const PIECES = { 11: 'legs socks', 12: 'legs strays', 21: 'arms wardens', 22: 'arms socks', 31: 'heart strays', 32: 'heart wardens' };
+export const piecesOf = (made = {}) => Object.entries(PIECES).map(([part, what]) => { const [of, by] = what.split(' '); return [Number(part), made[of] === by]; });
+
+// each floor you practised on the treadmill takes a quarter of the wobble away (story-4, 5): 1 (none) → 0 (all four)
+export const wobbleOf = (flags = {}) => 1 - ['floorRug', 'floorCable', 'floorStep', 'courseWalked'].filter(f => flags[f]).length / 4;
+
+// is this beat of the show about that flag: a line that waits for it (story: outside.json)
+export const told = (beat, flag) => [].concat(beat?.if?.flag ?? []).includes(flag);
 
 // where the cake is, and whether it is in one piece: 'kitchen' on Roni's table, 'carried', 'table' in the garden
 export function cake(cue, flags = {}, carried = false) {

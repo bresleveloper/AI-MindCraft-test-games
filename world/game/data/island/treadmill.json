@@ -1,0 +1,22 @@
+{
+  "spots": {
+    "treadmill": { "at": [26, -6], "r": 4, "if": { "part": "legs" }, "label": "A TREADMILL", "open": [{ "if": { "flag": ["floorRug", "floorCable", "floorStep"] }, "scene": "treadAgain" }, { "scene": "treadAsk" }] }
+  },
+  "scenes": {
+    "treadAgain": { "type": "line", "text": "The treadmill runs by itself. It is practising, too." },
+    "treadAsk": {
+      "who": "shula", "title": "THE TREADMILL", "wait": "That is enough for today",
+      "body": [
+        { "if": { "not": { "flag": ["floorRug", "floorCable", "floorStep"] } }, "text": "“My table never tried this,” says Shula. She holds up a rug, a cable and a step. “Roni’s place is made of these.” Each floor that you practise takes a wobble away, on Thursday." },
+        { "if": { "flag": ["floorRug", "floorCable", "floorStep"] }, "text": "Rug, cable, step. You fall over eleven times. The twelfth time you don’t, and you only notice it when you are already on the other side." }
+      ],
+      "options": [
+        { "id": "rug", "if": { "not": { "flag": "floorRug" } }, "act": "Practise on the rug", "cost": 10, "do": { "set": "floorRug" }, "goto": "treadAsk", "did": "The rug wins. “Rugs do,” says Shula. Then it doesn’t." },
+        { "id": "cable", "if": { "not": { "flag": "floorCable" } }, "act": "Practise on the cable", "cost": 10, "do": { "set": "floorCable" }, "goto": "treadAsk", "did": "You hang in the cable. It hums, to calm you down. Then you step over it." },
+        { "id": "step", "if": { "not": { "flag": "floorStep" } }, "act": "Practise on the step", "cost": 10, "do": { "set": "floorStep" }, "goto": "treadAsk", "did": "One step, up. You are down again. It is the same step, from the other side." },
+        { "id": "flat", "if": { "not": { "flag": ["floorRug", "floorCable", "floorStep"] } }, "act": "Walk on the perfect floor", "note": "Free. There is no other floor like it.", "did": "You fall over. “That was very good falling,” says Shula." },
+        { "id": "ok", "if": { "flag": ["floorRug", "floorCable", "floorStep"] }, "act": "Take one step without the treadmill", "did": "The ground stands still. That is surprisingly difficult." }
+      ]
+    }
+  }
+}

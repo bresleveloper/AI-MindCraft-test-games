@@ -1,0 +1,17 @@
+/* An announcement (banner.js): right side, under the round map, clear of you and of the giant in the middle. SCREEN's
+   file. */
+.hud-banner { position: absolute; z-index: 2; right: 1.1em; top: 18.6em; box-sizing: border-box; width: 22em; max-width: calc(100% - 2.2em); padding: .7em .95em 1em; border-radius: 1em .3em 1em 1em;
+  background: var(--end-glass); box-shadow: inset 0 0 0 1px var(--tone, var(--gold)), 0 .6em 2em rgba(0, 0, 0, .45), 0 0 1.4em color-mix(in srgb, var(--tone, var(--gold)) 26%, transparent); pointer-events: auto; }
+.hud-banner[hidden] { display: none; }
+.hud-banner[data-tone="red"] { --tone: #FF6B5E; }
+.hud-banner[data-tone="wardens"] { --tone: #EEF2FF; }
+.hud-banner[data-tone="strays"] { --tone: #B8F53C; }
+.hud-banner[data-tone="socks"] { --tone: #FF9BD6; }
+.hud-banner .hb-title { display: block; font-size: var(--big); font-weight: 700; letter-spacing: .1em; line-height: 1.2; color: var(--tone, var(--gold)); }
+.hud-banner .hb-lead { margin-top: .35em; font-weight: 700; letter-spacing: .06em; color: var(--ink); }
+.hud-banner p { margin-top: .3em; font-size: var(--small); line-height: 1.32; color: var(--dim); }
+.hud-banner .hb-lead { font-size: var(--u); }
+.hud-banner .hb-close { display: inline-block; margin-top: .55em; padding: .12em .9em .16em; border: 1px solid var(--edge); border-radius: 99px; background: rgba(120, 160, 230, .16); font-size: var(--small); }
+.hud-banner .hb-close:hover { background: rgba(160, 200, 255, .3); }
+.hud-banner .hb-time { position: absolute; left: .95em; right: .95em; bottom: .38em; height: .18em; border-radius: 99px; background: rgba(150, 185, 255, .18); }
+.hud-banner .hb-time > i { display: block; height: 100%; border-radius: 99px; background: var(--tone, var(--gold)); opacity: .7; }

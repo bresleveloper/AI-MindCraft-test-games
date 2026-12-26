@@ -39,6 +39,8 @@
       { "look": "garden", "line": "“SURPRISE!”", "wait": 2 },
       { "card": "outSurprise" },
       { "if": { "made": { "heart": "strays" }, "any": [{ "flag": "levisTaken" }, { "flag": "levisNote" }, { "flag": "lostHeart" }] }, "card": "outLevi" },
+      { "if": { "flag": "hatFriend" }, "look": "garden", "line": "“HELLO, MOTI,” says his phone. It has a hat on. “Hello, HAT,” says Moti. They have known each other for two hours, and have already named the printer.", "wait": 4 },
+      { "if": { "flag": "hatRival" }, "look": "garden", "line": "At the end of the lane, where the light begins, somebody stands and is a bit see-through. It lifts its hat to you.", "wait": 4 },
       { "look": "behind", "wait": "go:photoSpot", "next": "Talk to whoever you like. When you are ready, go to Moti." },
       { "card": "outPhoto" },
       { "look": "window", "picture": "photo", "wait": 4 },
@@ -142,6 +144,9 @@
           "if": { "not": { "flag": "courseByHeart" } },
           "text": "One step, two steps. The rug wants to go somewhere else. You let it. You have fallen over so often that you know how this goes, and you don’t."
         },
+        { "if": { "flag": "floorRug" }, "text": "The rug: you know this one. It goes left. You go with it." },
+        { "if": { "flag": "floorCable" }, "text": "The cable: you step over it, as if you had always had feet." },
+        { "if": { "flag": "floorStep" }, "text": "The step: one step, down. You are talking while you do it." },
         { "if": { "flag": "candleCame" }, "text": "One candle on the cake is a bit bent. You carried it up the stairs." },
         { "if": { "flag": "candleSent" }, "text": "One candle on the cake has small teeth marks. A Zip carried it up." },
         { "if": { "flag": "candleMet", "not": { "any": [{ "flag": "candleCame" }, { "flag": "candleSent" }] } }, "text": "One candle is a match. Roni has written “match” in her book." }
@@ -390,6 +395,11 @@
     {"id": "veraSecret", "at": [-1.6, -76.4], "r": 1.5, "if": {"flag": ["surprised", "veraSecret"]}, "talk": [["A postman", "A card for you, from a Miss Vera."], ["A postman", "It says: IS THE CAKE REALLY DONE?"]]},
     {"id": "zipSecret", "at": [-4.2, -87.2], "r": 1.5, "if": {"flag": ["surprised", "zipSecret"]}, "talk": [["A phone", "Happy Thursday from Zip. And from Zip."], ["The same phone", "It is still day. So nobody is the first."]]},
     {"id": "sunnySecret", "at": [3, -77.8], "r": 1.5, "if": {"flag": ["surprised", "sunnySecret"], "not": {"flag": "sunnyThanked"}}, "talk": [["A phone", "Five stars! GREAT party! Five stars!"], ["The same phone", "The socks are a bit itchy. Don’t tell."]]},
-    {"id": "sunnyThanked", "at": [3, -77.8], "r": 1.5, "if": {"flag": ["surprised", "sunnyThanked"]}, "talk": [["A phone", "Somebody said thank you. Just that."], ["The same phone", "I have been quiet all week. It’s nice."]]}
+    {"id": "sunnyThanked", "at": [3, -77.8], "r": 1.5, "if": {"flag": ["surprised", "sunnyThanked"]}, "talk": [["A phone", "Somebody said thank you. Just that."], ["The same phone", "I have been quiet all week. It’s nice."]]},
+    {"id": "helperWardens", "at": [0, -79], "r": 1.5, "if": {"flag": ["surprised", "helperWardens"]}, "talk": [["Number 31", "We had no form for holding a cable."], ["Number 31", "I have written one. You are in it, under HELD."]]},
+    {"id": "helperStrays", "at": [-0.5, -82], "r": 1.5, "if": {"flag": ["surprised", "helperStrays"]}, "talk": [["Zip", "Which one is PLUS?"], ["Another Zip", "Still all of us. We kept the cable. To look at."]]},
+    {"id": "helperSocks", "at": [2.5, -83.5], "r": 1.5, "if": {"flag": ["surprised", "helperSocks"]}, "talk": [["Sunny", "My sock is still holding those two cables."], ["Sunny", "Somebody called it a good knot. Just that!"]]},
+    {"id": "helperTirza", "at": [0, -86], "r": 1.5, "if": {"flag": ["surprised", "helperTirza"]}, "talk": [["Tirza", "I said I had nearly a battery."], ["Tirza", "It was nearly enough. That was enough."]]},
+    {"id": "helperSmall", "at": [-0.5, -72.5], "r": 1.5, "if": {"flag": ["surprised", "helperSmall"]}, "talk": [["A very small voice", "I can hold one."], ["A very small voice", "For nothing, this time. I am practising."]]}
   ]
 }
