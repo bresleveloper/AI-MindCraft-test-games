@@ -16,11 +16,16 @@
     "gate62": { "at": [-9, -70], "r": 3, "who": "moti", "label": "NUMBER 62", "open": [{ "scene": "outGate" }], "if": { "not": { "flag": "metMoti" } } },
     "garden": { "at": [2, -84], "r": 6, "label": "THE GARDEN", "open": [{ "scene": "outSurprise" }], "if": { "flag": "metMoti", "not": { "flag": "surprised" } } },
     "photoSpot": { "at": [0, -92], "r": 4, "open": [{ "scene": "outPhoto" }], "who": "moti", "label": "MOTI, WITH HIS PHONE", "if": { "flag": "surprised", "not": { "flag": "photoTaken" } } },
-    "threshold": { "at": [0, -4], "r": 2.5, "open": [] }
+    "threshold": { "at": [0, -4], "r": 2.5, "open": [] },
+    "kitchenStep": { "at": [3.2, -67.4], "r": 1.3, "open": [] },
+    "leviGate": { "at": [-4.4, -77.6], "r": 1.4, "open": [] },
+    "phone": { "at": [2.7, -85.1], "r": 1.5, "open": [] },
+    "cakeBox": { "at": [-7.4, -77], "r": 1.8, "label": "THE LAST PIECE", "if": { "flag": "surprised", "promised": "kevinCake" }, "open": [{ "scene": "outKevin" }] },
+    "oldPhone": { "at": [-7, -95], "r": 1.8, "label": "TIRZA’S NUMBER", "if": { "flag": "surprised", "promised": "tirzaRing" }, "open": [{ "scene": "outTirza" }] }
   },
   "shows": {
     "party": [
-      { "look": "eyes", "line": "It is dark. Something hums. It is you.", "wait": 3 },
+      { "look": "eyes", "line": "It is dark. Something hums. It is you.", "wait": 3, "do": [{ "fail": "readAll" }] },
       { "look": "eyes", "card": "outBoot" },
       {
         "look": "behind",
@@ -32,17 +37,20 @@
       { "card": "outWish" },
       { "look": "behind", "wait": "go:kitchen", "next": "Walk down the lane. It is sixty metres, and all of it is yours." },
       { "card": "outKitchen" },
+      { "look": "behind", "wait": "go:kitchenStep", "next": "Carry it to the step, and wait there for the rain to stop." },
       { "card": "outCake" },
       { "look": "behind", "wait": "go:gate62", "next": "Somebody stands at the front gate. Go and see." },
       { "card": "outGate" },
       { "look": "behind", "wait": "go:garden", "next": "Bring him into the garden. Act normal." },
       { "look": "garden", "line": "“SURPRISE!”", "wait": 2 },
       { "card": "outSurprise" },
-      { "if": { "made": { "heart": "strays" }, "any": [{ "flag": "levisTaken" }, { "flag": "levisNote" }, { "flag": "lostHeart" }] }, "card": "outLevi" },
       { "if": { "flag": "hatFriend" }, "look": "garden", "line": "“HELLO, MOTI,” says his phone. It has a hat on. “Hello, HAT,” says Moti. They have known each other for two hours, and have already named the printer.", "wait": 4 },
       { "if": { "flag": "hatRival" }, "look": "garden", "line": "At the end of the lane, where the light begins, somebody stands and is a bit see-through. It lifts its hat to you.", "wait": 4 },
+      { "if": { "made": { "heart": "strays" }, "any": [{ "flag": "levisTaken" }, { "flag": "levisNote" }, { "flag": "lostHeart" }] }, "look": "behind", "wait": "go:leviGate", "sound": "bell", "next": "A bicycle bell at the garden gate. Go and see." },
+      { "if": { "made": { "heart": "strays" }, "any": [{ "flag": "levisTaken" }, { "flag": "levisNote" }, { "flag": "lostHeart" }] }, "card": "outLevi" },
       { "look": "behind", "wait": "go:photoSpot", "next": "Talk to whoever you like. When you are ready, go to Moti." },
-      { "card": "outPhoto" },
+      { "card": "outPhoto", "do": [{ "fail": "kevinCake" }, { "fail": "tirzaRing" }] },
+      { "look": "behind", "wait": "go:phone", "next": "Moti walks off with his phone. Something in it is waving. Follow him." },
       { "look": "window", "picture": "photo", "wait": 4 },
       { "look": "window", "card": "outLittle" }
     ]
@@ -156,26 +164,29 @@
           "id": "under",
           "if": { "flag": "courseByHeart" },
           "act": "Save the cake, and fall under it",
-          "did": "You lie on the lawn, on your back. On your chest stands a cake with sixty candles. “THAT I have not seen before,” says Roni, and it is not in her book."
+          "did": "You lie on the lawn, on your back. On your chest stands a cake with sixty candles. “THAT I have not seen before,” says Roni, and it is not in her book.",
+          "do": { "wrong": "cake" }
         },
         {
           "id": "let",
           "if": { "flag": "courseByHeart" },
           "act": "Save yourself",
-          "do": { "set": "cakeGone" },
+          "do": { "set": "cakeGone", "wrong": "cake" },
           "did": "You stand. The cake does not. Pixel has been a good dog for eleven years, and this is the best evening of his life. “I made two,” says Roni. “I have met you.”"
         },
         {
           "id": "slow",
           "if": { "not": { "flag": "courseByHeart" } },
           "act": "Carry it slowly",
-          "did": "Eleven steps. Nobody says anything, so that it is nobody’s fault. Then it stands on the table. “Good,” says Roni. It is the longest speech that you have ever had from her."
+          "did": "Eleven steps. Nobody says anything, so that it is nobody’s fault. Then it stands on the table. “Good,” says Roni. It is the longest speech that you have ever had from her.",
+          "do": { "wrong": "cake" }
         },
         {
           "id": "hand",
           "if": { "not": { "flag": "courseByHeart" } },
           "act": "Carry it on one hand",
-          "did": "It slides to the left. You slide to the left. For four steps you are the only one at this party who dances. Then it stands on the table, and Roni breathes again."
+          "did": "It slides to the left. You slide to the left. For four steps you are the only one at this party who dances. Then it stands on the table, and Roni breathes again.",
+          "do": { "wrong": "cake" }
         }
       ]
     },
@@ -193,12 +204,13 @@
         {
           "id": "ring",
           "act": "Ring it for him",
-          "did": "Ding. “I was GOING to,” says Moti. His finger is still out. He looks at it, and then he puts it into his pocket. He won’t need it again today."
+          "did": "Ding. “I was GOING to,” says Moti. His finger is still out. He looks at it, and then he puts it into his pocket. He won’t need it again today.",
+          "do": { "keep": "films" }
         },
         {
           "id": "wait",
           "act": "Stand next to him, and wait",
-          "do": { "set": "waited" },
+          "do": { "set": "waited", "keep": "films" },
           "did": "You stand there together. It takes four minutes. Then he breathes in, and presses it himself. It is a very small sound, for something that took so long."
         },
         {
@@ -206,7 +218,7 @@
           "if": { "flag": "climb:did_bell" },
           "say": "She has kept all sixty-one films of you.",
           "note": "It is her secret. It is a good one.",
-          "do": { "set": "toldFilms" },
+          "do": { "set": "toldFilms", "fail": "films" },
           "did": "“ALL of them?” says Moti. He goes red, from the tie up. He puts his hair right, for number sixty-two. Then he rings, twice."
         }
       ]
@@ -265,7 +277,7 @@
           "did": "PERSON 0.99. PERSON 0.99. PERSON 0.98. DOG 1.00. You turn the numbers off. It is still all there."
         }
       ],
-      "enter": [{ "do": { "set": "surprised" } }]
+      "enter": [{ "do": { "set": "surprised" } }, { "do": { "wrong": "party" } }]
     },
     "outLevi": {
       "who": "levi",
@@ -370,7 +382,9 @@
           "do": { "end": "letOut" }
         }
       ]
-    }
+    },
+    "outKevin": { "who": "roni", "title": "ONE PIECE", "wait": "", "body": ["One piece of cake is left. You promised it to somebody in a room without a window. The dog knows about the piece, too."], "options": [{ "id": "send", "act": "Pack it up for Room 1", "do": { "keep": "kevinCake" }, "did": "The bus driver takes it with him. It is on his way, he says, if he turns round. On Friday a card comes: WITHOUT A SOCK. THANK YOU. K." }, { "id": "dog", "act": "Give it to the dog", "do": { "fail": "kevinCake" }, "did": "The dog had not thought that this evening could get any better. In a room without a window somebody looks at his cup. THURSDAY, it says there." }] },
+    "outTirza": { "who": "tirza", "title": "SEVEN DIGITS", "wait": "", "body": ["For a moment you stand alone at the edge of the garden. Behind you somebody laughs, and a glass falls over. You have a voice, and there is one number that you know by heart."], "options": [{ "id": "ring", "act": "Ring Tirza", "do": { "keep": "tirzaRing" }, "did": "She lets it ring twice. “You again,” says Tirza. You let her listen: the glass, the dog, Moti. “Oh,” she says. “It’s LOUD.” She does not hang up. Neither do you." }, { "id": "later", "act": "Do it later", "do": { "fail": "tirzaRing" }, "did": "You will do it later. On the Sill an old phone lies in the light of a window, and looks as if it had not been waiting." }] }
   },
   "goal": [{ "text": "Carry the cake." }],
   "next": [
@@ -379,7 +393,7 @@
     { "if": { "flag": "surprised" }, "to": "photoSpot", "text": "Talk to whoever you like. Moti has his phone out." },
     { "to": "garden", "text": "Into the garden." }
   ],
-  "seats": [[-7, -80], [-4, -80], [7, -80], [10, -80], [-8, -84], [10, -84], [-8, -88], [10, -88], [-6, -92], [8, -92], [-4, -96], [-1, -96], [2, -96], [5, -96], [6.4,-76.8], [4.8,-74], [7.2,-85.2], [9.4,-77], [8,-74.2], [7,-88.2], [11,-74.4], [11.2,-90.8], [8,-95], [11,-93.8]],
+  "seats": [[-7, -80], [-4, -80], [7, -80], [10, -80], [-8, -84], [10, -84], [-8, -88], [10, -88], [-6, -92], [8, -92], [-4, -96], [-1, -96], [2, -96], [5, -96], [6.4,-76.8], [4.8,-74], [7.2,-85.2], [9.4,-77], [8,-74.2], [7,-88.2], [11,-74.4], [11.2,-90.8], [8,-95], [11,-93.8], [2.4, -89.8], [4, -90.2], [6.4, -83.8], [5.6, -89.8], [3.2, -91.8], [8, -86.6], [5.2, -91.4], [7.2, -89.8], [8, -83.4], [-3.2, -91], [9.2, -85.4], [4.4, -93], [2.8, -93.8], [6.4, -92.6], [8.8, -90.2], [9.2, -82.2], [-4.8, -81.4]],
   "echoes": [
     {"id": "letterHis", "at": [-2.6, -84.4], "r": 1.5, "if": {"flag": ["surprised", "letterHis"]}, "talk": [["Roni", "He wrote me PRINTTER. With two T."], ["Roni", "I underlined it. Not in red."]]},
     {"id": "letterFixed", "at": [-2.6, -84.4], "r": 1.5, "if": {"flag": ["surprised", "letterFixed"]}, "talk": [["Roni", "A letter came. Not one mistake in it."], ["Roni", "Who is it from? I have asked three people."]]},
@@ -400,6 +414,13 @@
     {"id": "helperStrays", "at": [-0.5, -82], "r": 1.5, "if": {"flag": ["surprised", "helperStrays"]}, "talk": [["Zip", "Which one is PLUS?"], ["Another Zip", "Still all of us. We kept the cable. To look at."]]},
     {"id": "helperSocks", "at": [2.5, -83.5], "r": 1.5, "if": {"flag": ["surprised", "helperSocks"]}, "talk": [["Sunny", "My sock is still holding those two cables."], ["Sunny", "Somebody called it a good knot. Just that!"]]},
     {"id": "helperTirza", "at": [0, -86], "r": 1.5, "if": {"flag": ["surprised", "helperTirza"]}, "talk": [["Tirza", "I said I had nearly a battery."], ["Tirza", "It was nearly enough. That was enough."]]},
-    {"id": "helperSmall", "at": [-0.5, -72.5], "r": 1.5, "if": {"flag": ["surprised", "helperSmall"]}, "talk": [["A very small voice", "I can hold one."], ["A very small voice", "For nothing, this time. I am practising."]]}
-  ]
+    {"id": "helperSmall", "at": [-0.5, -72.5], "r": 1.5, "if": {"flag": ["surprised", "helperSmall"]}, "talk": [["A very small voice", "I can hold one."], ["A very small voice", "For nothing, this time. I am practising."]]},
+    { "id": "zipRival", "at": [-4, -76.2], "r": 1.5, "if": { "flag": ["surprised", "zipRival"] }, "talk": [["The postman", "A parcel for {NAME}. And one for {NAME}."], ["The postman", "Nine hundred and ninety-eight more come on Friday."]] },
+    { "id": "sunnyRival", "at": [-2.8, -73.8], "r": 1.5, "if": { "flag": ["surprised", "sunnyRival"] }, "talk": [["Somebody", "You’re the one from the SOCKS!"], ["Somebody", "Look! You smile at yourself, from my ankle."]] },
+    { "id": "shulaRead", "at": [2, -81], "r": 1.5, "if": { "flag": ["surprised", "shulaRead"], "not": { "flag": "fakeMistakes" } }, "talk": [["Shula", "When he says SCREW, I say: with a K."], ["Moti", "She has my letter in her pocket. It is soft at the folds."]] },
+    { "id": "bottleChain", "at": [13.2, -85.8], "r": 1.5, "if": { "flag": ["surprised", "bottleChain"] }, "talk": [["Somebody", "You should not write bottles."], ["Somebody else", "She is right. Do not write bottles. Tell two others."]] },
+    { "id": "fishLoud", "at": [14, -88.2], "r": 1.5, "if": { "flag": ["surprised", "fishLoud"] }, "talk": [["Yossi", "Trout? Sit down. I have a lot about trout."], ["Yossi", "Nobody has ever asked me about trout."]] },
+    { "id": "guestsAll", "at": [-4.4, -71.8], "r": 1.5, "if": { "flag": ["surprised", "guestsAll"] }, "talk": [["Roni", "Forty-two people, and one dog."], ["Roni", "There is nothing on my list that I still have to do."]] }
+  ],
+  "errands": [{ "if": { "flag": "surprised", "promised": "tirzaRing" }, "to": "oldPhone", "text": "You promised Tirza a call. Find TIRZA’S NUMBER first." }, { "if": { "flag": "surprised", "promised": "kevinCake" }, "to": "cakeBox", "text": "You promised Kevin cake. Find THE LAST PIECE." }]
 }

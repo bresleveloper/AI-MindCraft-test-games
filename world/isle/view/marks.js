@@ -360,8 +360,12 @@ export async function createMarks(stage, kit) {
     const dashed = (ax, ay, bx, by) => { const l = Math.hypot(bx - ax, by - ay); for (let t = 0; t < l; t += 2.3) { const u = t / l, v = Math.min(l, t + 1.4) / l; for (const s of [-2.5, 2.5]) b.tube([[ax + (bx - ax) * u, ay + (by - ay) * u, s], [ax + (bx - ax) * v, ay + (by - ay) * v, s]], .24, 4); } };
     dashed(-2.7, -4.5, -2.7, 4.5); dashed(2.7, -4.5, 2.7, 4.5); dashed(-2.7, 4.5, 2.7, 4.5); dashed(-2.7, -4.5, 2.7, -4.5);
     b.pop();
-    const y = heightAt(x, z);
-    b.paint('#3A8FA0', '#8FF5E1', { glow: .2, power: 1.2 }).round(x, z, 16, y - .4, y + .45, 36, { bevel: .3 }); // a dent under it
+    // a dent under it: a ring on the ground, open where the slow pools are (a whole disc lay over them like a lid; M4)
+    b.paint('#3A8FA0', '#8FF5E1', { glow: .2, power: 1.2 });
+    for (let k = 0; k < 40; k++) {
+      const a = k / 40 * Math.PI * 2, px = x + Math.sin(a) * 16, pz = z + Math.cos(a) * 16, h = heightAt(px, pz);
+      if (h > 2) b.push([px, h, pz], [0, a, 0]).box(0, .12, 0, 1.9, .24, .6, { bevel: .08 }).pop();
+    }
   });
 
   // ---------------------------------------------------------------- DEAD LINKS: two halves of a bridge that never meet
@@ -414,7 +418,8 @@ export async function createMarks(stage, kit) {
 
   // ---------------------------------------------------------------- THE OLD FORUM: a pillar of stone speech bubbles
   mark('forum', .42, (b, part) => {
-    const x = 334, z = 390, y = heightAt(x, z);
+    // it floats over your head: standing on the ground, its lowest bubble swallowed the camera (J4, fault 3)
+    const x = 334, z = 390, y = heightAt(x, z) + 12;
     // a speech bubble that stands: round corners and a tail; drawn flat and stood up, so u is down
     const outline = (w, h, tail) => {
       const r = Math.min(3.6, h / 3), pts = [], arc = (cx, cy, a0) => { for (let i = 0; i <= 3; i++) { const a = a0 + i / 3 * Math.PI / 2; pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]); } };

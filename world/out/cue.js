@@ -1,22 +1,29 @@
 // What the set shows now, worked out from what the story says and never written back (the rules and the show are
 // PLAY's and RULES'). OUT's file. Pure: no page, no engine.
-//   cueOf({ card, beat, flags, read, prev }) → 'dark' 'boot' 'door' 'wish' 'lane' 'kitchen' 'cake' 'toGate' 'gate'
-//                                              'toGarden' 'surprise' 'party' 'levi' 'photo' 'window' 'end'
-//   progress(cue) → 0..15, the order of the day: who is where follows from it, so a reload finds the same world
+//   cueOf({ card, beat, flags, read, prev }) → 'dark' 'boot' 'door' 'wish' 'lane' 'kitchen' 'carry' 'cake' 'toGate'
+//                                              'gate' 'toGarden' 'surprise' 'party' 'levi' 'photo' 'wave' 'window' 'end'
+//   progress(cue) → 0..17, the order of the day: who is where follows from it, so a reload finds the same world
+// Between two cards the feet have their turn (never more than three cards in a row): 'carry' is you with the cake, on
+// your way to the step; 'wave' is Moti going off with his phone, in which something small waves
 
-export const CUES = ['dark', 'boot', 'door', 'wish', 'lane', 'kitchen', 'cake', 'toGate', 'gate', 'toGarden', 'surprise', 'party', 'levi', 'photo', 'window', 'end'];
+export const CUES = ['dark', 'boot', 'door', 'wish', 'lane', 'kitchen', 'carry', 'cake', 'toGate', 'gate', 'toGarden', 'surprise', 'party', 'levi', 'photo', 'wave', 'window', 'end'];
 export const progress = cue => CUES.indexOf(cue);
 
 const BY_CARD = {
   outBoot: 'boot', outWish: 'wish', outKitchen: 'kitchen', outCake: 'cake', outGate: 'gate',
   outSurprise: 'surprise', outLevi: 'levi', outPhoto: 'photo', outLittle: 'window',
+  outKevin: 'party', outTirza: 'party', // the two promises that are kept or broken at the party (M4-6)
 };
-const BY_WAIT = { 'go:threshold': 'door', 'go:kitchen': 'lane', 'go:gate62': 'toGate', 'go:garden': 'toGarden', 'go:photoSpot': 'party' };
+const BY_WAIT = {
+  'go:threshold': 'door', 'go:kitchen': 'lane', 'go:kitchenStep': 'carry', 'go:gate62': 'toGate', 'go:garden': 'toGarden',
+  'go:leviGate': 'party', 'go:photoSpot': 'party', 'go:phone': 'wave',
+};
 
 // how far the day has come, by what was answered (read: the cards) and what was set. A flag is set as its card opens,
 // so until the card is answered it says one step less
 export function reached(flags = {}, read = {}) {
-  if (read.outPhoto) return 'window';
+  if (read.outLittle) return 'window';
+  if (read.outPhoto) return 'wave';
   if (flags.photoTaken || read.outSurprise) return 'party';
   if (flags.surprised || read.outGate) return 'toGarden';
   if (flags.metMoti || read.outCake) return 'toGate';

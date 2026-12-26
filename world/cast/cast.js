@@ -2,6 +2,10 @@
 //   const cast = await createCast(stage, kit, { factions })   a .glb is fetched once, when it is first asked for;
 //                                                    factions: false where no gang ever stands (outside)
 //   cast.make(who, { at: [x, z], y, yaw, solid, material }) → body
+//   'little' (M4): npc_teen, which copies you and, once you met, follows you about the Sill (cast/little.js); with
+//   { still: true, gang } it only stands (the party). 'guard' and 'readme': the Cache's guard, the oldest of the Strays.
+//   'dusty': the one Dusty (cast/dusty.js), which this draws on the island by itself
+//   cast.holds(rule => bool, () => name): the game's flags, once: the little one's gang, Dusty's light and note
 //     who    a file of assets/ (chr_you npc_warden npc_stray npc_sock npc_moti npc_roni npc_shula npc_dog), a person of
 //            the story (vera zip sunny moti roni shula dog), queue (the two delivery robots of AFTER YOU) or a guest
 //            (benny rivka noa peleg shalom driver, and the ten of M2), who is a card of glass; with solid: true
@@ -25,6 +29,8 @@ import { floorAt, heightAt, shown } from '../world/here.js';
 import { createGuests } from './guests.js';
 import { aim, FITTED, GUESTS } from './model.js';
 import { createWorn } from './worn.js';
+import { createDustyView } from './dusty.js';
+import { createLittle, gangOf } from './little.js';
 
 const NEAR = 60, FAR = 120;   // m: moving in every frame; then in every third; beyond, not drawn
 const LOOKS = 8;              // m: within this people look at you
@@ -56,8 +62,23 @@ Object.assign(SPEC, {
   moti: SPEC.npc_moti, roni: SPEC.npc_roni, shula: SPEC.npc_shula, dog: SPEC.npc_dog,
   // a delivery robot (AFTER YOU): your make of robot, lit in orange, a parcel on its back, and it waves you through
   courier: { ...SPEC.chr_you, rim: [1, .70, .38, .60], courier: true },
+  little: { file: 'npc_teen', ...PERSON, robot: true, mouthless: true, shade: .34 }, // no mouth: its parts are a bag and a gang's
+  guard: { ...SPEC.npc_warden, step: false, size: 1.06 }, // he has stood there since before the lake
+  readme: { ...SPEC.npc_stray, size: .9, sign: 'README', shy: true }, // the oldest of the Strays looks at its shoes
 });
 const BANDS = ['#FF9F4A', '#8FF5E1']; // the two couriers' parcels
+// letters of 3 x 5 small boxes, centred at (x, y, z) on a board that faces +z
+const DOTS = { R: '110 101 110 101 101', E: '111 100 110 100 111', A: '010 101 111 101 101', D: '110 101 101 101 110', M: '10001 11011 10101 10001 10001' };
+function pixels(box, text, x, y, z, cell) {
+  const glyphs = [...text].map(ch => (DOTS[ch] ?? '000 000 000 000 000').split(' ')), wide = glyphs.reduce((n, g) => n + g[0].length + 1, -1);
+  let at = 0;
+  for (const rows of glyphs) {
+    rows.forEach((row, r) => [...row].forEach((dot, k) => {
+      if (dot === '1') box.box(x + (at + k - (wide - 1) / 2) * cell, y + (2 - r) * cell, z, cell, cell, .006, { rim: false, bevel: 0 });
+    }));
+    at += rows[0].length + 1;
+  }
+}
 const TURN = 2.6;                     // s: how long one of them waves before the other does
 
 const damp = (a, b, rate, dt) => a + (b - a) * (1 - Math.exp(-rate * dt));
@@ -73,6 +94,11 @@ export async function createCast(stage, kit, { factions = true } = {}) {
   const mat = bodyMaterial(stage), shades = createShades(stage), cards = createGuests(stage, ground), worn = createWorn(stage);
   const all = new Set(), turned = new B.Quaternion(), halfway = new B.Quaternion(), inside = new B.Quaternion();
   let time = 0, frame = 0, count = 0, picture = null;
+  // Dusty lives on the island; the little one's gang and both their states come from the game (holds)
+  const dusty = factions ? createDustyView(stage, kit, { mat, shades, ground, effects: () => effects() }) : null;
+  let holds = null, gang = 'own', fx = null;
+  const ask = rule => { try { return Boolean(holds?.(rule)); } catch { return false; } };
+  const effects = () => (fx ??= factions ? watch?.[2]?.createEffects(stage, kit) ?? null : null);
   // who watches where (cast/watch.js): its picture is drawn from here, so that whoever steps the watch gets it for nothing
   const watch = factions ? await Promise.all([import('./watch.js'), import('./watchview.js'), import('../view/effects.js')])
     .catch(e => { console.error(`cast: the watch: ${e?.stack ?? e}`); return null; }) : null;
@@ -110,9 +136,9 @@ export async function createCast(stage, kit, { factions = true } = {}) {
   function dress(one) {
     const { spec } = one, mouths = spec.mouths ?? MOUTHS, parts = new Set(one.extras.hide ?? []);
     for (const part of spec.on ?? []) parts.delete(part);
-    for (const part of EVERY_MOUTH) parts.add(part);
+    if (!spec.mouthless) for (const part of EVERY_MOUTH) parts.add(part);
     const chatting = one.mood === 'talk' && Math.sin(time * 13 + one.n) + Math.sin(time * 7.3) > .1;
-    const mouth = one.mood === 'talk' ? (chatting ? mouths.open : mouths.shut ?? mouths.closed)
+    const mouth = spec.mouthless ? null : one.mood === 'talk' ? (chatting ? mouths.open : mouths.shut ?? mouths.closed)
       : one.mood === 'smile' || one.mood === 'yes' ? mouths.smile
         : one.mood === 'closed' || one.mood === 'no' ? mouths.closed
           : one.mood === 'sing' ? mouths.sing : mouths[spec.rest ?? 'closed'];
@@ -124,9 +150,41 @@ export async function createCast(stage, kit, { factions = true } = {}) {
   }
 
   function stand(one) {
-    const { holder } = one.body;
-    holder.position.set(one.x, one.y + one.hop, one.z);
-    holder.rotation.y = one.yaw + Math.PI + one.turned + (one.spec.guest ? one.headYaw : 0); // the bodies face +z
+    const { holder } = one.body, m = one.mind;
+    holder.position.set(one.x, one.y + one.hop + (m?.hop ?? 0), one.z);
+    holder.rotation.y = one.yaw + Math.PI + one.turned + (one.spec.guest ? one.headYaw : 0) + (m?.spin ?? 0); // the bodies face +z
+    if (m) holder.rotation.z = m.lean;
+  }
+
+  // the little one's jacket and what hangs on it say which gang it works for (art: npc_teen's extras)
+  function outfit(one) {
+    const want = one.fixed ?? gang, { jacket, wears } = one.extras;
+    if (one.wears === want || !jacket || !wears) return;
+    one.wears = want;
+    for (const [key, list] of Object.entries(wears)) for (const part of list) one.toggles.set(part, key === want);
+    for (const m of one.body.holder.getChildMeshes(false)) {
+      if (!m.getTotalVertices()) continue;
+      m.makeGeometryUnique();
+      const colour = m.getVerticesData('color'), uv = m.getVerticesData('uv'), n = m.getTotalVertices(), step = colour.length / n;
+      for (let i = 0; i < n; i++) {
+        const part = Math.round(1 - uv[2 * i + 1]), from = part === jacket.body ? 0 : part === jacket.trim ? 3 : -1;
+        if (from >= 0) for (let k = 0; k < 3; k++) colour[i * step + k] = jacket[want][from + k];
+      }
+      m.setVerticesData('color', colour, false, step);
+    }
+  }
+
+  // a board on a string round its neck, its letters of small boxes (the bodies face +z). It hangs before the chest,
+  // which reaches .56 m forward of a Stray's feet
+  function board(one) {
+    const box = kit.build();
+    box.paint('#F6E7C1', '#FFF6DE', { glow: .2 }).box(0, 0, 0, .58, .21, .03, { bevel: .01 });
+    box.paint('#2A2350', '#2A2350', { glow: .2 });
+    pixels(box, one.spec.sign, 0, 0, .017, .021);
+    for (const s of [-1, 1]) for (let i = 0; i < 4; i++) box.box(s * (.22 - i * .025), .13 + i * .065, -.02 - i * .085, .018, .075, .018);
+    const mesh = box.done(`sign ${one.n}`, { cast: false });
+    mesh.parent = one.body.holder;
+    mesh.position.set(0, .74, .62);
   }
 
   function wake(one, box) {
@@ -148,6 +206,8 @@ export async function createCast(stage, kit, { factions = true } = {}) {
     one.shade = shades.take();
     one.on = true;
     if (spec.courier) parcel(one);
+    if (spec.sign) board(one);
+    if (spec.file === 'npc_teen') outfit(one);
     animate(one, 0);
     stand(one);
   }
@@ -192,8 +252,9 @@ export async function createCast(stage, kit, { factions = true } = {}) {
   function pose(one, dt) {
     const { spec, bones } = one, me = stage.now.player;
     const startled = time < one.startledUntil ? one.startledBy : null;
-    const near = !spec.robot && Math.hypot(me.x - one.x, me.z - one.z) < LOOKS;
-    const at = startled ?? one.target ?? (near ? [me.x, me.y + YOU.h, me.z] : null);
+    const near = !spec.robot && Math.hypot(me.x - one.x, me.z - one.z) < (spec.shy ? 4 : LOOKS);
+    let at = startled ?? one.target ?? (near ? [me.x, me.y + YOU.h, me.z] : null);
+    if (spec.shy && !at) at = [one.x - Math.sin(one.yaw), one.y + .1, one.z - Math.cos(one.yaw)]; // its shoes
     // called by name, one that stands turns round to you, not only its head; then back to its own way
     const calling = startled && time < one.calledUntil && !spec.guest && one.clipName !== 'walk' && one.clipName !== 'run';
     const round = calling ? Math.atan2(-(at[0] - one.x), -(at[2] - one.z)) - one.yaw : 0;
@@ -291,9 +352,10 @@ export async function createCast(stage, kit, { factions = true } = {}) {
     }
   }
 
-  function make(who, { at = [0, 0], y = null, yaw = 0, solid = false, material = null, guest = who, slot = 0, band = null, name = true } = {}) {
+  function make(who, { at = [0, 0], y = null, yaw = 0, solid = false, material = null, guest = who, slot = 0, band = null, name = true, still = false, gang: fixed = null } = {}) {
     if (who === 'queue') return couriers({ at, y, yaw });
     if (who === 'hat' && rivalView) return seat({ at, y, yaw, name });
+    if (who === 'dusty' && dusty) return dusty.make({ at, yaw });
     const number = GUESTS.indexOf(guest) + 1;
     if (number && !solid && who !== 'npc_guests') return cards.make(who, { at, y, yaw });
     const spec = number ? { file: 'npc_guests', ...PERSON, guest: number > 6 ? FITTED[number - 7] : number } : SPEC[who]; // the ten of M2 stand in a body like theirs
@@ -307,6 +369,7 @@ export async function createCast(stage, kit, { factions = true } = {}) {
       shown: true, on: false, dead: false, clipName: 'idle', speed: null, phase: (n * .37) % 1, since: 0, mood: null, toggles: new Map(),
       target: null, headAt: 1.5, headYaw: 0, headPitch: 0, chestYaw: 0, tilt: 0, side: 1, lookedAt: 0, nodding: 0, swell: 1,
       startle: 0, startledBy: null, startledUntil: 0, hop: 0, blinks: 0, blinkAt: 1 + (n * .618) % 3, blinkUntil: 0, calledUntil: 0, nodAt: 0, turned: 0,
+      mind: who === 'little' && !still ? createLittle({ at, yaw }) : null, talking: false, fixed, wears: null,
     };
     all.add(one);
     const ready = loadBox(scene, spec.file)
@@ -317,10 +380,14 @@ export async function createCast(stage, kit, { factions = true } = {}) {
       ready,
       get mesh() { return one.body?.mesh ?? null; },
       place(x, y, z, yaw = one.yaw) {
+        one.mind = null; // somebody else moves it now
         Object.assign(one, { x, z, y: y ?? ground(x, z), yaw });
         if (one.body) stand(one);
       },
-      clip(name, speed = null) { Object.assign(one, { clipName: name, speed }); },
+      clip(name, speed = null) {
+        if (one.mind) one.talking = name === 'talk'; // its feet are its own; PLAY only says when it speaks
+        else Object.assign(one, { clipName: name, speed });
+      },
       look(x, y, z) {
         const next = x === undefined || x === null ? null : [x, y, z];
         if (next && (!one.target || Math.hypot(next[0] - one.target[0], next[2] - one.target[2]) > .5)) Object.assign(one, { side: -one.side, lookedAt: time });
@@ -363,6 +430,24 @@ export async function createCast(stage, kit, { factions = true } = {}) {
   still.setEnabled(false);
   if (factions) for (const name of ['npc_warden', 'npc_stray', 'npc_sock']) loadBox(scene, name).catch(nothing); // follow in their time
 
+  // the little one does what it does; what it does that shows: its own small ring when it answers your ping, and dust
+  // when it lands badly
+  function mindful(one, dt) {
+    const you = stage.now.player, m = one.mind;
+    const me = { x: you.x, y: you.y, z: you.z, heading: YOU.heading, speed: YOU.speed, ground: YOU.ground, ride: YOU.ride };
+    const out = m.step(Math.min(dt, .05), me, { met: ask({ flag: 'littleMet' }), talking: one.talking, gang });
+    for (const e of out) {
+      const y = ground(e.x, e.z);
+      if (e.type === 'ping') {
+        effects()?.ring({ at: [e.x, y + .1, e.z], size: ask({ flag: 'littlePings' }) ? 6 : 3.5, colour: '#5CC4EE', length: .8, thick: .12 });
+        effects()?.burst({ at: [e.x, y + 1.5, e.z], n: 8, colour: '#8FF5E1', speed: 2, up: 1.5, gravity: 2, length: .5 });
+      } else if (e.type === 'wobble') effects()?.burst({ at: [e.x, y + .2, e.z], n: 10, colour: '#EAF6FF', speed: 1.6, up: .8, gravity: 3, length: .45 });
+    }
+    Object.assign(one, { x: m.x, z: m.z, y: ground(m.x, m.z), yaw: m.yaw, clipName: m.clip, speed: m.clip === 'walk' ? Math.min(m.speed, 2.4) : null });
+    if (m.look && !one.target) Object.assign(one, { side: -one.side, lookedAt: time }); // its ring cocks at you
+    one.target = m.look;
+  }
+
   function watchers(eye, dt) {
     const live = watch?.[0].watching();
     if (!live) return;
@@ -372,11 +457,19 @@ export async function createCast(stage, kit, { factions = true } = {}) {
 
   return {
     make,
-    knows: who => Boolean(who === 'queue' || (who === 'hat' && rivalView) || SPEC[who] || GUESTS.includes(who)),
+    knows: who => Boolean(who === 'queue' || (who === 'hat' && rivalView) || (who === 'dusty' && dusty) || SPEC[who] || GUESTS.includes(who)),
+    holds(rule, name) {
+      holds = rule;
+      gang = gangOf(flag => ask({ flag: `climb:${flag}` }));
+      dusty?.know(ask, name);
+      for (const one of all) if (one.body && one.spec.file === 'npc_teen') outfit(one);
+    },
     wear: model => worn.set(model),
     talk(seconds = 1.2) { YOU.talk = seconds; },
     // a ping makes everybody start, and look where it came from; a call turns every head, and they nod
     hear(e) {
+      dusty?.hear(e);
+      for (const one of all) one.mind?.hear(e, stage.now.player);
       if (e?.type === 'call') {
         for (const one of all) {
           if (Math.hypot(one.x - e.x, one.z - e.z) > (e.r ?? 40)) continue;
@@ -406,6 +499,7 @@ export async function createCast(stage, kit, { factions = true } = {}) {
           one.body.holder.setEnabled(on);
           if (!on) one.shade.put(0, 0, 0, 0, 0);
         }
+        if (one.mind) mindful(one, dt); // far off it still walks home
         if (!on) continue;
         one.since += dt;
         const seen = !scene.frustumPlanes || one.body.mesh.isInFrustum(scene.frustumPlanes);
@@ -416,6 +510,7 @@ export async function createCast(stage, kit, { factions = true } = {}) {
         pose(one, dt);
       }
       worn.update(dt);
+      dusty?.update(eye, dt);
       cards.update(eye, dt);
       shades.flush();
     },

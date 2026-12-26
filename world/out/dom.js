@@ -1,4 +1,5 @@
-// What OUT lays over the picture (out/party.css): the dark, the boxes of your eye, the last look through the Window.
+// What OUT lays over the picture (out/party.css): the dark, the boxes of your eye, the things you had wrong, the last
+// look through the Window.
 // OUT's file. Words come from outside; nothing here decides anything.
 //   const dom = createDom(root)    root: #game. Everything lies under the cards, which the game adds after it
 export function createDom(root) {
@@ -68,6 +69,18 @@ export function createDom(root) {
     }
   }
 
+  // ---- the things you had wrong, as lines (critique, C2): out here there is no HUD, so they stand at the side for a
+  // moment when they come. lines: [{ was, is }], count: how many there are by now; null puts them away
+  let had = null, hadKey = '';
+  function wrong(title, lines, count = 0) {
+    const key = lines?.length ? JSON.stringify([count, lines]) : '';
+    if (key === hadKey) return;
+    hadKey = key;
+    had?.remove();
+    had = key ? el('div', 'out-wrong', el('h4', '', `${title} (${count})`), ...lines.map(x => el('p', '', el('s', '', x.was), el('b', '', x.is)))) : null;
+    if (had) layer.append(had);
+  }
+
   // ---- the last look ----
   let view = null;
   function window_(photo) {
@@ -96,7 +109,16 @@ export function createDom(root) {
     return view;
   }
 
-  // a second picture that takes turns with the first in the same frame (TWO OF YOU; the garage of who stayed). clocks:
+  // a line under the picture, on it, as somebody writes on a photo
+  let under = null;
+  function caption(text) {
+    if (under || !view || !text) return;
+    under = el('p', 'under', text); // not 'caption': that is the game's own word
+    view.img.parentElement.prepend(under); // the second picture, when it takes its turn, covers it
+  }
+
+  // a second picture that takes turns with the first in the same frame (TWO OF YOU; the truce; the garage of who
+  // stayed). clocks:
   // the two times of day, so that they are not taken for one picture. → true the one time it is put there
   let other = null;
   function second(photo, clocks = null) {
@@ -110,5 +132,5 @@ export function createDom(root) {
     return true;
   }
 
-  return { dark, mark, talk, window: window_, second, get windowShown() { return Boolean(view); }, layer };
+  return { dark, mark, talk, wrong, window: window_, second, caption, get windowShown() { return Boolean(view); }, layer };
 }

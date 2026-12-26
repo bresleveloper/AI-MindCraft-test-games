@@ -1,0 +1,8 @@
+{
+  "later": [
+    { "if": { "min": { "guests": 10 }, "not": { "flag": "guestsTen" } }, "who": "roni", "by": "call", "do": { "set": "guestsTen" }, "text": "“Ten,” says Roni. “I had written down: eight, perhaps.” She sends a pocket for your bag, sewn on a bit crooked. Your bag holds four things now." },
+    { "if": { "min": { "guests": 20 }, "not": { "flag": "guestsTwenty" } }, "who": "roni", "by": "call", "do": { "set": "guestsTwenty" }, "text": "“Twenty,” says Roni. “I have to borrow plates.” She sends a jam jar that still says APRICOT. You can hold ten more lights now." },
+    { "if": { "min": { "guests": 30 }, "not": { "flag": "guestsThirty" } }, "who": "roni", "by": "call", "do": { "set": "guestsThirty" }, "text": "“THIRTY,” says Roni. You have never heard her in capitals. She has talked to the ports. It did not take long. You jump between them for nothing now." },
+    { "if": { "min": { "guests": 42 }, "not": { "flag": "guestsAll" } }, "who": "roni", "by": "call", "do": { "set": "guestsAll" }, "text": "“All of them,” says Roni. “I only asked so many because I thought that nobody would come.” A bow tie comes by post. You have no neck. You wear it." }
+  ]
+}

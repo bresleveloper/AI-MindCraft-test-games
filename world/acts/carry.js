@@ -6,12 +6,20 @@
 // dark there may be lights to pick up on the way (`lights`).
 // Corks (the blow TWO CORKS): no eyes, two holes side by side, and whoever sits in a hole puffs a cork back up the way
 // when you bring it too near at the wrong moment. The third puff is a miss. `how: 'push'` is acts/push.js.
+// Resting places (`rest`, plan M4-2: DOES SHE STILL ASK?): points on a long way. Pass one with the thing and a new try
+// starts there, with two eyes on each leg, and two more beside the straight line from the start to the end
 import { SAY, clamp, fill, fxOf, panel, walkerOf } from './shared.js';
 import { createPush } from './push.js';
 import { lightReach } from '../move/toys.js';
 import { heightAt } from '../world/here.js';
 
-export const FIELDS = { what: 'string', count: 'number', from: 'point', to: 'point', how: 'string', fragile: 'boolean', eyes: 'string', lights: 'number' };
+export const FIELDS = { what: 'string', count: 'number', from: 'point', to: 'point', how: 'string', fragile: 'boolean', eyes: 'string', lights: 'number', rest: 'points' };
+// what is carried as itself, not as a ball of glass: a part of a .glb, `sink` m under the middle of the ball
+// aside: it rides farther to the side than the ball, to be seen past your name
+const MODELS = { 'old model': { file: 'prop_cache', part: 2, sink: 0.6, scale: 1.15, aside: 0.9, hole: 2.3 } };
+// m: a resting place is passed within `at`; a new try from farther than `warp` sets you down there; from within `taken`
+// of the start, the thing is taken up anew and every resting place counts again
+export const REST = { at: 5, warp: 25, taken: 8 };
 
 // speed: m/s under it; ahead: m in front of you; lag: s it trails when you move; spring, damp: how softly; look, turn, away, warn: s of one
 // round of an eye; range, half: of what it sees; side: m beside the way; moves: m/s that it can see.
@@ -34,6 +42,8 @@ const EYES = {
   two: [{ at: 0.3, side: 1 }, { at: 0.73, side: -1, late: 0.5 }],
   dark: [{ at: 0.3, side: 1 }, { at: 0.73, side: -1, late: 0.5 }, { at: 0.52, side: 1, late: 0.25, dark: true }],
 };
+// on a way with resting places, for whoever heads straight for the end and passes them by
+const STRAIGHT = [{ at: 0.4, side: 1, late: 0.25 }, { at: 0.72, side: -1, late: 0.6 }];
 export function parseEyes(step) {
   const spec = step.eyes;
   if (spec === undefined && isCork(step)) return EYES.none;
@@ -46,19 +56,43 @@ export function parseEyes(step) {
 const heading = (dx, dz) => Math.atan2(-dx, -dz); // as the walker's: 0 is north
 const turnTo = (a, b) => ((b - a + 3 * Math.PI) % (2 * Math.PI)) - Math.PI;
 
+// a point a share of the way along a line of points, `across` m to the side of it (positive: the way's right)
+function on(points, share, across = 0) {
+  const long = points.map((p, i) => (i ? Math.hypot(p[0] - points[i - 1][0], p[1] - points[i - 1][1]) : 0));
+  let left = share * long.reduce((a, b) => a + b, 0), i = 1;
+  while (i < points.length - 1 && left > long[i]) left -= long[i++];
+  const [ax, az] = points[i - 1], [bx, bz] = points[i], d = long[i] || 1, fx = (bx - ax) / d, fz = (bz - az) / d;
+  return [ax + fx * left - fz * across, az + fz * left + fx * across];
+}
+// with resting places: the stops, the way through them, and where each stop is along it. The legs are straight: a player
+// heads for what NEXT shows and for what can be seen, not along a planned way (along one, no eye was ever met)
+function walked(step) {
+  const stops = [step.from, ...step.rest, step.to];
+  return { stops, path: stops, at: stops.map((_, i) => i) };
+}
+
 // the way, the eyes and the lights of a step, pure
 export function layout(step) {
-  const [ax, az] = step.from, [bx, bz] = step.to, long = Math.hypot(bx - ax, bz - az), fx = (bx - ax) / long, fz = (bz - az) / long;
-  const at = (share, across = 0) => [ax + fx * long * share - fz * across, az + fz * long * share + fx * across];
-  const eyes = parseEyes(step).map(eye => {
-    const [x, z] = at(eye.at, eye.side * CARRY.side), [px, pz] = at(eye.at), look = heading(px - x, pz - z);
-    return { x, z, y: heightAt(x, z), look, away: look + 2.6 * eye.side, late: (eye.late ?? 0) * ROUND, dark: Boolean(eye.dark) };
-  });
+  const [ax, az] = step.from, [bx, bz] = step.to, long = Math.hypot(bx - ax, bz - az);
+  const legs = step.rest ? walked(step) : null;
+  const eyeAt = (eye, line, late) => {
+    const [x, z] = on(line, eye.at, eye.side * CARRY.side), [px, pz] = on(line, eye.at), look = heading(px - x, pz - z);
+    return { x, z, y: heightAt(x, z), look, away: look + 2.6 * eye.side, late, dark: Boolean(eye.dark) };
+  };
+  // two eyes to each leg of a long way, the data's own where it names them; a short way has its one set over the whole
+  const set = legs && step.eyes === undefined ? EYES.two : parseEyes(step);
+  const whole = (list) => list.map(eye => eyeAt(eye, [step.from, step.to], (eye.late ?? 0) * ROUND));
+  const eyes = legs
+    ? [
+      ...legs.stops.slice(1).flatMap((_, i) => set.map(eye => eyeAt(eye, legs.path.slice(legs.at[i], legs.at[i + 1] + 1), ((eye.late ?? 0) + i / 3) * ROUND))),
+      ...whole(step.eyes === undefined ? STRAIGHT : []),
+    ]
+    : whole(set);
   const lights = Array.from({ length: step.lights ?? 0 }, (_, i) => {
-    const [x, z] = at((i + 1) / ((step.lights ?? 0) + 1), 1.4 * Math.sin((i + 1) * 2.4));
+    const [x, z] = on([step.from, step.to], (i + 1) / ((step.lights ?? 0) + 1), 1.4 * Math.sin((i + 1) * 2.4));
     return [x, heightAt(x, z) + 1, z];
   });
-  return { from: [ax, az], to: [bx, bz], long, eyes, lights };
+  return { from: [ax, az], to: [bx, bz], long, eyes, lights, ...(legs ? { path: legs.path, at: legs.at } : {}) };
 }
 
 // where an eye looks at a time of its own: { dir, state: 'look' | 'turn' | 'away' | 'warn', sees }
@@ -168,8 +202,30 @@ export function create(step, ctx) {
   const marks = [], add = mark => (marks.push(mark), mark), cork = isCork(step), R = cork ? CORK.r : CARRY.r, AHEAD = cork ? CORK.ahead : CARRY.ahead;
   const [ax, az] = way.from, [bx, bz] = way.to;
   const across = [-(bz - az) / way.long, (bx - ax) / way.long]; // to the side of the way
-  add(fx.strip([way.from, way.to], 7, { colour: '#EAF6FF', alpha: 0.05 }));
-  add(fx.hoop(ax, az, 1.8, { colour: '#8FF5E1', thick: 0.12, dashes: 12 }));
+  add(fx.strip(way.path ?? [way.from, way.to], 7, { colour: '#EAF6FF', alpha: 0.05 }));
+  // where you rested last: a new try starts there, until the thing is taken up at its first place again
+  const key = `${step.job ?? ''}.${step.id}`, who = walkerOf(ctx);
+  let passed = step.rest ? who?.memo?.rest?.[key] ?? -1 : -1;
+  if (passed >= 0 && Math.hypot(who.x - ax, who.z - az) < REST.taken) { delete who.memo.rest[key]; passed = -1; }
+  const [sx, sz] = passed >= 0 ? step.rest[passed] : way.from;
+  const next = () => step.rest?.[passed + 1] ?? way.to; // the resting place ahead of you, else the end
+  // where a try starts: behind the last resting place (or the start), looking the way ahead along the walked way
+  const spot = () => {
+    const [x, z] = passed >= 0 ? step.rest[passed] : way.from;
+    const [ahx, ahz] = way.path?.slice(passed >= 0 ? way.at[passed + 1] : 0).find(p => Math.hypot(p[0] - x, p[1] - z) > 4) ?? way.to;
+    const h = heading(ahx - x, ahz - z);
+    return { x: x + Math.sin(h) * 3, z: z + Math.cos(h) * 3, heading: h };
+  };
+  const rests = (step.rest ?? []).map(([x, z], k) => {
+    const colour = k <= passed ? '#FFB84D' : '#8FF5E1';
+    return {
+      x, z, k, y: heightAt(x, z),
+      hoop: add(fx.hoop(x, z, REST.at - 1.5, { colour, thick: 0.22, dashes: 10 })),
+      beam: add(fx.beam({ at: [x, heightAt(x, z), z], height: 9, width: 1.2, colour, alpha: 0.35 })),
+      sign: ctx.sign?.(SAY.restSign),
+    };
+  });
+  add(fx.hoop(sx, sz, 1.8, { colour: '#8FF5E1', thick: 0.12, dashes: 12 }));
   const holes = (cork && count > 1 ? [-0.5, 0.5] : [0]).map((share, k) => {
     const x = bx + across[0] * share * CORK.apart, z = bz + across[1] * share * CORK.apart;
     const hole = { x, z, k, full: false, u: (k * CORK.every) / 2 };
@@ -185,13 +241,23 @@ export function create(step, ctx) {
   const ball = cork ? corkMesh(ctx) : ballMesh(ctx), eyes = watch.eyes;
   let blows = 0, blown = null, spin = 0, hole = holes[0];
 
-  const b = { x: ax, y: heightAt(ax, az) + R, z: az, vx: 0, vz: 0 }, rel = { x: 0, z: 0, vx: 0, vz: 0 }; // rel: from you to it
-  let me = null, state = 'free', time = 0, after = 0, holed = 0, got = 0;
+  const b = { x: sx, y: heightAt(sx, sz) + R, z: sz, vx: 0, vz: 0 }, rel = { x: 0, z: 0, vx: 0, vz: 0 }; // rel: from you to it
+  let me = null, state = 'free', time = 0, after = 0, holed = 0, got = 0, model = null;
   const home = () => Object.assign(b, { x: ax, z: az, y: heightAt(ax, az) + R, vx: 0, vz: 0 });
+  // the thing itself instead of the ball, when its file is in
+  const spec = MODELS[step.what];
+  if (spec && ctx.kit?.build && ctx.stage?.scene) {
+    import('../isle/view/toys.js').then(async m => {
+      const parts = await m.pieces(ctx.stage.scene, spec.file);
+      if (state !== 'done' && parts[spec.part]) model = m.bake(ctx.stage, 'carried thing', parts, [[spec.part, 0, 0, 0, 0, spec.scale]]);
+    }).catch(e => console.warn(`acts/carry.js: ${step.what} stays a ball of glass`, e));
+  }
+  // a new try from the last resting place: you are set down behind it, unless you are there (the panel says why)
+  if (passed >= 0 && who && Math.hypot(who.x - sx, who.z - sz) > REST.warp) ctx.warp?.(spot());
 
   function follow(dt) {
     const vx = me.vx ?? 0, vz = me.vz ?? 0, trail = Math.min(CARRY.lag, 0.45 / (Math.hypot(vx, vz) || 1));
-    const toward = (me.heading ?? 0) - (cork ? CORK.aside : CARRY.aside);
+    const toward = (me.heading ?? 0) - (cork ? CORK.aside : spec?.aside ?? CARRY.aside);
     const tx = -Math.sin(toward) * AHEAD - vx * trail, tz = -Math.cos(toward) * AHEAD - vz * trail;
     for (let left = dt; left > 1e-6; left -= 1 / 120) {
       const h = Math.min(left, 1 / 120);
@@ -249,9 +315,15 @@ export function create(step, ctx) {
 
   return {
     way,
-    // R: behind the ball where it waits, facing the hole
-    home: () => ({ x: ax - ((bx - ax) / way.long) * 3, z: az - ((bz - az) / way.long) * 3, heading: heading(bx - ax, bz - az) }),
-    get target() { const at = state === 'carry' ? nearest() : b; return { x: at.x, z: at.z }; },
+    get rested() { return passed; }, // the last resting place passed, -1 before the first
+    // R: behind the ball where it waits, facing the way
+    home: () => (way.path ? spot() : { x: ax - ((bx - ax) / way.long) * 3, z: az - ((bz - az) / way.long) * 3, heading: heading(bx - ax, bz - az) }),
+    get target() {
+      if (state !== 'carry') return { x: b.x, z: b.z };
+      if (step.rest && passed < step.rest.length - 1) { const [x, z] = next(); return { x, z }; }
+      const h = nearest();
+      return { x: h.x, z: h.z };
+    },
     get holes() { return holes.map(h => ({ x: h.x, z: h.z, full: h.full, warns: Boolean(h.warn), next: CORK.every - h.u })); },
     get blows() { return blows; },
     get ball() { return { x: b.x, y: b.y, z: b.z, state, speed: Math.hypot(b.vx, b.vz) }; },
@@ -268,13 +340,24 @@ export function create(step, ctx) {
         ctx.sound?.('spark', { step: 2 });
         fx.ring({ at: [b.x, me.y, b.z], size: 2.5, colour: '#8FF5E1', length: 0.4 });
       }
+      if (state === 'carry') for (const r of rests) {
+        if (r.k <= passed || Math.hypot(me.x - r.x, me.z - r.z) > REST.at) continue;
+        passed = r.k;
+        ((me.memo ??= {}).rest ??= {})[key] = r.k;
+        r.hoop.set({ colour: '#FFB84D' });
+        r.beam.set({ colour: '#FFB84D' });
+        fx.burst({ at: [r.x, r.y + 1.2, r.z], n: 30, colour: '#FFB84D', speed: 3, up: 4 });
+        ctx.sound?.('answer');
+        ctx.line?.(SAY.rest);
+      }
+      for (const r of rests) if (r.sign) ctx.hang?.(r.sign, r.x, r.y + 3.2, r.z);
       if (state === 'carry') {
         me.slow = CARRY.speed;
         follow(dt);
         const moves = Math.hypot(b.vx, b.vz) > CARRY.moves || Math.hypot(me.vx ?? 0, me.vz ?? 0) > CARRY.moves + 0.6;
         const near = nearest();
         if (state !== 'carry') { /* a puff took it just now */ } else if (sees && moves && step.fragile !== false && !cork) smash();
-        else if (Math.hypot(b.x - near.x, b.z - near.z) < CARRY.hole) {
+        else if (Math.hypot(b.x - near.x, b.z - near.z) < (spec?.hole ?? CARRY.hole)) {
           state = 'sink';
           hole = near;
           after = 0;
@@ -296,6 +379,7 @@ export function create(step, ctx) {
         Object.assign(b, { x: b.x + (hole.x - b.x) * k, z: b.z + (hole.z - b.z) * k, y: heightAt(hole.x, hole.z) + R - (R + 0.75) * k * k });
         if (k >= 1) {
           holed++;
+          if (me.memo?.rest) delete me.memo.rest[key];
           fx.burst({ at: [hole.x, heightAt(hole.x, hole.z) + 0.3, hole.z], n: 40, colour: '#FFB84D', speed: 3, up: 7 });
           if (cork) { // a cork stays in: that hole puffs no more
             hole.full = true;
@@ -324,7 +408,12 @@ export function create(step, ctx) {
         fx.burst({ at: one.at, n: 10, colour: '#FFB84D', speed: 2.5, up: 2.5 });
         ctx.sound?.('spark', { step: got });
       });
-      if (ball) {
+      if (model) { // the thing as it is: it does not roll, it looks the way it goes
+        ball?.setEnabled(false);
+        model.setEnabled(state !== 'broken' && state !== 'done');
+        model.position.set(b.x, b.y - spec.sink, b.z);
+        if (Math.hypot(b.vx, b.vz) > 0.6) model.rotation.y = heading(b.vx, b.vz) + Math.PI;
+      } else if (ball) {
         ball.setEnabled(state !== 'broken' && state !== 'done');
         ball.position.set(b.x, b.y, b.z);
         if (cork) { // it rolls across the way it goes
@@ -337,10 +426,11 @@ export function create(step, ctx) {
         }
       }
       if (state !== 'done') {
+        const named = Boolean(spec); // a thing with a name is "it", not "the ball"
         shown({
           title: (step.what ?? '').toUpperCase() + (cork && count > 1 ? 'S' : ''),
-          text: cork ? (state === 'free' ? SAY.push : SAY.puff) : state === 'free' ? SAY.walk : eyes.length ? SAY.stillBall : way.lights.length ? SAY.take : '',
-          time: cork ? fill(SAY.corks, { n: holed, of: count }) : way.lights.length ? (got === 1 ? SAY.light : fill(SAY.lights, { n: got })) : count > 1 ? fill(SAY.balls, { n: holed, of: count }) : '',
+          text: cork ? (state === 'free' ? SAY.push : SAY.puff) : state === 'free' ? (passed >= 0 ? SAY.rested : named ? SAY.walkIt : SAY.walk) : eyes.length ? (named ? SAY.stillIt : SAY.stillBall) : way.lights.length ? SAY.take : '',
+          time: cork ? fill(SAY.corks, { n: holed, of: count }) : rests.length ? fill(SAY.rests, { n: passed + 1, of: rests.length }) : way.lights.length ? (got === 1 ? SAY.light : fill(SAY.lights, { n: got })) : count > 1 ? fill(SAY.balls, { n: holed, of: count }) : '',
         });
       }
     },
@@ -352,6 +442,8 @@ export function create(step, ctx) {
       marks.forEach(mark => mark.off());
       watch.off();
       ball?.dispose();
+      model?.dispose();
+      for (const r of rests) r.sign?.dispose();
       if (me) me.slow = 0;
       shown(null);
     },

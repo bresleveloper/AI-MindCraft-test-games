@@ -7,9 +7,10 @@
 //   beside.update(dt)   beside.on(walkerEvent)   beside.rule(ruleEvent) → was it ours?   beside.refresh()
 //   beside.jump(id) (the big map)   beside.near(thingId)   beside.seenFrom(thingId) → m   beside.keep() / restore(saved)
 import { PLACES } from '../isle/map.js';
+import { heightAt } from '../world/here.js';
 import { story } from './data.js';
 
-export const QUESTS = ['letter', 'queue', 'song', 'three', 'kevin']; // by the ids of their spots
+export const QUESTS = ['letter', 'queue', 'song', 'three', 'kevin', 'books', 'scary', 'dial', 'old', 'bottle', 'forum', 'readme']; // by the ids of their spots
 const AT_PORT = 2.5, LEFT_PORT = 6;   // m: walked up to a port, and gone from it
 const SEEN = 60;                      // m: a quest or a guest shows its name from here, and is on your map
 const NUDGE = 40;                     // m: somebody with a question is said once, from here (J2, fault 6)
@@ -38,7 +39,7 @@ export const SAY = {
 const fill = (text, values) => String(text ?? '').replace(/\{(\w+)\}/g, (all, k) => values[k] ?? all);
 const dist = (you, [x, z]) => Math.hypot(you.x - x, you.z - z);
 
-export function createBeside({ hand, hud, you, audio, cast, ports = [], warp, quiet, jumped, target, name, root }) {
+export function createBeside({ hand, hud, you, audio, cast, stage, ports = [], warp, quiet, jumped, target, name, root }) {
   const book = () => story.books.island, state = () => hand.game.state;
   const at = ports.map(p => ({ id: p.id, name: p.name ?? p.id, at: p.at ?? [p.x, p.z] }));
   const met = new Set(), seen = new Set(), spotted = new Set(), rung_ = new Set(), copies = [];
@@ -97,7 +98,8 @@ export function createBeside({ hand, hud, you, audio, cast, ports = [], warp, qu
   }
   function map() {
     const s = state(), jobs = book().jobs ?? {}, next = target?.() ?? null;
-    const list = (book().guests ?? []).filter(one => met.has(one.id) || spotted.has(one.id) || s.guests?.includes(one.id));
+    // and the two that the forum stones named (SIGNED: M.)
+    const list = (book().guests ?? []).filter(one => met.has(one.id) || spotted.has(one.id) || s.guests?.includes(one.id) || s.stones?.includes(one.id));
     const part = {
       next,
       ...(rules() ? { ports: states() } : {}),
@@ -112,8 +114,15 @@ export function createBeside({ hand, hud, you, audio, cast, ports = [], warp, qu
 
   // ---- what a finished quest leaves behind (bible, plan section 9) ----
   function gifts() {
-    // what the feet and the places show of it (move/toys.js: AFTER YOU opens the queue gates; isle/view/places)
-    const left = { queue: done('queue'), letter: done('letter'), song: done('song'), three: done('three') && (state().flags.threeCircle ? 'circle' : true), kevin: done('kevin') };
+    // what the feet and the places show of it (move/toys.js: AFTER YOU opens the queue gates; isle/view/places). M4: the
+    // plant is a bounce pad ('thin' grew, 'water' filled up), the lit way is lit, the ping reaches farther, stepping
+    // stones cross the lake, a bottle comes, the stones name two guests, a broken bridge holds
+    const flags = state().flags, left = {
+      queue: done('queue'), letter: done('letter'), song: done('song'), three: done('three') && (flags.threeCircle ? 'circle' : true), kevin: done('kevin'),
+      books: done('books') && (flags.booksThin ? 'thin' : 'water'), scary: done('scary'), dial: done('dial'), old: done('old'),
+      bottle: done('bottle'), forum: done('forum'), readme: done('readme'),
+      bottleToday: hand.things.some(t => t.id === 'bottle:daily'), // today's bottle lies on its sand (RULES, DRESS)
+    };
     if (Object.values(left).some(Boolean)) you.gifts = { ...you.gifts, ...left };
     if (done('letter')) { // DEAR RONI: Moti says hello by your name, each time you come home
       const d = dist(you, PLACES.sill);
@@ -132,18 +141,34 @@ export function createBeside({ hand, hud, you, audio, cast, ports = [], warp, qu
     }
   }
 
+  // ---- DOES SHE STILL ASK?: afterwards the old one sits at the Window (spot oldUp) and looks into the glass ----
+  // DRESS's model of it, as it sits at the Cache (isle/view/places/cache.js)
+  let oldThere = false;
+  function oldAtWindow() {
+    const t = !oldThere && hand.things.find(one => one.id === 'oldUp');
+    if (!t || !stage?.scene) return;
+    oldThere = true;
+    const [x, z] = t.at, [wx, wz] = spotAt('moti') ?? PLACES.sill;
+    import('../isle/view/toys.js').then(async m => {
+      const parts = await m.pieces(stage.scene, 'prop_cache');
+      if (parts[2]) m.bake(stage, 'old at the window', parts, [[2, x, heightAt(x, z) + .05, z, Math.atan2(wx - x, wz - z), 1.5]], { rim: [1, .85, .55, .5], self: .3 });
+    }).catch(e => console.warn(`beside: the old one did not come: ${e?.message ?? e}`));
+  }
+
   // ---- what is near you and not on NEXT: said once ----
   function point() {
+    // what you are reading, and the job you are on, come first: this line used to wipe the answer of the thin book
+    const wait = hand.reading || Boolean(hand.game.state.work?.doing);
     for (const g of guests()) {
       const d = dist(you, g.at);
       if (d < SEEN) spotted.add(g.guest);
-      if (d > NUDGE || d < 8 || met.has(g.guest) || rung_.has(g.guest)) continue;
+      if (wait || d > NUDGE || d < 8 || met.has(g.guest) || rung_.has(g.guest)) continue;
       rung_.add(g.guest);
       hand.fx.ring?.({ at: [g.at[0], (g.y ?? you.y) + 1.2, g.at[1]], size: 6, colour: '#8FF5E1', length: 1.4 });
       line(SAY.nudge);
       return;
     }
-    const near = !portSaid && (rules() ?? []).find(q => !q.signed && at.some(p => p.id === q.id && dist(you, p.at) < NUDGE && dist(you, p.at) > 8));
+    const near = !wait && !portSaid && (rules() ?? []).find(q => !q.signed && at.some(p => p.id === q.id && dist(you, p.at) < NUDGE && dist(you, p.at) > 8));
     if (near) { portSaid = true; line(SAY.port); }
   }
 
@@ -178,6 +203,7 @@ export function createBeside({ hand, hud, you, audio, cast, ports = [], warp, qu
       if (busy) return;
       for (const t of quests()) if (dist(you, t.at) < SEEN) seen.add(t.id);
       gifts();
+      oldAtWindow();
       point();
       map();
     },

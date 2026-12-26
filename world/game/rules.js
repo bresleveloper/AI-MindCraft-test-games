@@ -24,6 +24,13 @@ export const RULES = {
   loan: 15, loanTrust: 5, loanBelow: 10, // under 10 light a port lends 15, for 5 trust
   // red lights (plan, M3-3; bible, 10): from the morning of this day, how many clear you, and what one costs your trust
   redDay: 2, reds: 3, redTrust: 5,
+  // Roni's presents (plan, M4-5), at 10, 20, 30 and 42 guests (data/island/gifts.json sets the flags): guestsTen, one
+  // more place in the bag; guestsTwenty, ten more light that you can hold; guestsThirty, the ports are free; guestsAll,
+  // a bow tie (out/ draws it)
+  pocket: 1, jar: 10,
+  // what a side quest leaves behind, where the rules hand it out (plan, M4-2): after WRITE TO TWO OTHERS a bottle with
+  // light lies on a beach of the Lag, once a day (at: [x, z]); after SIGNED: M. the forum stones name so many guests
+  bottle: { at: [-420, -300], r: 3, light: 5 }, stones: 2,
   // Roni at the Door (plan, M3-6): what an answer does to your trust; where the Long Stair's three landings are, when the
   // data does not say, and how near its line is on one (a band across the whole stair: game/hand.js, away)
   door: { own: 5, explain: 0, deny: -10 }, landings: [[0, -420], [0, -449], [0, -478]], landing: 10,

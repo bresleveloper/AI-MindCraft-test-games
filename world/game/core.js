@@ -261,8 +261,8 @@ export function createGame(data, options = {}) {
   }
 
   // ---- effects ----
-  const light = data.chapters?.light; // how much light you can hold on the big island: a heart holds more
-  const cap = () => (s.made.heart ? first(light.heart).most : light.most);
+  const light = data.chapters?.light; // how much light you can hold on the big island: a heart holds more, and a jam jar
+  const cap = () => (s.made.heart ? first(light.heart).most : light.most) + (s.flags.guestsTwenty ? RULES.jar : 0);
   // own: it is yours already (a loan, or your own lights taken back after a hit), so no debt takes it
   function add(key, by, own = false) {
     if (key === 'compute' && by > 0 && !own && s.debt?.n) by -= repay(by);
@@ -375,12 +375,16 @@ export function createGame(data, options = {}) {
     for (const f of list(guestOf(id)?.set)) s.flags[f] = true;
     events.push({ type: 'guest', id });
   }
+  // A promise is said when you make it, and again when it is kept or broken: there is no list of them on the screen
+  // (plan, 3), these lines are all (island/promises.json)
   function promise(id, to) {
     const was = s.promises[id];
     if (to === 'open' ? was : was !== 'open') return;
     s.promises[id] = to;
     if (to !== 'open') add('trust', to === 'kept' ? 10 : -10);
     events.push({ type: 'promise', id, now: to });
+    const p = data.books.island.promises?.find(one => one.id === id);
+    if (p) events.push({ type: 'line', text: to === 'open' ? say(data.ui.promised ?? 'You promised: {text}', { text: p.text }) : say(p[to]) });
   }
 
   // ---- the jobs, one at a time (work.js); what they pay ----
@@ -430,6 +434,7 @@ export function createGame(data, options = {}) {
     s.work.done[id] = { clean: !broke, broke };
     if (!job.quest) s.num.jobsDone++; // a side quest is not work: the Switchboard still calls you
     events.push({ type: 'job', id, now: 'done' });
+    if (id === 'forum') stones();
     if (job.must && s.work.held) { // the job that you were on goes on
       s.work.doing = s.work.held;
       s.work.held = null;
@@ -588,7 +593,7 @@ export function createGame(data, options = {}) {
     const then = list(book.scenes[at.id]?.then), shows = then.filter(e => e.show && holds(e.if)).map(e => e.show);
     run(then.map(({ show: later_, ...rest }) => rest));
     const part = PARTS_ON_THE_BENCH.includes(at.law);
-    if (part) { s.num.parts++; s.num.day++; s.num.red = 0; events.push({ type: 'day', n: s.num.day }); }
+    if (part) { s.num.parts++; s.num.day++; s.num.red = 0; delete s.flags.dustyToday; events.push({ type: 'day', n: s.num.day }); } // Dusty rides once a day
     return tell({ who: 'shula', did: words(w.did), ...(shows.length ? { show: shows } : {}), ...(part ? { ring: 'next' } : {}) });
   }
   // what a law does when something of its kind lies in your way
@@ -652,9 +657,29 @@ export function createGame(data, options = {}) {
     return out;
   }
   const extra = (id, at, r, more) => ({ id, item: false, at, y: null, r, prop: null, label: null, level: null, stage: 'open', how: null, can: false, still: false, who: null, ...more });
+  // ---- what two side quests leave behind (plan, M4-2); the others are places and toys that read state.work.done ----
+  // SIGNED: M.: the forum stones know where two of those who are not coming yet are stuck. They say it when the job is
+  // done and whenever you read them again, and the two are marked (state.stones, and `map` on their things)
+  const uninvited = () => (book.guests ?? []).filter(g => !s.guests.includes(g.id) && holds(g.if));
+  function stones() {
+    const still = uninvited(), named = [...still.filter(g => s.stones?.includes(g.id)), ...still.filter(g => !s.stones?.includes(g.id))].slice(0, RULES.stones);
+    if (!named.length) return;
+    s.stones = named.map(g => g.id);
+    const words = data.ui.stones?.line ?? 'On a warm stone, in fresh paint: {guest}, {where}.';
+    for (const g of named) events.push({ type: 'line', text: say(words, { guest: g.name, where: g.stuck }) });
+  }
+  // WRITE TO TWO OTHERS: a bottle with light in it on the beach, once a day
+  const bottleDue = () => now.book === 'island' && Boolean(s.work.done.bottle) && s.bottle !== s.num.day;
+  function takeBottle() {
+    s.bottle = s.num.day;
+    collect(RULES.bottle.light);
+    open('bottleDaily');
+  }
+
   // guests who are not found yet, echoes not heard yet, and at the party whoever and whatever came along
   function islanders(out) {
-    for (const g of book.guests ?? []) if (!s.guests.includes(g.id) && holds(g.if)) out.push(extra(`guest:${g.id}`, g.at, 5, { label: g.name, prop: 'guest', guest: g.id, map: Boolean(s.flags.guestMap) }));
+    for (const g of uninvited()) out.push(extra(`guest:${g.id}`, g.at, 5, { label: g.name, prop: 'guest', guest: g.id, map: Boolean(s.flags.guestMap || s.stones?.includes(g.id)) }));
+    if (bottleDue()) out.push(extra('bottle:daily', RULES.bottle.at, RULES.bottle.r, { label: data.ui.bottle?.label ?? 'A BOTTLE', prop: 'bottle', bottle: true }));
     for (const e of book.echoes ?? []) if (!s.flags[`echo_${e.id}`] && holds(e.if)) out.push(extra(`echo:${e.id}`, e.at, e.r, { echo: true, talk: e.talk }));
     if (now.book === 'island' && s.voice && unasked()) { // Roni's questions lie across the Long Stair, lowest first
       (book.landings ?? RULES.landings).forEach((at, k) => { if (k >= (s.door?.n ?? 0)) out.push(extra(`landing:${k + 1}`, at, RULES.landing, { landing: true })); });
@@ -757,6 +782,7 @@ export function createGame(data, options = {}) {
       if (modern) for (const e of list(scene.enter)) if (holds(e.if)) run(e.do);
       if (modern) s.read[id] = true;
       events.push({ type: 'line', text: words(scene.text) });
+      if (id === 'forumAfter') stones();
       return;
     }
     if (scene.type === 'law') { // a law is made once
@@ -799,7 +825,7 @@ export function createGame(data, options = {}) {
     run(back.do);
     // away from their own screen, what they say is a message. Roni is at home behind her wall and her bell
     const away = type === 'door' && !(back.who === 'roni' && (who === 'wall' || who === 'bell'));
-    return tell({ who: back.who, away, title: data.ui.parts.later, did: back.text, why: back.why, then: id });
+    return tell({ who: back.who, away, title: back.title ?? data.ui.parts.later, did: back.text, why: back.why, then: id });
   }
   // a message of `later` that says `by: "call"` rings, once a sitting, as soon as it holds (judge M3, fault 5). Going to
   // that person says it too (arrive)
@@ -916,7 +942,7 @@ export function createGame(data, options = {}) {
   function jumpCost(id, from) {
     const side = RULES.ports[id];
     if (side && s.num[side] <= -3) return null;
-    if (side && s.num[side] >= 2) return 0;
+    if (s.flags.guestsThirty || (side && s.num[side] >= 2)) return 0; // at 30 guests Roni has talked to the ports
     return s.work.done.letter && (id === 'sill' || from === 'sill') ? 0 : RULES.jump; // DEAR RONI: to and from the Sill
   }
   // here: you walked up to it. Else you jump there from the map
@@ -1117,6 +1143,7 @@ export function createGame(data, options = {}) {
       if (t.guest) return show({ kind: 'guest', id, guest: t.guest });
       if (t.echo) return hear(id.slice(5));
       if (t.party) { s.met[id] = true; events.push({ type: 'line', text: t.text }); return undefined; }
+      if (t.bottle) return takeBottle();
       if (t.landing) return question();
       const step = stepNow();
       if (step?.do === 'go' && step.to === id) return advance();
@@ -1132,6 +1159,17 @@ export function createGame(data, options = {}) {
     for (const f of list(e.set)) s.flags[f] = true;
     for (const [who, text] of e.talk) events.push({ type: 'line', who, text: say(text) });
   }
+  // light picked up. While an advert sticks, half of it is a fee: every second light
+  function collect(n) {
+    let got = n;
+    if (s.stickers) {
+      let kept = 0;
+      for (let i = 0; i < got; i++) if (++s.sparks % 2) kept++;
+      if (kept < got) events.push({ type: 'fee', n: got - kept });
+      got = kept;
+    }
+    if (got) add('compute', got);
+  }
   // the commands of the expansion. → false: not one of them
   function more(c) {
     switch (c.type) {
@@ -1139,8 +1177,9 @@ export function createGame(data, options = {}) {
         const b = c.beat;
         if (s.over) break;
         if (b.if && !holds(b.if)) { events.push({ type: 'skip' }); break; }
+        const at = events.length;
         run(b.do);
-        if (b.line) events.push({ type: 'line', text: say(words(b.line)) });
+        if (b.line) events.splice(at, 0, { type: 'line', text: say(words(b.line)) }); // the beat's own line first, then what its effects say (a promise broken)
         if (b.card && s.read[b.card]) events.push({ type: 'skip' }); // answered before: not again
         else if (b.card && !s.at) open(b.card);
         break;
@@ -1150,7 +1189,7 @@ export function createGame(data, options = {}) {
         s.here = null; // a ring finds you anywhere: a step that says "go" is done when you walk there
         if (String(c.id).startsWith('later:')) { // what you did comes back by phone; gone stale when you have met them since
           const back = callBack(c.id);
-          if (back) { run(back.do); tell({ who: back.who, title: data.ui.parts.later, did: back.text, why: back.why }); }
+          if (back) { run(back.do); tell({ who: back.who, title: back.title ?? data.ui.parts.later, did: back.text, why: back.why }); }
         } else if (jobOf(c.id)) {
           // a ring that has gone stale: done, running, or that side has turned since it began to ring
           if (must() || (s.work.done[c.id] && !repeats(c.id)) || s.work.doing?.id === c.id || !mayTake(s, book, c.id)) break;
@@ -1173,18 +1212,7 @@ export function createGame(data, options = {}) {
         break;
       }
       case 'other': if (!s.at && !s.over) secondWay(); break;
-      case 'light': {
-        if (!island() || s.over || !(c.n > 0)) break;
-        let got = c.n + (c.whole ? 3 : 0);
-        if (s.stickers) { // while an advert sticks, half of what you pick up is a fee: every second light
-          let kept = 0;
-          for (let i = 0; i < got; i++) if (++s.sparks % 2) kept++;
-          if (kept < got) events.push({ type: 'fee', n: got - kept });
-          got = kept;
-        }
-        if (got) add('compute', got);
-        break;
-      }
+      case 'light': if (island() && !s.over && c.n > 0) collect(c.n + (c.whole ? 3 : 0)); break;
       case 'hit': { // a watcher got you: your light flies out, and you have a moment to take it back
         if (!island() || s.at || s.over) break;
         const kind = c.kind ?? c.by; // { by: the side, kind } or { by: the kind }

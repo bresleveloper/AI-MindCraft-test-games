@@ -390,7 +390,8 @@ export function createKit(stage) {
   }
 
   // the guests: one mesh for each of the six outlines, cut from npc_guests, drawn as many times as there are of it; and
-  // one of the things, drawn once for each guest who holds one (the shader folds the other nine away)
+  // two of the things (1..10 and 11..24: one drawing is then half as long), drawn once for each guest who holds one (the
+  // shader folds the others away)
   function crowd(box, things, most = 44) {
     const mat = make('out crowd', CROWD_VERTEX, CROWD_FRAGMENT, { attributes: ['position', 'normal', 'uv', 'uv2', 'color', 'gShirt', 'gTrou', 'gHair', 'gPose'] });
     // the mesh of a file in the world's metres, or only the triangles of one guest (100 x guest + code, in uv.y = 1-v),
@@ -404,7 +405,7 @@ export function createKit(stage) {
       const map = new Map(), positions = [], normals = [], uvs = [], uvs2 = [], colors = [], indices = [];
       const guestOf = i => Math.floor((Math.floor(1.5 - U[i * 2 + 1]) + .5) / 100);
       for (let t = 0; t < I.length; t += 3) {
-        if (only && guestOf(I[t]) !== only) continue;
+        if (only && !only(guestOf(I[t]))) continue;
         for (let k = 0; k < 3; k++) {
           const i = I[t + k];
           let j = map.get(i);
@@ -435,9 +436,9 @@ export function createKit(stage) {
       mesh.isVisible = false;
       return { mesh, data, most: count, count: 0, height: Math.max(...positions.filter((_, i) => i % 3 === 1)) };
     }
-    const outlines = [1, 2, 3, 4, 5, 6].map(g => cut(box, `out guests ${g}`, g, most));
-    const hands = things ? cut(things, 'out guests things', 0, 12) : null; // ten new guests
-    const all = hands ? [...outlines, hands] : outlines;
+    const outlines = [1, 2, 3, 4, 5, 6].map(g => cut(box, `out guests ${g}`, n => n === g, most));
+    const hands = things ? [cut(things, 'out guests things', n => n <= 10, 12), cut(things, 'out guests things 2', n => n > 10, 24)] : [];
+    const all = [...outlines, ...hands];
     const m = new B.Matrix(), q = new B.Quaternion(), s = new B.Vector3(), t = new B.Vector3();
     const add = (o, shirt, trousers, hair, pose) => {
       if (o.count >= o.most) return;
@@ -451,14 +452,14 @@ export function createKit(stage) {
     return {
       outlines, hands,
       begin() { for (const o of all) o.count = 0; },
-      // one guest, this frame: outline 1..6, where it stands, its clothes and what it does; held: its thing, 1..10
+      // one guest, this frame: outline 1..6, where it stands, its clothes and what it does; held: its thing, 1..24
       put(outline, { x, y, z, yaw, size = 1, tilt = 0, shirt, trousers, hair, phase = 0, arms = 0, walk = 0, mouth = 43, hat = 0, held = 0 }) {
         B.Quaternion.RotationYawPitchRollToRef(yaw + Math.PI, tilt, 0, q); // the bodies face +z
         s.setAll(size);
         t.set(x, y, z);
         B.Matrix.ComposeToRef(s, q, t, m);
         add(outlines[outline - 1], [...shirt, phase], [...trousers, 0], [...hair, 1], [arms, walk, mouth, hat]);
-        if (held && hands) add(hands, [...shirt, phase], [...trousers, held], [...hair, 1], [arms, walk, mouth, 0]); // it moves with the body
+        if (held && hands.length) add(hands[held > 10 ? 1 : 0], [...shirt, phase], [...trousers, held], [...hair, 1], [arms, walk, mouth, 0]); // it moves with the body
       },
       flush() {
         for (const o of all) {

@@ -14,6 +14,7 @@ import { createActor, groundAt, heading, lerp, smooth } from './actor.js';
 import { cueOf, progress, reached } from './cue.js';
 import { cake as cakeAt, crowd as peopleOf, echoSpots, piecesOf, told, wobbleOf } from './party.js';
 import { createProps } from './props.js';
+import { W } from './words.js';
 import { createLabels } from './labels.js';
 import { createHat, STANDS } from './hat.js';
 import wake from './beats/1-wake.js';
@@ -186,11 +187,12 @@ export async function createOut(stage, cast, g, play) {
   const party_ = story.books.outside.shows.party;
   let fake = null, worn = '';
   function watch() {
-    if (fake) return { flags: {}, read: {}, num: {}, made: {}, laws: {}, guests: [], things: [], card: null, beat: null, ...fake };
+    if (fake) return { flags: {}, read: {}, num: {}, made: {}, laws: {}, guests: [], things: [], wrong: [], climb: {}, promises: {}, card: null, beat: null, ...fake };
     const h = hooks(), state = h?.state ?? {};
     return {
       card: h?.card?.() ?? null, beat: h?.show === 'party' ? party_[h.beat] ?? null : null, flags: state.flags ?? {}, read: state.read ?? {},
       num: state.num ?? {}, made: state.made ?? {}, laws: state.laws ?? {}, guests: state.guests ?? [], name: state.name, things: h?.things?.() ?? [],
+      wrong: state.wrong ?? [], climb: state.past?.climb?.flags ?? {}, promises: state.promises ?? {},
     };
   }
 
@@ -274,6 +276,9 @@ export async function createOut(stage, cast, g, play) {
     if (o.flags.hatRival && p >= progress('surprise') && p < progress('photo')) hat.stand(you, w.t, Math.hypot(you.x - STANDS[0], you.z - STANDS[1]) < 15 || told(o.beat, 'hatRival'));
     // what became of your quests and secrets stands in the garden until the photo
     w.echoes = echoSpots(story.books.outside.echoes, o.things, o.flags);
+    // the two promises: the last piece of cake, and an old phone (beats/8-party.js plays their ends)
+    const { kevinCake, tirzaRing } = o.promises;
+    if (p >= progress('surprise') && p < progress('photo')) props.promises(kevinCake && (kevinCake === 'open' ? 'piece' : 'eaten'), Boolean(tirzaRing));
     props.echoes(p < progress('photo') ? w.echoes : [], w.t);
     // the guests hide until the garden
     gather();
@@ -281,7 +286,7 @@ export async function createOut(stage, cast, g, play) {
     for (const q of w.crowd) {
       if (out && !q.shown) Object.assign(q, { x: q.hx, z: q.hz, yaw: q.hyaw, shown: true });
       if (!out) q.shown = false;
-      Object.assign(q, { y: null, arms: 0, walking: 0, mouth: 43 });
+      Object.assign(q, { y: null, arms: 0, walking: 0, mouth: 43, hidden: false });
     }
     setDoor(p < progress('door') ? 0 : w.cue === 'door' ? Math.max(0, doorK) : 1);
     labels.list(o);
@@ -293,18 +298,50 @@ export async function createOut(stage, cast, g, play) {
     for (const a of actors) a.late();
     hat.late();
     beat?.late?.(w, w.cue);
+    // a promise that nobody kept: the dog did
+    const head = w.o.promises?.kevinCake === 'failed' && !w.dogRuns && dog.shown ? dog.node('head') : null;
+    if (head) { // on the tip of its nose (.22 m along the head bone's z)
+      const at = B.Vector3.TransformCoordinates(new B.Vector3(0, -.011, .185), head.computeWorldMatrix(true));
+      props.cream(at.x, at.y + .03, at.z, dog.yaw);
+    }
+    // the bow tie that came by post (all 42 guests: you have no neck, you wear it), the paper hat for the picture, and
+    // two guests' own things: her umbrella stays open, and in his bird seed sat a sparrow
+    if (robot.shown && !robot.lie) {
+      const neck = w.o.flags.guestsAll ? robot.node('neck')?.getAbsolutePosition() : null;
+      if (neck) props.bowtie(neck.x - Math.sin(robot.yaw) * .14, neck.y - .04, neck.z - Math.cos(robot.yaw) * .14, robot.yaw);
+      const top = progress(w.cue) >= progress('photo') ? robot.node('head')?.getAbsolutePosition() : null;
+      if (top) props.paperHat(top.x + .08, top.y + .24, top.z, robot.yaw, .34);
+    }
+    for (const q of w.crowd) if (q.shown && !q.hidden && (q.name === 'umbrella' || q.name === 'birdseed')) {
+      const y = q.y ?? groundAt(q.x, q.z), size = q.size ?? 1;
+      if (q.name === 'birdseed') props.sparrow(q.x, y + size * 1.49, q.z, q.yaw); // on his head
+      else props.umbrella(q.x - Math.cos(q.yaw) * .32, y + size * 1.9, q.z + Math.sin(q.yaw) * .32, q.yaw); // in her left hand
+    }
     crowd.begin();
-    for (const q of [...w.crowd, ...w.extra]) if (q.shown) {
+    for (const q of [...w.crowd, ...w.extra]) if (q.shown && !q.hidden) {
       crowd.put(q.outline, { x: q.x, y: q.y ?? groundAt(q.x, q.z), z: q.z, yaw: q.yaw, size: q.size ?? 1, tilt: q.tilt ?? 0, shirt: q.shirt, trousers: q.trousers, hair: q.hair, phase: q.phase, arms: q.arms, walk: q.walking, mouth: q.mouth, hat: q.hat ?? 0, held: q.held ?? 0 });
     }
     crowd.flush();
     shades.begin();
     for (const a of actors) if (a.shown) shades.put(a.x, groundAt(a.x, a.z), a.z, a.r, a.h * (1 - .7 * a.lie), 1);
-    for (const q of [...w.crowd, ...w.extra]) if (q.shown) shades.put(q.x, groundAt(q.x, q.z), q.z, .3, 1.6, .85);
+    for (const q of [...w.crowd, ...w.extra]) if (q.shown && !q.hidden) shades.put(q.x, groundAt(q.x, q.z), q.z, .3, 1.6, .85);
     props.shades(shades);
     shades.flush();
     // the lamps, and the ring of your head with them
     if (airName === 'dusk') kit.lamps([...lamps, [robot.x, robot.y + 1.92, robot.z, .62, [1, .70, .30]]]);
+  }
+
+  // ---- the things you had wrong: a new one stands at the side for a while (not under a card) ----
+  const WRONG = new Map([...(story.books.outside.wrong ?? []), ...(story.books.island.wrong ?? [])].map(x => [x.id, x]));
+  let knew = null, fresh = [];
+  function lines(dt) {
+    const ids = w.o.wrong;
+    if (!knew) knew = new Set(ids);
+    for (const id of ids) if (!knew.has(id)) { knew.add(id); if (WRONG.has(id)) fresh.push({ ...WRONG.get(id), left: 11 }); }
+    const hidden = Boolean(w.o.card) || progress(w.cue) >= progress('wave');
+    if (!hidden) for (const x of fresh) x.left -= dt;
+    fresh = fresh.filter(x => x.left > 0);
+    dom.wrong(W.wrong, hidden ? null : fresh.slice(-2).map(x => ({ was: x.was, is: x.is })), ids.length);
   }
 
   // ---- the camera: a beat's shot over main.js's, gliding from one to the next ----
@@ -394,6 +431,7 @@ export async function createOut(stage, cast, g, play) {
       }
       w.since += dt;
       const p = progress(cue);
+      lines(dt);
       if (!far && p >= progress('door')) farther().catch(() => {}); // the garage is left: the rest comes now
       document.body.classList.toggle('out-notags', p < progress('party') || p >= progress('photo'));
       setAir(airOf(p));

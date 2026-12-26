@@ -24,6 +24,8 @@ export function group(w) {
   w.moti.look(lens[0], lens[1] + 0, lens[1]);
   w.moti.look();
   const at = (a, x, z) => { a.put(x, z, heading([x, z], lens)); a.walk('idle'); a.mood('smile'); a.look(); };
+  // who thinks of no fish any more (fishZero): he stands among them and holds out what he does not have, very proud
+  if (w.o.flags.fishZero) { at(w.moti, -.95, -89.35); w.moti.both(1.15, .45, .3); }
   at(w.roni, loose ? 5.2 : 1.12, loose ? -90.2 : -90.05);
   w.roni.arm('R', loose ? 0 : 2.2, .5, .3);
   at(w.shula, loose ? -5.0 : -1.08, loose ? -90.4 : -91.3);
@@ -36,11 +38,12 @@ export function group(w) {
 }
 
 // the picture: eight moments laid over each other while you move a little, then the boxes of your eye.
-// more: [[label, { x, y, z }, half, height, gold]] for whoever else your eye finds. keep: stored for after a reload
-export function capture(w, { more = [], keep = true } = {}) {
+// more: [[label, { x, y, z }, half, height, gold]] for whoever else your eye finds. keep: stored for after a reload.
+// look: another camera; plain: no boxes of the party; draw(context, toPicture, project): whatever else is painted into it
+export function capture(w, { more = [], keep = true, look = LOOK, plain = false, draw = null } = {}) {
   const { stage } = w, canvas = stage.engine.getRenderingCanvas();
   const before = { ...stage.eye };
-  w.aim({ ...LOOK, sx: 0, sy: 0 });
+  w.aim({ ...look, sx: 0, sy: 0 });
   const out = document.createElement('canvas');
   out.width = 1280;
   out.height = 720;
@@ -74,11 +77,15 @@ export function capture(w, { more = [], keep = true } = {}) {
     c.fillStyle = '#04121F';
     c.fillText(label, x + 5, b.y - 6);
   };
-  box(W.person, { x: w.roni.x, y: 0, z: w.roni.z }, .34, 1.6);
-  box(W.person, { x: w.shula.x, y: 0, z: w.shula.z }, .4, 1.92);
-  box(W.dog, { x: w.dog.x, y: 0, z: w.dog.z }, .26, .92);
-  box(W.you, { x: w.robot.x, y: 0, z: w.robot.z }, .46, 2.12, true);
+  if (!plain) {
+    box(W.person, { x: w.roni.x, y: 0, z: w.roni.z }, .34, 1.6);
+    box(W.person, { x: w.shula.x, y: 0, z: w.shula.z }, .4, 1.92);
+    box(W.dog, { x: w.dog.x, y: 0, z: w.dog.z }, .26, .92);
+    box(W.you, { x: w.robot.x, y: 0, z: w.robot.z }, .46, 2.12, true);
+    if (w.o.flags.fishZero) box(W.person, { x: w.moti.x, y: 0, z: w.moti.z }, .34, 1.6);
+  }
   for (const one of more) box(...one);
+  draw?.(c, p => { const q = stage.project(p); return q && toPhoto(q); });
   w.aim(before);
   const data = out.toDataURL('image/jpeg', .86);
   if (keep && !w.test) try { localStorage.setItem(KEY, data); } catch { /* storage can be off */ }

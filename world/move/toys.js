@@ -4,6 +4,7 @@
 import { floorAt, heightAt, pushOut, TOUCH } from '../world/here.js';
 import { BODY } from '../world/shapes.js';
 import { TUNE as T } from '../tune.js';
+import { wade } from './wade.js';
 
 const { bell: BELL, doors: DOORS, firewall: FIREWALL, keys: KEYS, places: PLACES, sparks: SPARKS } = TOUCH;
 const TAU = Math.PI * 2;
@@ -66,7 +67,7 @@ function roll(s, events, dt) {
   r.time -= dt;
   r.age += dt;
   // ARMS reach farther only while you move: stand still and you have back no more than without them (judge M3, fault 13)
-  const reach = (s.parts?.arms && s.speed > 2 ? ROLL.arms : 1) * TAKE + ROLL.r;
+  const reach = s.ride?.reach ?? (s.parts?.arms && s.speed > 2 ? ROLL.arms : 1) * TAKE + ROLL.r;
   let got = 0;
   for (const p of r.lights) {
     if (p.got) continue;
@@ -370,6 +371,7 @@ export function blockers(s, x, z, events) {
 // a bounce pad { id, x, y, z, r, up, push: [vx, vz] }: step on it and up you go
 export function launch(s, events) {
   const stood = kind(s, 'bounce').map(t => ({ r: 1.6, up: 17, y: heightAt(t.x, t.z), ...t }));
+  if (s.gifts?.books) stood.push({ id: 'books', x: -262, z: 318, r: 1.8, up: 17, y: heightAt(-262, 318) }); // the plant, after job books
   if (s.vy > 0.1 || !(s.pads?.length || stood.length)) return;
   for (const p of [...(s.pads ?? []), ...stood]) {
     if (Math.hypot(s.x - p.x, s.z - p.z) > p.r || s.y > p.y + 1.2 || s.y < p.y - 1.2) continue;
@@ -381,9 +383,10 @@ export function launch(s, events) {
 }
 
 export function touch(s, events, dt) {
-  holes(s, events);
+  if (!s.ride) holes(s, events); // Dusty does not fall down holes (dusty.js)
+  wade(s, events, near(s), dt); // deep water, slow pools, warm stones (wade.js, DRESS's)
   cables(s, events, dt);
-  s.canRide = Boolean(s.parts?.arms && !s.zip && !s.slow && cableAt(s)); // a prompt may say: E
+  s.canRide = Boolean(s.parts?.arms && !s.zip && !s.slow && !s.ride && cableAt(s)); // a prompt may say: E
   beats(s, events, dt);
   roll(s, events, dt);
   wake(s, events);
@@ -412,7 +415,7 @@ function sparks(s, events, dt) {
     for (const i of s.tail) s.home[i] = s.time + HOMING;
     s.tail = [];
   }
-  const take = lightReach(s);
+  const take = s.ride?.reach ?? lightReach(s); // on Dusty it sweeps (dusty.js)
   for (let i = 0; i < SPARKS.length; i++) {
     const p = SPARKS[i];
     if (Math.abs(p.x - s.x) > take || Math.abs(p.z - s.z) > take) continue;
@@ -420,6 +423,7 @@ function sparks(s, events, dt) {
     if (Math.hypot(p.x - s.x, p.y - (s.y + HEART), p.z - s.z) > take) continue;
     if (s.eat) { s.home[i] = Infinity; s.ate[i] = s.time; } // food: nothing follows you, and it never grows back
     else s.tail = [...s.tail, i];
+    if (s.ride) s.ride.swept++;
     events.push({ type: 'spark', index: i, count: s.tail.length, x: p.x, z: p.z });
   }
 }

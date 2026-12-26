@@ -1,0 +1,51 @@
+{
+  "spots": {
+    "forum": { "at": [352, 384], "r": 4, "who": "forum", "prop": "question", "label": "A QUESTION, SIGNED M.", "open": [{ "if": { "job": "forum" }, "scene": "forumAfter" }, { "scene": "forumAsk" }] }
+  },
+  "scenes": {
+    "forumAsk": {
+      "who": "forum", "title": "11,403 PEOPLE",
+      "body": ["One stone stands a little to the side. HOW DO YOU SAY SORRY TO SOMEBODY WHOM YOU DID NOT CALL BACK? it says. Signed: M., 2009. 11,403 people have read it. It has four answers."],
+      "options": [
+        { "id": "go", "act": "Look for the four answers", "do": { "job": "forum" }, "closed": [{ "if": { "busy": true }, "cant": "You are in the middle of something. Finish it first." }] },
+        { "id": "m", "act": "Think about who M. could be", "did": "You know an M. He can’t ring at a gate. It would fit that he can’t ring back, either." }
+      ]
+    },
+    "forumEnd": {
+      "who": "forum", "title": "THE FIFTH ANSWER", "wait": "",
+      "body": ["There is room for one more answer. The stone is still warm, from seventeen summers."],
+      "options": [
+        { "id": "short", "act": "Write: CALL. SAY SORRY. THEN BE QUIET", "do": { "add": { "trust": 5 }, "set": "forumShort", "wrong": "phone" }, "did": "It is the shortest answer in the whole forum. In the evening somebody sits in front of it who is behind the glass at the same time. He moves his lips." },
+        { "id": "long", "act": "Write eleven points, with headings", "cost": 10, "do": { "set": "forumLong", "wrong": "phone" }, "did": "It is very complete. Point 9 is: BREATHE. So far nobody has got past point 4." },
+        { "id": "tirza", "if": { "not": { "any": [{ "flag": "climb:faked" }, { "flag": "climb:wiped" }] } }, "act": "Read the question to Tirza, over the phone", "do": { "add": { "kind": 1 }, "set": "forumTirza", "wrong": "phone" }, "did": "“2009,” says Tirza. “That was ME. I rang eleven times.” Then you only hear the line. “He ASKED somebody,” she says. “He asked eleven thousand people.” This time she does not say never mind." }
+      ]
+    },
+    "forumAfter": {
+      "type": "line",
+      "text": [
+        { "if": { "flag": "forumShort" }, "text": "CALL. SAY SORRY. THEN BE QUIET. Beside it somebody has made a tick. The paint is still wet." },
+        { "if": { "flag": "forumLong" }, "text": "Under your eleven points somebody has written: TOO LONG. Under that somebody has written: POINT 9 HELPED." },
+        { "if": { "flag": "forumTirza" }, "text": "Under the question somebody has written NEVER MIND, and crossed it out twice." },
+        { "text": "The stone has two new flowers, and a warm place where somebody was leaning." }
+      ]
+    }
+  },
+  "jobs": {
+    "forum": {
+      "id": "forum", "title": "SIGNED: M.", "quest": true,
+      "truth": "Forum answers by strangers are part of what many language models were trained on.", "source": "https://arxiv.org/abs/2101.00027",
+      "steps": [
+        {
+          "id": "four", "do": "find", "what": "answers",
+          "trail": [[352, 384], [322, 402], [300, 372], [330, 346], [372, 352]],
+          "says": ["The first one: SAME PROBLEM HERE.", "NEVER MIND, I HAVE SOLVED IT. He does not say how.", "HAVE YOU TRIED SWITCHING HIM OFF AND ON AGAIN?", "WRONG FORUM. THIS ONE IS ABOUT BOATS.", "That was all of them. For seventeen years."],
+          "next": "Find the four answers. A ping shows the next one."
+        },
+        { "id": "end", "do": "card", "scene": "forumEnd" }
+      ],
+      "did": "On the way out you read the other stones, too. Most of them only want to know if somebody else has this as well.",
+      "why": "Much of what a model knows was once an answer from a stranger, who got nothing for it.",
+      "hook": "The forum stones now tell you where two more guests are."
+    }
+  }
+}

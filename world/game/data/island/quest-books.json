@@ -1,0 +1,52 @@
+{
+  "spots": {
+    "books": { "at": [-262, 318], "r": 4, "who": "plant", "prop": "plant", "label": "A PLANT", "open": [{ "if": { "job": "books" }, "scene": "booksAfter" }, { "scene": "booksAsk" }] }
+  },
+  "scenes": {
+    "booksAsk": {
+      "who": "plant", "title": "FIVE BOOKS",
+      "body": ["On the shore of the Cache stands a plant, and hangs its head. Five new books lie about the shore. “All five say: water it every hour,” says the plant. “All FIVE.” It is standing in a puddle."],
+      "options": [
+        { "id": "go", "act": "Read the books for it", "do": { "job": "books" }, "closed": [{ "if": { "busy": true }, "cant": "You are in the middle of something. Finish it first." }] },
+        { "id": "feel", "say": "And how do you feel?", "did": "“Wet,” says the plant. It thinks about it. “But five books,” it says." }
+      ]
+    },
+    "booksEnd": {
+      "who": "plant", "title": "FIVE AGAINST ONE", "wait": "",
+      "body": ["Five thick books against one thin one. The five have copied from each other. The first of them is from last night. In the front of it is a small drawing of a hat."],
+      "options": [
+        { "id": "five", "say": "Five books can’t all be wrong.", "do": { "set": "booksFive" }, "did": "“That’s what I thought,” says the plant. It lets itself be watered. It goes blub." },
+        { "id": "thin", "say": "Once a week. And I’ll talk to you.", "do": { "add": { "kind": 1, "trust": 5 }, "set": "booksThin" }, "did": "It is quiet for a while. Then one leaf comes up, by the width of a finger. “About WHAT?” says the plant." },
+        { "id": "mark", "act": "Write into each of the five: COPIED", "cost": 10, "do": { "set": "booksMarked" }, "did": "It takes until the evening. In the morning one more book lies there: WHY THE FIVE BOOKS ARE WRONG. It is copied, too." }
+      ]
+    },
+    "booksAfter": {
+      "type": "line",
+      "text": [
+        { "if": { "flag": "booksFive" }, "text": "“Every hour,” says the plant bravely. It has begun to swim." },
+        { "if": { "flag": "booksThin" }, "text": "“And then?” says the plant. You had stopped in the middle of a story. It has two new leaves." },
+        { "if": { "flag": "booksMarked" }, "text": "“There are nine books now,” says the plant. “The ninth says that I am a lamp.”" },
+        { "text": "The plant nods at you, in a small way." }
+      ]
+    }
+  },
+  "jobs": {
+    "books": {
+      "id": "books", "title": "FIVE BOOKS, ONE PLANT", "quest": true,
+      "truth": "In a study, five planted texts among millions were mostly enough to get a wrong answer.", "source": "https://arxiv.org/abs/2402.07867",
+      "steps": [
+        {
+          "id": "look", "do": "find", "what": "books",
+          "trail": [[-262, 318], [-296, 342], [-330, 326], [-352, 350], [-306, 372], [-322, 392]],
+          "says": ["WATER IT EVERY HOUR. By an expert. His name is EXPERT.", "WATER IT EVERY HOUR. As the famous expert says.", "EVERY HOUR! With pictures. The plant has seven thumbs.", "WATER IT EVERY HOUR. The ink is still wet.", "WATER IT EVERY HOUR, as is well known. See the other four books.", "Under a stone lies a thin old one. ONCE A WEEK."],
+          "next": "Read the books on the shore. A ping shows the next one."
+        },
+        { "id": "back", "do": "go", "to": "books", "next": "Go back to the plant, and tell it what you read." },
+        { "id": "end", "do": "card", "scene": "booksEnd" }
+      ],
+      "did": "The plant asks if you know somebody who reads aloud.",
+      "why": "A few planted texts can be enough to give a model with a library the wrong answer.",
+      "hook": "Jump on the plant: it bounces you now. It grew, or it filled with water. You know which."
+    }
+  }
+}

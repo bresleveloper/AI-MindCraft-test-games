@@ -88,7 +88,7 @@ export function create(step, ctx) {
       }
       const [x, z] = points[next];
       if (Math.hypot(me.x - x, me.z - z) < FIND.reach) return found();
-      shown({ title: SAY.find, text: fill(SAY.findGo, { what: (step.what ?? 'sign').replace(/s$/, '') }), time: fill(SAY.findCount, { n: next, of: points.length }) });
+      shown({ title: ctx.title ?? SAY.find, text: fill(SAY.findGo, { what: (step.what ?? 'sign').replace(/s$/, '') }), time: fill(SAY.findCount, { n: next, of: points.length }) });
     },
     on(e) {
       if (done || !from || next >= points.length || (e.type !== 'ping' && e.type !== 'call')) return;

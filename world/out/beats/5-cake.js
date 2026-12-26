@@ -8,11 +8,23 @@ import { hands, HERE } from './4-kitchen.js';
 const PATH = [HERE, [5.4, -66.1], [3.9, -67.3], [3.0, -69.4], [3.15, -73.6], [4.0, -77.3], [5.3, -79.4], [6.6, -80.25], [7.6, -80.15]];
 const LONG = length(PATH), END = PATH[PATH.length - 1];
 
+// how far along the path (x, z) lies, if it is near it: you have carried the cake there on your own (4-kitchen.js)
+function from(x, z) {
+  let best = 0, near = 3, s = 0;
+  for (let i = 1; i < PATH.length; i++) {
+    const [ax, az] = PATH[i - 1], [bx, bz] = PATH[i], dx = bx - ax, dz = bz - az, len = Math.hypot(dx, dz);
+    const k = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (len * len || 1))), d = Math.hypot(x - ax - dx * k, z - az - dz * k);
+    if (d < near) { near = d; best = s + len * k; }
+    s += len;
+  }
+  return best;
+}
+
 export default {
   cues: ['cake'],
   enter(w) {
     w.memo.carried = true;
-    w.memo.walk = { s: 0, id: null, t: 0 };
+    w.memo.walk = { s: from(w.you.x, w.you.z), id: null, t: 0 };
     w.dom.dark(.85, .01, true); // an hour has gone by: the rain has stopped
     requestAnimationFrame(() => w.dom.dark(0, 1.2, true));
   },

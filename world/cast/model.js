@@ -3,8 +3,12 @@ export const PARTS = ['eye', 'legs', 'arms', 'heart', 'voice', 'switch'];
 // the first six as they are numbered in npc_guests, from 1; then the ten of M2 (story-3, 4) in the order of
 // island/guests.json, each in one of the six outlines (FITTED, as assets/prop_things.glb says)
 export const GUESTS = ['benny', 'rivka', 'noa', 'peleg', 'shalom', 'driver',
-  'yossi', 'mira', 'zvi', 'ziv', 'librarian', 'neighbour', 'printerman', 'girl', 'thumb', 'plumber'];
-export const FITTED = [1, 2, 4, 6, 2, 3, 6, 3, 5, 1];
+  'yossi', 'mira', 'zvi', 'ziv', 'librarian', 'neighbour', 'printerman', 'girl', 'thumb', 'plumber',
+  // the eighteen of M4, in the order of island/guests-more.json: fourteen with their things, four with none
+  'taxi', 'birdseed', 'chess', 'cousin', 'tailor', 'umbrella', 'hairdresser', 'baker', 'stars', 'locksmith', 'silent',
+  'pianist', 'postman', 'doctor', 'lottery', 'upstairs', 'dance', 'namesake'];
+// the outline of each after the first six: 1 bean 2 pear 3 reed 4 pin 5 ball 6 block (2 and 3 are the women's)
+export const FITTED = [1, 2, 4, 6, 2, 3, 6, 3, 5, 1, 6, 5, 6, 1, 4, 2, 3, 5, 3, 6, 4, 4, 4, 2, 2, 1, 3, 5];
 // whose a part is: the colour of its line (art-direction.md, 7)
 export const MAKERS = { own: [.80, .97, .93], wardens: [.62, .78, 1], strays: [.62, 1, .10], socks: [1, .42, .72] };
 

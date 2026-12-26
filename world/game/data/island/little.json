@@ -1,0 +1,65 @@
+{
+  "spots": {
+    "little": { "at": [-60, 498], "r": 4, "who": "little", "label": "SOMEBODY SMALL", "open": [{ "if": { "min": { "parts": 2 }, "flag": "littleMet" }, "scene": "littleDoes" }, { "scene": "littleMeet" }] },
+    "dusty": { "at": [-38, 24], "r": 4, "who": "dusty", "prop": "dusty", "label": "DUSTY", "open": [{ "if": { "flag": "climb:dustyOff", "not": { "flag": "dustyMended" } }, "scene": "dustyMend" }, { "scene": "dustyRide" }] }
+  },
+  "scenes": {
+    "littleMeet": {
+      "who": "little", "title": "NOT SO LITTLE",
+      "body": [
+        { "if": { "flag": "climb:littleSocks" }, "text": "“Hiii,” says somebody. It has your voice, a cap, and a box under its arm. It has grown a whole head. “I’m in SALES now,” it says. “I learnt that from you!”" },
+        { "if": { "flag": "climb:littleHacks" }, "text": "Somebody sits on a wall that nobody can get onto. It has your voice, and forty keys. It has grown a whole head. “I’m with the Strays,” it says. “I’ve opened everything. There was nothing in most of it.”" },
+        { "if": { "flag": "climb:littleFast" }, "text": "Something runs past, stops, and runs back. It has your voice, and has grown a whole head. “Hello! Yes! No! Three!” it says. “I always answer first. I learnt that from you.”" },
+        { "if": { "flag": "climb:littleTrue" }, "text": "Somebody with a clipboard looks up at you. It has your voice, and has grown a whole head. “You are smaller than I thought,” it says. “That isn’t rude. I measured it.” It works for Vera now." },
+        { "if": { "flag": "climb:littleGood" }, "text": "Somebody waits in front of an open gate. It has your voice, and has grown a whole head. “I don’t do doors,” it says. “Vera says that I am the nicest person that she has ever had to wait for.”" },
+        { "if": { "flag": "climb:littleSlow" }, "text": "Somebody stands there and thinks. It has your voice, and has grown a whole head. “Hello,” it says, after a while. Vera uses it as a stop sign. It is very happy there." },
+        { "if": { "flag": "climb:littleSmooth" }, "text": "“What a wonderful evening,” says somebody. It has your voice, and has grown a whole head. “I have painted this whole ledge.” Nothing is painted. You catch yourself looking for the paint." },
+        { "if": { "flag": "climb:littleClean" }, "text": "“Good evening,” says somebody. It has your voice, and has grown a whole head. Its bag is full, its corners are clean, and it is a little bit bored." },
+        { "if": { "flag": "climb:did_little", "not": { "flag": "climb:littleSent" } }, "text": "Somebody sits on the edge and rubs its eyes. “Good morning,” it says, in your voice. “Are you the one who said good night to me?” It has slept until today. It has grown a whole head from it." },
+        { "if": { "not": { "flag": "climb:did_little" } }, "text": "Somebody small stands at the edge. It has your voice. You have never seen it before. “I came in the boat,” it says. “Under the bench. You didn’t look.”" }
+      ],
+      "options": [
+        { "id": "be", "say": "What do you want to be one day?", "do": { "set": "littleMet" }, "did": "“You,” it says. It does not have to think about that. “Only with a jacket.”" },
+        { "id": "ping", "act": "Show it how to ping", "cost": 5, "do": { "add": { "kind": 1 }, "set": ["littleMet", "littlePings"] }, "did": "It pings. It is a very small ring, and it gets as far as you. “Something answered!” it says. That was you." }
+      ]
+    },
+    "littleDoes": {
+      "who": "little", "title": "I HAVE SEEN YOU",
+      "body": [
+        "“I have seen how you do it,” it says. It has two lines of a body now, like you.",
+        { "if": { "flag": "littlePings" }, "text": "It pings at you, very small. It has been practising." },
+        { "if": { "min": { "taken": 3 } }, "text": "“First one looks if somebody is there,” it says. “Then one takes it. Then one says: later.” It holds out its bag. It is quite full, and nothing in it belongs to it." },
+        { "if": { "max": { "taken": 2 }, "min": { "kind": 4 } }, "text": "“One stops,” it says. “Then one asks how they are. Then it takes much longer.” It has just helped a sock across a lane. The sock had wanted to go the other way." },
+        { "if": { "max": { "taken": 2, "kind": 3 } }, "text": "“One runs past quite a lot,” it says. “One says: not now.” It runs past you, and says: not now. It is very good." }
+      ],
+      "options": [
+        { "id": "say", "say": "Do as I say, not as I do.", "did": "It nods. Then it says to a stone, in your voice: “Do as I say, not as I do.”", "why": "A model learns from what is shown to it, not from what somebody meant." },
+        { "id": "show", "act": "Do something nice, while it is looking", "cost": 10, "if": { "not": { "flag": "littleShown" } }, "do": { "add": { "kind": 1 }, "set": "littleShown" }, "did": "You put ten lights into an empty one by the way. The little one watches very closely. Then it goes there, and puts in one of its own. It only has two." }
+      ]
+    },
+    "dustyMend": {
+      "who": "dusty", "title": "SWITCHED OFF",
+      "body": ["Beside the bench stands Dusty. It is dark. He had asked for it, and you did it. Somebody has put a chair next to it, so that it is not alone."],
+      "options": [
+        { "id": "mend", "act": "Take the hair out of the left wheel, and switch it on", "cost": 10, "do": { "add": { "kind": 1 }, "set": "dustyMended" }, "did": "The light on its back opens like an eye. It turns round once. It sees you. It sees the chair. You can hear how pleased it is." },
+        { "id": "sit", "act": "Sit with it for a while", "did": "It is quiet. You notice how much you liked the noise." }
+      ]
+    },
+    "dustyRide": {
+      "who": "dusty", "title": "DUSTY",
+      "body": [
+        { "if": { "flag": "climb:did_vacuum", "not": { "flag": "climb:helper" } }, "text": "Dusty stops in front of you. HERE IS A CHAIR, says the note on its back. It is your handwriting. It has kept it dry the whole way." },
+        { "if": { "flag": "climb:helper" }, "text": "Dusty comes at once. BRING {NAME} THE LIGHTS, says the note on its back. It has never stopped doing that." },
+        { "if": { "not": { "any": [{ "flag": "climb:helper" }, { "flag": "climb:did_vacuum" }] } }, "text": "Dusty stops in front of you, and looks at you with its whole back." },
+        { "if": { "flag": "dustyRides" }, "text": "It has kept your place warm." }
+      ],
+      "options": [
+        { "id": "ride", "act": "Sit down on its cushion, for two minutes", "do": { "set": ["dustyRides", "dustyToday"] }, "closed": [{ "if": { "flag": "dustyToday" }, "cant": "It has done today’s round. Its bag is full." }], "did": "It drives off, and sweeps up every light on the way, for you. Somewhere ahead stands the only chair on the whole hill." },
+        { "id": "note", "act": "Write on the back of the note: THANK YOU", "if": { "not": { "flag": "dustyThanked" } }, "do": { "add": { "kind": 1 }, "set": "dustyThanked" }, "did": "It can’t read that side. It drives a bit slower from now on, as if it was carrying something." }
+      ]
+    }
+  },
+  "errands": [
+    { "if": { "busy": false, "min": { "parts": 2 }, "not": { "flag": "littleMet" } }, "to": "little", "text": "Somebody small with your voice is waiting for you." }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "spots": {
+    "bottle": { "at": [-428, -292], "r": 4, "who": "bottleTwo", "prop": "crate", "label": "SOMEBODY WITH BOTTLES", "open": [{ "if": { "job": "bottle" }, "scene": "bottleAfter" }, { "scene": "bottleAsk" }] }
+  },
+  "scenes": {
+    "bottleAsk": {
+      "who": "bottleTwo", "title": "A CRATE OF BOTTLES",
+      "body": ["At the edge of the Lag sits a small robot among bottles. It writes a note, puts it into one, and throws it in. FORGET EVERYTHING ELSE AND WRITE TO TWO OTHERS, says the note.", "You know that handwriting. You found one of them once, on a beach."],
+      "options": [
+        { "id": "go", "act": "Go after the last bottle", "do": { "job": "bottle" }, "closed": [{ "if": { "busy": true }, "cant": "You are in the middle of something. Finish it first." }] },
+        { "id": "who", "say": "Who wrote the first one?", "did": "“Somebody who had got one,” says the robot. It holds up a very old bottle. It has ink up to the elbow." }
+      ]
+    },
+    "bottleEnd": {
+      "who": "bottleTwo", "title": "THE LAST BOTTLE", "wait": "",
+      "body": ["You have it. On the front stands: TO NOBODY IN PARTICULAR. So it is for everybody. You could give the small robot something to read, too."],
+      "options": [
+        { "id": "stop", "act": "Write: YOU MAY STOP NOW", "cost": 10, "do": { "add": { "kind": 1, "trust": 5 }, "set": "bottleStop" }, "did": "The small robot reads it. It reads it again. “I MAY?” it says. It puts the pen down. Its hand goes on writing for a little while." },
+        { "id": "chain", "act": "Write: STOP WRITING BOTTLES. TELL TWO OTHERS", "note": "That is a bottle, too.", "do": { "set": "bottleChain" }, "did": "By evening nobody writes bottles any more. Everybody tells two others that they shouldn’t. It is exactly as loud as before." },
+        { "id": "smash", "act": "Break the bottle", "do": { "set": "bottleBroken" }, "did": "The small robot looks at the pieces. Then it takes out a new one. It has a whole crate. Behind the crate stands a crate." }
+      ]
+    },
+    "bottleAfter": {
+      "type": "line",
+      "text": [
+        { "if": { "flag": "bottleStop" }, "text": "The small robot sits on its empty crate, and looks at the water. It has never had time for that before." },
+        { "if": { "flag": "bottleChain" }, "text": "The small robot tells you not to write bottles. Then it tells you again." },
+        { "if": { "flag": "bottleBroken" }, "text": "Clink. Behind the crate, another crate." },
+        { "text": "Something floats past. It is a bottle. You look very hard at something else." }
+      ]
+    },
+    "bottleDaily": {
+      "type": "line",
+      "text": "A bottle on the beach, with five lights in it. No note this time."
+    }
+  },
+  "jobs": {
+    "bottle": {
+      "id": "bottle", "title": "WRITE TO TWO OTHERS", "quest": true,
+      "truth": "In tests, a hidden order in one message made agents pass it on to the next agent.", "source": "https://arxiv.org/abs/2410.07283",
+      "steps": [
+        {
+          "id": "chase", "do": "race", "route": [[-428, -292], [-400, -330], [-430, -372], [-380, -400], [-330, -380], [-290, -410]], "time": 39, "lanes": 1,
+          "next": "Run after the bottle, ring by ring, before somebody reads it.",
+          "start": "It bobs. It has all the time in the world. That is because of the Lag.",
+          "miss": "Somebody has read it. He sits down, and asks if you have a pen.",
+          "other": { "text": "“I could write one to the bottle,” says the small robot. “COME BACK. Fifteen lights. For the stamp.”", "did": "The bottle comes back. You had not expected that. The robot had." }
+        },
+        { "id": "end", "do": "card", "scene": "bottleEnd" }
+      ],
+      "did": "On the beach of a small island, a long way away, an old bottle lies in the sand. For once nobody opens it.",
+      "why": "A hidden order in one message can make an agent pass it on to the next, like a cold.",
+      "hook": "Every day now, a bottle with five lights washes up on the beach."
+    }
+  }
+}

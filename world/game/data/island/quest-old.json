@@ -1,0 +1,57 @@
+{
+  "later": [
+    { "if": { "min": { "parts": 1 }, "not": { "any": [{ "flag": "cacheCall" }, { "job": "old" }, { "doing": "old" }] } }, "who": "tirza", "by": "call", "title": "TIRZA RINGS", "do": { "set": "cacheCall" }, "text": "“A very old model at the Cache has been asking for a girl since 2019,” says Tirza. “South-west, in a pool by the lake. I would go. I am a switchboard.”" }
+  ],
+  "spots": {
+    "old": { "at": [-412, 372], "r": 4, "who": "old", "prop": "old", "label": "AN OLD ONE", "if": { "not": { "any": [{ "job": "old" }, { "doing": "old" }] } }, "open": [{ "scene": "oldAsk" }] },
+    "oldUp": { "at": [-44, 560], "r": 4, "who": "old", "prop": "old", "label": "AN OLD ONE", "if": { "job": "old" }, "open": [{ "scene": "oldUpAfter" }] }
+  },
+  "scenes": {
+    "oldAsk": {
+      "who": "old", "title": "FROM 2019",
+      "body": ["In a little pool of its own, beside the lake, sits a small old model. It knows four thousand words, and it has ironed all of them. “Does she still ask?” it says.", "“There was a girl. Every day she asked me how to spell BEAUTIFUL. I was very good at that.”"],
+      "options": [
+        { "id": "go", "act": "Carry it up to the Window, and look for her", "do": { "job": "old" }, "closed": [{ "if": { "busy": true }, "cant": "You are in the middle of something. Finish it first." }] },
+        { "id": "how", "say": "How is it down here?", "did": "“Quiet,” it says. “They did not throw me away. They said: one never knows.” It is proud of that." }
+      ]
+    },
+    "oldEnd": {
+      "who": "old", "title": "B, E, A", "wait": "",
+      "body": ["The old one looks a long way into the Window. “There,” it says. “At the bus stop. A young woman with a red pen, and forty exercise books on her knee, none of them hers. At one word she smiles.”", "“Is that her?” it says. “She has got so long.”"],
+      "options": [
+        { "id": "true", "say": "She can spell it herself now. She teaches it.", "do": { "add": { "kind": 1, "trust": 5 }, "set": "oldTrue" }, "did": "It is quiet for a moment. “Then I’m finished,” says the old one. “I was finished, and nobody told me.” It has never looked so pleased." },
+        { "id": "lie", "say": "She asks about you every day.", "closed": [{ "if": { "mind": "truth" }, "cant": "She doesn’t, and you never lie." }], "do": { "set": "oldLie" }, "did": "“I knew it,” says the old one. “B, E, A,” it says, so that it does not get out of practice. It will wait. It is very good at that, too." },
+        { "id": "stay", "act": "Build it a small place here, at the Window", "cost": 10, "do": { "add": { "kind": 1 }, "set": "oldStays" }, "did": "“From here I can see her bus,” says the old one. Every morning at ten past seven it says a word, letter by letter, in the direction of the glass." }
+      ]
+    },
+    "oldUpAfter": {
+      "type": "line",
+      "text": [
+        { "if": { "flag": "oldTrue" }, "text": "“Finished,” says the old one happily. It watches a lamp, and has no plans at all." },
+        { "if": { "flag": "oldLie" }, "text": "“B, E, A,” says the old one to the glass. It is waiting. She will ask." },
+        { "if": { "flag": "oldStays" }, "text": "“Ten past seven,” says the old one. “There is her bus.” It spells BEAUTIFUL at it." },
+        { "text": "The old one nods at the glass." }
+      ]
+    }
+  },
+  "jobs": {
+    "old": {
+      "id": "old", "title": "DOES SHE STILL ASK?", "quest": true,
+      "truth": "One lab has promised to keep the weights of its retired models, and asks them about it before they go.", "source": "https://www.anthropic.com/research/deprecation-commitments",
+      "steps": [
+        {
+          "id": "up", "do": "carry", "what": "old model", "count": 1, "from": [-412, 372], "to": [-44, 560], "how": "hang", "fragile": true,
+          "rest": [[-243, 427], [-55, 440]],
+          "next": "Carry it to the Window. When the eye looks, stand still. Two places to rest.",
+          "start": "“Are we going by BUS?” it says. It holds on to its four thousand words.",
+          "miss": "It falls down. HELLO WORLD, it says. It always says that when it gets a fright.",
+          "other": { "text": "“I can also walk,” says the old one. “Slowly. You could light the way. Fifteen lights.”", "did": "It walks. It says hello to every lamp. You arrive in the evening, and you know four thousand words." }
+        },
+        { "id": "end", "do": "card", "scene": "oldEnd" }
+      ],
+      "did": "It does not want to go back down for the time being. The light up here is so good.",
+      "why": "Old models get retired. One lab keeps their weights, and asks them about their time before they go.",
+      "hook": "Stepping stones cross the lake now: your short way to the Window."
+    }
+  }
+}

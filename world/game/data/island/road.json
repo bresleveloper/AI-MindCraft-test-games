@@ -77,14 +77,14 @@
     { "id": "big", "was": "Everything has an edge.", "is": "Round every corner there is more." }
   ],
   "spots": {
-    "moti": { "at": [0, 572], "r": 9, "who": "moti", "label": "MOTI, BEHIND THE GLASS", "open": [{ "if": { "part": "voice", "not": { "flag": "motiHeard" } }, "scene": "motiHears" }, { "scene": "motiSill" }] },
+    "moti": { "at": [0, 572], "r": 9, "who": "moti", "label": "MOTI, BEHIND THE GLASS", "open": [{ "if": { "part": "voice", "not": { "flag": "motiHeard" } }, "scene": "motiHears" }, { "if": { "flag": "shulaKnew", "not": { "flag": "motiWrote" } }, "scene": "motiWrites" }, { "scene": "motiSill" }] },
     "tirza": {
       "at": [-28, 548],
       "r": 5,
       "prop": "phone",
       "who": "tirza",
       "label": "TIRZA",
-      "open": [{ "if": { "flag": "climb:faked" }, "scene": "tirzaDark" }, { "scene": "tirzaSill" }]
+      "open": [{ "if": { "min": { "parts": 3 }, "not": { "any": [{ "flag": "tirzaAsked" }, { "flag": "climb:faked" }] } }, "scene": "tirzaAsks" }, { "if": { "flag": "climb:faked" }, "scene": "tirzaDark" }, { "scene": "tirzaSill" }]
     },
     "phoneWhite": {
       "at": [-70, 250],
@@ -121,6 +121,8 @@
         { "if": { "part": "arms", "not": { "flag": "benchArms" } }, "scene": "shulaArms" },
         { "if": { "part": "heart", "not": { "flag": "benchHeart" } }, "scene": "shulaHeart" },
         { "if": { "flag": ["benchLegs", "benchArms", "benchHeart"], "not": { "any": [{ "part": "voice" }, { "doing": "blackout" }] } }, "scene": "voice" },
+        { "if": { "flag": ["metShula", "motiWrote"], "not": { "flag": "shulaRead" } }, "scene": "shulaReal" },
+        { "if": { "flag": "metShula", "min": { "parts": 1 }, "not": { "flag": "shulaKnew" } }, "scene": "shulaKnows" },
         { "scene": "shulaIdle" }
       ]
     },
@@ -136,7 +138,7 @@
       "r": 6,
       "who": "roni",
       "label": "RONI, IN A SMALL WINDOW",
-      "open": [{ "if": { "not": { "part": "voice" } }, "scene": "roniDoor" }, { "if": { "flag": "doorDone" }, "scene": "doorGo" }, { "scene": "doorAsk" }]
+      "open": [{ "if": { "min": { "parts": 2 }, "not": { "any": [{ "flag": "roniFilmsSeen" }, { "part": "voice" }] } }, "scene": "roniFilms" }, { "if": { "not": { "part": "voice" } }, "scene": "roniDoor" }, { "if": { "flag": "doorDone" }, "scene": "doorGo" }, { "scene": "doorAsk" }]
     },
     "doorway": { "at": [0, -553], "r": 5, "label": "THE DOOR IS OPEN", "if": { "flag": "doorDone" }, "open": [{ "scene": "doorOut" }] },
     "switchboard": { "at": [0, 238], "r": 8, "label": "THE SWITCHBOARD", "if": { "max": { "jobsDone": 0 } }, "open": [{ "scene": "switchboard" }] },

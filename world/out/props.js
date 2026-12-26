@@ -2,9 +2,16 @@
 // bus; and what stands at the echoes of your quests and secrets. OUT's file. None of them throws into the shadow map (it
 // is drawn once): they get long shades like the people.
 import { instance } from '../view/digital.js';
+import { story } from '../game/data.js';
 import { lin } from '../view/shade.js';
 import { groundAt, heading } from './actor.js';
 import { GARDEN } from './party.js';
+
+// where the two promises wait: by their spots (story: 'cakeBox', 'oldPhone'), a step off the bush and the big tree
+export function promisesAt() {
+  const { cakeBox, oldPhone } = story.books.outside.spots, [cx, cz] = cakeBox?.at ?? [-7.4, -77], [px, pz] = oldPhone?.at ?? [-7, -95];
+  return { cake: [cx, cz - .6], phone: [px, pz + 1] };
+}
 
 export function createProps(stage, kit, boxes, anchors) {
   const B = globalThis.BABYLON, { scene } = stage;
@@ -61,6 +68,7 @@ export function createProps(stage, kit, boxes, anchors) {
     return mesh;
   }
 
+  const flatOn = [Math.PI / 2, 0, 0]; // a cylinder that faces the front
   let cake = null, spare = null, bus = null; // their files come later: more()
   const slice = joined('out slice', [
     ['cylinder', [.22, .07, 3], [0, 0, 0], '#F2C27A'],
@@ -80,9 +88,78 @@ export function createProps(stage, kit, boxes, anchors) {
     ['box', [.16, .12, .2], [0, .27, -.36], '#7F9258'],
   ]);
 
+  // ---- the two promises that are kept or broken at the party (story: spots 'cakeBox' and 'oldPhone') ----
+  const stool = joined('out stool', [ // the last piece waits on a plate, on a stool
+    ['cylinder', [.34, .04, 16], [0, .02, 0], '#8A6A48'], ['cylinder', [.07, .56, 8], [0, .3, 0], '#8A6A48'],
+    ['cylinder', [.5, .05, 20], [0, .6, 0], '#A9825A'], ['cylinder', [.38, .016, 24, .4], [0, .635, 0], '#FFFBEF'],
+  ]);
+  const piece = joined('out piece', [
+    ['cylinder', [.3, .1, 3], [0, .695, 0], '#F2C27A'], ['cylinder', [.306, .028, 3], [0, .758, 0], '#F48CA8'],
+    ['cylinder', [.022, .1, 8], [0, .82, .02], '#FFF4D8'], ['cylinder', [.034, .05, 8, .004], [0, .9, .02], '#FFB84D'],
+  ]);
+  const parcel = joined('out parcel', [ // for Room 1
+    ['box', [.3, .18, .24], [0, .735, 0], '#B8895A'], ['box', [.31, .022, .05], [0, .826, 0], '#C8383A'],
+    ['box', [.05, .022, .25], [0, .827, 0], '#C8383A'], ['box', [.12, .006, .08], [.07, .839, .05], '#FFFBEF'],
+  ]);
+  const oldPhone = joined('out old phone', [ // on a crate, in the light of a window that lies on the grass
+    ['box', [1.2, .012, .9], [0, .07, .35], '#FFD466'], ['box', [1.2, .016, .05], [0, .071, .35], '#B8862E'], ['box', [.05, .016, .9], [0, .071, .35], '#B8862E'],
+    ['box', [.5, .44, .42], [0, .22, 0], '#8A6A48'], ['box', [.52, .03, .44], [0, .45, 0], '#A9825A'],
+    ['box', [.34, .13, .26], [0, .53, 0], '#1E1D26'], ['cylinder', [.17, .02, 18], [0, .56, .135], '#E9EEF8', flatOn],
+    ['cylinder', [.06, .03, 12], [0, .56, .14], '#1E1D26', flatOn], ...[-.1, .1].map(x => ['box', [.05, .05, .07], [x, .625, 0], '#1E1D26']),
+  ]);
+  const handset = joined('out handset', [
+    ['box', [.3, .045, .05], [0, 0, 0], '#1E1D26'], ...[-.13, .13].map(x => ['cylinder', [.09, .06, 12], [x, -.035, 0], '#1E1D26']),
+  ]);
+  const cream = joined('out cream', [ // what a dog has on its nose when nobody kept a promise
+    ['cylinder', [.085, .045, 10, .035], [0, 0, 0], '#FFFDF4'], ['cylinder', [.03, .02, 8], [.02, .032, 0], '#F48CA8'],
+  ]);
+  const spots = promisesAt();
+
+  // ---- for the last picture: a bow tie that came by post, a paper hat, an umbrella that stays open, a sparrow ----
+  const cone = (bottom, top, high, at, hex, turn) => ['cylinder', [bottom, high, 12, top], at, hex, turn];
+  const bowtie = joined('out bow tie', [
+    cone(.11, .02, .11, [-.06, 0, 0], '#E0266E', [0, 0, -Math.PI / 2]), cone(.11, .02, .11, [.06, 0, 0], '#E0266E', [0, 0, Math.PI / 2]),
+    ['box', [.045, .05, .05], [0, 0, .01], '#8E1446'],
+  ]);
+  const hatOn = joined('out paper hat', [
+    cone(.22, 0, .3, [0, .15, 0], '#E0462E'), cone(.166, .112, .055, [0, .1, 0], '#FFFBEF'), cone(.08, .026, .055, [0, .22, 0], '#FFFBEF'),
+    ['cylinder', [.06, .05, 8, .03], [0, .31, 0], '#FFD27A'],
+  ]);
+  const umbrella = joined('out umbrella', [
+    cone(1.05, .06, .24, [0, 0, 0], '#E8B923'), cone(.3, 0, .07, [0, .15, 0], '#2E3A5C'),
+    ['cylinder', [.028, 1, 8], [0, -.58, 0], '#2B1D16'], ['box', [.09, .028, .028], [.03, -1.08, 0], '#2B1D16'],
+  ]);
+  const sparrow = joined('out sparrow', [
+    ['cylinder', [.075, .13, 10, .06], [0, .045, 0], '#8A5A32', [Math.PI / 2, 0, 0]], cone(.075, 0, .1, [0, .047, -.11], '#6A4020', [-Math.PI / 2, 0, 0]),
+    ['cylinder', [.066, .06, 10, .05], [0, .095, .05], '#A9825A'], cone(.028, 0, .035, [0, .095, .1], '#FFB84D', [Math.PI / 2, 0, 0]),
+    ...[-.022, .022].map(x => ['box', [.012, .012, .012], [x, .11, .078], '#10203A']),
+  ]);
+
+  // ---- THE TRUCE (endings.json): on the garden table a tablet leans against the bread (the table's own loaf), three
+  // faces share it, and of one you see only an ear; and two wet napkins, the second one Zip's copy. The words on them are
+  // painted into the picture ----
+  const face = (x, hex) => [
+    ['cylinder', [.11, .012, 24], [x, 0, .019], hex, [Math.PI / 2, 0, 0]],
+    ...[-.022, .022].map(u => ['cylinder', [.017, .014, 10], [x + u, .016, .023], '#10203A', [Math.PI / 2, 0, 0]]),
+    ['box', [.042, .009, .006], [x, -.022, .027], '#10203A'],
+  ];
+  const ear = x => [ // Sunny, too close: the side of her head, an ear and a ring in it
+    ['box', [.148, .28, .006], [x, 0, .017], '#FF8FC4'], ['box', [.05, .28, .007], [x - .048, 0, .018], '#B8386E'],
+    ['ring', [.098, .019], [x + .012, .005, .024], '#C2487C', [Math.PI / 2, 0, 0], [.82, 1, 1.3]],
+    ['ring', [.045, .012], [x + .006, .008, .024], '#C2487C', [Math.PI / 2, 0, 0], [.82, 1, 1.3]],
+    ['ring', [.03, .008], [x + .012, -.077, .03], '#FFD27A', [Math.PI / 2, 0, 0]],
+  ];
+  const tablet = joined('out tablet', [
+    ['box', [.5, .33, .022], [0, 0, 0], '#23222C'], ['box', [.47, .3, .006], [0, 0, .013], '#10203A'],
+    ...[-.078, .078].map(x => ['box', [.006, .3, .004], [x, 0, .022], '#3E4A6E']),
+    ...ear(-.157), ...face(0, '#C8FF5A'), ...face(.157, '#8FB8FF'), // Sunny, Zip, Vera
+  ]);
+  const napkins = joined('out napkins', [
+    ['box', [.27, .008, .2], [0, .004, 0], '#FFFDF4'], ['box', [.25, .008, .18], [.31, .005, .03], '#F4F0E6', [0, .2, 0]],
+  ]);
+
   // ---- what stands at an echo (out/party.js says which and where), each facing +z: turned to where you come from, the
   // south, and a little to the middle of the garden ----
-  const flatOn = [Math.PI / 2, 0, 0]; // a cylinder that faces the front
   const chair = (x, cushion) => [
     ['box', [.36, .05, .36], [x, .44, 0], '#C98E5A'], ['box', [.36, .36, .04], [x, .68, -.16], '#C98E5A'],
     ...[[-.15, -.15], [.15, -.15], [-.15, .15], [.15, .15]].map(([u, v]) => ['box', [.04, .42, .04], [x + u, .21, v], '#8A6A48']),
@@ -158,6 +235,31 @@ export function createProps(stage, kit, boxes, anchors) {
       ...[-.055, .055].map(x => ['box', [.06, .14, .06], [x, .07, 0], '#2B2450']),
       ...[0, 1, 2, 3, 4].map(i => ['cylinder', [.07, .006, 10], [.2 + i * .11, .075, (i % 2 ? .07 : -.02)], '#3E3D49']),
     ],
+    // ---- the fourth act's quests ----
+    shula: [ // Moti's letter, soft at the folds, and the letter with a K that Shula says
+      ['cylinder', [.3, .04], [0, .02, 0], '#8A6A48'], ['cylinder', [.06, .9, 8], [0, .46, 0], '#8A6A48'],
+      ...[-.13, .13].map(x => ['box', [.27, .34, .012], [x, 1.07, 0], '#F4EBD0', [0, x < 0 ? .28 : -.28, 0]]),
+      ...[1.17, 1.11, 1.05, .99].map(y => ['box', [.17, .012, .004], [-.12, y, .045], '#6A6472', [0, .28, 0]]),
+      ['box', [.032, .23, .012], [.085, 1.075, .062], '#2F6EC8'], ['box', [.032, .15, .012], [.145, 1.123, .062], '#2F6EC8', [0, 0, -.8]], ['box', [.032, .15, .012], [.145, 1.027, .062], '#2F6EC8', [0, 0, .8]],
+    ],
+    bottle: [ // a crate of bottles, one with a letter in it
+      ['box', [.66, .26, .34], [0, .13, 0], '#8A6A48'], ['box', [.68, .04, .36], [0, .27, 0], '#A9825A'],
+      ...[-.2, 0, .2].flatMap((x, i) => [['cylinder', [.14, .4, 14], [x, .49, 0], ['#3E8F5A', '#5FB0A0', '#3E8F5A'][i]], ['cylinder', [.14, .1, 14, .05], [x, .74, 0], '#3E8F5A'], ['cylinder', [.05, .11, 8], [x, .84, 0], '#3E8F5A']]),
+      ['cylinder', [.07, .26, 10], [0, .5, .06], '#FFFBEF', [0, 0, .25]], ['cylinder', [.062, .05, 10], [0, .91, 0], '#C98A5A'],
+    ],
+    fish: [ // a trout on a board, for whoever has a lot about trout
+      ['cylinder', [.3, .04], [0, .02, 0], '#8A6A48'], ['cylinder', [.06, .85, 8], [0, .44, 0], '#8A6A48'],
+      ['box', [.82, .4, .04], [0, 1.05, -.02], '#6A4A2E'], ['box', [.74, .33, .012], [0, 1.05, .004], '#A9825A'],
+      ['cylinder', [.22, .05, 24], [-.04, 1.06, .045], '#7FA7B8', [Math.PI / 2, 0, 0], [2.2, 1, 1]], ['cylinder', [.19, .045, 3], [.27, 1.06, .045], '#5C8696', [Math.PI / 2, 0, 0]],
+      ['cylinder', [.04, .015, 10], [-.19, 1.085, .075], '#FFFBEF', [Math.PI / 2, 0, 0]], ['cylinder', [.022, .02, 8], [-.19, 1.085, .08], '#10203A', [Math.PI / 2, 0, 0]],
+      ...[-.04, .04, .12].map((x, i) => ['cylinder', [.026, .012, 8], [x, 1.07 - (i % 2) * .05, .074], '#D14A52', [Math.PI / 2, 0, 0]]),
+    ],
+    guests: [ // Roni's list, every line ticked
+      ['cylinder', [.3, .04], [0, .02, 0], '#8A6A48'], ['cylinder', [.06, .8, 8], [0, .42, 0], '#8A6A48'],
+      ['box', [.5, .72, .03], [0, 1.15, 0], '#A9825A'], ['box', [.42, .64, .012], [0, 1.15, .022], '#FFFBEF'],
+      ...[1.38, 1.26, 1.14, 1.02, .9].flatMap(y => [['box', [.22, .018, .004], [.04, y, .03], '#55525F'],
+        ['box', [.02, .045, .006], [-.14, y - .008, .031], '#2E9E5B', [0, 0, .7]], ['box', [.02, .085, .006], [-.105, y + .008, .031], '#2E9E5B', [0, 0, -.6]]]),
+    ],
     note: [['cylinder', [.06, .9, 8], [0, .45, 0], '#8A6A48'], ['box', [.4, .28, .03], [0, 1.02, 0], '#FFFBEF']],
   };
   // built now, behind the loading picture: nothing is made in play
@@ -223,6 +325,7 @@ export function createProps(stage, kit, boxes, anchors) {
       slice.setEnabled(false);
       phone.setEnabled(false);
       scooter.setEnabled(false);
+      for (const m of [stool, piece, parcel, oldPhone, handset, cream, bowtie, hatOn, umbrella, sparrow, tablet, napkins]) m.setEnabled(false);
       for (const m of Object.values(toyMesh)) m.setEnabled(false);
     },
     toy(name, x, y, z, yaw = 0, tilt = 0, size = 1) { const m = toyMesh[name]; m?.scaling.setAll(size); place(m, x, y, z, yaw, tilt); },
@@ -232,6 +335,25 @@ export function createProps(stage, kit, boxes, anchors) {
     phone(x, y, z, yaw = 0, tilt = 0) { place(phone, x, y, z, yaw, tilt); },
     scooter(x, y, z, yaw = 0) { place(scooter, x, y, z, yaw + Math.PI); }, // its front is +z, as the bodies'
     bus(on) { bus?.setEnabled(Boolean(on)); },
+    // the promise spots: cake 'piece' (waiting), 'eaten' (the dog was quicker), 'parcel' (for Room 1) or null; phone: yes?
+    promises(cake, phone) {
+      const [cx, cz] = spots.cake, [px, pz] = spots.phone;
+      if (cake) place(stool, cx, groundAt(cx, cz), cz);
+      if (cake === 'piece') place(piece, cx, groundAt(cx, cz), cz, -.6);
+      if (cake === 'parcel') place(parcel, cx, groundAt(cx, cz), cz, -.3);
+      if (phone) place(oldPhone, px, groundAt(px, pz), pz, .5);
+    },
+    handset(x, y, z, yaw = 0, tilt = 0) { place(handset, x, y, z, yaw, tilt); },
+    cream(x, y, z, yaw = 0) { place(cream, x, y, z, yaw); },
+    bowtie(x, y, z, yaw = 0) { place(bowtie, x, y, z, yaw); },
+    paperHat(x, y, z, yaw = 0, tilt = 0) { place(hatOn, x, y, z, yaw, tilt); hatOn.rotationQuaternion = B.Quaternion.RotationYawPitchRoll(yaw, 0, tilt); },
+    umbrella(x, y, z, yaw = 0) { place(umbrella, x, y, z, yaw); umbrella.rotationQuaternion = B.Quaternion.RotationYawPitchRoll(yaw, 0, -.12); },
+    sparrow(x, y, z, yaw = 0) { place(sparrow, x, y, z, yaw + Math.PI); }, // it faces +z
+    // the truce on the table: the tablet (x, y, z of the table's top) leans back against the bread behind it (north)
+    truce(x, y, z) {
+      place(tablet, x, y + .16, z - .02, 0, -.3);
+      place(napkins, x - .08, y + .016, z + .24);
+    },
     // the spots that stand now ([{ id, kind, x, z }]). t: for the chairs that are there and then are not
     echoes(list = [], t = 0) {
       for (const m of Object.values(echoMesh)) m.setEnabled(false);
@@ -242,6 +364,7 @@ export function createProps(stage, kit, boxes, anchors) {
       for (const e of standing) shades.put(e.x, groundAt(e.x, e.z), e.z, e.kind === 'queue' || e.kind === 'three' ? .6 : .26, 1.1, .7);
       if (bus?.isEnabled()) shades.put(bus.position.x, .06, bus.position.z, 1.7, 2.8, 1);
       if (scooter.isEnabled()) shades.put(scooter.position.x, scooter.position.y, scooter.position.z, .3, 1.1, .8);
+      for (const m of [stool, oldPhone]) if (m.isEnabled()) shades.put(m.position.x, m.position.y, m.position.z, .32, .8, .8);
     },
     update() {},
   };

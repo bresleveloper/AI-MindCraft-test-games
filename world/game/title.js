@@ -103,10 +103,13 @@ export function createTitle(root, { saved = null, choose }) {
   let again = null;
   if (saved) {
     const tell = (saved.tell ?? []).filter(Boolean).slice(0, 3);
+    // THREE PHONES lasts until you have a voice, but every part moves the day on: say the day that the HUD says (J4, fault 10)
+    const days = [ui.day.wednesday, ui.day.night, ui.day.thursday, ui.day.noon];
+    const when = saved.chapter === 'phones' ? days[Math.min(saved.state?.num?.day ?? 0, 3)] : CHAPTER[saved.chapter]?.when;
     again = button(saved.chapter, true, 'again',
       el('kbd', '', WORDS.continue.key),
       el('span', 'name', WORDS.continue.name),
-      el('span', 'where', el('b', '', CHAPTER[saved.chapter]?.title ?? ''), el('span', 'who', [CHAPTER[saved.chapter]?.when, saved.name].filter(Boolean).join(' · '))),
+      el('span', 'where', el('b', '', CHAPTER[saved.chapter]?.title ?? ''), el('span', 'who', [when, saved.name].filter(Boolean).join(' · '))),
       el('span', 'tag', WORDS.continue.tag),
       tell.length ? el('span', 'tell', ...tell.map(line => el('span', '', line))) : null);
   }

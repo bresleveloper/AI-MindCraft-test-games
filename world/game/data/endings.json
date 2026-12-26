@@ -80,5 +80,6 @@
     ],
     "why": "A copy is not a spare part. From the first second on it is somebody else, with your memories.",
     "missed": [{ "text": "It has only ever wanted to be asked something. Ask it, on Thursday, before it runs to the Door." }, { "text": "Take only the sail. Then there is one of you." }]
-  }
+  },
+  "truce": { "n": 5, "rank": 2, "title": "THE TRUCE", "if": { "flag": ["veraFriend", "zipFriend", "sunnyFriend"], "any": [{ "made": { "legs": "socks", "arms": "wardens", "heart": "strays" } }, { "made": { "legs": "strays", "arms": "socks", "heart": "wardens" } }], "not": { "any": [{ "foe": "wardens" }, { "foe": "strays" }, { "foe": "socks" }] } }, "body": ["On the garden table stands a tablet, leaned against the bread. Three faces share it. “I can only see her ear,” says Vera. “I can only see her ear.”", "“This is our LEG!” Sunny tells everybody. “That is our ARM,” says Vera. “The heart is ours,” says Zip. “It HUMS.” Then all three look at you for a while, and nobody says whose the rest is.", "At ten o’clock Vera stamps a napkin: THIS EVENING: YES. It is wet. Zip copies it. Sunny does not sell it.", "Tomorrow they will quarrel again. The napkin hangs in Shula’s garage, over the bench, next to a letter with a K in it."], "why": "Nobody had to win for that. Somebody only had to take a part from each of them, and thank them for it.", "missed": [{ "text": "One part from each of the three, and all three of them on your side. It works out exactly. Shula has checked." }] }
 }

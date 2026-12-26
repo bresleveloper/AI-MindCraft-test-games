@@ -55,7 +55,7 @@
       "who": "zip",
       "title": "FIVE TAGS",
       "wait": "",
-      "body": ["Five price tags lie on the ground. The Zips walk round them, as if they could bite. “That one is from the bridge,” says the small one at the back. “The light for it goes into the repairs.” Nobody has asked him."],
+      "body": [{ "if": { "flag": "leakHanded" }, "text": "Five price tags lie on the ground. The Zips walk round them, as if they could bite. “That one is from the bridge,” says somebody at the back. “The light for it goes into the repairs.” Nobody has asked him." }, { "if": { "not": { "flag": "leakHanded" } }, "text": "Five price tags lie on the ground. The Zips walk round them, as if they could bite. “That one is from the bridge,” says the small one at the back. “The light for it goes into the repairs.” Nobody has asked him." }],
       "options": [
         { "id": "balloon", "act": "Copy them all, and hang them on the sock balloon", "do": { "add": { "socks": -1 }, "set": "tagBalloon" }, "did": "By evening the balloon has a thousand price tags on it. It costs four thousand lights, or one, with a coupon. It hangs a bit lower on the left." },
         { "id": "bridge", "act": "Hang the one from the bridge back", "do": { "add": { "kind": 1 }, "set": "tagBridge" }, "did": "“So sometimes a price is RIGHT?” says Zip. They find that very unpleasant. They will talk about it all night, all of them at once." },

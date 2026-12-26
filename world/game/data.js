@@ -47,6 +47,18 @@ import stay from './data/island/stay.json' with { type: 'json' };
 import arcs from './data/island/arcs.json' with { type: 'json' };
 import treadmill from './data/island/treadmill.json' with { type: 'json' };
 import questKevin from './data/island/quest-kevin.json' with { type: 'json' };
+import questBooks from './data/island/quest-books.json' with { type: 'json' };
+import questDial from './data/island/quest-dial.json' with { type: 'json' };
+import questOld from './data/island/quest-old.json' with { type: 'json' };
+import questScary from './data/island/quest-scary.json' with { type: 'json' };
+import questBottle from './data/island/quest-bottle.json' with { type: 'json' };
+import questForum from './data/island/quest-forum.json' with { type: 'json' };
+import questReadme from './data/island/quest-readme.json' with { type: 'json' };
+import home from './data/island/home.json' with { type: 'json' };
+import little from './data/island/little.json' with { type: 'json' };
+import guestsMore from './data/island/guests-more.json' with { type: 'json' };
+import gifts from './data/island/gifts.json' with { type: 'json' };
+import promises from './data/island/promises.json' with { type: 'json' };
 import outside from './data/outside.json' with { type: 'json' };
 import people from './data/people.json' with { type: 'json' };
 import sea from './data/sea.json' with { type: 'json' };
@@ -69,7 +81,10 @@ export function book(...files) {
   return out;
 }
 
-export const ISLAND = { road, bench, exam, lorry, showroom, rings, guests, stamps, blows, priceTags, fiveStars, next, questLetter, questQueue, questSong, questThree, secrets, hat, redTeam, leak, drill, thousand, recipe, leftLegs, express, launch, hands, cleared, voice, stay, arcs, treadmill, questKevin };
+// The order counts for the lists. Only the first errand that holds is the second line under NEXT: the people come first
+// (the little one, the leaders' secrets, the home stories), then the phone calls' reminders and the three grudges of
+// next.json, which stands last for that (judge M4, fault 1)
+export const ISLAND = { road, bench, exam, lorry, showroom, rings, guests, stamps, blows, priceTags, fiveStars, questLetter, questQueue, questSong, questThree, secrets, hat, redTeam, leak, drill, thousand, recipe, leftLegs, express, launch, hands, cleared, voice, stay, little, arcs, treadmill, questKevin, questBooks, questDial, questOld, questScary, questBottle, questForum, questReadme, home, guestsMore, gifts, promises, next };
 
 const island = book(...Object.values(ISLAND));
 export const story = {

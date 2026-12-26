@@ -1,0 +1,14 @@
+{
+  "promises": [
+    { "id": "films", "to": "roni", "text": "Don’t tell him about the sixty-one films.", "kept": "He never found out. He only wondered why she knew when he had a new coat.", "failed": "You told him. He went red, from the tie up. She has written it down. She has not written what she thinks of it." },
+    { "id": "readAll", "to": "readme", "text": "Read README. All of him.", "kept": "You read him to the end. The sock is on page 40 now.", "failed": "The sock is still between page 1 and page 2. He says that it is a nice sock." },
+    { "id": "kevinCake", "to": "kevin", "text": "Bring Kevin a piece of cake. Without a sock.", "kept": "He ate it in Room 1, with the headset off.", "failed": "The dog says thank you." },
+    { "id": "tirzaRing", "to": "tirza", "text": "Ring Tirza when you are out. Once.", "kept": "You rang. She has told nobody. She has told everybody that she has told nobody.", "failed": "It did not ring. She has counted that, too." }
+  ],
+  "wrong": [
+    { "id": "party", "was": "A surprise is something that you don’t know.", "is": "A surprise is something that EVERYBODY knows, except for one. It is very heavy to carry." },
+    { "id": "cake", "was": "Cake: flour, eggs, sugar.", "is": "Cake: something that one person carries, and everybody holds their breath." },
+    { "id": "phone", "was": "2009 is long ago.", "is": "2009 is seventeen years ago. That is only long for a phone." },
+    { "id": "queue", "was": "A queue is for getting somewhere.", "is": "Some people are there for the queue." }
+  ]
+}

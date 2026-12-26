@@ -131,18 +131,18 @@ export function createHand(g, hooks = {}) {
 
   // captions: several at once follow one another, each for as long as it takes to read. While the world holds them back
   // (hooks.hush: HAT's race) they wait; what is said aloud (a show's line, the race's own) comes up at once, over them
-  let aloud = false;
+  let aloud = false, read = 0; // read: s the caption that is up still asks for
   function sayAloud(text) {
     const was = aloud;
     aloud = true;
     try { apply(beat({ line: text })); } finally { aloud = was; }
   }
   function speak(lines) {
-    if (aloud) { ui.line(lines.join('\n')); hold = readingTime(lines.join(' ')); return; }
+    if (aloud) { ui.line(lines.join('\n')); read = hold = readingTime(lines.join(' ')); return; }
     if (queue.length || hooks.hush?.()) { queue.push(...lines); return; }
     const [first, ...rest] = lines;
     ui.line(first);
-    hold = readingTime(first);
+    read = hold = readingTime(first);
     queue.push(...rest);
   }
 
@@ -262,7 +262,7 @@ export function createHand(g, hooks = {}) {
   function label(dt) {
     const shown = [];
     for (const t of things) {
-      if (!t.label) continue;
+      if (!t.label || hooks.unlabelled?.(t)) continue;
       let tag = tags.get(t.id);
       if (!tag) tags.set(t.id, (tag = createTag(t.label, 'thing')));
       tag.say(t.label);
@@ -348,10 +348,11 @@ export function createHand(g, hooks = {}) {
   function update(dt) {
     if (!begun || gone) return;
     player.update(you, dt);
+    if (read > 0 && !open()) read -= dt;
     if (queue.length && !hooks.hush?.() && !open() && (hold -= dt) <= 0) {
       const text = queue.shift();
       ui.line(text);
-      hold = readingTime(text);
+      read = hold = readingTime(text);
     }
     if (pending && !open()) {
       if (!pending.shown) { pending.shown = true; curtain(pending.id, { light: pending.id === 'outside' }); }
@@ -385,6 +386,7 @@ export function createHand(g, hooks = {}) {
     get begun() { return begun; },
     get pending() { return pending; },
     get nextText() { return nextText; },
+    get reading() { return read > 0 || queue.length > 0; }, // an answer is still being read
     get card() { return current; },
     get things() { return things; },
     get about() { return about; },

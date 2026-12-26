@@ -29,7 +29,12 @@ export const TRAILS = [
   curve('feed', [246, 36], [168, -36], [40, -14]),            // and from the Feed
   curve('toCheckpoint', [-36, 228], [-140, 196], [-250, 86]), // from the Switchboard to the Checkpoint
   curve('toFeed', [36, 228], [140, 196], [250, 86]),          // and to the Feed
+  // M4: to the outer places
+  curve('toCache', [-226, 300], [-330, 300], [-398, 380]),    // past the plant and the rows of copies, round the lake
+  curve('fromForum', [318, 326], [190, 318], [70, 266]),      // from the Old Forum back to the middle
+  curve('toLinks', [362, -124], [374, -210], [356, -290]),    // and from the Feed out to Dead Links
 ];
+const OLDER = 7; // the trails that were there before M4: their lights keep their numbers
 // behind each of the SIGNS (as you come from the bench), and one for each of the PORTS, beyond its board
 export const CRUMBS = [
   [-234.9, 21.8], [233.9, 21.8], [-27, -153], [-308.9, -62.9], [-426.9, 7.6], [-270.6, 114.5], [223.2, 205.1], [-197.9, 263.4],
@@ -37,8 +42,9 @@ export const CRUMBS = [
 ];
 const light = (x, z, up, more) => ({ x, z, y: shown(x, z) + up, trail: true, ...more });
 export const LIGHTS = [ // new ones only at the end: a saved game keeps the eaten ones by their number
-  ...TRAILS.flatMap((t, flock) => t.points.map(([x, z]) => light(x, z, 1.1, { flock }))),
+  ...TRAILS.slice(0, OLDER).flatMap((t, flock) => t.points.map(([x, z]) => light(x, z, 1.1, { flock }))),
   ...CRUMBS.flatMap(([x, z]) => [[0, 0], [1.2, .5], [.4, 1.3]].map(([a, b]) => light(+(x + a).toFixed(1), +(z + b).toFixed(1), .9))),
+  ...TRAILS.slice(OLDER).flatMap((t, k) => t.points.map(([x, z]) => light(x, z, 1.1, { flock: OLDER + k }))),
 ];
 
 // [x, z]. One of each within 15 m of each of the three ways between the bench and a district; the others where story.md

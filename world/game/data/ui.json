@@ -526,5 +526,8 @@
       "time": 19,
       "note": "With the lanes, not against them."
     }
-  ]
+  ],
+  "promised": "You promised: {text}",
+  "stones": { "line": "On a warm stone, in fresh paint: {guest}, {where}." },
+  "bottle": { "label": "A BOTTLE" }
 }

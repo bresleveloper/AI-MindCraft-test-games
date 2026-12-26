@@ -13,6 +13,9 @@ export const SAY = {
   sign: 'MEGA SOCKS', levi: ['MR. S. LEVI, 84', 'SCOOTER BATTERY'], lost: ['LOST SINCE 2019', 'NOBODY ASKED'], forLevi: 'S. LEVI',
   still: 'Stand still while a light is on you.', stillBall: 'Stand still while a light is on you or the ball.', stillRoll: 'Stand still while a light is on you or the banner.',
   walk: 'Walk up to the ball.', take: 'Take the lights on your way.', light: '1 light', lights: '{n} lights', balls: '{n} of {of}',
+  // a thing with a name that is carried a long way, with places to rest
+  walkIt: 'Walk up to it.', stillIt: 'Stand still while a light is on you or on it.', restSign: 'REST', rests: 'Rested {n} of {of}',
+  rest: 'A place to rest. If it falls now, you start again from here.', rested: 'You are back at your last rest. Pick it up again.',
   belt: 'THE BELT', card: 'Card {n} of {of}', row: '{n} in a row', hold: 'HOLD THE BELT', space: 'Space', fell: 'It fell off the belt.', cork: 'CORK', corks: '{n} of {of} in', puff: 'Wait for the puff, then push.', push: 'Walk up to the cork.',
   shove: 'Walk into it and it rolls.', metres: '{n} m to go',
   quietly: 'QUIETLY', press: 'Press Space while nobody looks.', swapping: 'Swapping. Hold still.',
@@ -25,6 +28,7 @@ export const SAY = {
   spin: 'Round and round you go.', still2: 'Look about you. Then press an arrow.',
   catchWho: 'CATCH {who}', yourself: 'YOURSELF', theRing: 'THE RING', hush: 'It is quiet. Ping it with Q.', near: 'Go closer.', breath: 'Out of breath. Now!', heels: 'Stay on their heels.',
   hold: 'HOLD ON', holdStart: 'Go to one. Then be back at each before its ring runs out.', holdKeep: 'Do not let a ring run out.', holdSlip: 'One is letting go! Run!',
+  holdOne: 'Walk up to it. The clock starts when you touch it.', holdStay: 'Stay with it. It swims off: go after it.', holdAway: 'It is getting away! Go after it.',
   holdArms: 'Your arms hold on to the one you left.', holdVoice: 'Your voice keeps the one you left busy.',
   holdFriend: 'One is held for you. The other two run faster!',
   find: 'FOLLOW', findGo: 'Go to the next {what}. Ping, and they light up.', findCount: '{n} of {of}',

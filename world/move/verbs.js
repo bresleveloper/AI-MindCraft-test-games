@@ -82,7 +82,8 @@ export function step(s, keys, dt) { // (state, keys, seconds) → events
       s.pingWish = 0;
       s.pingAt = s.time;
       const far = highUp(s.x, s.y, s.z);
-      events.push({ type: 'ping', x: s.x, y: s.y, z: s.z, r: far ? T.pingFar : T.pingNear, far });
+      const r = (far ? T.pingFar : T.pingNear) + (s.gifts?.dial ? 10 : 0); // the gift of job dial: 10 m farther
+      events.push({ type: 'ping', x: s.x, y: s.y, z: s.z, r, far });
     } else s.pingWish -= dt;
   }
 

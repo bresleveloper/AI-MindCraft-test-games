@@ -209,7 +209,8 @@ export function createCards(data, s, ctx) {
       const u = ui.item, item = data.items[at.id], carried = s.items[at.id] === 'bag';
       const top = { title: item.title, tint: item.tint, meta: [carried ? u.inBag : item.kind, `${u.from} ${say(item.from)}`] };
       const missing = item.needs && !holds(item.needs.if) ? item.needs.cant : null;
-      const full = Object.values(s.items).filter(w => w === 'bag').length >= RULES.bag ? u.bagFull : null;
+      const size = RULES.bag + (s.flags.guestsTen ? RULES.pocket : 0); // Roni's pocket (10 guests)
+      const full = Object.values(s.items).filter(w => w === 'bag').length >= size ? u.bagFull : null;
       // where on you it would land: in the bag, on the next empty mark of your mind, or in the light over your name
       const inMind = Object.values(s.items).filter(w => w === 'mind').length;
       const marks = { bag: { part: 'bag', i: 0 }, absorb: { part: 'mind', i: Math.min(3, inMind) }, reject: item.rule ? { part: 'rule', i: 0 } : null };
@@ -483,8 +484,10 @@ export function createCards(data, s, ctx) {
     const about = door ? { Door: book.names[door], wants: s.levels[door], half: Math.ceil(s.levels[door] / 2), earn, beam } : {};
     const took = s.history.findLast(([, what]) => what === 'absorb')?.[0];
     const sign = who => first(ui.signs[who]).lines.map(l => say(l, bare));
-    // an errand of Tirza's that is open: a second line under NEXT, so that "not now" does not lose it. Not when NEXT leads there
-    const errand = first(all.errands), also = errand?.text && errand.to !== next?.to ? say(errand.text) : null;
+    // an errand of Tirza's that is open: a second line under NEXT, so that "not now" does not lose it. Not when NEXT leads there.
+    // On the big island the line is somebody calling you: one that NEXT already leads to gives way to the next one (J4, fault 1)
+    const errand = island() ? list(all.errands).find(o => o.to !== next?.to && holds(o.if)) : first(all.errands);
+    const also = errand?.text && errand.to !== next?.to ? say(errand.text) : null;
     // whom the map names besides Tirza and her errands: on Friday the places you can still visit (at noon Moti only),
     // else whoever NEXT sends you to help, while it says so
     const help = s.flags.friday ? (s.num.visits > 0 ? Object.keys(VISITED).filter(id => !s.flags[VISITED[id]]) : ['moti'])

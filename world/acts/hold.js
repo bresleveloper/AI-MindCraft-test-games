@@ -2,7 +2,8 @@
 // eyes to keep busy. Each has a ring that runs down; be at it and it fills. Keep every ring alive for `time` seconds: the
 // clock starts at your first touch, and the rings run a little faster as it goes on. One about to go slips for a moment
 // before it is lost: run for it. Arms hold on to the cable you left until you reach the next one (for eyes a voice does
-// that); a ping reaches an eye from farther away, and a call reaches it too. One alone (a dial) wanders.
+// that); a ping reaches an eye from farther away, and a call reaches it too. One alone (a dial) swims off round its
+// place like a fish, and is kept only by going with it.
 import { SAY, clamp, clockText, fill, fxOf, panel, settle, walkerOf } from './shared.js';
 import { heightAt } from '../world/here.js';
 
@@ -14,8 +15,9 @@ const FRIEND = { npc_warden: '#EAF6FF', zip: '#C9A2FF', sunny: '#FF9F4A', tirza:
 
 // near: m; refill: rings a second while you are at it; speed, spare: how long a ring lasts = the round of them at this
 // speed (m/s) plus this (s); alone: of a single one; slip: s it slips before it is lost; hurry: the rings run this much
-// faster by the end; reach: the most a ping or a call reaches, m
-export const HOLD = { near: 3.2, refill: 2.5, speed: 8, spare: 3, each: 3.5, alone: 3.5, slip: 1.6, hurry: 0.25, warn: 0.3, wander: 6, reach: 28 };
+// faster by the end; reach: the most a ping or a call reaches, m; wander: m from its place of one alone, swim: rad/s
+// round it, turn: s one way before it darts back for dart s
+export const HOLD = { near: 3.2, refill: 2.5, speed: 8, spare: 3, each: 3.5, alone: 3.5, slip: 1.6, hurry: 0.25, warn: 0.3, wander: 7, swim: 0.75, turn: 7, dart: 2, reach: 28 };
 const WHITE = '#EAF6FF', MINT = '#8FF5E1', GOLD = '#FFB84D', PINK = '#FF5FA8';
 
 // the shortest closed round of the points (they are few)
@@ -46,6 +48,34 @@ function tin(ctx, x, z) {
   return { dispose: () => mesh.dispose() };
 }
 
+// where one alone is, t s after the first touch, from its place [dx, dz]: out to the south, then round and round, never
+// back through the middle, so that it cannot be waited for (standing still used to win THE FISH DIAL)
+export function swimAt(t) {
+  const beat = HOLD.turn + HOLD.dart, n = Math.floor(t / beat), u = t - n * beat;
+  const a = Math.PI + HOLD.swim * (n * (HOLD.turn - HOLD.dart) + (u < HOLD.turn ? u : 2 * HOLD.turn - u));
+  const r = HOLD.wander * Math.min(1, t / 2.5) + 0.35 * Math.sin(t * 5); // it wriggles
+  return [Math.sin(a) * r, Math.cos(a) * r];
+}
+
+// and it is drawn as what it wriggles like: a small gold fish in the ring, its head the way it goes
+function goldfish(ctx) {
+  const body = ctx.kit?.build?.(), tail = ctx.kit?.build?.();
+  if (!body || !tail) return null;
+  body.paint('#E8912E', '#FFE0A0', { glow: 0.9 }).tube([[0, 0, -0.9], [0, 0, -0.6], [0, 0, 0], [0, 0, 0.55], [0, 0, 0.9]], [0.08, 0.3, 0.52, 0.4, 0.05], 14);
+  for (const x of [-0.43, 0.43]) body.paint('#10172E', '#FFFFFF', { glow: 0.2 }).box(x, 0.14, 0.48, 0.1, 0.18, 0.18, { bevel: 0.04 });
+  tail.paint('#F2A63C', '#FFE0A0', { glow: 0.9 }).box(0, 0, -0.34, 0.1, 0.85, 0.5, { bevel: 0.04 });
+  const front = body.done('dial fish', { cast: false }), back = tail.done('dial fish tail', { cast: false });
+  return {
+    place(x, y, z, yaw, t) {
+      front.position.set(x, y, z);
+      front.rotation.set(0, yaw, 0);
+      back.position.set(x - Math.sin(yaw) * 0.8, y, z - Math.cos(yaw) * 0.8);
+      back.rotation.set(0, yaw + 0.5 * Math.sin(t * 13), 0);
+    },
+    dispose() { front.dispose(); back.dispose(); },
+  };
+}
+
 export function create(step, ctx) {
   const fx = fxOf(ctx), shown = panel(ctx), rnd = ctx.rnd ?? Math.random, marks = [], add = mark => (marks.push(mark), mark);
   const at = step.at.map(([x, z]) => settle(x, z)), total = step.time ?? 30, lasts = step.lasts ?? lastsOf(step), says = step.says ?? [], alone = at.length === 1;
@@ -70,6 +100,9 @@ export function create(step, ctx) {
     if (key !== s.shown) { s.shown = key; s.beam.set({ colour, alpha: (0.4 + 0.45 * (time / total)) * blink }); s.hoop.set({ colour }); }
   };
   stations.forEach(draw);
+  const fish = alone ? goldfish(ctx) : null;
+  if (fish) bodies.push(fish);
+  let age = 0, yaw = 0;
 
   // the friend comes: it takes the lower of the two that lie farthest apart, so that the two left are the near pair
   function arrive() {
@@ -125,12 +158,14 @@ export function create(step, ctx) {
     update(you, dt) {
       me = walkerOf(ctx, you);
       if (done) return;
-      if (alone) { // one alone wanders round its place
-        const s = stations[0], a = armed ? time * 0.9 : 0;
-        s.x = s.home[0] + Math.sin(a) * HOLD.wander * Math.min(1, time / 4);
-        s.z = s.home[1] + Math.sin(a * 2) * HOLD.wander * 0.6 * Math.min(1, time / 4);
+      if (alone) { // one alone swims off round its place
+        const s = stations[0], [dx, dz] = armed ? swimAt(time) : [0, 0], x = s.home[0] + dx, z = s.home[1] + dz;
+        yaw = Math.hypot(x - s.x, z - s.z) > 1e-4 ? Math.atan2(x - s.x, z - s.z) : yaw + dt * 0.6;
+        Object.assign(s, { x, z });
         s.beam.move(s.x, s.z, s.y);
         s.hoop.move(s.x, s.z);
+        age += dt;
+        fish?.place(x, heightAt(x, z) + 1.7 + 0.15 * Math.sin(age * 5), z, yaw, age);
       }
       now = -1;
       stations.forEach((s, i) => { if (Math.hypot(me.x - s.x, me.z - s.z) < HOLD.near) now = i; });
@@ -173,7 +208,7 @@ export function create(step, ctx) {
       const slipping = stations.some(s => s.slip);
       shown({
         title: (step.what ?? SAY.hold).toUpperCase(),
-        text: !armed ? SAY.holdStart : slipping ? SAY.holdSlip : taken >= 0 ? SAY.holdFriend : me.parts?.[helper(step)] && !alone ? SAY[helper(step) === 'arms' ? 'holdArms' : 'holdVoice'] : fill(SAY.holdKeep, { n: at.length }),
+        text: !armed ? (alone ? SAY.holdOne : SAY.holdStart) : slipping ? (alone ? SAY.holdAway : SAY.holdSlip) : taken >= 0 ? SAY.holdFriend : alone ? SAY.holdStay : me.parts?.[helper(step)] ? SAY[helper(step) === 'arms' ? 'holdArms' : 'holdVoice'] : fill(SAY.holdKeep, { n: at.length }),
         time: clockText(total - time),
       });
     },

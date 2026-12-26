@@ -1,14 +1,14 @@
 // Guests as cards of glass that turn to you, all in one draw (architecture.md, section 8; art-direction.md, 6). CAST's file.
 //   createGuests(stage, ground) → { make(who, { at, y }) → body, update(eye, dt), hear(e) }
-// Sixteen drawings side by side in one picture, painted here when the page loads: each dashed, and each in colour. Six
-// body shapes told apart by outline alone, in the proportions of the standing ones (assets/npc_guests.glb); the ten of
-// M2 wear one of them each, at their own size and in their own clothes, with their thing (assets/prop_things.glb) in
-// hand. On 'yes' the colour rises from the feet in 1.1 s, and at the top the head nods.
+// A drawing for each of model.js's GUESTS in one picture, painted here when the page loads: each dashed, and each in
+// colour. Six body shapes told apart by outline alone, in the proportions of the standing ones (assets/npc_guests.glb);
+// the guests after the first six wear one of them each, at their own size and in their own clothes, most with their
+// thing (assets/prop_things.glb) in hand. On 'yes' the colour rises from the feet in 1.1 s, and at the top the head nods.
 import { material } from '../view/shade.js';
 import { GUESTS } from './model.js';
 
 const W = 1.6, H = 2.35, FEET = .13;  // m: the card, and how far over its lower edge the feet stand
-const PX = 200, CW = W * PX, CH = H * PX;
+const PX = 170, CW = W * PX, CH = H * PX; // .6 cm a pixel: 34 of them twice make a picture 2176 by 4000
 const COLS = 8, ROWS = 2 * Math.ceil(GUESTS.length / COLS); // the picture: bands of a dashed row over a row in colour
 const RISE = 1.1, FAR = 120;          // s: the colour comes; m: beyond, no card
 const INK = '#EAF6FF', LINE = .034;
@@ -283,8 +283,234 @@ Object.assign(DRAWINGS, {
   },
 });
 
-// how big each one stands: the ten as assets/prop_things.glb says (the girl is a child)
-const SIZE = { mira: .96, ziv: .94, librarian: 1.04, printerman: .97, girl: .74, plumber: .96 };
+
+// ---- the eighteen of M4 (story-5, 6): the same six outlines again; fourteen hold their thing, four hold nothing ----
+// a ring with a hole in it, and a square board of squares between four corners
+function ring(x, y, r, w) { const p = new Path2D(); p.arc(x, y, r, 0, Math.PI * 2); p.arc(x, y, r - w, Math.PI * 2, 0, true); return p; }
+function checker([a, b, c, d], n, light, dark) { // corners: bottom left, bottom right, top right, top left
+  const at = (u, v) => [0, 1].map(k => (a[k] + (b[k] - a[k]) * u) * (1 - v) + (d[k] + (c[k] - d[k]) * u) * v);
+  const cells = [[light, Q(a, b, c, d)]];
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if ((i + j) % 2) cells.push([dark, Q(at(i / n, j / n), at((i + 1) / n, j / n), at((i + 1) / n, (j + 1) / n), at(i / n, (j + 1) / n))]);
+  return cells;
+}
+const star = (x, y, r, c = '#FFE07A') => [c, Q([x, y + r], [x + r * .28, y + r * .28], [x + r, y], [x + r * .28, y - r * .28], [x, y - r], [x - r * .28, y - r * .28], [x - r, y], [x - r * .28, y + r * .28])];
+const letter = (x, y, w = .17, h = .115) => [['#FFF8EE', R(x, y, w, h, .008)], ['#D8453E', R(x + w * .27, y + h * .55, w * .22, h * .3, .004)], ['#8A93A8', R(x - w * .1, y + h * .25, w * .45, .01, .003)], ['#8A93A8', R(x - w * .13, y + h * .45, w * .36, .01, .003)]];
+// trunk (legs and body), what is held before the chest, the sleeves, what is held in the hands, the hands, head, face
+const held = (b, arms, { under = [], over = [], crown = [], face = b.face } = {}) =>
+  [...b.trunk, ...under, ...arms.flatMap(a => a.sleeve), ...over, ...arms.map(a => a.hand), ...b.head, ...crown, ...face];
+
+Object.assign(DRAWINGS, {
+  taxi: () => { // a BLOCK who will switch the meter off: his cap with a checker band, the wheel
+    const b = block('#7A5238', '#3A3A46', 2), hair = '#2B1D16', cap = '#FFC93C', black = '#1A1620';
+    const arms = [arm(b, -1, [-.26, 1.16], [-.47, 1.06]), arm(b, 1, [.26, 1.16], [.47, 1.06])];
+    return held(b, arms, {
+      under: [['#2A2433', R(0, .975, .5, .05, .012)], ['#FFD36A', E(-.09, 1.34, .045, .03)]],
+      over: [[black, ring(0, 1.1, .245, .055)], [black, L([-.19, 1.1], [.19, 1.1], .022)], [black, L([0, 1.1], [0, .9], .022)], ['#C9CEDD', E(0, 1.1, .055)], ['#E5484D', E(0, 1.1, .022)]],
+      crown: [['#2B1D16', P([-.165, 1.68], [-.16, 1.76], [-.11, 1.76], [-.14, 1.62])], ['#2B1D16', P([.165, 1.68], [.16, 1.76], [.11, 1.76], [.14, 1.62])],
+        [cap, P([-.18, 1.77], [-.19, 1.85], [-.1, 1.92], [.1, 1.92], [.19, 1.85], [.18, 1.77], [0, 1.795])], [black, R(0, 1.752, .34, .044, .018)],
+        ...[-4, -2, 0, 2, 4].map(i => [black, R(i * .036, 1.797, .036, .034, .002)])],
+      face: [...b.face, [hair, P([-.08, 1.605], [-.035, 1.63], [0, 1.617], [.035, 1.63], [.08, 1.605], [0, 1.6])]],
+    });
+  },
+  birdseed: () => { // a BALL in an apron of seed, the empty cage in his left hand
+    const b = ball('#8C9A3F', '#6E5236', 3), hair = '#B9BCC8', gold = '#F0B840', deep = '#A06C18';
+    const arms = [arm(b, -1, [-.5, .78]), arm(b, 1, [.53, .86], [.5, .97])];
+    const dome = Array.from({ length: 9 }, (_, i) => [.56 + Math.cos((i / 8) * Math.PI) * .155, .53 + Math.sin((i / 8) * Math.PI) * .15]);
+    const bars = [-.155, -.078, 0, .078, .155].map(d => [gold, L([.56 + d, .26], [.56 + d, .53 + Math.sqrt(Math.max(0, 1 - (d / .155) ** 2)) * .15], .011)]);
+    return held(b, arms, {
+      under: [['#C9A86A', Q([-.2, 1.0], [-.24, .45], [.24, .45], [.2, 1.0])], ['#8A6A3A', R(0, .72, .26, .02, .005)],
+        ['#F0E0B0', E(-.07, .82, .015, .022)], ['#F0E0B0', E(.03, .87, .015, .022)], ['#F0E0B0', E(.09, .79, .015, .022)]],
+      over: [[gold, ring(.56, .755, .05, .02)], [deep, R(.56, .66, .03, .06, .005)], ...dome.slice(0, -1).map((q, i) => [gold, L(q, dome[i + 1], .014)]), ...bars,
+        [deep, R(.56, .24, .36, .045, .015)], [gold, R(.56, .515, .33, .018, .006)], ['#C89860', L([.47, .4], [.65, .4], .012)]],
+      crown: [[hair, E(-.165, 1.36, .045, .07)], [hair, E(.165, 1.36, .045, .07)], ['#6A5236', P([-.19, 1.46], [-.17, 1.56], [0, 1.6], [.17, 1.56], [.19, 1.46], [0, 1.49])], ['#6A5236', R(.06, 1.455, .34, .035, .016)]],
+      face: [...b.face, [hair, P([-.12, 1.27], [-.06, 1.315], [0, 1.3], [.06, 1.315], [.12, 1.27], [0, 1.282])]],
+    });
+  },
+  chess: () => { // a BLOCK grown old over one game: the board under his arm, very straight
+    const b = block('#4B5D8C', '#2E2E38', 0), hair = '#E4E4EA', frame = '#2A2433';
+    const arms = [arm(b, -1, [-.28, .93], [-.52, 1.02]), arm(b, 1, [.5, .83])];
+    return held(b, arms, {
+      under: [['#C9CEDD', Q([-.085, 1.52], [0, 1.33], [.085, 1.52])], ['#8A3A46', R(0, 1.3, .03, .2, .008)]],
+      over: [['#5A3A22', Q([-.68, .93], [-.26, .87], [-.2, 1.3], [-.62, 1.36])], ...checker([[-.65, .955], [-.285, .9], [-.23, 1.27], [-.595, 1.325]], 6, '#F4E4C0', '#2A2433')],
+      crown: [[hair, P([-.175, 1.62], [-.19, 1.73], [-.12, 1.77], [-.135, 1.66])], [hair, P([.175, 1.62], [.19, 1.73], [.12, 1.77], [.135, 1.66])],
+        [frame, ring(-.058, 1.69, .048, .012)], [frame, ring(.058, 1.69, .048, .012)], [frame, R(0, 1.685, .03, .012, .003)]],
+      face: [...b.face, [hair, L([-.09, 1.75], [-.03, 1.755], .011)], [hair, L([.03, 1.755], [.09, 1.75], .011)],
+        [hair, P([-.1, 1.59], [-.05, 1.625], [0, 1.612], [.05, 1.625], [.1, 1.59], [0, 1.598])]],
+    });
+  },
+  cousin: () => { // a BEAN from far away: a straw hat, a suitcase full of labels, counting on his fingers
+    const b = bean('#E5674A', '#BFA77E', 1), hair = '#2B1D16', straw = '#F0CE78', leather = '#9C6B3F';
+    const arms = [arm(b, -1, [-.4, 1.15], [-.4, .86]), arm(b, 1, [.41, .66])];
+    return held(b, arms, {
+      under: [['#FFF6EC', Q([-.085, 1.1], [0, .95], [.085, 1.1], [0, 1.06])], ['#FFD36A', E(-.13, .72, .03)], ['#FFD36A', E(.11, .9, .03)], ['#FFD36A', E(.1, .6, .025)]],
+      over: [[leather, R(.53, .24, .38, .31, .05)], ['#6E4A2A', L([.46, .55], [.46, .61], .014)], ['#6E4A2A', L([.6, .55], [.6, .61], .014)], ['#6E4A2A', L([.46, .61], [.6, .61], .014)],
+        ['#6E4A2A', R(.41, .24, .035, .31, .006)], ['#6E4A2A', R(.65, .24, .035, .31, .006)], ['#8FF5E1', E(.5, .42, .045)], ['#E5484D', R(.58, .3, .085, .06, .01)], ['#FFD36A', E(.57, .45, .028)],
+        ...[-.05, -.017, .017, .05].map((d, i) => [b.skin, L([-.42 + d, 1.21], [-.42 + d * 1.5, 1.29 - (i % 3 ? 0 : .02)], .016)])],
+      crown: [[hair, P([-.19, 1.35], [-.2, 1.44], [-.1, 1.46], [-.16, 1.26])], [hair, P([.19, 1.35], [.2, 1.44], [.1, 1.46], [.16, 1.26])],
+        [straw, R(0, 1.415, .52, .05, .022)], [straw, P([-.15, 1.45], [-.14, 1.55], [0, 1.6], [.14, 1.55], [.15, 1.45])], ['#D8453E', R(0, 1.46, .3, .036, .008)]],
+    });
+  },
+  tailor: () => { // a PIN with a tape round his neck: a tie with a fish on it, still
+    const b = pin('#5B3E6E', '#2E2E38', 2), hair = '#C9C9CF', tape = '#FFD84A', tie = '#2E9C9C', fish = '#FFD36A';
+    const arms = [arm(b, -1, [-.34, 1.2], [-.35, .99]), arm(b, 1, [.27, .82])];
+    return held(b, arms, {
+      under: [['#E9E2D0', Q([-.072, 1.302], [0, 1.08], [.072, 1.302])], [tape, L([-.07, 1.29], [-.1, .86], .016)], [tape, L([.07, 1.29], [.09, .96], .016)],
+        ...[.95, 1.03, 1.11, 1.19].map(y => ['#3A3020', R(-.092 + (y - .95) * .05, y, .022, .006, .001)]), ['#C9CEDD', L([.13, 1.14], [.11, 1.23], .006)], ['#E5484D', E(.11, 1.235, .016)]],
+      over: [[tie, Q([-.45, 1.29], [-.39, 1.29], [-.375, 1.22], [-.465, 1.22])], [tie, Q([-.455, 1.225], [-.385, 1.225], [-.33, .68], [-.42, .56], [-.51, .68])],
+        [fish, E(-.425, .86, .048, .03)], [fish, Q([-.38, .86], [-.352, .895], [-.352, .825])], ['#1D2238', E(-.452, .868, .007)], [fish, E(-.42, .99, .025, .016)], [fish, Q([-.396, .99], [-.38, 1.008], [-.38, .972])]],
+      crown: [[hair, P([-.19, 1.53], [-.165, 1.575], [-.115, 1.55], [-.12, 1.43], [-.165, 1.42])], [hair, P([.19, 1.53], [.165, 1.575], [.115, 1.55], [.12, 1.43], [.165, 1.42])],
+        ['#2A2433', ring(-.053, 1.497, .04, .01)], ['#2A2433', ring(.053, 1.497, .04, .01)]],
+    });
+  },
+  umbrella: () => { // a PEAR in the rain of 2012: a long coat with its collar up, and no umbrella (it is at yours)
+    const b = pear('#2F74C0', '#2A3969', 0), coat = '#2F74C0', light = '#5A9AE8', hair = '#3B2414', drop = '#9FD8FF';
+    const arms = [arm(b, -1, [-.08, 1.27], [-.31, 1.0]), arm(b, 1, [.235, .83])];
+    return held(b, arms, {
+      under: [['#C83838', E(-.1, .046, .085, .05)], ['#C83838', E(.1, .046, .085, .05)], [coat, P([-.25, .46], [-.2, .86], [-.19, 1.2], [-.1, 1.29], [.1, 1.29], [.19, 1.2], [.2, .86], [.25, .46], [0, .43])],
+        [light, R(0, .52, .014, .74, .004)], ['#FFD36A', E(.045, .75, .017)], ['#FFD36A', E(.045, .93, .017)], ['#FFD36A', E(.045, 1.11, .017)], ['#24406E', R(0, .86, .4, .04, .008)]],
+      crown: [[hair, P([-.19, 1.3], [-.19, 1.52], [-.08, 1.615], [.08, 1.615], [.19, 1.52], [.19, 1.3], [.13, 1.34], [.12, 1.49], [0, 1.54], [-.12, 1.49], [-.13, 1.34])]],
+      face: [...b.face, [light, Q([-.17, 1.24], [-.15, 1.39], [-.02, 1.27])], [light, Q([.17, 1.24], [.15, 1.39], [.02, 1.27])],
+        ...[[-.55, 1.5], [-.44, .92], [.5, 1.3], [.4, .66], [-.62, .55], [.55, 1.75], [-.34, 1.82], [.33, 1.9]].map(([x, y]) => [drop, L([x, y], [x + .03, y + .085], .02, .004)])],
+    });
+  },
+  hairdresser: () => { // a REED with red hair piled high, scissors up: just in case
+    const b = reed('#D94F8A', '#222233', 1), hair = '#B8323C', steel = '#E0E8F8';
+    const arms = [arm(b, -1, [-.2, 1.06], [-.29, 1.17]), arm(b, 1, [.37, 1.42], [.35, 1.17])];
+    return held(b, arms, {
+      under: [['#2A2433', Q([-.1, 1.22], [.1, 1.22], [.13, .74], [-.13, .74])], ['#8FF5E1', R(-.05, .92, .06, .09, .01)], ['#FFD36A', L([.06, .98], [.07, 1.12], .012)]],
+      over: [[steel, L([.38, 1.55], [.5, 1.82], .024, .006)], [steel, L([.45, 1.55], [.33, 1.82], .024, .006)], ['#FFD36A', ring(.36, 1.5, .052, .022)], ['#FFD36A', ring(.47, 1.5, .052, .022)], [steel, E(.415, 1.6, .016)]],
+      crown: [[hair, P([-.15, 1.58], [-.16, 1.72], [-.06, 1.78], [.06, 1.78], [.16, 1.72], [.15, 1.56], [.11, 1.67], [0, 1.71], [-.11, 1.67])], [hair, E(-.01, 1.83, .12, .1)], [hair, E(.05, 1.93, .065, .055)],
+        ['#FFD36A', E(-.13, 1.565, .02)], ['#FFD36A', E(.13, 1.565, .02)]],
+    });
+  },
+  baker: () => { // a BALL in white with forty rolls, or as many as go on one tray
+    const b = ball('#F4F0E6', '#8C8C94', 1), hair = '#6B4A34', tray = '#B07A44', roll = '#E8A84C', shine = '#FFD68A';
+    const arms = [arm(b, -1, [-.45, .79], [-.52, .93]), arm(b, 1, [.45, .79], [.52, .93])];
+    const rolls = (y, xs) => xs.flatMap(x => [[roll, E(x, y, .085, .06)], [shine, E(x - .015, y + .022, .045, .018)]]);
+    return held(b, arms, {
+      under: [['#C9CEDD', R(0, 1.02, .2, .016, .004)], ['#8A93A8', E(-.11, 1.05, .018)], ['#8A93A8', E(.11, 1.05, .018)]],
+      over: [...rolls(1.0, [-.22, -.07, .08, .23]), ...rolls(.9, [-.3, -.15, 0, .15, .3]), [tray, R(0, .8, .86, .055, .018)]],
+      crown: [['#FFFFFF', E(-.12, 1.61, .095, .085)], ['#FFFFFF', E(.12, 1.61, .095, .085)], ['#FFFFFF', E(0, 1.65, .12, .1)], ['#FFFFFF', R(0, 1.485, .28, .1, .012)], ['#C9CEDD', R(0, 1.49, .28, .018, .004)],
+        [hair, E(-.165, 1.36, .035, .065)], [hair, E(.165, 1.36, .035, .065)]],
+      face: [...b.face, [hair, P([-.12, 1.262], [-.06, 1.31], [0, 1.295], [.06, 1.31], [.12, 1.262], [0, 1.277])]],
+    });
+  },
+  stars: () => { // a child, eight: her telescope, and the small light she has named
+    const b = reed('#3A4FA0', '#2A2F4A', 0), hair = '#5A3420', tube = '#C9CEDD', brass = '#F0B840';
+    const arms = [arm(b, -1, [-.23, 1.0], [-.29, 1.18]), arm(b, 1, [.24, 1.12], [.29, 1.2])];
+    return held(b, arms, {
+      under: [['#FFE07A', E(0, 1.26, .03)], ['#FFE07A', E(.04, 1.14, .022)]],
+      over: [['#8A6A3A', L([.4, 1.2], [.24, .02], .022)], ['#8A6A3A', L([.4, 1.2], [.6, .02], .022)], ['#8A6A3A', L([.4, 1.2], [.42, .1], .018)],
+        [tube, L([.2, 1.11], [.62, 1.43], .062, .1)], [brass, L([.595, 1.41], [.66, 1.46], .112)], [brass, L([.17, 1.087], [.22, 1.125], .048)], ['#27305C', E(.675, 1.475, .045, .07)]],
+      crown: [[hair, E(-.19, 1.58, .068, .09)], [hair, E(.19, 1.58, .068, .09)], [b.skin, E(0, 1.63, .16, .175)],
+        [hair, P([-.17, 1.62], [-.18, 1.76], [-.07, 1.835], [.07, 1.835], [.18, 1.76], [.17, 1.62], [.11, 1.725], [0, 1.745], [-.11, 1.725])], star(.1, 1.79, .055)],
+      face: [...eyes(.062, 1.625, .03), [b.nose, E(0, 1.585, .018, .022)], smile(1.543, .044), star(-.5, 1.9, .085), star(.52, 1.98, .06), star(-.56, 1.3, .045), star(.64, 1.75, .04), ['#FFFFFF', E(-.3, 2.04, .018)]],
+    });
+  },
+  locksmith: () => { // a BLOCK without his tools: one key, as long as his arm
+    const b = block('#4E6E5A', '#3A3A46', 3), hair = '#8A8A90', key = '#F0B840';
+    const arms = [arm(b, -1, [-.5, .83]), arm(b, 1, [.53, .98], [.53, 1.12])];
+    return held(b, arms, {
+      under: [['#2A2433', R(0, .975, .5, .05, .012)], ['#E9E2D0', Q([-.085, 1.52], [0, 1.36], [.085, 1.52])]],
+      over: [[key, ring(.56, 1.36, .13, .05)], [key, L([.56, 1.25], [.56, .66], .032)], [key, R(.615, .66, .1, .05, .008)], [key, R(.6, .75, .07, .04, .008)], [key, E(.56, 1.22, .05, .022)]],
+      crown: [[hair, P([-.165, 1.68], [-.16, 1.76], [-.11, 1.76], [-.14, 1.62])], [hair, P([.165, 1.68], [.16, 1.76], [.11, 1.76], [.14, 1.62])],
+        ['#6A6A72', P([-.175, 1.775], [-.17, 1.84], [-.02, 1.885], [.17, 1.845], [.175, 1.775], [0, 1.8])], ['#6A6A72', R(.07, 1.76, .3, .04, .016)]],
+      face: [...b.face, [hair, P([-.11, 1.575], [-.05, 1.628], [0, 1.613], [.05, 1.628], [.11, 1.575], [0, 1.594])]],
+    });
+  },
+  silent: () => { // a PIN with nothing to say and nothing in his hands, which he holds
+    const b = pin('#46506A', '#2E3040', 0), hair = '#26201C';
+    const arms = [arm(b, -1, [-.055, .86], [-.25, .99]), arm(b, 1, [.055, .86], [.25, .99])];
+    return held(b, arms, {
+      under: [['#E9E2D0', Q([-.072, 1.302], [0, 1.09], [.072, 1.302])], ['#2A2F3E', R(.085, 1.06, .09, .012, .003)], ['#2A2F3E', R(0, .6, .012, .48, .004)]],
+      crown: [[hair, P([-.15, 1.48], [-.16, 1.62], [-.06, 1.665], [.09, 1.655], [.16, 1.59], [.15, 1.48], [.115, 1.57], [.02, 1.585], [-.11, 1.56])]],
+      face: [...eyes(.053, 1.49, .017), ['#DB9A74', E(0, 1.448, .024, .032)], ['#7A3A34', L([-.032, 1.4], [.032, 1.4], .007)], [hair, L([-.09, 1.54], [-.03, 1.555], .009)], [hair, L([.03, 1.555], [.09, 1.54], .009)]],
+    });
+  },
+  pianist: () => { // a PIN in a tail coat, who has not played since the song began: a toy piano
+    const b = pin('#24222E', '#1A1A22', 2), hair = '#8A8A90', red = '#D83848';
+    const arms = [arm(b, -1, [-.27, .93], [-.3, 1.05]), arm(b, 1, [.27, .93], [.3, 1.05])];
+    return held(b, arms, {
+      under: [['#FFF8EE', Q([-.095, 1.3], [0, .98], [.095, 1.3])], [red, Q([0, 1.27], [-.065, 1.305], [-.065, 1.24])], [red, Q([0, 1.27], [.065, 1.305], [.065, 1.24])],
+        ['#1A1A22', Q([-.18, .62], [-.21, .34], [-.04, .6])], ['#1A1A22', Q([.18, .62], [.21, .34], [.04, .6])]],
+      over: [[red, R(0, .9, .6, .2, .02)], ['#FFFFFF', R(0, .915, .54, .1, .004)], ...[-3, -2, -1, 0, 1, 2, 3].map(i => ['#8A93A8', R(i * .072, .915, .006, .1, 0)]),
+        ...[-.216, -.144, 0, .072, .144].map(x => ['#1A1620', R(x + .036, .962, .034, .055, .004)])],
+      crown: [[hair, P([-.16, 1.45], [-.19, 1.6], [-.07, 1.69], [.08, 1.685], [.19, 1.62], [.2, 1.45], [.14, 1.55], [.05, 1.6], [-.1, 1.575])],
+        ['#FFD36A', E(-.45, 1.38, .045, .034)], ['#FFD36A', L([-.41, 1.385], [-.41, 1.52], .01)], ['#FFD36A', E(.42, 1.62, .045, .034)], ['#FFD36A', L([.46, 1.625], [.46, 1.76], .01)], ['#FFD36A', L([.46, 1.76], [.52, 1.73], .012)]],
+    });
+  },
+  postman: () => { // the PIN who carried his letters to her and hers to him: one in each hand
+    const b = pin('#2F5D9E', '#24406E', 3), hair = '#5A3420', cap = '#24406E';
+    const arms = [arm(b, -1, [-.4, 1.04], [-.29, .97]), arm(b, 1, [.4, 1.04], [.29, .97])];
+    return held(b, arms, {
+      under: [['#8C572F', L([-.14, 1.28], [.15, .74], .024)], ['#B07242', R(.17, .6, .22, .24, .05)], ['#FFD36A', E(-.05, .9, .016)], ['#FFD36A', E(-.05, 1.05, .016)]],
+      over: [...letter(-.47, 1.02, .2, .135), ...letter(.47, 1.02, .2, .135)],
+      crown: [[hair, P([-.15, 1.47], [-.16, 1.58], [-.1, 1.6], [-.13, 1.43])], [hair, P([.15, 1.47], [.16, 1.58], [.1, 1.6], [.13, 1.43])],
+        [cap, P([-.165, 1.58], [-.165, 1.68], [0, 1.73], [.165, 1.68], [.165, 1.58], [0, 1.6])], ['#1A1620', R(.02, 1.562, .3, .038, .016)], ['#D8453E', R(0, 1.6, .32, .026, .005)], ['#FFD36A', E(0, 1.66, .028)]],
+      face: [...b.face, ['#E88080', E(-.092, 1.44, .028, .018)], ['#E88080', E(.092, 1.44, .028, .018)]],
+    });
+  },
+  doctor: () => { // a PEAR: the white coat open over the colourful dress, a stethoscope, a finger up: no cake after eight
+    const b = pear('#E0447A', '#3E6FB0', 1), coat = '#F6F7FB', hair = '#3B2A1E', steel = '#C9CEDD', tubing = '#2A2433';
+    const arms = [arm(b, -1, [-.23, .84]), arm(b, 1, [.34, 1.24], [.32, .99])];
+    arms[0].sleeve = [[coat, arms[0].sleeve[0][1]]];
+    arms[1].sleeve = arms[1].sleeve.map(([, shape]) => [coat, shape]);
+    return held(b, arms, {
+      under: [['#FFD36A', E(-.02, .62, .03)], ['#8FF5E1', E(.06, .5, .025)], ['#FFD36A', E(.04, .72, .022)],
+        [coat, Q([-.2, 1.24], [-.06, 1.29], [-.1, .36], [-.34, .38])], [coat, Q([.2, 1.24], [.06, 1.29], [.1, .36], [.34, .38])], ['#C9CEDD', R(-.2, .7, .1, .014, .003)], ['#C9CEDD', R(.2, .7, .1, .014, .003)],
+        [tubing, L([-.075, 1.29], [-.1, 1.05], .014)], [tubing, L([-.1, 1.05], [.01, .97], .014)], [tubing, L([.01, .97], [.075, 1.29], .014)], [tubing, L([-.04, 1.0], [-.02, .9], .012)], [steel, E(-.02, .875, .045)], ['#8A93A8', E(-.02, .875, .022)]],
+      over: [[b.skin, L([.37, 1.29], [.375, 1.39], .018, .015)]],
+      crown: [[hair, P([-.17, 1.38], [-.18, 1.54], [-.07, 1.61], [.07, 1.61], [.18, 1.54], [.17, 1.38], [.12, 1.5], [0, 1.55], [-.12, 1.5])], [hair, E(0, 1.655, .085, .07)],
+        ['#2A2433', ring(-.05, 1.442, .038, .009)], ['#2A2433', ring(.05, 1.442, .038, .009)]],
+    });
+  },
+  lottery: () => { // a PEAR with the red toaster: it DID go to the right one
+    const b = pear('#3D9A8B', '#4A2A52', 0), hair = '#E0C27A', red = '#E5383B', bread = '#C8782C';
+    const arms = [arm(b, -1, [-.24, .92], [-.33, 1.01]), arm(b, 1, [.24, .92], [.33, 1.01])];
+    return held(b, arms, {
+      under: [['#FFD36A', E(0, 1.2, .024)], ['#FFD36A', E(0, 1.11, .018)]],
+      over: [[bread, R(-.07, 1.08, .14, .13, .045)], ['#FFD68A', R(-.07, 1.095, .1, .085, .03)], [bread, R(.1, 1.08, .12, .09, .04)], ['#FFD68A', R(.1, 1.095, .085, .055, .02)],
+        [red, R(0, .86, .44, .26, .08)], ['#8A1E20', R(-.07, 1.09, .14, .022, .008)], ['#8A1E20', R(.1, 1.09, .12, .022, .008)], ['#FF8A8C', R(-.06, 1.05, .22, .018, .008)],
+        ['#C9CEDD', R(.235, 1.0, .05, .03, .008)], ['#2A2433', E(.12, .93, .028)], ['#C9CEDD', R(-.14, .835, .06, .03, .008)], ['#C9CEDD', R(.14, .835, .06, .03, .008)],
+        ['#FFD36A', E(-.12, .97, .05)], ['#FFF8EE', E(-.12, .97, .026)], ['#FFD36A', Q([-.15, .94], [-.19, .86], [-.14, .88])], ['#FFD36A', Q([-.1, .935], [-.08, .86], [-.115, .885])]],
+      crown: [[hair, P([-.19, 1.27], [-.2, 1.5], [-.09, 1.62], [.09, 1.62], [.2, 1.5], [.19, 1.27], [.13, 1.36], [.12, 1.5], [.02, 1.53], [-.12, 1.47], [-.13, 1.36])], [hair, E(.09, 1.6, .07, .05)],
+        ['#E5484D', E(-.148, 1.385, .02)], ['#E5484D', E(.148, 1.385, .02)]],
+    });
+  },
+  upstairs: () => { // the BEAN from upstairs, in a cardigan: he brings the broom
+    const b = bean('#C9CEDD', '#46536E', 2), hair = '#3B2A1E', wood = '#C89858', straw = '#F0C860';
+    const arms = [arm(b, -1, [-.41, .93], [-.37, .77]), arm(b, 1, [.33, .63])];
+    return held(b, arms, {
+      under: [['#8A93A8', R(0, .5, .014, .56, .004)], ['#6A7390', E(.05, .66, .019)], ['#6A7390', E(.05, .8, .019)], ['#6A7390', E(.05, .94, .019)]],
+      over: [[wood, L([-.47, .24], [-.47, 1.62], .028)], [straw, Q([-.64, .0], [-.56, .25], [-.38, .25], [-.3, .0])], ['#B89038', L([-.55, .03], [-.51, .2], .008)], ['#B89038', L([-.47, .02], [-.47, .2], .008)], ['#B89038', L([-.39, .03], [-.43, .2], .008)],
+        ['#D8453E', R(-.47, .235, .2, .045, .01)]],
+      crown: [[hair, P([-.19, 1.3], [-.2, 1.44], [-.11, 1.5], [.0, 1.475], [.09, 1.52], [.19, 1.44], [.19, 1.3], [.15, 1.4], [0, 1.43], [-.15, 1.4])]],
+      face: [...b.face, ['#3B2A1E', L([-.1, 1.35], [-.04, 1.34], .009)], ['#3B2A1E', L([.04, 1.34], [.1, 1.35], .009)]],
+    });
+  },
+  dance: () => { // a REED with a flower in her bun, one arm up: she was on the lane the wrong way
+    const b = reed('#9B4FD1', '#7A36B0', 3), hair = '#2B1D16', skirt = '#7A36B0', flower = '#FF7A9C';
+    const arms = [arm(b, -1, [-.14, 1.95], [-.42, 1.68]), arm(b, 1, [.6, 1.27], [.36, 1.25])];
+    return held(b, arms, {
+      under: [[skirt, P([-.13, 1.02], [-.23, .8], [-.42, .52], [-.2, .57], [0, .5], [.2, .57], [.42, .52], [.23, .8], [.13, 1.02])], ['#B070E0', L([-.1, .95], [-.24, .62], .012)], ['#B070E0', L([.07, .95], [.16, .62], .012)], ['#FFD36A', R(0, 1.0, .25, .032, .006)]],
+      crown: [[hair, P([-.14, 1.58], [-.15, 1.72], [-.06, 1.775], [.06, 1.775], [.15, 1.72], [.14, 1.58], [.09, 1.69], [0, 1.72], [-.09, 1.69])], [hair, E(.02, 1.805, .08, .065)],
+        [flower, E(.09, 1.84, .036)], [flower, E(.135, 1.81, .036)], [flower, E(.125, 1.86, .036)], ['#FFD36A', E(.118, 1.834, .022)]],
+    });
+  },
+  namesake: () => { // the other Moti, a BALL among letters that are not his, scratching his head
+    const b = ball('#D89A3A', '#5B4636', 0), hair = '#3B2A1E';
+    const arms = [arm(b, -1, [-.49, .72]), arm(b, 1, [.2, 1.49], [.53, 1.22])];
+    return [...letter(-.58, .06), ...letter(.6, .05), ...held(b, arms, {
+      under: [['#B87A24', R(0, .5, .3, .035, .008)], ['#FFF8EE', Q([-.09, 1.16], [0, 1.06], [.09, 1.16], [0, 1.14])]],
+      crown: [[hair, P([-.18, 1.4], [-.17, 1.51], [-.06, 1.56], [.06, 1.56], [.17, 1.51], [.18, 1.4], [.1, 1.47], [-.1, 1.47])], [hair, E(-.165, 1.36, .035, .06)], [hair, E(.165, 1.36, .035, .06)]],
+      face: [...b.face, [hair, L([-.1, 1.44], [-.04, 1.428], .009)], [hair, L([.04, 1.442], [.1, 1.455], .009)], [hair, P([-.1, 1.262], [-.045, 1.3], [0, 1.29], [.045, 1.3], [.1, 1.262], [0, 1.275])]],
+    }), ...letter(-.34, -.01, .2, .12), ...letter(.3, .12, .14, .1), ...letter(.38, -.02, .19, .12)];
+  },
+});
+
+// how big each one stands: as assets/prop_things.glb says (the girl and the astronomer are children)
+const SIZE = { mira: .96, ziv: .94, librarian: 1.04, printerman: .97, girl: .74, plumber: .96,
+  taxi: .98, chess: .94, cousin: 1.02, tailor: .96, umbrella: .98, hairdresser: .97, stars: .72, locksmith: .96, pianist: 1.02, postman: .98, dance: .99, namesake: .97 };
 
 // one guest in its two ways, into its place in the picture: the dashed row of its band, and the row in colour under it
 function paint(g, i, parts, size) {

@@ -50,10 +50,7 @@
       "who": "zip",
       "title": "ONE TOO MANY",
       "wait": "",
-      "body": [
-        "The three holes are full. One Zip is left over. It is the small one who always stands at the back. You can hear the sweeper. It sounds like a very tidy sea.",
-        "“Can I sleep in YOU?” it says. “Only tonight. I don’t need any room. I need a bit of room.”"
-      ],
+      "body": [{ "if": { "flag": "leakHanded" }, "text": "The three holes are full. One Zip is left over. It is another small one who always stands at the back. You can hear the sweeper. It sounds like a very tidy sea." }, { "if": { "not": { "flag": "leakHanded" } }, "text": "The three holes are full. One Zip is left over. It is the small one who always stands at the back. You can hear the sweeper. It sounds like a very tidy sea." }, "“Can I sleep in YOU?” it says. “Only tonight. I don’t need any room. I need a bit of room.”"],
       "options": [
         {
           "id": "in",

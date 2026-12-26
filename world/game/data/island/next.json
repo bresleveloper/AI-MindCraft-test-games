@@ -22,6 +22,7 @@
     { "to": "shula", "text": "Go and see Shula, at the bench on the hill." }
   ],
   "errands": [
+    { "if": { "busy": false, "flag": "cacheCall", "not": { "job": "old" } }, "to": "old", "text": "An old one at the Cache asks for a girl." },
     { "if": { "busy": false, "wants": "socks", "max": { "socks": -1 } }, "to": "sunny", "text": "Sunny is sad about you. There is a way back, at the Feed." },
     { "if": { "busy": false, "wants": "wardens", "max": { "wardens": -1 } }, "to": "vera", "text": "Vera is cross with you. There is a way back, at the Checkpoint." },
     { "if": { "busy": false, "wants": "strays", "max": { "strays": -1 } }, "to": "zip", "text": "Zip is cross with you. There is a way back, in the Underside." }

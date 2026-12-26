@@ -5,7 +5,8 @@ export const W = {
   bread: 'BREAD', number: '62', grass: 'KEEP OFF\nTHE GRASS', pixel: 'PIXEL', bus: 'PARTY BUS',
   list: '{name}\nSAID SORRY', listEmpty: 'TO DO',
   person: 'PERSON', dog: 'DOG', hat: 'HAT', wrench: 'WRENCH', you: 'YOU', cake: 'CAKE',
-  surprise: 'SURPRISE!', talk: 'talk', ...SAY,
+  surprise: 'SURPRISE!', talk: 'talk', wrong: 'THINGS I HAD WRONG',
+  emptyHands: 'In the picture stands a man with empty hands. He is very proud of them.', yes: 'THIS EVENING: YES', ...SAY,
 };
 // what people say at the party when you talk to them (out/beats/8-party.js). The first answers how much you are trusted
 // (near, mid, far, loose); after that each body has its own: she, he, child, old

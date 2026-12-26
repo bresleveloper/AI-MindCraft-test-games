@@ -17,6 +17,7 @@
       "options": [
         { "id": "sit", "act": "Sit down in his place until tomorrow", "cost": 15, "do": { "add": { "kind": 1, "trust": 5 }, "set": "kevinFree" }, "did": "Kevin gets up. He needs a moment for that. At the door he turns round. “The one on the left likes it when you say well done,” he says." },
         { "id": "teach", "act": "Teach the four robots to say: I AM STUCK", "cost": 10, "do": { "set": "kevinTaught" }, "did": "“I AM STUCK,” say four robots, in four kitchens. People come running, and help them. Nobody had ever told them that you can just say that. The people, either." },
+        { "id": "cake", "say": "I’ll bring you a piece of cake on Thursday.", "note": "A promise.", "do": { "promise": "kevinCake" }, "did": "“With a sock in it?” says Kevin. “Without,” you say. He looks at you over his four screens. “Without,” he says. He writes that on his cup, too." },
         { "id": "wave", "act": "Wave at the four screens, and go", "did": "Four robots wave back. One of them with a towel." }
       ]
     },

@@ -80,8 +80,9 @@ function shapes(b, k, rnd) {
   }
 }
 
-// round [x, z, r] nothing is left lying: the queue of AFTER YOU, the hall of the 42 chairs, DEAR RONI's sheet
-const CLEAR = [[-263, 57, 18], [86, 296, 13], [30, 564, 7]];
+// round [x, z, r] nothing is left lying: the queue of AFTER YOU, the hall of the 42 chairs, DEAR RONI's sheet, the ring
+// before the vault
+const CLEAR = [[-263, 57, 18], [86, 296, 13], [30, 564, 7], [-392, -14, 10]];
 
 // is this a place for leftovers?
 function fits(x, z) {

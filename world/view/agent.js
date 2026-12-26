@@ -421,7 +421,7 @@ export function createAgent(stage, kit, { calm = false } = {}) {
     const feet = high - hover + (dip - bob) * YOU.legs;
     Object.assign(YOU, {
       x: s.x, y: feet, z: s.z, foot: s.y, high: high - feet, heading: s.heading ?? YOU.heading,
-      speed: Math.hypot(s.vx ?? 0, s.vz ?? 0), ground: s.ground !== false, hover: Boolean(s.hover), squash: (dip / hover) * YOU.legs,
+      speed: Math.hypot(s.vx ?? 0, s.vz ?? 0), ground: s.ground !== false, hover: Boolean(s.hover), squash: (dip / hover) * YOU.legs, ride: Boolean(s.ride),
       talk: Math.max(0, YOU.talk - dt),
     });
 
@@ -462,7 +462,8 @@ export function createAgent(stage, kit, { calm = false } = {}) {
     else slope.set(0, 0);
 
     // the ring under it, on a quad of its own (light.js)
-    floor.show(position.x, position.z, s, stage.now.point, dt);
+    if (s.ride) floor.hide(); // on Dusty, which is your place: the ring is drawn nearer, and would cover it
+    else floor.show(position.x, position.z, s, stage.now.point, dt);
 
     run(s, dt);
   }

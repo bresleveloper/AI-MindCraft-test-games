@@ -7,7 +7,8 @@
 //
 // With one lane (lanes: 1) it is a plain run over open ground: no belts, bars or pads. Who runs with you: rival 'hat' runs
 // the course beside you, and the race is lost if it is up first; herd (nine Zips) follows you at your heels; pull: your
-// legs pull to the left (+1), and you lean to the right.
+// legs pull to the left (+1), and you lean to the right. A bottle (WRITE TO TWO OTHERS) bobs ahead of you, gate by gate:
+// at the end of your time it reaches the last one, and somebody reads it.
 import { SAY, clamp, clockText, fill, fxOf, panel, walkerOf } from './shared.js';
 import { heightAt } from '../world/here.js';
 
@@ -15,6 +16,7 @@ export const FIELDS = { route: 'points', time: 'number', lanes: 'number', line: 
 // the story's words say it where the step does not (story-4: TWO LEFT LEGS)
 export const pullOf = step => step.pull ?? (/legs pull to the left/i.test(step.next ?? '') ? 1 : 0);
 export const herdOf = step => step.herd ?? (/nine zips/i.test(step.next ?? '') ? 9 : 0);
+export const bottleOf = step => step.job === 'bottle'; // not by its words: they are translated
 // HAT: m/s on the flat, under your best so that a good run wins; slower when far ahead of you, faster when far behind
 // HAT's runner keeps your pace (never under `least`, so stopping loses; never over `speed`) and dashes as you do, `copy` as
 // far at `dash` m/s. It eases when it is `ahead` m in front, and pushes when you are `behind` m in front of it
@@ -96,6 +98,19 @@ function balloon(ctx, pad) {
   b.paint('#5A1035', '#FF9CC8').tube([[0, -R, 0], [0, -R - 0.35, 0]], [0.16, 0.28], 8);
   const mesh = b.done('race balloon', { cast: false });
   mesh.position.set(pad.x, pad.y + 1.15, pad.z);
+  return mesh;
+}
+
+// the bottle that bobs along the course: green glass, a note in it, a cork, and a light over it so that it is seen
+function bottleMesh(ctx) {
+  if (!ctx.kit?.build) return null;
+  const b = ctx.kit.build();
+  // upright, so that it reads as a bottle from every side; it floats leaning
+  b.paint('#2FD6B0', '#C9FFE4', { glow: 0.9 }).tube([[0, -0.95, 0], [0, -0.9, 0], [0, 0.25, 0], [0, 0.55, 0], [0, 0.66, 0], [0, 1.15, 0]], [0.05, 0.46, 0.46, 0.19, 0.16, 0.16], 14);
+  b.paint('#F4EBDD', '#FFFFFF', { glow: 1.2 }).tube([[0, -0.6, 0.3], [0, 0.1, 0.3]], [0.22, 0.22], 8).tube([[0, -0.6, -0.3], [0, 0.1, -0.3]], [0.22, 0.22], 8);
+  b.paint('#B57C44', '#FFD9A0', { glow: 0.6 }).tube([[0, 1.12, 0], [0, 1.4, 0]], [0.18, 0.15], 8);
+  const mesh = b.done('race bottle', { cast: false });
+  mesh.scaling.setAll(1.3);
   return mesh;
 }
 
@@ -246,6 +261,19 @@ export function create(step, ctx) {
   // where you stand before the start: in the ring, a little behind its middle, facing the first gate
   const home = { x: sx - (ux / first) * 2.5, z: sz - (uz / first) * 2.5, heading: Math.atan2(-ux, -uz) };
   const line = step.rival === 'hat' ? openLine(gates) : null, hat = line ? hatRunner(ctx, line) : null, title = hat ? SAY.hatRace : SAY.race;
+  // the bottle: along the gates' own line, from just ahead of the start to the last gate, in the time you have
+  const drift = bottleOf(step) ? openLine(gates) : null, glass = drift ? bottleMesh(ctx) : null;
+  const glow = drift ? add(fx.beam({ at: [gates[0][0], heightAt(...gates[0]), gates[0][1]], height: 9, width: 0.8, colour: '#8FF5E1', alpha: 0.4 })) : null;
+  let bob = 0, bottleAt = null;
+  function float(dt) {
+    bob += dt;
+    const s = Math.min(drift.length, 9 + (drift.length - 9) * (state === 'wait' ? 0 : clamp(time / limit, 0, 1)));
+    const a = drift.at(s), y = Math.max(0, heightAt(a.x, a.z)) + 1.1 + Math.sin(bob * 2.6) * 0.25;
+    bottleAt = { x: a.x, z: a.z, s };
+    glow.move(a.x, a.z, y - 1);
+    glass?.position.set(a.x, y, a.z);
+    glass?.rotation.set(Math.sin(bob * 1.7) * 0.3, faceYaw(a.tx, a.tz), 0.7 + Math.sin(bob * 2.1) * 0.25);
+  }
   const herd = herdOf(step) ? zipHerd(ctx, herdOf(step), home) : null, pull = pullOf(step);
   const you0 = walkerOf(ctx);
   if (you0 && Math.hypot(you0.x - sx, you0.z - sz) < C.near) ctx.warp?.(home);
@@ -260,6 +288,7 @@ export function create(step, ctx) {
     course,
     home: () => home,
     get rival() { return hat; },
+    get bottle() { return bottleAt; },
     get target() { const [x, z] = gates[state === 'wait' ? 0 : Math.min(next, gates.length - 1)]; return { x, z }; },
     update(you, dt) {
       me = walkerOf(ctx, you);
@@ -267,6 +296,7 @@ export function create(step, ctx) {
       me.pull = state === 'run' ? pull * RIVAL.pull * (1 + 0.45 * Math.sin(time * 2.7)) : 0; // two left legs never agree
       herd?.update(me, dt, state === 'run');
       hat?.update(me, dt, state === 'run');
+      if (drift && state !== 'done') float(dt);
       squash = Math.max(0, squash - dt);
       for (const mesh of balloons) {
         const k = squash / 0.4, wob = Math.sin(k * 14) * k * 0.4;
@@ -321,6 +351,7 @@ export function create(step, ctx) {
       state = 'done';
       marks.forEach(mark => mark.off());
       balloons.forEach(mesh => mesh.dispose());
+      glass?.dispose();
       hat?.end();
       herd?.end();
       if (me) Object.assign(me, { belts: [], bars: [], pads: [], lane: null, pull: 0 });

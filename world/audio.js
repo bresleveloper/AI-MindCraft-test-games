@@ -140,9 +140,27 @@ const RECIPES = {
       tone(330, { at, to: 90, dur: 0.18, attack: 0.002, type: 'sine', peak: 0.09 * k });
     }
   },
+  // the toys of the outer places (isle/view/places): deep water, a slow pool, a warm stone
+  deepWater: ({ tone, hiss }) => { // you wade into 2009: a gulp, and a far old computer says hello
+    tone(150, { to: 62, dur: 0.45, attack: 0.004, type: 'sine', peak: 0.13 });
+    hiss({ type: 'lowpass', freq: 900, to: 200, dur: 0.6, attack: 0.02, peak: 0.08 });
+    [[5, 0.34], [7, 0.46], [10, 0.58]].forEach(([d, at]) => tone(note(d), { at, dur: 0.7, attack: 0.01, type: 'triangle', peak: 0.026, cut: 900 }));
+  },
+  slowPool: ({ tone }, s) => { // one note, and the same note a little late
+    for (const [at, k] of [[0, 1], [0.5, 0.55]]) tone(note(s + 7), { at, to: note(s + 2), dur: 0.55, attack: 0.02, type: 'sine', peak: 0.06 * k });
+  },
+  warmStone: ({ tone }) => { // you sit down on a question
+    [0, 2, 4].forEach((d, i) => tone(note(d - 5), { at: i * 0.05, dur: 1.9, attack: 0.25, type: 'triangle', peak: 0.04, cut: 1200 }));
+    tone(note(5), { at: 0.6, dur: 1.2, attack: 0.1, type: 'sine', peak: 0.02 });
+  },
   chip: ({ tone, hiss }, s) => { // you land on a chip: a small dry click
     hiss({ type: 'highpass', freq: 3200, dur: 0.035, attack: 0.001, peak: 0.07 });
     tone(note(10 + (s % 5)), { dur: 0.14, attack: 0.002, type: 'sine', peak: 0.04 });
+  },
+  bonk: ({ tone, hiss }) => { // Dusty runs into something: a hollow knock, and a small complaint
+    tone(180, { to: 85, dur: 0.18, attack: 0.002, type: 'sine', peak: 0.13 });
+    hiss({ type: 'bandpass', freq: 900, dur: 0.05, attack: 0.001, peak: 0.05 });
+    tone(note(12), { at: 0.13, dur: 0.07, type: 'square', peak: 0.018, cut: 2200 });
   },
   ringtone: ({ tone }) => { // an old phone: square beeps through a small speaker
     let at = 0;

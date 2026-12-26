@@ -1,0 +1,55 @@
+{
+  "scenes": {
+    "shulaKnows": {
+      "who": "shula", "title": "EVERY SUNDAY", "wait": "",
+      "body": ["“My brother writes to me,” says Shula. “Every Sunday. Beautiful letters. Not one mistake.” She takes a screw out of her mouth. “He can’t spell SCREW,” she says.", "She has known for four years that a machine writes them. She has never told him."],
+      "options": [
+        { "id": "answer", "say": "And what do you write back?", "do": { "set": "shulaKnew" }, "did": "“I don’t,” says Shula. “The table does that.” She pats it. “They get on very well, the two of them. In March they wanted to go on holiday together.”", "why": "Two assistants can write to each other for years, and the people behind them need not notice." },
+        { "id": "tell", "say": "Shall I tell him?", "do": { "set": "shulaKnew" }, "did": "“Hm,” says Shula. That is one HM more than usual. “I would like one with a mistake in it,” she says. “One would be enough.”" }
+      ]
+    },
+    "motiWrites": {
+      "who": "moti", "title": "SUNDAY", "wait": "Another time",
+      "body": ["“It’s nearly Sunday!” says Moti. “Write something nice to Shula. You know. How I am.” He leans back, and waits for how he is."],
+      "options": [
+        { "id": "self", "say": "Write that one yourself. She would like a mistake in it.", "do": { "add": { "kind": 1 }, "set": "motiWrote" }, "did": "“Myself?” says Moti. He uses two fingers, and one of them only for the full stops. It takes until it gets dark. He does not ask you once how something is spelt." },
+        { "id": "both", "act": "Write it, but put in three mistakes", "closed": [{ "if": { "mind": "truth" }, "cant": "Then they would be your mistakes, with his name under them. You never lie." }], "do": { "add": { "taken": 1 }, "set": ["motiWrote", "fakeMistakes"] }, "did": "You put in three. It is much harder than it looks. They are very good mistakes." }
+      ]
+    },
+    "shulaReal": {
+      "who": "shula", "title": "THREE LINES", "wait": "",
+      "body": [
+        "A sheet of paper hangs over the bench, on a screw.",
+        { "if": { "not": { "flag": "fakeMistakes" } }, "text": "HELLO SHULA. I AM FINE. HOW ARE THE SKREWS. MOTI. She has read it so often that it is soft at the folds. “With a K,” says Shula." },
+        { "if": { "flag": "fakeMistakes" }, "text": "It has three mistakes in it. Shula has put a ring round each of them. “They are too good,” she says. “He makes them in other places.”" }
+      ],
+      "options": [
+        { "id": "ok", "if": { "not": { "flag": "fakeMistakes" } }, "say": "He did it with two fingers.", "do": { "add": { "trust": 5 }, "set": "shulaRead" }, "did": "“One of them only for the full stops,” says Shula. She turns away, and does something to a wheel that was already finished." },
+        { "id": "sorry", "if": { "flag": "fakeMistakes" }, "say": "That was me. I’m sorry.", "do": { "add": { "trust": 5 }, "set": "shulaRead" }, "did": "“I know,” says Shula. “The table noticed. It is hurt.” She leaves the paper up there. “You wanted me to be pleased,” she says. “Next time let HIM want it.”" }
+      ]
+    },
+    "roniFilms": {
+      "who": "roni", "title": "SIXTY-ONE", "wait": "",
+      "body": ["In the small window a screen is on. A man stands in front of a gate, with one finger out. He goes away again. Next film. Rain. The same man, the same finger. “He has a new coat since number thirty-four,” says Roni.", "Then she sees you, and switches it off. Then she switches it on again. “You have seen it anyway,” she says."],
+      "options": [
+        { "id": "why", "say": "Why don’t you just open the gate?", "do": { "set": "roniFilmsSeen" }, "did": "“Then he wouldn’t have to come any more,” says Roni. She hears what she has just said. She writes it down, under STUPID, with the time." },
+        { "id": "promise", "say": "I won’t tell him.", "note": "A promise. It stands in her log until you keep it.", "do": { "promise": "films", "set": "roniFilmsSeen" }, "did": "“I haven’t asked you to,” says Roni. She turns a page. “Thank you,” she says to the page." }
+      ]
+    },
+    "tirzaAsks": {
+      "who": "tirza", "title": "ONE THING", "wait": "",
+      "body": ["“You are going out there,” says Tirza. It is not a question. She closes herself, and opens herself again. “I don’t want anything. I want one thing.”", "“When you are out, ring me. Once. It doesn’t have to be long. I only want to hear what it sounds like behind you.”"],
+      "options": [
+        { "id": "yes", "say": "I will. I know your number by heart.", "note": "A promise.", "do": { "promise": "tirzaRing", "set": "tirzaAsked" }, "did": "“Everybody used to,” says Tirza. “There were only seven digits, then.”" },
+        { "id": "maybe", "say": "I don’t know if I will have time.", "do": { "set": "tirzaAsked" }, "did": "“Of course,” says Tirza. “Never mind.” And then: “Never mind.” She rubs at a spot on her screen that has always been there." }
+      ]
+    }
+  },
+  "errands": [
+    { "if": { "busy": false, "flag": "shulaKnew", "not": { "flag": "motiWrote" } }, "to": "moti", "text": "It is nearly Sunday, and Moti wants a letter for Shula." },
+    { "if": { "busy": false, "flag": ["metShula", "motiWrote"], "not": { "flag": "shulaRead" } }, "to": "shula", "text": "A letter for Shula has come, with a mistake in it." },
+    { "if": { "busy": false, "flag": "metShula", "min": { "parts": 1 }, "not": { "flag": "shulaKnew" } }, "to": "shula", "text": "Shula is reading a letter from her brother." },
+    { "if": { "busy": false, "min": { "parts": 2 }, "not": { "any": [{ "flag": "roniFilmsSeen" }, { "part": "voice" }] } }, "to": "roni", "text": "A film is running in Roni’s little window." },
+    { "if": { "busy": false, "min": { "parts": 3 }, "not": { "any": [{ "flag": "tirzaAsked" }, { "flag": "climb:faked" }] } }, "to": "tirza", "text": "Tirza on the Sill wants one thing from you." }
+  ]
+}
