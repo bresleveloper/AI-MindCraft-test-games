@@ -27,7 +27,7 @@
           "next": "Keep three eyes busy at the Checkpoint. Ping them, wave, ask them the way.",
           "miss": "The eye looks past you, at something pink. You begin again, with the weather.",
           "other": {
-            "text": "“Ask them how their day was,” says Number 31. “Nobody ever does. Fifteen lights, and I’ll tell you mine, too.”",
+            "text": "“Ask them how their day was,” says Number 31. “Nobody ever does. {cost} lights, and I’ll tell you mine, too.”",
             "did": "It takes a very long time. All three of them have had a long day, since 2019."
           }
         },

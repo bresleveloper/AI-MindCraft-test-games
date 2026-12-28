@@ -310,6 +310,9 @@ function keyboard(stage, kit) {
   letters.setVerticesData('position', moved, true);
 
   const down = new Float32Array(n), kick = new Float32Array(n);
+  // m: a key lower than this is gone into its tray, and ENTER must be seen to go down, not to vanish. A far press
+  // (the end of the race) pushes it this far and holds it there for a third of a second
+  const DEEPEST = .29;
   function place(i) {
     const [from, to] = ranges[i], lit = Math.min(1, down[i] / .18);
     for (let v = from; v < to; v++) {
@@ -319,12 +322,12 @@ function keyboard(stage, kit) {
     for (let v = i * 4; v < i * 4 + 4; v++) moved[v * 3 + 1] = flat[v * 3 + 1] - down[i];
   }
   return {
-    press(i) { kick[i] = .16; },
+    press(i, far = .16) { kick[i] = far; },
     update(state, dt) {
       let changed = false;
       for (let i = 0; i < n; i++) {
         kick[i] *= Math.exp(-7 * dt);
-        const to = (state.ground && state.key === i ? .2 : 0) + kick[i], next = down[i] + (to - down[i]) * (1 - Math.exp(-30 * dt));
+        const to = Math.min(DEEPEST, (state.ground && state.key === i ? .2 : 0) + kick[i]), next = down[i] + (to - down[i]) * (1 - Math.exp(-30 * dt));
         if (Math.abs(next - down[i]) < 3e-4) continue;
         down[i] = next;
         place(i);

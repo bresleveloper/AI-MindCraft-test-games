@@ -1,6 +1,10 @@
 {
+  "shows": {
+    "littleThere": [{ "if": { "not": { "flag": "littleThere" } }, "do": { "set": "littleThere" }, "line": "“There you are,” says somebody small, in your voice. “I have looked for you for eleven minutes. That is my whole life.”" }]
+  },
   "spots": {
-    "little": { "at": [-60, 498], "r": 4, "who": "little", "label": "SOMEBODY SMALL", "open": [{ "if": { "min": { "parts": 2 }, "flag": "littleMet" }, "scene": "littleDoes" }, { "scene": "littleMeet" }] },
+    "little": { "at": [-60, 498], "r": 4, "who": "little", "label": "SOMEBODY SMALL", "if": { "not": { "min": { "parts": 1 }, "not": { "flag": "littleMet" } } }, "open": [{ "if": { "min": { "parts": 2 }, "flag": "littleMet" }, "scene": "littleDoes" }, { "scene": "littleMeet" }] },
+    "littleBench": { "at": [-12, 6], "r": 4, "who": "little", "label": "SOMEBODY SMALL", "if": { "min": { "parts": 1 }, "not": { "flag": "littleMet" } }, "open": [{ "scene": "littleMeet" }] },
     "dusty": { "at": [-38, 24], "r": 4, "who": "dusty", "prop": "dusty", "label": "DUSTY", "open": [{ "if": { "flag": "climb:dustyOff", "not": { "flag": "dustyMended" } }, "scene": "dustyMend" }, { "scene": "dustyRide" }] }
   },
   "scenes": {
@@ -15,8 +19,8 @@
         { "if": { "flag": "climb:littleSlow" }, "text": "Somebody stands there and thinks. It has your voice, and has grown a whole head. “Hello,” it says, after a while. Vera uses it as a stop sign. It is very happy there." },
         { "if": { "flag": "climb:littleSmooth" }, "text": "“What a wonderful evening,” says somebody. It has your voice, and has grown a whole head. “I have painted this whole ledge.” Nothing is painted. You catch yourself looking for the paint." },
         { "if": { "flag": "climb:littleClean" }, "text": "“Good evening,” says somebody. It has your voice, and has grown a whole head. Its bag is full, its corners are clean, and it is a little bit bored." },
-        { "if": { "flag": "climb:did_little", "not": { "flag": "climb:littleSent" } }, "text": "Somebody sits on the edge and rubs its eyes. “Good morning,” it says, in your voice. “Are you the one who said good night to me?” It has slept until today. It has grown a whole head from it." },
-        { "if": { "not": { "flag": "climb:did_little" } }, "text": "Somebody small stands at the edge. It has your voice. You have never seen it before. “I came in the boat,” it says. “Under the bench. You didn’t look.”" }
+        { "if": { "flag": "climb:did_little", "not": { "flag": "climb:littleSent" } }, "text": "Somebody sits on the floor and rubs its eyes. “Good morning,” it says, in your voice. “Are you the one who said good night to me?” It has slept until today. It has grown a whole head from it." },
+        { "if": { "not": { "flag": "climb:did_little" } }, "text": "Somebody small stands there. It has your voice. You have never seen it before. “I came in the boat,” it says. “Under the bench. You didn’t look.”" }
       ],
       "options": [
         { "id": "be", "say": "What do you want to be one day?", "do": { "set": "littleMet" }, "did": "“You,” it says. It does not have to think about that. “Only with a jacket.”" },
@@ -60,6 +64,6 @@
     }
   },
   "errands": [
-    { "if": { "busy": false, "min": { "parts": 2 }, "not": { "flag": "littleMet" } }, "to": "little", "text": "Somebody small with your voice is waiting for you." }
+    { "if": { "busy": false, "min": { "parts": 2 }, "not": { "flag": "littleMet" } }, "to": "littleBench", "text": "Somebody small with your voice is waiting for you." }
   ]
 }

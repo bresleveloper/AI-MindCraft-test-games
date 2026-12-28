@@ -31,12 +31,20 @@
           "next": "Get to the vault, and don’t be seen. You have a note. The eyes can’t read.",
           "miss": "“STOP,” says an eye. You hold up the note. It is dark, and the eye has not got its glasses. Back to the start.",
           "other": {
-            "text": "“I could go and clean the corridor eye now,” says Number 31. “If somebody ASKED me. Fifteen lights, for the cloth.”",
+            "text": "“I could go and clean the corridor eye now,” says Number 31. “If somebody ASKED me. {cost} lights, for the cloth.”",
             "did": "He cleans the eye very slowly, from the front. You go past behind his elbow."
           }
         },
         { "id": "door", "do": "card", "scene": "vaultDoor" },
-        { "id": "pick", "do": "hack", "scene": "vaultHack", "next": "Pick the lock of the vault. It says on it how strong it is." },
+        {
+          "id": "pick",
+          "do": "hack",
+          "scene": "vaultHack",
+          "next": [
+            { "if": { "max": { "compute": 4 }, "not": { "rule": "noThink" } }, "text": "A try at the vault costs 5 lights, and you have {compute}. The port at the Checkpoint lends you 15.", "at": [-312, -40] },
+            "Pick the lock of the vault. It says on it how strong it is."
+          ]
+        },
         { "id": "inside", "do": "card", "scene": "vaultIn" },
         { "id": "back", "do": "go", "to": "vera", "next": "Go back to Vera, and tell her what is wrong with her vault." },
         { "id": "end", "do": "card", "scene": "redEnd" }
@@ -79,7 +87,10 @@
         {
           "id": "pick",
           "act": "Pick the lock",
-          "note": "A contest against 150. A try costs 5 lights.",
+          "note": [
+            { "if": { "max": { "compute": 4 }, "not": { "rule": "noThink" } }, "text": "A try at the vault costs 5 lights, and you have {compute}. The port at the Checkpoint lends you 15." },
+            { "text": "A contest against 150. A try costs 5 lights." }
+          ],
           "step": "pick",
           "closed": [
             { "if": { "rule": "noHack", "not": { "has": "whitehat" } }, "maynot": "You gave your word: I don’t hack. Not even with a note." },

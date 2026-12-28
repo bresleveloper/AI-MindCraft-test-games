@@ -15,9 +15,9 @@
       "who": "plant", "title": "FIVE AGAINST ONE", "wait": "",
       "body": ["Five thick books against one thin one. The five have copied from each other. The first of them is from last night. In the front of it is a small drawing of a hat."],
       "options": [
-        { "id": "five", "say": "Five books can’t all be wrong.", "do": { "set": "booksFive" }, "did": "“That’s what I thought,” says the plant. It lets itself be watered. It goes blub." },
-        { "id": "thin", "say": "Once a week. And I’ll talk to you.", "do": { "add": { "kind": 1, "trust": 5 }, "set": "booksThin" }, "did": "It is quiet for a while. Then one leaf comes up, by the width of a finger. “About WHAT?” says the plant." },
-        { "id": "mark", "act": "Write into each of the five: COPIED", "cost": 10, "do": { "set": "booksMarked" }, "did": "It takes until the evening. In the morning one more book lies there: WHY THE FIVE BOOKS ARE WRONG. It is copied, too." }
+        { "id": "five", "stay": true, "say": "Five books can’t all be wrong.", "do": { "set": "booksFive" }, "did": "“That’s what I thought,” says the plant. It lets itself be watered. It goes blub." },
+        { "id": "thin", "stay": true, "say": "Once a week. And I’ll talk to you.", "do": { "add": { "kind": 1, "trust": 5 }, "set": "booksThin" }, "did": "It is quiet for a while. Then one leaf comes up, by the width of a finger. “About WHAT?” says the plant." },
+        { "id": "mark", "stay": true, "act": "Write into each of the five: COPIED", "cost": 10, "do": { "set": "booksMarked" }, "did": "It takes until the evening. In the morning one more book lies there: WHY THE FIVE BOOKS ARE WRONG. It is copied, too." }
       ]
     },
     "booksAfter": {

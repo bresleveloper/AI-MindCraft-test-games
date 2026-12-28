@@ -113,11 +113,15 @@ export async function wire(g) {
     const props = await part('game/props', 'createProps', { set: nothing, take: nothing, spot: () => null, traces: nothing, names: () => [], beam: nothing, update: nothing }, stage, kit, options);
     const machines = await part('game/machines', 'createMachines', { solids: [], set: nothing, flash: nothing, names: () => [], update: nothing }, stage, kit, options);
     Object.assign(hooks, { props, machines });
+    // the other one of the race that the first day begins with (play.js): a second light, not seen until it comes
+    const other = v === 1 && (begin.chapter ?? 'day') === 'day' && query.get('first') !== '0'
+      ? await part('view/agent', 'createAgent', null, stage, kit, { ...options, other: true }) : null;
+    other?.show(false);
     return createPlay({
-      v, name: g.name(), stage, ui, places, agent, sparks, links, audio, mute: g.mute, props, machines,
+      v, name: g.name(), stage, ui, places, agent, sparks, links, audio, mute: g.mute, props, machines, other,
       night: tonight(), note: noteLeft(), keepNote: line => keep(line, NOTE),
       asking: () => words.asking,
-      walker: { state, yaw: () => view.yaw, warp: g.warp, drive: g.drive },
+      walker: { state, yaw: () => view.yaw, warp: g.warp, drive: g.drive, look: yaw => { view.yaw = view.free = yaw; } },
     });
   }
   if (v > 0) {

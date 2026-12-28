@@ -3891,6 +3891,7 @@
     },
     {
      "id": "stick",
+     "stay": true,
      "if": {
       "flag": "thought_heapIn"
      },
@@ -4032,6 +4033,7 @@
     },
     {
      "id": "other",
+     "stay": true,
      "if": {
       "flag": "thought_tell2"
      },

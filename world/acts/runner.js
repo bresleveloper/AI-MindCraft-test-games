@@ -81,8 +81,7 @@ export function createRunner(step, ctx) {
     if (Math.hypot(x - me.x, z - me.z) > 70) return;
     const was = chime;
     chime = (chime + dt) % 1.3;
-    if (chime < was) ctx.sound?.('chip', { step: 12 });
-    else if (was < 0.2 && chime >= 0.2) ctx.sound?.('chip', { step: 9 });
+    if (chime < was) ctx.sound?.('ring');
   }
 
   function run(dt) {

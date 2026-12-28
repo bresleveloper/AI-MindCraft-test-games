@@ -25,10 +25,11 @@
 .atlas { position: absolute; inset: 0; z-index: 6; display: flex; align-items: center; justify-content: center; box-sizing: border-box; padding: 1.5vmin; pointer-events: auto; background: rgba(3, 8, 24, .94); }
 #game:has(> .atlas:not([hidden])) > :is(.imap, .caption, .edgew, .spill) { visibility: hidden; }
 .atlas-sheet { display: flex; align-items: stretch; gap: 1.1em; max-width: 100%; max-height: 100%; }
-.atlas-map { position: relative; flex: none; width: min(96vh, calc(96vw - 22em)); aspect-ratio: 1; }
+.atlas-map { position: relative; flex: none; width: min(96vh, calc(96vw - 36em)); aspect-ratio: 1; }
 .atlas-map canvas { display: block; width: 100%; height: 100%; border-radius: 1.1em; box-shadow: 0 0 0 1px var(--edge), 0 .8em 2.6em rgba(0, 0, 0, .55); }
-.atlas-side { display: flex; flex-direction: column; gap: .75em; width: 20em; overflow-y: auto; scrollbar-width: thin; }
-.atlas-side header { display: flex; align-items: center; justify-content: space-between; gap: .6em; }
+.atlas-side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: .6em; width: 34em; overflow-y: auto; scrollbar-width: thin; }
+.atlas-side header { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: .6em; }
+.atlas-col { display: flex; flex-direction: column; gap: .6em; min-width: 0; }
 .atlas h2 { font-size: var(--big); font-weight: 600; letter-spacing: .14em; color: var(--gold); }
 .atlas h3 { margin-bottom: .3em; font-size: var(--label); font-weight: 600; letter-spacing: .16em; color: var(--dim); }
 .atlas-close { display: flex; align-items: center; gap: .45em; padding: .12em .7em .16em .35em; border: 0; border-radius: 99px; background: rgba(120, 160, 230, .16); font-size: var(--small); color: var(--dim); }
@@ -49,7 +50,7 @@
 .atlas-ports + small { display: block; margin-top: .35em; font-size: var(--label); color: var(--faint); }
 .atlas-loan { margin-top: .45em; width: 100%; padding: .25em .6em; border: 1px solid var(--gold); border-radius: .6em; background: rgba(255, 196, 107, .16); font-size: var(--small); color: var(--gold); }
 /* a friend's gifts: the side's mark and colour, what it does and how the map shows it */
-.atlas-gifts li { display: grid; grid-template-columns: auto auto 1fr; column-gap: .45em; align-items: center; margin-top: .3em; font-size: var(--small); line-height: 1.25; color: var(--side); }
+.atlas-gifts li { display: grid; grid-template-columns: auto auto 1fr; column-gap: .45em; align-items: center; margin-top: .25em; font-size: var(--small); line-height: 1.2; color: var(--side); }
 .atlas-gifts li > b { letter-spacing: .14em; }
 .atlas-gifts li > span:not(.mark) { color: var(--ink); }
 .atlas-gifts li > small { grid-column: 2 / -1; color: var(--dim); }
@@ -57,21 +58,45 @@
 .atlas-gifts svg { width: 1.35em; height: 1.35em; }
 /* what each side would ask next: its mark and the job in its colour, under it what the job pays and moves */
 .atlas-works li { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: .45em; margin-top: .35em; font-size: var(--small); color: var(--side); }
-.atlas-works li > b { letter-spacing: .06em; }
+.atlas-works li > b { overflow: hidden; letter-spacing: .06em; white-space: nowrap; text-overflow: ellipsis; }
 .atlas-works .mark { display: flex; }
 .atlas-works svg { width: 1.3em; height: 1.3em; }
-.atlas-works .tags { grid-column: 2; display: flex; flex-wrap: wrap; gap: 0 .9em; color: var(--dim); }
+.atlas-works .tags { grid-column: 2; display: flex; flex-wrap: wrap; gap: 0 .9em; color: var(--dim); font-size: var(--label); }
 .atlas-works .tags i { font-style: normal; }
 .atlas-works .tags i[data-side] { color: var(--side); }
-.atlas-names, .atlas-quests { display: flex; flex-wrap: wrap; gap: .25em; }
-.atlas-names li { padding: .04em .55em .08em; border-radius: 99px; background: rgba(120, 160, 230, .16); font-size: var(--small); }
-.atlas-quests { flex-direction: column; font-size: var(--small); color: var(--lilac); }
-.atlas-quests li.done { color: var(--faint); text-decoration: line-through; }
+.atlas-names { font-size: var(--small); line-height: 1.35; }
+.atlas-todo h3 { display: flex; justify-content: space-between; gap: 1em; }
+.atlas-todo h3 em { font-style: normal; letter-spacing: .08em; color: var(--mint); }
+.atlas-quests { display: grid; gap: .1em; font-size: var(--small); line-height: 1.3; color: var(--lilac); }
+.atlas-quests li { display: flex; align-items: center; gap: .5em; white-space: nowrap; overflow: hidden; }
+.atlas-quests li::before { content: ''; flex: none; width: .62em; height: .62em; border: .12em solid var(--lilac); border-radius: .18em; rotate: 45deg; }
+.atlas-quests li.done { color: var(--faint); }
+.atlas-quests li.done::before { border-color: var(--mint); background: var(--mint); }
 .atlas-hint { font-size: var(--label); color: var(--faint); }
 /* upright or nearly square: the map over the words. A small wide picture keeps them side by side, with a narrower column */
-@media (max-width: 900px) { .atlas-side { width: 15em; } .atlas-map { width: min(96vh, calc(96vw - 17em)); } }
+@media (max-width: 1100px) { .atlas-side { display: flex; flex-direction: column; width: 17em; } .atlas-col { flex: none; } .atlas-map { width: min(96vh, calc(96vw - 19em)); } }
 @media (max-aspect-ratio: 6 / 5) {
   .atlas-sheet { flex-direction: column; align-items: center; overflow-y: auto; }
   .atlas-map { width: min(96vw, 64vh); }
-  .atlas-side { flex: none; width: min(96vw, 34em); overflow: visible; }
+  .atlas-side { display: grid; flex: none; width: min(96vw, 34em); overflow: visible; }
+}
+/* a low window: closer together, so that all eleven ports and the rest stay on the screen */
+@media (max-height: 800px) {
+  .atlas-side { gap: .35em; }
+  .atlas-col { gap: .35em; }
+  .atlas h2 { font-size: calc(var(--u) * 1.15); }
+  .atlas section { padding: .3em .55em .36em; }
+  .atlas h3 { margin-bottom: .15em; }
+  .atlas-quests { gap: 0; line-height: 1.17; }
+  .atlas-ports { gap: .08em; }
+  .atlas-port { padding-block: 0; line-height: 1.22; }
+  .atlas-port kbd { font-size: .78em; }
+  .atlas-ports + small { margin-top: .15em; }
+  .atlas-gifts li > small { display: none; }
+  .atlas-works li { margin-top: .15em; }
+  .atlas-names { line-height: 1.22; }
+  .atlas-turf { display: flex; flex-wrap: wrap; gap: .1em .7em; }
+  .atlas-turf li { gap: .3em; margin-top: .1em; font-size: var(--label); }
+  .atlas-turf .swatch { width: 1.6em; height: 1.6em; }
+  .atlas-hint { line-height: 1.2; }
 }

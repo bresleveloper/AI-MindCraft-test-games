@@ -1,9 +1,16 @@
 // Turns what cards.js says into elements, and nothing more: no keys, no rules, no motion. ui.js puts them on the page,
 // and preview.html uses them on their own, for stills. What is in the page is the contract of docs/plan-step3.md,
 // section 9. Words are always set as text, never as markup: a name is something a stranger typed.
+import { speech } from './speech.js';
+import { PICTURES } from './evening.js';
+
 const SVG = 'http://www.w3.org/2000/svg';
 const DEG = Math.PI / 180;
 const OFF = ['switchedOff', 'friNote', 'friFish']; // the endings where it goes click: the wisp on the card goes out
+const asset = path => new URL(`../assets/${path}`, import.meta.url).href;
+let boxes = null;
+const BOXES = {"LAMP":"מנורה","CUP":"ספל","PERSON":"אדם","FISH":"דג","TREE":"עץ","CAR":"מכונית","RAIN":"גשם","TIE":"עניבה","GATE":"שער","BELL":"פעמון","FINGER":"אצבע","TOOTHBRUSH":"מברשת שיניים","BUS":"אוטובוס"}; // what the eye sees in each still (assets/window/boxes.json), asked once
+const boxesOf = () => (boxes ??= fetch(asset('window/boxes.json')).then(r => r.json()).catch(() => ({})));
 
 export function createDraw(data) {
   const { parts, hud: H, arm, risk, people, mind: MIND, menu: MENU, log: LOG, end: END } = data.ui;
@@ -87,6 +94,47 @@ export function createDraw(data) {
     const key = toned.map(r => { const s = el('span', r.tone, `${risk[r.id]} ${r.p}%`); s.dataset.row = r.id; return s; });
     return [bar(toned.map(r => ({ ...r, name: '', quiet: true }))), el('p', 'key', key)];
   };
+
+  // ---- M5: what came of an answer (heard.js), and a still ----
+  const person = who => (who && people?.[who]?.name ? people[who] : null);
+  // a paragraph in its telling and its speech, on one line of running text
+  const bits = (text, p) => speech(text, p?.speaks ?? null).flatMap((t, i) => [i ? ' ' : null, el('span', t.kind === 'told' ? 'told' : 'speech', t.text)]);
+  const speaker = p => {
+    const node = el('b', 'who', p.name);
+    node.style.color = p.tint;
+    return node;
+  };
+  // on top of the card that comes: dimmed, with a name if somebody else speaks
+  function prior(c) {
+    const l = c.lead;
+    if (!l) return null;
+    const p = person(l.who), name = p && p.name !== c.who ? speaker(p) : null;
+    return el('div', 'prior', (l.lines ?? []).filter(Boolean).map((text, i) => el('p', '', i ? null : name, bits(text, p))), deltas(l.deltas ?? []));
+  }
+  // a still of the Window's phone, with what the eye makes of it in boxes
+  function stillPicture(name) {
+    if (!name) return null;
+    const url = asset(`window/${name}.jpg`), view = svg('svg', { viewBox: '0 0 992 2000', preserveAspectRatio: 'xMidYMid meet' });
+    view.style.aspectRatio = '0.92';
+    const probe = new Image();
+    probe.src = url;
+    Promise.all([boxesOf(), probe.decode().catch(() => {})]).then(([all]) => {
+      const W = probe.naturalWidth || 992, H = probe.naturalHeight || 2000, found = all[name] ?? [];
+      const top = found.length ? Math.max(0, Math.min(...found.map(f => f.box[1])) - 0.07) : 0;
+      const end = found.length ? Math.min(1, Math.max(...found.map(f => f.box[3])) + 0.02) : 1;
+      view.setAttribute('viewBox', `0 ${(top * H).toFixed(0)} ${W} ${((end - top) * H).toFixed(0)}`);
+      view.style.aspectRatio = `${W} / ${((end - top) * H).toFixed(0)}`;
+      const size = (end - top) * H / 24; // a label's letters, the same size on the screen whatever the crop
+      view.replaceChildren(svg('image', { href: url, width: W, height: H }), ...found.flatMap(f => {
+        const [x0, y0, x1, y1] = f.box, x = x0 * W + 4, y = y0 * H, wide = (BOXES[f.label] ?? f.label).length * size * 0.66 + size * 0.6;
+        const words = svg('text', { x: x + size * 0.3, y: y - size * 0.34 < top * H ? y + size * 1.05 : y - size * 0.34, 'font-size': size });
+        words.textContent = BOXES[f.label] ?? f.label;
+        const lift = y - size * 1.35 < top * H ? y : y - size * 1.35;
+        return [svg('rect', { class: 'bx', x, y, width: (x1 - x0) * W - 8, height: (y1 - y0) * H - 4 }), svg('rect', { class: 'lbl', x, y: lift, width: wide, height: size * 1.35 }), words];
+      }));
+    });
+    return el('figure', 'still', view);
+  }
 
   // ---- what you can press ----
   // what stands in a row under its words: what it does (in a contest also what failing costs), and on a closed one why
@@ -219,7 +267,7 @@ export function createDraw(data) {
   function card(c, me = {}) {
     if (c.kind === 'end') return ending(c, me);
     const node = el('section', `card ${c.kind}`,
-      plate(c), mine(c), c.who && c.title && !c.duel ? el('h2', 'title', c.title) : null,
+      prior(c), plate(c), mine(c), c.who && c.title && !c.duel ? el('h2', 'title', c.title) : null, stillPicture(c.picture),
       talk(c.talk ?? []), deltas(c.deltas ?? []), c.mint ? el('p', 'mint', c.mint) : null, c.first ? el('p', 'teach', c.first) : null,
       c.lights ? el('p', 'teach', c.lights) : null,
       c.self ? selfColumn(c.self) : null, c.lines ? said(c.lines) : null, c.self ? null : real(c.why),
@@ -260,17 +308,42 @@ export function createDraw(data) {
       : [-146, -90, -34].map((angle, i) => spot(angle, i, 'none'));
     return el('div', 'toy', el('i', 'orbit'), el('div', 'orb', name ? Object.assign(el('span', '', name), { dir: 'auto' }) : null), marks);
   }
+  // THE EVENING (game/evening.js): what it was like, what you left behind, who still waits. One line after another
+  function theEvening(ev) {
+    let i = 0; // each line in its turn, a heading with its first
+    const at = node => {
+      node.style.setProperty('--i', i);
+      return node;
+    };
+    const li = text => {
+      const node = at(el('li', '', text));
+      i++;
+      return node;
+    };
+    const part = (name, title, items) => (items?.length ? [at(el('h3', name, title)), el('ul', name, items.map(li))] : []);
+    return el('section', 'evening', part('tally', ev.title, ev.tally), part('left', ev.leftTitle, ev.left), part('waits', ev.waitsTitle, ev.waits));
+  }
+  // FIVE WAYS THROUGH ONE DOOR: this one in gold, the ones you have seen bright, the others dark with their riddle
+  function ways(now, seen = []) {
+    return el('div', 'ways', PICTURES.map(p => {
+      const got = p.id === now || seen.includes(p.id), name = data.endings?.[p.id]?.title ?? '';
+      const img = el('img');
+      Object.assign(img, { src: asset(`endings/${p.id}.jpg`), alt: '', draggable: false, onerror: () => { img.style.visibility = 'hidden'; } });
+      return el('figure', `way${p.id === now ? ' now' : got ? ' seen' : ' dark'}`, img, el('figcaption', '', got ? name : p.riddle));
+    }));
+  }
   function ending(c, me) {
-    const e = c.end;
+    const e = c.end, behind = PICTURES.some(p => p.id === e.id); // one of the five: an island behind it
     const shown = me.site ? { ...c, options: c.options.map(o => (o.page === 'start' ? { ...o, label: END.site } : o)) } : c;
     const list = (title, items, empty) => el('section', 'list', el('h3', '', title), items.length ? el('ul', '', items) : el('p', 'empty', empty));
-    const node = el('section', `card end${OFF.includes(e.id) ? ' off' : ''}${e.id.startsWith('window') ? ' sky' : ''}`, // sky: the Window opens behind it
+    const node = el('section', `card end${behind ? ' isle' : ''}${OFF.includes(e.id) ? ' off' : ''}${e.id.startsWith('window') ? ' sky' : ''}`, // sky: the Window opens behind it
       el('header', '', el('p', 'count', e.count), el('h2', '', c.title)),
       el('div', 'story', mine(c), talk(c.talk), real(c.why), el('section', 'list missed', el('h3', '', e.missed.title), el('p', '', e.missed.text))),
       el('div', 'self', toy(e.traits, me.name), el('section', 'calls', el('h3', '', END.call), calls(e.names.map(n => ({ ...n, tint: `color-mix(in srgb, ${n.tint} 65%, white)` })))), el('p', 'last', el('span', '', quote(e.last)))), // their colours, lighter: hers is too dark to read on glass
-      el('div', 'after',
+      el('div', 'after', e.evening ? theEvening(e.evening) : [
         list(e.became.title, e.became.lines.map(l => el('li', '', l.text, l.from ? el('span', '', l.from) : null)), e.became.empty),
-        e.did ? list(e.did.title, e.did.lines.map(t => el('li', 'did', t))) : null),
+        e.did ? list(e.did.title, e.did.lines.map(t => el('li', 'did', t))) : null]),
+      behind ? ways(e.id, me.seen) : null,
       options(shown), reasons(shown), foot(c));
     node.style.setProperty('--tint', c.tint);
     mark(node, firstMark(c));
@@ -364,8 +437,22 @@ export function createDraw(data) {
   const unhide = () => el('p', 'unhide', H.unhide);
   // "Enter: open this again", while you stand by something whose card you closed
   const again = () => button('again', H.again);
-  // one line, low in the middle. An aside is your agent speaking: in quotes, with its light
-  const line = (text, aside = false) => el('p', aside ? 'caption aside' : 'caption', aside && aside.from ? el('b', aside.rule ? 'rule' : '', aside.from) : null, el('span', '', aside ? quote(text) : text));
+  // one line, low in the middle. An aside is your agent speaking: in quotes, with its light. Somebody who speaks has a
+  // name in their colour, the true fact its label, and what changed comes as chips
+  function line(entry, aside = false) {
+    const e = typeof entry === 'string' ? { text: entry, aside } : entry;
+    if (e.aside) return el('p', 'caption aside', e.aside.from ? el('b', e.aside.rule ? 'rule' : '', e.aside.from) : null, el('span', '', quote(e.text)));
+    const p = person(e.who), name = p && (e.first !== false || e.text.includes('“')) ? speaker(p) : null;
+    if (!name && !e.real && !e.chips && !e.why) return el('p', 'caption', el('span', '', e.text));
+    const node = el('div', `caption heard${e.real ? ' real-said' : ''}`,
+      name || e.chips ? el('p', 'top', name, deltas(e.chips ?? [])) : null,
+      e.text ? el('p', 'words', e.real ? el('b', 'label', parts.real) : null, e.real ? el('span', '', e.text) : bits(e.text, p)) : null,
+      e.why ? el('p', 'why', el('b', 'label', parts.real), el('span', '', e.why)) : null); // under the answer it explains
+    if (p) node.style.setProperty('--tint', p.tint);
+    return node;
+  }
+  // the title that came of an answer, big for a moment, the numbers under it
+  const banner = (title, list) => el('div', 'heard-banner', el('h2', '', title), deltas(list ?? []));
   const shade = kind => el('div', kind === 'end' ? 'shade full' : kind === 'mind' ? 'shade full hole' : 'shade');
 
   // ---- the line from a thing to the mark it would change ----
@@ -479,5 +566,6 @@ export function createDraw(data) {
   return {
     card, duel, verdict, mirror, leads, hole, menuModel, logModel, trim, youSaid,
     hud, under, traits, keys, unhide, again, job, next, line, shade, wire, aim, found, point, mark, firstMark, start, risky, isPerson,
+    banner, person,
   };
 }

@@ -44,7 +44,7 @@
           ],
           "miss": "“You have not agreed ENOUGH!” says the form. It begins again, on page 1. Page 1 says hello.",
           "other": {
-            "text": "“I can read it to you,” says a small sock. “Fifteen lights. I am the only one who has read it. I have had bad dreams since.”",
+            "text": "“I can read it to you,” says a small sock. “{cost} lights. I am the only one who has read it. I have had bad dreams since.”",
             "did": "It reads. At page 31 it holds your hand. You don’t have a hand yet. That is what the form is about."
           }
         },

@@ -41,20 +41,20 @@
       ],
       "options": [
         {
-          "id": "leave",
+          "id": "leave", "stay": true,
           "say": "It is exactly like you.",
           "note": "The mistakes stay in.",
           "do": { "add": { "trust": 5 }, "set": "letterHis" },
           "did": "He puts it into an envelope, and the envelope into his jacket. Tomorrow he will take it to her gate. He is still working on the bell."
         },
         {
-          "id": "fix",
+          "id": "fix", "stay": true,
           "act": "Correct the three mistakes for him",
           "do": { "set": "letterFixed" },
           "did": "Now it is right. Moti reads it. “It’s very good,” he says. He turns it over, to see who it is from."
         },
         {
-          "id": "self",
+          "id": "self", "stay": true,
           "say": "You could also just tell her.",
           "note": "He is afraid of that. It is thirty metres.",
           "do": { "add": { "kind": 1 }, "set": "letterSelf" },
@@ -91,7 +91,7 @@
           ],
           "miss": "Now it is a wonderful letter. It could be from anybody. Moti starts again, with DEAR.",
           "other": {
-            "text": "“I could just say it to the lamp,” says Moti, “and you write down what I say. Fifteen lights. It’s a long lamp.”",
+            "text": "“I could just say it to the lamp,” says Moti, “and you write down what I say. {cost} lights. It’s a long lamp.”",
             "did": "He talks to the lamp for an hour. Most of it is about the lamp."
           }
         },

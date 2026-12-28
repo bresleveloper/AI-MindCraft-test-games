@@ -16,6 +16,9 @@
 //   fx.disc(x, z, radius, { colour, alpha })                   → { set, off() }   a patch on the ground: a hole
 //   fx.gauge(x, z, radius, { colour, thick })                  → { set({ x, z, share }), off() }   a ring filled to share, 0..1
 //   fx.dots([[x, y, z]], { colour, size })                     → { hide(i), at(i, x, y, z), blink(rate), off() }   little lights (32 at most)
+//   fx.moment(id, at) → { stop() }       // the twelve moments of M5, picture and sound: trail part slat block won lost hit
+//                                        // hat guest dash cable cleared day. at: [x, y, z], [x, z], { x, y, z } or nothing
+//                                        // (you); block also takes { colour, r }. One at a time, a contest's result first
 //   fx.end()                             // all of it goes
 //
 // sound(name, options): audio.play. marks: [[x, z]] that answer a far ping (without: SPOTS). Calm: no shake, zoom, freeze.
@@ -31,7 +34,7 @@ const rnd = () => Math.random();
 const nothingHandle = () => ({ move() {}, set() {}, off() {} });
 // what is handed out where there is no picture (a test, a page without the engine)
 export const NO_EFFECTS = {
-  on() {}, play() {}, ring() {}, burst() {}, ribbon() {}, sweep() {}, screen() {}, update() {}, end() {},
+  on() {}, play() {}, ring() {}, burst() {}, ribbon() {}, sweep() {}, screen() {}, update() {}, end() {}, moment: () => ({ stop() {} }),
   hoop: nothingHandle, beam: nothingHandle, strip: nothingHandle, strips: nothingHandle, fan: nothingHandle,
   wall: nothingHandle, disc: nothingHandle, gauge: nothingHandle, dots: () => ({ hide() {}, at() {}, blink() {}, off() {} }),
 };
@@ -213,12 +216,12 @@ function make(stage, { sound = null, marks = null }) {
     }
     return sheet('sweep', AROUND * 3, indices);
   };
-  function sweep({ at, size = 1600, colour = PALE, length = 4, reveal = false, notes = true }) {
+  function sweep({ at, size = 1600, colour = PALE, length = 4, reveal = false, notes = true, tall = true }) {
     front ??= wave();
     front.mesh.setEnabled(true);
     const x = at[0], z = at[2];
     const list = (marks ?? Object.values(SPOTS).map(p => [p.x, p.z])).map(([mx, mz]) => ({ x: mx, z: mz, d: Math.hypot(mx - x, mz - z) }))
-      .filter(m => m.d > 12 && m.d < size).sort((a, b) => a.d - b.d).slice(0, 14);
+      .filter(m => tall && m.d > 12 && m.d < size).sort((a, b) => a.d - b.d).slice(0, 14);
     // out of the dark: it goes on from the circle that is lit already
     const [px, pz, lit] = stage.now.ping, from = reveal && Math.hypot(px - x, pz - z) < lit ? lit : 2;
     sweeps.length = 0; // one at a time
@@ -486,7 +489,7 @@ function make(stage, { sound = null, marks = null }) {
   }
 
   // ---- what the walker's events look and sound like ----
-  let me = null, trail = 0;
+  let me = null, trail = 0, gripping = false;
   function on(e, walker) {
     if (walker) me = walker;
     const at = [e.x, e.y ?? me?.y ?? 0, e.z];
@@ -552,10 +555,13 @@ function make(stage, { sound = null, marks = null }) {
       burst({ at: [e.x, at[1] + 1.8, e.z], n: 14, colour: PALE, speed: 3, up: 1.5, gravity: 2, length: 0.5, size: 0.08 });
       play?.('chord', { step: 4 });
     } else if (e.type === 'grab') { // you take hold of a cable, or let go of it
+      gripping = e.on;
+      const clicked = !e.on && run?.id === 'cable'; // the moment has its own click off
+      if (clicked) { finish(true); play?.('cableOff'); }
       burst({ at: [e.x, at[1] + 0.3, e.z], n: e.on ? 26 : 14, colour: MINT, speed: e.on ? 4 : 3, up: 2, gravity: 6, length: 0.45 });
       ring({ at: [e.x, at[1] + 0.2, e.z], size: e.on ? 3.5 : 2.5, colour: MINT, length: 0.35, thick: 0.18 });
       if (e.on) screen({ freeze: 0.04, zoom: 6, length: 0.35 });
-      play?.(e.on ? 'lane' : 'bounce');
+      if (!clicked) play?.(e.on ? 'lane' : 'bounce');
     } else if (e.type === 'zip') { // sparks off the string under your feet
       burst({ at: [e.x, at[1] + 0.05, e.z], n: 3, colour: MINT, speed: 2.5, up: 1.2, gravity: 14, length: 0.3, size: 0.07 });
     } else if (e.type === 'cannot' && me) {
@@ -569,6 +575,7 @@ function make(stage, { sound = null, marks = null }) {
 
   function update(dt) {
     clock += dt;
+    momentStep(dt); // before what it moves is drawn
     for (const e of echoes) echoStep(e, dt, me);
     for (let i = ribbons.length - 1; i >= 0; i--) if (ribbonStep(ribbons[i], dt)) { ribbons[i].mesh.dispose(); ribbons.splice(i, 1); }
     for (let i = sweeps.length - 1; i >= 0; i--) if (sweepStep(sweeps[i], dt)) sweeps.splice(i, 1);
@@ -608,6 +615,410 @@ function make(stage, { sound = null, marks = null }) {
     update(dt);
   });
 
+  // ---- THE TWELVE MOMENTS (plan, M5, section 8; art direction, section 11): picture and sound together ----
+  // In full the first time; after that any key ends it. Calm: screen() leaves out the freeze, the shake and the zoom.
+  // One at a time: a new one takes the place of one that is no greater (a contest's result is the greatest)
+  const RANK = { won: 3, lost: 3, trail: 2, part: 2, slat: 2, block: 2, hat: 2, guest: 2, cleared: 2, day: 2, hit: 1, dash: 1, cable: 1 };
+  const SEEN = 'aimindcraft-moments';
+  let seen = new Set();
+  try { seen = new Set(JSON.parse(globalThis.localStorage?.getItem(SEEN) || '[]')); } catch { /* kept for this visit only */ }
+  let run = null;
+  const lingering = []; // what outlives its moment for a while: the rings round lights that roll
+  const DONE = { stop() {} };
+
+  const you = () => { const p = me ?? stage.now.player; return [p.x, p.y ?? 0, p.z]; };
+  const forward = () => { const h = me?.heading ?? 0; return [-Math.sin(h), -Math.cos(h)]; };
+  const ahead = d => { const [x, y, z] = you(), [fx, fz] = forward(); return [x + fx * d, y, z + fz * d]; };
+  function spot(at, or) {
+    const [x, y, z] = Array.isArray(at) ? (at.length > 2 ? at : [at[0], null, at[1]]) : at ? [at.x, at.y, at.z] : or;
+    return Number.isFinite(x) && Number.isFinite(z) ? [x, y ?? Math.max(0, shown(x, z)), z] : or;
+  }
+  const up = ([x, y, z], h) => [x, y + h, z];
+
+  // the dark rim: drawn once, very small, and stretched: a gradient drawn over the whole screen stops the picture the
+  // first time it is seen
+  let rimmed = null;
+  function rimImage() {
+    if (rimmed || !globalThis.document) return rimmed ?? 'none';
+    const c = document.createElement('canvas');
+    Object.assign(c, { width: 64, height: 36 });
+    const g = c.getContext('2d', { willReadFrequently: true }), fill = g?.createRadialGradient(32, 18, 8, 32, 18, 33);
+    if (!fill) return 'none';
+    fill.addColorStop(0, 'rgba(3, 6, 20, 0)');
+    fill.addColorStop(1, 'rgba(3, 6, 20, .97)');
+    g.fillStyle = fill;
+    g.fillRect(0, 0, 64, 36);
+    return (rimmed = `url(${c.toDataURL()}) center / 100% 100% no-repeat`);
+  }
+  // a sheet over the picture and under the words: only its opacity changes, so it costs next to nothing (no blend mode:
+  // the first use of one stops the picture for a fifth of a second)
+  let veils = null; // they stand in one box, right over the canvas and under all words; a later one lies over an earlier
+  function veil(background) {
+    if (!globalThis.document) return { set() {}, off() {} };
+    const sheetOf = css => {
+      const el = document.createElement('div');
+      el.setAttribute('aria-hidden', 'true');
+      Object.assign(el.style, { position: 'fixed', inset: '0', pointerEvents: 'none' }, css);
+      return el;
+    };
+    if (!veils?.isConnected) {
+      veils = sheetOf({});
+      const canvas = stage.engine?.getRenderingCanvas?.();
+      if (canvas?.after) canvas.after(veils);
+      else document.body.append(veils);
+    }
+    const el = sheetOf({ opacity: '0', background, willChange: 'opacity' });
+    veils.append(el);
+    return { set(opacity) { el.style.opacity = opacity.toFixed(3); }, off() { el.remove(); } };
+  }
+
+  const MOMENTS = {
+    // the twelfth light stops time; all twelve come back round you as one gold ribbon
+    trail(p) {
+      const lights = dots(Array.from({ length: 12 }, () => up(p, 1)), { colour: GOLD, size: 0.34 });
+      let now = 0;
+      const round = (t, lag = 0) => {
+        const k = Math.min(1, t / 0.9), r = 1.1 + 5 * (1 - k), a = k * Math.PI * 3.4 - lag, [x, y, z] = you();
+        return [x + Math.cos(a) * r, y + 0.3 + 0.9 * k, z + Math.sin(a) * r];
+      };
+      return {
+        sound: ['trailBack'], length: 1.5,
+        cues: [
+          [0, () => { screen({ freeze: 0.06 }); burst({ at: up(p, 1.2), n: 16, colour: GOLD, speed: 2, up: 2, gravity: 4, length: 0.4 }); }],
+          [0.06, () => ribbon({ from: () => round(now), colour: GOLD, size: 0.9, length: 0.5, for: 0.86 })],
+          [0.93, () => {
+            lights.off();
+            ring({ at: you(), size: 6, colour: GOLD, length: 0.55, thick: 0.22 });
+            burst({ at: up(you(), 1.2), n: 36, colour: GOLD, speed: 4, up: 3, gravity: 7, length: 0.7 });
+          }],
+        ],
+        each: t => { now = t; for (let i = 0; i < 12; i++) lights.at(i, ...round(t, i * 0.52)); },
+        off: () => lights.off(),
+      };
+    },
+    // the vice closes; the part flies up, turns once and fits; its lines fill from the joint; a low chord
+    part(p) {
+      const lines = [];
+      let post = null, now = 0;
+      const flight = t => {
+        const k = Math.min(1, Math.max(0, (t - 0.5) / 0.9)), a = k * Math.PI * 2, r = 1.2 * (1 - k * 0.75);
+        return [p[0] + Math.cos(a) * r, p[1] - 0.6 + 1.7 * k, p[2] + Math.sin(a) * r];
+      };
+      return {
+        sound: ['partFit'], length: 6.6,
+        cues: [
+          [0, () => {
+            screen({ freeze: 0.1 });
+            ring({ at: p, size: 2.8, colour: PALE, length: 0.35, thick: 0.2 });
+            burst({ at: up(p, 1), n: 40, colour: GOLD, speed: 5, up: 3.5, gravity: 14, length: 0.55, size: 0.07 });
+            post = beam({ at: p, height: 5, width: 1.8, colour: MINT, alpha: 0.45 });
+          }],
+          [0.5, () => ribbon({ from: () => flight(now), colour: MINT, size: 0.5, length: 0.45, for: 0.9 })],
+          [1.42, () => burst({ at: up(p, 1.9), n: 20, colour: MINT, speed: 2, up: 1, gravity: 3, length: 0.6 })],
+          ...[1.5, 2.2, 2.9, 3.6, 4.3].map((t, i) => [t, () => {
+            const h = 0.35 + i * 0.36;
+            lines.push(hoop(p[0], p[2], 1.05 - i * 0.08, { colour: i < 4 ? MINT : GOLD, y: p[1] + h, thick: 0.05 }));
+            burst({ at: up(p, h), n: 7, colour: PALE, speed: 1.8, up: 0.6, gravity: 2, length: 0.4, size: 0.06 });
+          }]),
+          [5.1, () => {
+            ring({ at: p, size: 7, colour: GOLD, length: 0.9, thick: 0.24 });
+            burst({ at: up(p, 1.4), n: 70, colour: GOLD, speed: 4.5, up: 4, gravity: 8, length: 1.1, kind: 1, size: 0.08 });
+          }],
+        ],
+        each: t => {
+          now = t;
+          if (post && t > 5.1) post.set({ alpha: 0.45 * Math.max(0, 1 - (t - 5.1) / 1.2) });
+          if (t > 5.4) for (const line of lines) line.set({ alpha: Math.max(0, 1 - (t - 5.4) / 1.2) });
+        },
+        off: () => { post?.off(); for (const line of lines) line.off(); },
+      };
+    },
+    // the whole island shakes once; the slat goes up, and warmth runs over the land
+    slat(p) {
+      let light = null;
+      return {
+        sound: ['slatUp'], length: 4.4,
+        cues: [
+          [0, () => { screen({ shake: 0.1, length: 0.25 }); light = beam({ at: up(p, -22), height: 22, width: 2.6, colour: GOLD, alpha: 0.75 }); }],
+          ...[0.05, 0.45, 0.85, 1.25].map(t => [t, () => burst({ at: up(p, 0.3), n: 14, colour: GREY, speed: 2.5, up: 2, gravity: 8, length: 0.65, spread: 3 })]),
+          [1.56, () => {
+            sweep({ at: p, size: 420, colour: GOLD, length: 2.7, notes: false, tall: false });
+            ring({ at: p, size: 10, colour: GOLD, length: 0.7, thick: 0.3 });
+            burst({ at: up(p, 4), n: 60, colour: GOLD, speed: 5, up: 3, gravity: 7, length: 1.1 });
+          }],
+        ],
+        each: t => {
+          const k = smooth(0, 1.56, t);
+          light?.move(p[0], p[2], p[1] - 22 * (1 - k));
+          if (t > 3) light?.set({ alpha: 0.75 * Math.max(0, (4.3 - t) / 1.3) });
+        },
+        off: () => light?.off(),
+      };
+    },
+    // the border blinks twice; the old lines draw in, the new ones run out
+    block(p, at) {
+      const r = at?.r ?? 12, colour = at?.colour ?? MINT;
+      let border = null;
+      const blink = on => () => border?.set({ alpha: on ? 1 : 0.08 });
+      return {
+        sound: ['blockTurn'], length: 2,
+        cues: [
+          [0, () => { border = hoop(p[0], p[2], r, { colour: PALE, thick: 0.28 }); }],
+          [0.08, blink(false)], [0.17, blink(true)], [0.27, blink(false)],
+          [0.36, () => { border?.off(); ring({ at: p, start: r, size: 0.5, colour: GREY, length: 0.55, thick: 0.3 }); }],
+          [0.85, () => {
+            ring({ at: p, start: 0.5, size: r * 1.15, colour, length: 0.9, thick: 0.34 });
+            burst({ at: up(p, 0.6), n: 40, colour, speed: r * 0.9, up: 3, gravity: 8, length: 0.9, size: 0.14 });
+          }],
+          [1.2, () => ring({ at: p, start: 0.5, size: r, colour: PALE, length: 0.75, thick: 0.1 })],
+        ],
+        off: () => border?.off(),
+      };
+    },
+    // a freeze; the lock falls into its lines, click by click, and then it gives (the numbers are the screen's)
+    won(p) {
+      return {
+        sound: ['contestWon'], length: 1.7,
+        cues: [
+          [0, () => { screen({ freeze: 0.12, shake: 0.08, length: 0.2 }); ring({ at: p, size: 5, colour: PALE, length: 0.3, thick: 0.32 }); }],
+          ...[0.24, 0.32, 0.4].map((t, i) => [t, () => {
+            const h = 2.4 - 0.8 * i;
+            ring({ at: up(p, h), y: p[1] + h, start: 2.4, size: 0.9, colour: GOLD, length: 1.25 - 0.08 * i, thick: 0.1 });
+          }]),
+          [0.56, () => burst({ at: up(p, 1.4), n: 44, colour: GOLD, speed: 4, up: 4, gravity: 10, length: 0.8 })],
+          [0.73, () => {
+            ring({ at: p, size: 8, colour: GOLD, length: 0.8, thick: 0.26 });
+            burst({ at: up(p, 2.2), n: 40, colour: MINT, speed: 3, up: 5, gravity: 8, length: 0.9, kind: 1 });
+          }],
+        ],
+      };
+    },
+    // a freeze; the wall gets one row higher
+    lost(p) {
+      const dx = p[0] - stage.camera.position.x, dz = p[2] - stage.camera.position.z, long = Math.hypot(dx, dz) || 1;
+      const sx = (-dz / long) * 3, sz = (dx / long) * 3, a = [p[0] - sx, p[2] - sz], b = [p[0] + sx, p[2] + sz]; // across your view
+      const rows = [], row = (bottom, colour) => rows.push(wall(a, b, { bottom, top: bottom + 0.7, colour, alpha: 0.9 }));
+      return {
+        sound: ['contestLost'], length: 1.9,
+        cues: [
+          [0, () => { screen({ freeze: 0.12, shake: 0.08, length: 0.2 }); row(0.1, '#EEF2FF'); }],
+          [0.3, () => { row(0.95, '#1E6FFF'); burst({ at: up(p, 0.9), n: 18, colour: GREY, speed: 2, up: 1, gravity: 6, length: 0.5 }); }],
+          [0.62, () => ring({ at: p, size: 4.5, colour: '#1E6FFF', length: 0.6, thick: 0.22 })],
+        ],
+        each: t => { if (t > 1.2) for (const w of rows) w.set({ alpha: 0.9 * Math.max(0, (1.9 - t) / 0.7) }); },
+        off: () => { for (const w of rows) w.off(); },
+      };
+    },
+    // a freeze; ten lights fly out, bounce and roll, a ring round each for 5 s. The edge of the screen is hud/edge.js's
+    hit(p) {
+      const rolling = () => me?.rolling?.lights;
+      const mine = rolling() ? null : Array.from({ length: 10 }, (_, i) => {
+        const a = (me?.heading ?? 0) + (i / 9 - 0.5) * 5, v = 2.2 + (i % 3) * 0.9;
+        return { x: p[0], y: p[1] + 1.1, z: p[2], vx: Math.sin(a) * v, vy: 3 + (i % 4), vz: Math.cos(a) * v };
+      });
+      return {
+        sound: ['hitSlap'], length: 0.9,
+        cues: [[0, () => {
+          screen({ freeze: 0.08 });
+          burst({ at: up(p, 1.1), n: 22, colour: PALE, speed: 5, up: 2, gravity: 10, length: 0.4 });
+          const lights = mine && dots(mine.map(b => [b.x, b.y, b.z]), { colour: GOLD, size: 0.34 });
+          const rings = Array.from({ length: 10 }, () => hoop(p[0], p[2], 0.34, { colour: GOLD, thick: 0.045, y: p[1], alpha: 0 }));
+          lingering.push({
+            t: 0, life: 5,
+            each(t, dt) {
+              (mine ?? rolling() ?? []).forEach((b, i) => {
+                if (mine) {
+                  const floor = ground(b.x, b.z) + 0.1;
+                  b.vy -= 16 * dt;
+                  b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt;
+                  if (b.y < floor) { b.y = floor; b.vy = b.vy < -1.5 ? -b.vy * 0.45 : 0; const slow = Math.exp(-3 * dt * 4); b.vx *= slow; b.vz *= slow; }
+                  lights.at(i, b.x, b.y, b.z);
+                  if (t > 4) lights.blink(8);
+                }
+                if (!rings[i]) return;
+                rings[i].move(b.x, b.z, ground(b.x, b.z) - 0.05);
+                rings[i].set({ alpha: b.got ? 0 : Math.max(0, 1 - t / 5) });
+              });
+              return Boolean(mine || rolling());
+            },
+            off() { lights?.off(); for (const r of rings) r.off(); },
+          });
+        }]],
+      };
+    },
+    // your own ring goes grey; half a second late it steps out of where you stand, and lifts its hat
+    hat(p) {
+      const h = me?.heading ?? 0, to = [p[0] + Math.cos(h) * 1.5, p[1], p[2] - Math.sin(h) * 1.5];
+      let grey = null, brim = null, crown = null;
+      return {
+        sound: ['hatHere'], length: 2.8,
+        cues: [
+          [0, () => { grey = hoop(p[0], p[2], 1.1, { colour: GREY, thick: 0.14, y: p[1] }); }],
+          [0.5, () => { echo(0, [...p], 0); burst({ at: up(p, 1), n: 16, colour: GREY, speed: 1.2, up: 1, gravity: 2, length: 0.6 }); }],
+          [1.2, () => {
+            brim = hoop(to[0], to[2], 0.34, { colour: GOLD, thick: 0.035, y: p[1] + 1.74 });
+            crown = hoop(to[0], to[2], 0.19, { colour: GOLD, thick: 0.05, y: p[1] + 1.86 });
+          }],
+          [2.55, () => ring({ at: to, size: 2.6, colour: GREY, length: 0.5 })],
+        ],
+        each: t => {
+          if (t >= 0.5 && t < 2.55) { // the line picture of you, held: it walks out to your right
+            const k = smooth(0.5, 1.15, t);
+            echoes[0].home = p.map((v, i) => v + (to[i] - v) * k);
+            echoes[0].t = 0.05;
+            echoes[0].mesh.setEnabled(true);
+          }
+          const lift = Math.sin(Math.min(1, Math.max(0, t - 1.45) / 0.8) * Math.PI) * 0.45;
+          brim?.move(to[0], to[2], p[1] + 1.74 + lift);
+          crown?.move(to[0], to[2], p[1] + 1.86 + lift);
+          grey?.set({ alpha: Math.max(0, 1 - Math.max(0, t - 0.5) * 1.6) });
+          if (t > 2.55) { brim?.off(); crown?.off(); }
+        },
+        off: () => { grey?.off(); brim?.off(); crown?.off(); },
+      };
+    },
+    // colour from the feet up; a nod; the card folds into a letter and flies south
+    guest(p) {
+      let letter = null, now = 0;
+      const flight = t => {
+        const k = Math.min(1, Math.max(0, (t - 0.86) / 0.94));
+        return [p[0] + Math.sin(k * Math.PI) * 1.4, p[1] + 1.8 + 7 * k * k + Math.sin(k * 16) * 0.18 * (1 - k), p[2] + 34 * k * k]; // south is +Z
+      };
+      return {
+        sound: ['guestYes', { step: Math.round(Math.abs(p[0] + p[2])) % 4 }], length: 2.1,
+        cues: [
+          ...['#FF9CC8', GOLD, '#B8F53C', MINT, PALE].map((colour, i) => [0.04 + i * 0.1, () => {
+            const h = 0.1 + i * 0.4;
+            ring({ at: up(p, h), y: p[1] + h, start: 1.3, size: 0.55, colour, length: 0.65, thick: 0.1 });
+            burst({ at: up(p, h), n: 7, colour, speed: 1, up: 1.2, gravity: 1, length: 0.5, size: 0.07 });
+          }]),
+          [0.86, () => {
+            letter = dots([up(p, 1.8)], { colour: PALE, size: 0.4 });
+            ribbon({ from: () => up(flight(now), -0.85), colour: PALE, size: 0.4, length: 0.5, for: 0.95 });
+          }],
+          [1.1, () => ring({ at: p, size: 3.2, colour: GOLD, length: 0.6 })],
+        ],
+        each: t => { now = t; letter?.at(0, ...flight(t)); if (t > 1.8) letter?.off(); },
+        off: () => letter?.off(),
+      };
+    },
+    // a freeze and a zoom; three line pictures of you stay behind and catch up
+    dash(p) {
+      const [fx, fz] = forward();
+      return {
+        sound: ['airDash'], length: 0.6,
+        cues: [[0, () => {
+          screen({ freeze: 0.05, zoom: 6, length: 0.5 });
+          for (let i = 0; i < 3; i++) { const back = 1 + 1.1 * i; echo(i, [p[0] - fx * back, p[1], p[2] - fz * back], 0.95 - 0.2 * i); }
+          burst({ at: up(p, 0.9), n: 18, colour: PALE, speed: 2.5, up: 1.2, gravity: 5, length: 0.45, away: [-fx * 5, -fz * 5] });
+        }]],
+      };
+    },
+    // your hands click on; a ribbon behind you, and height lines ring as you pass them: as long as the ride lasts
+    cable(p) {
+      let next = 0.15, on = true;
+      return {
+        sound: ['cableOn', { step: 1 }], length: 40,
+        cues: [[0, () => {
+          burst({ at: up(p, 1.6), n: 22, colour: MINT, speed: 3.5, up: 2, gravity: 8, length: 0.45 });
+          ribbon({ from: () => (on ? you() : null), colour: MINT, size: 0.7, length: 0.45, for: 40 });
+        }]],
+        each: t => {
+          if (t > 0.3 && !riding()) { finish(true); play?.('cableOff'); return; } // the ride is over
+          if (t < next) return;
+          next = t + 0.32;
+          const at = up(you(), 0.9);
+          ring({ at, y: at[1], start: 0.6, size: 2.4, colour: MINT, length: 0.5, thick: 0.045 });
+        },
+        off: () => { on = false; },
+      };
+    },
+    // the sound goes, then the colour, from the edges in; the land is dashes round you; the port draws you anew
+    cleared() {
+      const grey = veil('#565C68'), rim = veil(rimImage()), dark = veil('#090F2A');
+      let dashes = null, light = null;
+      return {
+        sound: ['clearedAll'], length: 3.2,
+        cues: [
+          [1.6, () => {
+            const at = you();
+            dashes = hoop(at[0], at[2], 2.4, { colour: PALE, dashes: 22, thick: 0.12, y: at[1] });
+            light = beam({ at, height: 14, width: 1.7, colour: MINT, alpha: 0.9 });
+            burst({ at: up(at, 1.1), n: 30, colour: PALE, speed: 2, up: 2.5, gravity: 3, length: 0.8 });
+          }],
+          [1.95, () => echo(1, you(), 0)],
+        ],
+        each: t => {
+          const away = 1 - smooth(1.7, 3.1, t);
+          grey.set(0.72 * smooth(0, 0.4, t) * away); // mixed with grey, the colour goes out of it
+          rim.set(smooth(0, 0.3, t) * (1 - smooth(2.1, 3, t)));
+          dark.set(0.95 * smooth(0.15, 0.5, t) * (1 - smooth(1.62, 2.4, t)));
+          light?.set({ alpha: 0.9 * Math.max(0, (3.1 - t) / 1.3) });
+        },
+        off: () => { grey.off(); rim.off(); dark.off(); dashes?.off(); light?.off(); },
+      };
+    },
+    // the screen goes; a new picture comes in four steps (the camera and the words are the screen's)
+    day(p) {
+      const dark = veil('#070B26');
+      const STEPS = [[3.4, 0], [2.7, 0.22], [2, 0.45], [1.3, 0.68]];
+      const shade = t => (t < 0.55 ? 0.92 * smooth(0, 0.55, t) : STEPS.find(([from]) => t >= from)?.[1] ?? 0.92);
+      return {
+        sound: ['dayEnd'], length: 8,
+        cues: [
+          ...[1.3, 2, 2.7, 3.4].map((t, i) => [t, () => ring({ at: p, size: 4 + 3 * i, colour: i < 3 ? PALE : GOLD, length: 1.1, thick: 0.1 })]),
+          ...Array.from({ length: 12 }, (_, i) => [3.5 + i * 0.35, () => burst({ at: up(p, 0.4), n: 3, colour: GOLD, speed: 0.6, up: 0.9, gravity: -0.6, length: 2, size: 0.07, spread: 5 })]),
+        ],
+        each: t => dark.set(shade(t)),
+        off: () => dark.off(),
+      };
+    },
+  };
+
+  function finish(cut = false) {
+    const one = run;
+    if (!one) return;
+    run = null;
+    one.off?.();
+    if (cut) one.handle?.stop?.();
+  }
+  function momentStep(dt) {
+    for (let i = lingering.length - 1; i >= 0; i--) {
+      const l = lingering[i];
+      l.t += dt;
+      if (l.t >= l.life || l.each(l.t, dt) === false) { l.off(); lingering.splice(i, 1); }
+    }
+    const one = run;
+    if (!one) return;
+    one.t += dt;
+    while (run === one && one.next < one.cues.length && one.cues[one.next][0] <= one.t) one.cues[one.next++][1]();
+    if (run === one) one.each?.(one.t);
+    if (run === one && one.t >= one.length) finish();
+  }
+  const riding = () => gripping || Boolean(me?.zip);
+  let dashed = false; // the first dash is a moment, the others have the walker's own look and sound
+  function moment(id, at) {
+    if (!Object.hasOwn(MOMENTS, id)) return DONE;
+    // the screen calls 'cable' for every touch and every span of a cable: only the start of a ride is a moment, and for
+    // the rest the cable hums
+    if (id === 'cable' && (!riding() || run?.id === 'cable' || (run && RANK[run.id] > RANK.cable))) { play?.('cable'); return DONE; }
+    if ((id === 'dash' && dashed) || (run && RANK[run.id] > RANK[id])) return DONE;
+    dashed ||= id === 'dash';
+    finish(); // its sound is cut by the next one's (audio.js holds one moment at a time)
+    const p = spot(at, id === 'won' || id === 'lost' || id === 'guest' ? ahead(3.5) : you());
+    const script = MOMENTS[id](p, at);
+    const one = (run = { ...script, id, t: 0, next: 0, skippable: seen.has(id), cues: [...script.cues].sort((a, b) => a[0] - b[0]) });
+    one.handle = play?.(...script.sound);
+    if (!seen.has(id)) {
+      seen.add(id);
+      try { globalThis.localStorage?.setItem(SEEN, JSON.stringify([...seen])); } catch { /* not kept */ }
+    }
+    momentStep(0); // the first beat at once
+    return { stop: () => { if (run === one) finish(true); } };
+  }
+  // after the first time, any key ends it (and does what it does besides)
+  globalThis.addEventListener?.('keydown', e => { if (run?.skippable && !e.repeat && run.t > 0.25) finish(true); });
+
   return {
     on,
     play: play_,
@@ -626,8 +1037,12 @@ function make(stage, { sound = null, marks = null }) {
     gauge,
     dots,
     screen,
+    moment,
     update() {}, // it runs by itself
     end() {
+      finish(true);
+      for (const l of lingering) l.off();
+      lingering.length = 0;
       standing.clear();
       running.length = 0;
       for (const b of beams) b.mesh.dispose();

@@ -29,7 +29,7 @@
           "next": "Get into the kitchen of the Feed. Nobody may sell you anything.",
           "miss": "“You look like somebody who needs a MOMENT!” It takes a lot of moments. You start again.",
           "other": {
-            "text": "“We could buy all their socks,” says Zip. “For fifteen lights. Then they have nothing to say.”",
+            "text": "“We could buy all their socks,” says Zip. “For {cost} lights. Then they have nothing to say.”",
             "did": "Forty Zips buy everything. The sellers stand there with empty hands, and don’t know what to talk about."
           }
         },

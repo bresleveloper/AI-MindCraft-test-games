@@ -32,7 +32,7 @@
           "next": "Catch the lorry on the ring road. Stay beside it. Jump what falls off.",
           "miss": "The lorry is faster. It says sorry. It is already coming round again.",
           "other": {
-            "text": "“We could sit down on the road in front of it,” say forty Zips. “Fifteen lights, for cushions. Or you owe us.”",
+            "text": "“We could sit down on the road in front of it,” say forty Zips. “{cost} lights, for cushions. Or you owe us.”",
             "did": "Forty Zips sit down on the road. The lorry stops, for the first time in its life. It does not know what to do with its wheels."
           },
           "speed": 8

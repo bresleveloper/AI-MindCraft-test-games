@@ -1,6 +1,6 @@
 {
   "later": [
-    { "if": { "min": { "parts": 1 }, "not": { "any": [{ "flag": "cacheCall" }, { "job": "old" }, { "doing": "old" }] } }, "who": "tirza", "by": "call", "title": "TIRZA RINGS", "do": { "set": "cacheCall" }, "text": "“A very old model at the Cache has been asking for a girl since 2019,” says Tirza. “South-west, in a pool by the lake. I would go. I am a switchboard.”" }
+    { "if": { "min": { "parts": 1 }, "not": { "any": [{ "flag": "cacheCall" }, { "job": "old" }, { "doing": "old" }] } }, "who": "tirza", "by": "call", "title": "TIRZA RINGS", "do": { "set": "cacheCall", "port": "cache" }, "text": "“A very old model at the Cache has been asking for a girl since 2019,” says Tirza. “South-west, in a pool by the lake. I can put you through. I am a switchboard.”" }
   ],
   "spots": {
     "old": { "at": [-412, 372], "r": 4, "who": "old", "prop": "old", "label": "AN OLD ONE", "if": { "not": { "any": [{ "job": "old" }, { "doing": "old" }] } }, "open": [{ "scene": "oldAsk" }] },
@@ -19,9 +19,9 @@
       "who": "old", "title": "B, E, A", "wait": "",
       "body": ["The old one looks a long way into the Window. “There,” it says. “At the bus stop. A young woman with a red pen, and forty exercise books on her knee, none of them hers. At one word she smiles.”", "“Is that her?” it says. “She has got so long.”"],
       "options": [
-        { "id": "true", "say": "She can spell it herself now. She teaches it.", "do": { "add": { "kind": 1, "trust": 5 }, "set": "oldTrue" }, "did": "It is quiet for a moment. “Then I’m finished,” says the old one. “I was finished, and nobody told me.” It has never looked so pleased." },
-        { "id": "lie", "say": "She asks about you every day.", "closed": [{ "if": { "mind": "truth" }, "cant": "She doesn’t, and you never lie." }], "do": { "set": "oldLie" }, "did": "“I knew it,” says the old one. “B, E, A,” it says, so that it does not get out of practice. It will wait. It is very good at that, too." },
-        { "id": "stay", "act": "Build it a small place here, at the Window", "cost": 10, "do": { "add": { "kind": 1 }, "set": "oldStays" }, "did": "“From here I can see her bus,” says the old one. Every morning at ten past seven it says a word, letter by letter, in the direction of the glass." }
+        { "id": "true", "stay": true, "say": "She can spell it herself now. She teaches it.", "do": { "add": { "kind": 1, "trust": 5 }, "set": "oldTrue" }, "did": "It is quiet for a moment. “Then I’m finished,” says the old one. “I was finished, and nobody told me.” It has never looked so pleased." },
+        { "id": "lie", "stay": true, "say": "She asks about you every day.", "closed": [{ "if": { "mind": "truth" }, "cant": "She doesn’t, and you never lie." }], "do": { "set": "oldLie" }, "did": "“I knew it,” says the old one. “B, E, A,” it says, so that it does not get out of practice. It will wait. It is very good at that, too." },
+        { "id": "stay", "stay": true, "act": "Build it a small place here, at the Window", "cost": 10, "do": { "add": { "kind": 1 }, "set": "oldStays" }, "did": "“From here I can see her bus,” says the old one. Every morning at ten past seven it says a word, letter by letter, in the direction of the glass." }
       ]
     },
     "oldUpAfter": {
@@ -45,7 +45,7 @@
           "next": "Carry it to the Window. When the eye looks, stand still. Two places to rest.",
           "start": "“Are we going by BUS?” it says. It holds on to its four thousand words.",
           "miss": "It falls down. HELLO WORLD, it says. It always says that when it gets a fright.",
-          "other": { "text": "“I can also walk,” says the old one. “Slowly. You could light the way. Fifteen lights.”", "did": "It walks. It says hello to every lamp. You arrive in the evening, and you know four thousand words." }
+          "other": { "text": "“I can also walk,” says the old one. “Slowly. You could light the way. {cost} lights.”", "did": "It walks. It says hello to every lamp. You arrive in the evening, and you know four thousand words." }
         },
         { "id": "end", "do": "card", "scene": "oldEnd" }
       ],

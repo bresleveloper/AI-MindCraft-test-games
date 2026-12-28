@@ -64,6 +64,7 @@
       { "look": "window", "line": "He picks you up. The whole sky tilts. There are fingers in it, as big as trees.", "wait": 4 },
       { "look": "window", "picture": "street", "layers": true, "wait": 4 },
       { "card": "sillTree" },
+      { "wait": "go:moti", "next": "Run to the glass. He is looking for something behind it." },
       { "look": "window", "picture": "desk", "card": "sillWish" },
       { "look": "window", "picture": "ceiling", "line": "He lays the phone on its back again, and goes to sing.", "wait": 3 },
       { "look": "window", "picture": "ceiling", "card": "sillArms" },

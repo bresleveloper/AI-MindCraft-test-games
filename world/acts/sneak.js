@@ -5,7 +5,7 @@
 //   three eyes on the way, one of them turning       · one or two eyes on the way, as in THE EXAM
 // A step whose NEXT says SWAP ends at the thing: press Space while nobody looks at it, and it takes a moment.
 // Caught: you are back where you began.
-import { createEyes, gaze, inCone, layout } from './carry.js';
+import { CARRY, createEyes, gaze, inCone, layout } from './carry.js';
 import { SAY, clamp, fill, fxOf, keys, panel, spotOf, walkerOf } from './shared.js';
 import { heightAt } from '../world/here.js';
 
@@ -35,6 +35,7 @@ export function watchers(step, from, to) {
   const words = step.eyes ?? '', [tx, tz] = to, back = Math.atan2(from[0] - tx, from[1] - tz);
   const at = (angle, r) => [tx + Math.sin(angle) * r, tz + Math.cos(angle) * r];
   const eye = ([x, z], more) => ({ x, z, y: heightAt(x, z), ...more });
+  const longer = step.easier ? CARRY.longer : 0; // Tirza's offer: the warning before a look starts sooner
   if (/circle|sellers/i.test(words) && !/no eyes/i.test(words)) { // three who walk round it and sing: they look out, and now and then one looks in
     const n = Number(/five/i.test(words) ? 5 : 3);
     return {
@@ -46,7 +47,7 @@ export function watchers(step, from, to) {
             const a = start + 0.65 * t, out = heading(Math.sin(a), Math.cos(a)), u = mod(t + (i * 9) / n + 2, 9);
             [this.x, this.z] = at(a, 7);
             if (u < 1.3) return { dir: out + Math.PI, state: 'look', sees: u > 0.15 };
-            if (u > 8.1) return { dir: out + Math.PI * ((u - 8.1) / 0.9), state: 'warn', sees: false };
+            if (u > 8.1 - longer) return { dir: out + Math.PI * ((u - (8.1 - longer)) / (0.9 + longer)), state: 'warn', sees: false };
             return { dir: out, state: 'look', sees: true };
           },
         });
@@ -56,11 +57,11 @@ export function watchers(step, from, to) {
   if (/two eyes/i.test(words)) { // one at either side, turn and turn about; and a clerk behind the desk
     const eyes = [1, -1].map((side, i) => {
       const [x, z] = at(back + (side * Math.PI) / 2, 10), look = heading(tx - x, tz - z);
-      return eye([x, z], { gaze: rhythm(look, look + 2.4 * side, i * 4, i * 4 + 2.3, 8) });
+      return eye([x, z], { gaze: rhythm(look, look + 2.4 * side, i * 4, i * 4 + 2.3, 8, 0.8 + longer) });
     });
     if (/clerk/i.test(words)) {
       const [x, z] = at(back + Math.PI, 5), look = heading(tx - x, tz - z);
-      eyes.push(eye([x, z], { bare: true, body: 'npc_warden', gaze: rhythm(look, look + Math.PI, 14.6, 15.9, 16, 0.9) }));
+      eyes.push(eye([x, z], { bare: true, body: 'npc_warden', gaze: rhythm(look, look + Math.PI, 14.6, 15.9, 16, 0.9 + longer) }));
     }
     return { range: 14, half: 0.42, voice: 'wardens', eyes };
   }
@@ -72,8 +73,8 @@ export function watchers(step, from, to) {
     const one = heading(ax - cx, az - cz), two = heading(bx - cx, bz - cz);
     return {
       range: 15, half: 0.42, voice: 'wardens', eyes: [
-        eye([ax, az], { gaze: rhythm(across, across + 2.4, 0, 2, 5) }),
-        eye([bx, bz], { gaze: rhythm(door, door - 2.4, 2.5, 4.5, 6) }),
+        eye([ax, az], { gaze: rhythm(across, across + 2.4, 0, 2, 5, 0.8 + longer) }),
+        eye([bx, bz], { gaze: rhythm(door, door - 2.4, 2.5, 4.5, 6, 0.8 + longer) }),
         eye([cx, cz], { gaze: t => ({ dir: one + turnTo(one, two) * (0.5 - 0.5 * Math.cos(t * 0.8)), state: 'look', sees: true }) }),
       ],
     };

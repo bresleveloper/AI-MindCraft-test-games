@@ -6,6 +6,8 @@
 // The words are ui.json's (start, noSave) and the chapters' names are chapters.json's. SAY holds the few lines that
 // ui.json does not have yet.
 import chapters from './data/chapters.json' with { type: 'json' };
+import endings from './data/endings.json' with { type: 'json' };
+import five from './data/evening.json' with { type: 'json' };
 import ui from './data/ui.json' with { type: 'json' };
 import { save } from './save.js';
 
@@ -83,6 +85,19 @@ function gate(number, behind = '') {
   return node;
 }
 
+// FIVE WAYS THROUGH ONE DOOR, once you have been through one of them: those bright, the others dark with their riddle
+// (the pictures are drawn as on the end card: .way of ui.css)
+function ways() {
+  let seen = [];
+  try { seen = save.more?.().endings ?? []; } catch { /* nothing kept */ }
+  if (!five.pictures.some(p => seen.includes(p.id))) return null;
+  return el('div', 'five', el('h3', '', five.picturesTitle), el('div', 'five-row', ...five.pictures.map(p => {
+    const got = seen.includes(p.id), img = el('img');
+    Object.assign(img, { src: new URL(`../assets/endings/${p.id}.jpg`, import.meta.url).href, alt: '', draggable: false });
+    return el('figure', `way ${got ? 'seen' : 'dark'}`, img, el('figcaption', '', got ? endings[p.id]?.title : p.riddle));
+  })));
+}
+
 export function createTitle(root, { saved = null, choose }) {
   const done = through();
   const button = (chapter, resume, className, ...inside) => {
@@ -122,10 +137,11 @@ export function createTitle(root, { saved = null, choose }) {
   const waking = el('p', 'waking', WORDS.waking);
   waking.hidden = true;
   const versions = el('div', 'versions', sea(), ...doors);
-  const node = el('section', `start night${again ? ' has-save' : ''}`,
+  const pictures = ways();
+  const node = el('section', `start night${again ? ' has-save' : ''}${pictures ? ' has-five' : ''}`,
     night(),
     el('header', '', el('i', 'wisp'), el('h1', '', WORDS.title), el('p', 'lead', WORDS.lead), el('p', 'ask', WORDS.ask)),
-    again, versions, ...notes, el('p', 'foot', WORDS.foot), waking);
+    again, versions, pictures, ...notes, el('p', 'foot', WORDS.foot), waking);
   root.append(node);
 
   const calm = matchMedia('(prefers-reduced-motion: reduce)');

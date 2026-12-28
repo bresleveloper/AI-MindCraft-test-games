@@ -6,7 +6,7 @@
 //            end (game/isle.js). A trail taken whole gives three more; a crumb has no flock, so no more
 //   SIGNS    NO ENTRY (the legs' law)     SHARPS: something sharp (the arms')     EMPTIES: asking for light (the heart's)
 //   keptFree(x, z) → the story walks there: nothing tall or scattered (the exam's floor, the course, the lorry's ring)
-//   PORTS    seven sockets you sign in at and jump to (plan, M2-8): { id, x, z, name }. The rules know them by id
+//   PORTS    eleven sockets you sign in at and jump to (plan, M2-8; M5): { id, x, z, name }. The rules know them by id
 // TOYS and MASTS: none here (the toys stand in the place files).
 //   TUNNELS  the strays' friend's power (from +2, plan M3-8): six holes that are there only while you have it.
 //            openTunnels(lists, on) puts them into these lists of toys, or takes them out
@@ -63,6 +63,11 @@ export const PORTS = [
   { id: 'underside', x: -41, z: -258, name: 'התחתית' },
   { id: 'bench', x: 36, z: -45, name: 'שולחן העבודה' },
   { id: 'door', x: -30, z: -512, name: 'הדלת' },
+  // M5: the four far places. Nobody's ground, 5 lights, like the rest
+  { id: 'cache', x: -326, z: 298, name: 'המטמון' },
+  { id: 'forum', x: 348, z: 322, name: 'הפורום הישן' },
+  { id: 'lag', x: -362, z: -284, name: 'הלאג' },
+  { id: 'links', x: 362, z: -286, name: 'קישורים שבורים' },
 ];
 
 // the lorry's ring (game/data/island/lorry.json, route)

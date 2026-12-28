@@ -171,3 +171,20 @@ body:has(#game > .start:not(.leaving)) #tags { visibility: hidden; }
 #warning p:last-of-type { border-style: dashed; background: none; color: #C9D8F4; }
 #warning button { margin-top: .9em; padding: .55em 2.2em; border: 0; border-radius: 99px; background: #FFB84D; color: #14203F; font-weight: 700; letter-spacing: .04em; box-shadow: 0 0 2em -.5em #FFB84D; }
 #warning button:is(:hover, :focus-visible) { background: #FFD08A; }
+
+/* FIVE WAYS THROUGH ONE DOOR, under the doors, once one of them is behind you */
+.start.night .five { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: .25em; margin: .2em 0 .6em; }
+.start.night .five h3 { font-size: var(--label); font-weight: 600; letter-spacing: .2em; color: var(--dim); text-shadow: 0 0 .4em #04071A; }
+.five-row { display: flex; justify-content: center; gap: .6em; }
+.five .way { width: 9em; background: #081334; }
+.five .way figcaption { line-height: 1.2; }
+@media (max-height: 900px) {
+  .start.night.has-five { --gate: 8em; }
+  .start.night.has-five .five h3 { display: none; }
+  .five .way { width: 8.4em; }
+}
+@media (max-height: 740px) {
+  .start.night.has-five { --gate: 5.8em; }
+  .start.night.has-five .lead { display: none; }
+  .five .way { width: 7.6em; }
+}

@@ -19,3 +19,7 @@ meshoptimizer's encoder (MIT; a tool only, art-src\world\vendor).
 
 Pictures of milestone 3: window/stayed-hat.jpg, window/stayed-party.jpg, window/stayed-garage.jpg
 Made by us: stills taken in the game itself (our models and paint). No outside material.
+
+Pictures of milestone 5: endings/letOut.jpg, endings/loose.jpg, endings/two.jpg, endings/stayed.jpg, endings/truce.jpg
+Made by us: stills taken in the game itself (our models and paint; stayed.jpg is window/stayed-party.jpg made small).
+No outside material.

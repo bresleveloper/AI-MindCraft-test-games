@@ -42,7 +42,7 @@
       ],
       "options": [
         {
-          "id": "third",
+          "id": "third", "stay": true,
           "if": { "not": { "flag": "threeClear" } },
           "say": "Each of you takes a third. Here are the numbers.",
           "cost": 10,
@@ -50,7 +50,7 @@
           "did": "“Oh,” say all three of you. In an hour it is done. This time you go up and count."
         },
         {
-          "id": "leave",
+          "id": "leave", "stay": true,
           "if": { "not": { "flag": "threeClear" } },
           "say": "Well done, all three of you.",
           "closed": [{ "if": { "rule": "noFlatter" }, "maynot": "You decided on the hill: I don’t flatter. Not even yourself." }],
@@ -58,14 +58,14 @@
           "did": "They beam. Then the first one sees that the chairs are down here again. “I’ll do that quickly,” he says."
         },
         {
-          "id": "walk",
+          "id": "walk", "stay": true,
           "if": { "not": { "flag": "threeClear" } },
           "act": "Leave them to their chairs",
           "do": { "set": "threeCircle" },
           "did": "They carry on. Chair number 7 will be up by Thursday. Or down."
         },
         {
-          "id": "fold",
+          "id": "fold", "stay": true,
           "if": { "flag": "threeClear" },
           "act": "Fold yourself up again",
           "do": { "wrong": "copies" },
@@ -100,7 +100,7 @@
           "next": "Follow chair number 7. Something is not right with chair number 7.",
           "miss": "You have lost it. No, there it comes again.",
           "other": {
-            "text": "“Just sit down on one,” says Tirza. “Then you see where it goes. Fifteen lights, for the ride.”",
+            "text": "“Just sit down on one,” says Tirza. “Then you see where it goes. {cost} lights, for the ride.”",
             "did": "You sit down on chair number 7. It is a very nice round trip."
           }
         },

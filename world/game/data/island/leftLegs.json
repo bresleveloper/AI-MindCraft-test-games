@@ -29,7 +29,7 @@
           "start": "“LEFT!” shout nine voices. It is the only thing that these legs can do.",
           "miss": "You are in a wall. It is a left wall. Nine Zips count each other.",
           "other": {
-            "text": "“We can carry YOU,” says Zip. “Fifteen lights. We only have to agree on a direction.”",
+            "text": "“We can carry YOU,” says Zip. “{cost} lights. We only have to agree on a direction.”",
             "did": "They carry you. They agree on nine directions, and the middle of them is the tunnel."
           }
         },

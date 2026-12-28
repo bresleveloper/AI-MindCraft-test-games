@@ -134,7 +134,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #map :is(.key, button) { direction: rtl; }
 /* The new game (poc-world) in Hebrew: what base.css, new.css and babylon.css do not know yet. */
 /* names drawn over the picture are anchored by x in px: "end" means to the left, which a line written from the right turns round */
-.found text, .link text { direction: ltr; unicode-bidi: isolate; }
+.found text, .link text, .still text { direction: ltr; unicode-bidi: isolate; }
 /* the big island's pieces stand where they stand in English, as the map does: only their words run from right to left */
 .isle-top, #game > .you, .imap, .imap-where, .imap-gifts, #game > .isle-keys { direction: ltr; }
 .isle-top > *, .you > *, .imap-where > *, .imap-gifts > *, .imap-open, .isle-keys > * { direction: rtl; }

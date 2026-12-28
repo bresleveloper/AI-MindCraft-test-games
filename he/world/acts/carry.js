@@ -24,9 +24,10 @@ export const REST = { at: 5, warp: 25, taken: 8 };
 // speed: m/s under it; ahead: m in front of you; lag: s it trails when you move; spring, damp: how softly; look, turn, away, warn: s of one
 // round of an eye; range, half: of what it sees; side: m beside the way; moves: m/s that it can see.
 // ahead, aside (rad to the right) and r: the ball shows past your own light when you push it straight away from the camera;
-// hole is wide enough for a ball held aside to drop in when you walk straight at it
+// hole is wide enough for a ball held aside to drop in when you walk straight at it. longer: s more of warning for who
+// took Tirza's offer (step.easier); it comes out of the time an eye looks away, so no round gets out of step
 export const CARRY = { speed: 6.5, ahead: 2, aside: 0.65, lag: 0.05, r: 0.75, spring: 250, damp: 30, pick: 2.2, hole: 1.8, look: 2, turn: 0.45, away: 1.45, warn: 0.7,
-  range: 13, half: 0.42, side: 8, moves: 0.9, grace: 0.15, pinged: 3 };
+  range: 13, half: 0.42, side: 8, moves: 0.9, grace: 0.15, pinged: 3, longer: 0.6 };
 // corks. apart: m between the two holes; every: s from puff to puff (the two take turns); warn: s it shows before;
 // reach: m a puff blows; blows: how many puffs end it; back: s a blown cork flies. r, ahead, aside: a cork is big, and
 // rolls ahead of you and a little to the right, to be seen past your own light (it still goes into a hole you walk at)
@@ -77,7 +78,7 @@ export function layout(step) {
   const legs = step.rest ? walked(step) : null;
   const eyeAt = (eye, line, late) => {
     const [x, z] = on(line, eye.at, eye.side * CARRY.side), [px, pz] = on(line, eye.at), look = heading(px - x, pz - z);
-    return { x, z, y: heightAt(x, z), look, away: look + 2.6 * eye.side, late, dark: Boolean(eye.dark) };
+    return { x, z, y: heightAt(x, z), look, away: look + 2.6 * eye.side, late, dark: Boolean(eye.dark), ...(step.easier ? { warn: CARRY.warn + CARRY.longer } : {}) };
   };
   // two eyes to each leg of a long way, the data's own where it names them; a short way has its one set over the whole
   const set = legs && step.eyes === undefined ? EYES.two : parseEyes(step);
@@ -97,11 +98,11 @@ export function layout(step) {
 
 // where an eye looks at a time of its own: { dir, state: 'look' | 'turn' | 'away' | 'warn', sees }
 export function gaze(eye, time) {
-  const u = (((time + eye.late) % ROUND) + ROUND) % ROUND, swing = turnTo(eye.look, eye.away);
+  const u = (((time + eye.late) % ROUND) + ROUND) % ROUND, swing = turnTo(eye.look, eye.away), warn = eye.warn ?? CARRY.warn;
   if (u < CARRY.look) return { dir: eye.look, state: 'look', sees: u > CARRY.grace };
   if (u < CARRY.look + CARRY.turn) return { dir: eye.look + swing * ((u - CARRY.look) / CARRY.turn), state: 'turn', sees: false };
-  if (u < CARRY.look + CARRY.turn + CARRY.away) return { dir: eye.away, state: 'away', sees: false };
-  return { dir: eye.away - swing * ((u - (ROUND - CARRY.warn)) / CARRY.warn), state: 'warn', sees: false };
+  if (u < ROUND - warn) return { dir: eye.away, state: 'away', sees: false };
+  return { dir: eye.away - swing * ((u - (ROUND - warn)) / warn), state: 'warn', sees: false };
 }
 export const inCone = (eye, dir, p, range = CARRY.range, half = CARRY.half) => {
   const dx = p.x - eye.x, dz = p.z - eye.z, d = Math.hypot(dx, dz);

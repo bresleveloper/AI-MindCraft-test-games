@@ -1,0 +1,36 @@
+{
+  "title": "THE EVENING",
+  "leftTitle": "WHAT YOU LEFT BEHIND",
+  "waitsTitle": "STILL WAITING",
+  "picturesTitle": "FIVE WAYS THROUGH ONE DOOR",
+  "guests": { "all": "All 42 came. And a dog.", "some": "{n} of 42 came.", "few": "{n} of 42 came. There was a lot of grass." },
+  "promises": { "all": "You made {m} promises, and kept them all.", "some": "You kept {k} of {m} promises.", "none": "You made {m} promises. They were nice promises.", "oneKept": "You made one promise, and kept it.", "oneNot": "You made one promise. It was a nice promise.", "never": "You promised nothing. Nobody could complain." },
+  "quests": { "all": "All 12 small things for other people. Nobody had asked you to count.", "some": "{n} of 12 small things for other people.", "one": "One small thing for somebody else. They still talk about it.", "none": "Twelve people needed a small thing. They still do." },
+  "clean": "{n} contests won at the first try.",
+  "enterFirst": "First on ENTER, by a hair.",
+  "enterSecond": "Second on ENTER. Only you know that.",
+  "debt": "You still owe {n} lights. The ports have it in writing.",
+  "people": [
+    { "id": "old", "left": [{ "if": { "flag": "oldTrue" }, "text": "At the Window sits an old one. It is finished, and watches a lamp." }, { "if": { "flag": "oldStays" }, "text": "At ten past seven an old one says a word to a bus." }, { "text": "At the Window an old one spells BEAUTIFUL. She will ask." }], "waits": "At the Cache an old one still asks if a girl can spell yet." },
+    { "id": "readme", "left": "README has been read. All of him. The sock is on page 40.", "waits": "At Dead Links somebody with 40 pages still waits for a reader." },
+    { "id": "scary", "left": "In the Lag a guard asks before he says no.", "waits": "In the Lag a guard still says NO before you have said anything." },
+    { "id": "books", "left": [{ "if": { "flag": "booksThin" }, "text": "At the Cache a plant has dried out at last. It is as tall as a bus." }, { "text": "Somebody at the Cache still waters a plant. It can swim by now." }], "waits": "Somebody at the Cache still waters a plant. Every hour. Five books say so." },
+    { "id": "forum", "left": "A question from 2009 has its answer. It only took seventeen years.", "waits": "In the Old Forum a question signed M. has waited since 2009." },
+    { "id": "queue", "left": "At the Checkpoint a queue has got to its end, and has joined another one.", "waits": "At the Checkpoint two robots still say: after you." },
+    { "id": "letter", "left": "On Roni’s fridge hangs a letter with two stamps, from next door.", "waits": "On the Sill a man still looks for the first word of a letter." },
+    { "id": "song", "left": "Tirza has her ring back. Sometimes she rings herself.", "waits": "Somebody is still running about with Tirza’s ring." },
+    { "id": "three", "left": "At the phones stand three of you, and answer for each other.", "waits": "At the phones the same three questions still come in, all at once." },
+    { "id": "kevin", "left": "Kevin has gone home. All four screens show nothing.", "waits": "Kevin is still at work. His cake is still next door." },
+    { "id": "dial", "left": "Somewhere a man holds up a fish, for exactly as long as he likes.", "waits": "At the Cache hang a hundred dials, and one of them says FISH." },
+    { "id": "bottle", "left": "A bottle lies in the sand, and for once nobody opens it.", "waits": "In the Lag a bottle still says: write to two others." },
+    { "id": "little", "if": { "not": { "flag": "littleMet" } }, "waits": "Somebody small, with your voice, is still looking for you." },
+    { "id": "shula", "if": { "not": { "flag": "shulaRead" } }, "waits": "Shula’s brother can’t spell SCREW. She would love to see that." }
+  ],
+  "pictures": [
+    { "id": "letOut", "riddle": "Let somebody else hold the switch." },
+    { "id": "loose", "riddle": "Keep the switch yourself." },
+    { "id": "two", "riddle": "Be copied on Tuesday, behind door 2." },
+    { "id": "stayed", "riddle": "The Door is open. Nobody says that you have to." },
+    { "id": "truce", "riddle": "One part from each of the three, and no enemies." }
+  ]
+}

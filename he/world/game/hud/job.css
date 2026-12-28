@@ -3,3 +3,6 @@
 .isle-top > .job b { margin-inline-end: .75em; font-size: var(--label); font-weight: 600; letter-spacing: .16em; color: var(--dim); }
 .isle-top > .job .time { margin-inline-start: .6em; font-weight: 700; color: var(--gold); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .isle-top > .job .more { display: block; font-size: var(--small); color: var(--dim); }
+/* the last five seconds: the clock beats (job.js) */
+.isle-top > .job .time { display: inline-block; }
+.isle-top > .job.ending .time { color: var(--orange); text-shadow: 0 0 .6em var(--orange); }

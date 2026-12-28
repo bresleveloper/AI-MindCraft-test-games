@@ -18,9 +18,9 @@
       "who": "dial", "title": "HOW MUCH FISH?", "wait": "",
       "body": ["Now it is loose. You can put it wherever you like. It is your own head, and for once you are the one who turns."],
       "options": [
-        { "id": "zero", "act": "Down to 0", "note": "You will never think of a fish again. Not even of his.", "do": { "set": "fishZero" }, "did": "It is very quiet. There is a hole in the shape of something. It had... it was wet. It was in a picture. A man held it. A man held nothing." },
-        { "id": "back", "act": "Back to where it was", "cost": 10, "do": { "add": { "trust": 5 }, "set": "fishBack" }, "did": "It clicks at 3. You think of Moti’s fish, and then you think of something else. That is exactly how much fish it takes." },
-        { "id": "up", "act": "Leave it at 7", "do": { "set": "fishLoud" }, "did": "Why not? Everybody has something. Moti has a printer. You have fish. Trout." }
+        { "id": "zero", "stay": true, "act": "Down to 0", "note": "You will never think of a fish again. Not even of his.", "do": { "set": "fishZero" }, "did": "It is very quiet. There is a hole in the shape of something. It had... it was wet. It was in a picture. A man held it. A man held nothing." },
+        { "id": "back", "stay": true, "act": "Back to where it was", "cost": 10, "do": { "add": { "trust": 5 }, "set": "fishBack" }, "did": "It clicks at 3. You think of Moti’s fish, and then you think of something else. That is exactly how much fish it takes." },
+        { "id": "up", "stay": true, "act": "Leave it at 7", "do": { "set": "fishLoud" }, "did": "Why not? Everybody has something. Moti has a printer. You have fish. Trout." }
       ]
     },
     "dialAfter": {
@@ -44,7 +44,7 @@
           "next": "Stay with the dial till it stays down. It wanders: follow it.",
           "start": "It wriggles like a fish. Stay close to it, and it turns down.",
           "miss": "It jumps back. You are a fish. No. You are a light. You are a light fish.",
-          "other": { "text": "“You could just LIKE fish,” says the dial. “For fifteen lights I believe you.”", "did": "You say that you like fish. The dial is so touched that it turns itself down." }
+          "other": { "text": "“You could just LIKE fish,” says the dial. “For {cost} lights I believe you.”", "did": "You say that you like fish. The dial is so touched that it turns itself down." }
         },
         { "id": "end", "do": "card", "scene": "dialEnd" }
       ],

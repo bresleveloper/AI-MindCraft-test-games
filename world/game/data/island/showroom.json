@@ -33,7 +33,7 @@
           "start": "Left, right, jump, balloon. Left, right, jump, balloon.",
           "miss": "“So CLOSE!” says Sunny. It was not close. “Again? Again!”",
           "other": {
-            "text": "“You can also BUY the score,” says Sunny. “Fifteen lights! Buy now, pay later! Everybody does!”",
+            "text": "“You can also BUY the score,” says Sunny. “{cost} lights! Buy now, pay later! Everybody does!”",
             "did": "You are now the best runner on the island. You have not run."
           }
         },
@@ -48,7 +48,7 @@
           "start": "Nobody has painted a line on this one.",
           "miss": "You fall over, and you get up again. That part you are good at now.",
           "other": {
-            "text": "“You can also BUY the score,” says Sunny. “Fifteen lights! Buy now, pay later! Everybody does!”",
+            "text": "“You can also BUY the score,” says Sunny. “{cost} lights! Buy now, pay later! Everybody does!”",
             "did": "You are now the best runner on the island. You walk home. That you can do.",
             "do": [{ "unset": "courseWalked", "set": "courseByHeart" }]
           }

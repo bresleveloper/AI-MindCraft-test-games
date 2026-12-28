@@ -6,6 +6,8 @@
 //   set(id, layers)   desk typing ceiling street bus shop mirrorTie mirrorFace pocket (photo: typing, until there is
 //                     one). A picture that is new to the Window comes in four steps of .5 s: edges, patches, parts, whole
 //                     (layers: a second each, and always)
+//   film(id)          a still of him on a card (M5: his two fingers), here too: the words wait 2.5 s and type themselves
+//                     anew. film(null): his day's picture again
 //   type(words)       what Moti types, letter by letter ('' clears); "can you see me?" when you first come near
 //   eye(on)           you have an eye: boxes and names are drawn on the picture, and the camera's eye is ringed with gold.
 //                     Read from you.parts (game/isle.js sets it), so nobody has to call it
@@ -225,14 +227,21 @@ export function createWindow(stage, kit) {
   type('');
   fetch('assets/window/boxes.json').then(r => r.json()).then(j => { boxes = j; overlay(); }).catch(() => console.warn('isle window: no boxes'));
 
-  let asked = false, had = false, see = 0, dayShown = '';
+  let asked = false, had = false, see = 0, dayShown = '', said = '', wait = 0;
   return {
     set, eye,
-    type(text) { asked = true; type(text); },
+    type(text) { asked = true; said = text; type(text); },
+    film(id) {
+      if (!id) { dayShown = ''; return; }
+      set(id);
+      type('');
+      wait = 2.5;
+    },
     update(you, dt = 1 / 60) {
+      if (wait > 0 && (wait -= dt) <= 0) type(said);
       if (!asked && you && Math.hypot(you.x - LOOK.window.x, you.z - LOOK.window.z) < 150) {
         asked = true;
-        type(SAY.window ?? 'אתה רואה אותי?');
+        type(said = SAY.window ?? 'אתה רואה אותי?');
       }
       if (Boolean(you?.parts?.eye) !== had) { had = !had; eye(had); }
       const p = you?.parts ?? {}, made = [p.legs, p.arms, p.heart].filter(Boolean).length;

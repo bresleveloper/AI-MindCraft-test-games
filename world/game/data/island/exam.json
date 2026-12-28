@@ -36,7 +36,7 @@
           "start": "“Now,” says Vera. “Now.”",
           "miss": "The ball is back at the start. It looks at you. It is glass, but it looks at you.",
           "other": {
-            "text": "“I could hold the eye for a moment,” says Number 31. “I would need a form. And fifteen lights. Now or later. There is a form for later.”",
+            "text": "“I could hold the eye for a moment,” says Number 31. “I would need a form. And {cost} lights. Now or later. There is a form for later.”",
             "did": "He holds his form in front of the eye. The eye reads it, word for word. You push."
           },
           "eyes": "one eye on the tower, which turns"
@@ -54,7 +54,7 @@
           "start": "“Again,” says Vera. “Again.”",
           "miss": "The ball is back at the start. It looks at you. It is glass, but it looks at you.",
           "other": {
-            "text": "“I could hold the eye for a moment,” says Number 31. “I would need a form. And fifteen lights. Now or later. There is a form for later.”",
+            "text": "“I could hold the eye for a moment,” says Number 31. “I would need a form. And {cost} lights. Now or later. There is a form for later.”",
             "did": "He holds his form in front of the eye. The eye reads it, word for word. You push."
           },
           "eyes": "two eyes that look in turn"

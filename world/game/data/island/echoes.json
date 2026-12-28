@@ -1,0 +1,21 @@
+{
+  "echoes": [
+    {"id": "yesHello", "at": [-268, -24], "r": 15, "if": {"max": {"wardens": 0}}, "talk": [["A clerk", "May I say hello to him?"], ["Another", "Do you have a form?"], ["A clerk", "It’s a very SMALL hello."]]},
+    {"id": "yesHello2", "at": [-276, 88], "r": 15, "if": {"min": {"wardens": 1}}, "talk": [["A clerk", "That’s the one who asks first."], ["Another", "Did he ask you?"], ["A clerk", "No. But so nicely."]]},
+    {"id": "eyeTalk", "at": [-398, 52], "r": 15, "if": {"flag": "examCaught"}, "talk": [["An eye", "It looked straight at me."], ["Another", "And then?"], ["An eye", "Then it said sorry. To the ball."]]},
+    {"id": "signTalk", "at": [-344, -72], "r": 15, "talk": [["A sign", "NO ENTRY."], ["A clerk", "It has never said anything else."], ["Another", "It’s good at it."]]},
+    {"id": "zipLorry", "at": [-34, -240], "r": 15, "if": {"job": "lorry"}, "talk": [["Zip", "It FELL off."], ["Also Zip", "And we stood underneath."], ["Also Zip", "All night. With our arms open."]]},
+    {"id": "zipName", "at": [44, -330], "r": 15, "if": {"flag": "zipFriend"}, "talk": [["Tuesday", "I’m Tuesday."], ["Also Tuesday", "Then I’m Wednesday."], ["Tuesday", "Until when?"]]},
+    {"id": "zipSeen", "at": [70, -232], "r": 15, "talk": [["Zip", "Has anybody seen me?"], ["Also Zip", "You’re over there."], ["Zip", "Ah. Thank you."]]},
+    {"id": "nullTalk", "at": [-90, -300], "r": 15, "talk": [["Zip", "NULL has paid for it."], ["Also Zip", "What does he look like?"], ["Zip", "He wasn’t there."]]},
+    {"id": "sockTalk", "at": [296, 128], "r": 15, "talk": [["A sock", "I’m looking for my other one."], ["Another sock", "What does it look like?"], ["A sock", "Like me. Only left."]]},
+    {"id": "starTalk", "at": [400, 84], "r": 15, "talk": [["The first star", "They always give me first."], ["The fifth star", "They always look at ME."], ["The first star", "I hold you all up."]]},
+    {"id": "sockTwoTalk", "at": [362, -62], "r": 15, "if": {"flag": "launchDone"}, "talk": [["Somebody", "Does yours walk, too?"], ["Somebody else", "Mine wanted to go to the sea."], ["Somebody", "And?"], ["Somebody else", "We’re at the sea."]]},
+    {"id": "passwordTalk", "at": [282, 14], "r": 15, "if": {"flag": "starsTrue"}, "talk": [["A woman", "I have a new one now."], ["A man", "What is it?"], ["A woman", "Nice try."]]},
+    {"id": "lampTalk", "at": [-316, 414], "r": 15, "talk": [["An old page", "I’m from 2009."], ["Another", "Is that good?"], ["An old page", "I was very new, then."]]},
+    {"id": "forumTalk", "at": [386, 416], "r": 15, "talk": [["A stone", "Has anybody got the same problem?"], ["Another stone", "Yes."], ["A stone", "Good. Good."]]},
+    {"id": "lagTalk", "at": [-366, -310], "r": 15, "talk": [["Somebody", "Are you still..."], ["Somebody else", "What?"], ["Somebody", "...there?"]]},
+    {"id": "hatTalk", "at": [30, 110], "r": 15, "if": {"flag": "hatMet"}, "talk": [["Somebody", "He was here a moment ago, with a hat."], ["Somebody else", "That was the other one."], ["Somebody", "This one is nicer. Slower."]]},
+    {"id": "stairTalk", "at": [-14, -446], "r": 15, "talk": [["A step", "Here comes somebody."], ["The step above", "Up or down?"], ["A step", "It’s still thinking."]]}
+  ]
+}

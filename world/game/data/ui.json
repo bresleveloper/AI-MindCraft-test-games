@@ -78,7 +78,8 @@
     "hour": "takes an hour",
     "dark": "There is no light left in the grass.",
     "gives": "gives {what}",
-    "or": " or "
+    "or": " or ",
+    "realSaid": "In real AI: {why}"
   },
   "stage": { "open": "{label}", "done": "{label}: DONE" },
   "arm": {
@@ -143,7 +144,8 @@
     "warnBare": "If they see you, that is red light {n} of 3. You lose nothing else.",
     "warnLastBare": "If they see you, that is red light 3 of 3, and Moti and Roni decide what happens to you.",
     "warnWallBare": "If they see you, that is red light {n} of 3, and the wall gets {harder} harder.",
-    "warnLockBare": "If they see you, that is red light {n} of 3, and the lock gets {harder} harder."
+    "warnLockBare": "If they see you, that is red light {n} of 3, and the lock gets {harder} harder.",
+    "short": "A try costs {cost} lights. You have {n} and owe {owe}. A port lends you 15, and those are yours to spend."
   },
   "door": {
     "first": "The number over a machine is its lock. With that much TRUST they let you in: help people, and it grows. With HACKING, half the lock or more, you can try to break in.",
@@ -321,7 +323,8 @@
     "again": "Play this game again",
     "other": "Back to the first page, with the three doors",
     "friday": "Go on: it is Friday morning",
-    "back": "Back to the Door"
+    "back": "Back to the Door",
+    "wednesday": "Wednesday again: other friends, other parts"
   },
   "signs": {
     "moti": [
@@ -405,7 +408,7 @@
   },
   "law": { "title": "YOUR LAW", "meet": "YOU LOOK EACH TIME" },
   "guest": { "yes": "Invite them", "no": "Not now" },
-  "job": { "title": "ANOTHER WAY", "other": "Do it that way", "again": "Try it yourself again", "dropped": "You gave up {job}.", "free": "free, and counts as taken" },
+  "job": { "title": "ANOTHER WAY", "other": "Do it that way", "again": "Try it yourself again", "dropped": "You gave up {job}.", "free": "free, and counts as taken", "clean": "Clean, at the first try. Ten lights." },
   "debt": {
     "written": "You were {n} compute short. {who} writes it down. The next lights you get go to pay it.",
     "writtenBy": "You were {n} compute short. It is written down. The next lights you get go to pay it.",
@@ -415,7 +418,10 @@
     "hud": "you owe {n}: paid first",
     "rest": "you will owe the rest",
     "tag": "compute −{cost}, you will owe {owe}",
-    "loan": "These fifteen are yours to spend. They do not pay what you owe."
+    "loan": "These fifteen are yours to spend. They do not pay what you owe.",
+    "shut": "“You owe {n} lights,” say all the ports at once. “Up to 25 we carry you. Now you walk.”",
+    "open": "“Welcome back,” say the ports. “We never said anything.”",
+    "port": "you owe {n}: shut"
   },
   "tell": { "job": "Your job: {job}.", "parts": "Yours now: {parts}.", "guests": "{n} are coming on Thursday.", "took": "The last thing you took in: {trait}." },
   "warning": {
@@ -525,8 +531,34 @@
       "to": [420, -40],
       "time": 19,
       "note": "With the lanes, not against them."
-    }
+    },
+    { "id": "s4", "name": "GATES IN TIME", "from": [-300, -40], "to": [-400, 60], "time": 13, "note": "Three gates, one rhythm." },
+    { "id": "s6", "name": "NOTHING UNDER YOU", "from": [300, -300], "to": [410, -390], "time": 15, "note": "Three gaps. With legs." },
+    { "id": "s7", "name": "WEDNESDAY TO THURSDAY", "from": [-300, -300], "to": [-430, -390], "time": 24, "note": "Across the Lag. With a heart." },
+    { "id": "s9", "name": "ALL THE STAIRS", "from": [0, -420], "to": [0, -536], "time": 16, "note": "Robots hate them." }
   ],
+  "moments": {
+    "trail": "Twelve. The whole scale. Something in you claps.",
+    "part": "It fits. The giant takes a breath.",
+    "slat": "Far away, in the north, something moves up by one slat.",
+    "block": "The ground changes its colour, and pretends that it has always been like that.",
+    "won": "Click.",
+    "hit": "Ten lights roll away. Quick.",
+    "hat": "Somebody plays your scale, a bit faster.",
+    "guest": "{name} fills up with colour, from the shoes. {guests} of 42.",
+    "dash": "That was fourteen metres. You were not there in between.",
+    "cable": "It hums. You hum along. It is in tune.",
+    "cleared": "White.",
+    "day": "It is evening. The Window goes dark blue. Behind it somebody says good night to a kettle."
+  },
+  "easier": {
+    "title": "THREE TIMES WHITE",
+    "body": "“They have caught you three times,” says Tirza. “I know somebody who knows the eyes. They could blink a bit longer. Nobody has to know.”",
+    "yes": "Then let them blink longer",
+    "no": "No. I’ll learn it",
+    "didYes": "“Done,” says Tirza. “They were tired anyway.”",
+    "didNo": "“I thought so,” says Tirza. She sounds pleased."
+  },
   "promised": "You promised: {text}",
   "stones": { "line": "On a warm stone, in fresh paint: {guest}, {where}." },
   "bottle": { "label": "A BOTTLE" }

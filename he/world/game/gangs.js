@@ -261,7 +261,7 @@ export function createGangs({ hand, hud, you, audio, view, turf, quiet, safe, te
       if ((spoken -= dt) <= 0 && later.length && !hand.card) {
         const { text } = later.shift();
         hand.say(text);
-        spoken = readingTime(text);
+        spoken = Math.min(3.5, readingTime(text)); // the next is not kept long: no line waits more than a few seconds
       }
       if (loose && !hand.card) {
         loose.time = you.rolling?.time ?? loose.time - dt;

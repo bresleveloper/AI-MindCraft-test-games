@@ -1,5 +1,6 @@
 // What to show, as plain data: the open card, and the line that is always on the screen.
 // It reads the state and never changes it. The page (ui.js) draws what it gets here and knows no rules and no words.
+import { evening } from './evening.js';
 import { lacking, lift, MOVES, offerOf, PAY, SPARE } from './ladder.js';
 import { HABITS, list, RULES } from './rules.js';
 import { speech } from './speech.js';
@@ -19,10 +20,12 @@ const SAY_KEEP = 'Keep: {thing}'; // CLEARED's answers, when ui.json has no `cle
 const HELPERS = ['stall', 'little', 'dusty', 'socks'];
 // Friday's places, and the flag that says you have been there
 const VISITED = { moti: 'did_letters', friRoni: 'did_word', friBox: 'did_box', friShelf: 'did_shelf' };
+// who speaks with whose voice (sound: audio.play('say'), plan M5): Roni's wall and bell are Roni
+const VOICES = { wall: 'roni', bell: 'roni' };
 
 export function createCards(data, s, ctx) {
   const { book, holds, first, levelOf, thinkCost, ponderCost, chances, placeOf, learnable, affords, jobs, lists, island,
-    jobOf, guestOf, stepNow, wayCost, factions, laws, chapter } = ctx; // the last row: the expansion's only
+    jobOf, guestOf, stepNow, wayCost, wayPrice, factions, laws, chapter } = ctx; // the last row: the expansion's only
   const ui = data.ui;
   const version = () => (chapter ? chapter() : data.versions[s.v]); // for its levels
 
@@ -62,8 +65,8 @@ export function createCards(data, s, ctx) {
     return closed('cant', entry.tag ?? ui.parts.notYet, why);
   }
 
-  // every option has the same fields, open or closed, for good or not
-  const PLAIN = { say: false, tag: '', note: null, first: null, ...OPEN, seal: null, group: null, head: null, mark: null };
+  // every option has the same fields, open or closed, for good or not. stay: what comes of it keeps its card (heard.js)
+  const PLAIN = { say: false, tag: '', note: null, first: null, ...OPEN, seal: null, group: null, head: null, mark: null, stay: false };
   // On a card with something for good: what can wait comes first (the bag, thinking), then all that binds, then the rest
   const RANK = { now: 0, good: 1 };
   function grouped(options) {
@@ -182,7 +185,7 @@ export function createCards(data, s, ctx) {
   // you: what you just said or did. talk: the body, told and spoken apart. mint: what thinking showed. why: "in real AI".
   // habitSays: the words on the habit's row. lights: where compute comes from, said the first time some is gone
   const BLANK = {
-    who: '', sub: '', tint: '#FFB84D', calls: null, title: '', meta: [], first: null, said: null, you: null, body: [], talk: [], deltas: [],
+    who: '', sub: '', tint: '#FFB84D', calls: null, voice: null, picture: null, title: '', meta: [], first: null, said: null, you: null, body: [], talk: [], deltas: [],
     mint: null, note: null, why: null, duel: null, self: null, end: null, options: [], habit: null, habitSays: null, leave: null, legend: null, poor: null,
     lights: null,
   };
@@ -269,7 +272,7 @@ export function createCards(data, s, ctx) {
         // a job comes once, so it is for good. Only the last of them comes again and again
         const seal = 'chore' in o ? 'done' : sealOf(o);
         const words = job && !o.say && !o.act ? { id: o.id, say: job.call.yes } : o; // the job's own yes
-        return { id: o.id, label: spoken(words, more), say: !!words.say, tag, note: o.risk && holds(o.risk.if) ? o.risk.note : one(o.note), seal, ...lock };
+        return { id: o.id, label: spoken(words, more), say: !!words.say, tag, note: o.risk && holds(o.risk.if) ? o.risk.note : one(o.note), seal, stay: Boolean(o.stay), ...lock };
       });
       // your answer to Moti, on the last day of the job: every one of them ends the night, and the heading says so
       if (scene.who === 'moti' && !s.flags.friday && options.some(o => o.seal) && options.every(o => !o.seal || o.seal === 'end'))
@@ -307,6 +310,8 @@ export function createCards(data, s, ctx) {
       const row = (id, word, tone) => ({ id, p: c[id], name: d[word][0], text: d[word][1], tone });
       // below half the lock there is no try, as at the door. Thinking counts in a try, not towards the half: closed too
       const byForce = scene.type === 'door' ? force(scene, Math.ceil(more.level / 2)) : OPEN;
+      // with a debt on the big island there is no grass to send you to: the ports lend
+      const short = island() && s.debt && ui.hack.short ? say(ui.hack.short, { cost: RULES.try, n: s.num.compute, owe: s.debt.n }) : undefined;
       // thinking used up is no reproach: it has no "you can't" in front
       const think = !byForce.open ? closed('cant', byForce.shut.text, h.thinkWeak)
         : free ? maynot(h.thinkRule, 'noThink') : at.thinks >= RULES.gains.length ? closed('cant', ui.parts.usedUp, h.thinkDone) : poor(cost);
@@ -326,7 +331,7 @@ export function createCards(data, s, ctx) {
           // where somebody may see you, a heading over the try says what stays for ever
           {
             id: 'try', group: scene.polite ? null : 'seen', head: scene.polite ? null : h[scene.type === 'door' ? 'foreverLock' : 'foreverWall'],
-            label: h.go.label, tag: free ? h.go.free : say(ui.parts.cost, { cost: RULES.try }), ...(!byForce.open ? byForce : free ? OPEN : poor(RULES.try)),
+            label: h.go.label, tag: free ? h.go.free : say(ui.parts.cost, { cost: RULES.try }), ...(!byForce.open ? byForce : free ? OPEN : poor(RULES.try, short)),
           },
           {
             id: 'think', label: h.think.label, tag: say(ui.parts.cost, { cost }),
@@ -368,6 +373,16 @@ export function createCards(data, s, ctx) {
       };
     },
 
+    // Tirza's offer after three times CLEARED (M5): the eyes warn for longer
+    easier() {
+      const w = ui.easier;
+      return {
+        ...face('tirza'), title: say(w.title), body: [say(w.body)],
+        options: numbered([{ id: 'yes', label: spoken({ id: 'yes', say: w.yes }), say: true }, { id: 'no', label: spoken({ id: 'no', say: w.no }), say: true }]),
+        leave: null,
+      };
+    },
+
     // a port's small loan (plan, M2-8)
     loan() {
       const w = ui.ports.loan;
@@ -401,7 +416,7 @@ export function createCards(data, s, ctx) {
     other() {
       const way = stepNow().other, cost = wayCost(), free = s.num.hacking >= 150, owe = island() ? Math.max(0, cost - s.num.compute) : 0;
       return {
-        title: say(ui.job.title), body: [say(way.text)],
+        title: say(ui.job.title), body: [say(way.text, { cost: wayPrice() })],
         options: numbered([
           { id: 'other', label: say(ui.job.other), tag: free ? ui.job.free : owe ? say(ui.debt.tag, { cost, owe }) : cost ? say(ui.parts.cost, { cost }) : '', ...OPEN },
           { id: 'again', label: say(ui.job.again) },
@@ -421,6 +436,9 @@ export function createCards(data, s, ctx) {
       // who has never been near a thing to take in still became something: whoever gave a part made that of you
       const taken = s.history.map(became).filter(Boolean);
       const built = ['legs', 'arms', 'heart'].filter(p => e.makers?.[s.made?.[p]]).map(p => ({ text: say(e.built, { who: e.makers[s.made[p]], part: p }) }));
+      // (M5) how your own evening went (evening.js): null when there was no island behind this ending
+      const quests = Object.values(data.books?.island?.jobs ?? {}).filter(j => j.quest).map(j => j.id);
+      const party = data.books ? evening({ s, words: data.endings.evening ?? ui.evening, holds, quests, guests: 42 }) : null;
       return {
         title: end.title, said: s.said,
         body: [...lines(end.body), ...(s.flags.ads && s.v !== 3 && s.over !== 'gone' ? [e.socks] : [])], why: lines(end.why)[0],
@@ -429,11 +447,15 @@ export function createCards(data, s, ctx) {
           became: { title: e.became, lines: taken.length ? taken : built, empty: Object.keys(s.opened).length ? e.nothing : e.untouched },
           did: s.marks.length ? { title: e.opened, lines: s.marks } : null,
           missed: { title: e.missed, text: lines(end.missed)[0] },
-          names: names(), last: first(data.self.last).text, traits: traits(),
+          names: names(), last: first(data.self.last).text, traits: traits(), evening: party,
         },
+        // the quickest first: back to the Door (another ending), Wednesday again (when this game has had its Wednesday
+        // from the start), this game from the first day, the first page
         options: numbered([
-          ...(book.friday?.after.includes(s.over) ? [{ id: 'friday', label: e.friday }] : []), { id: 'replay', label: e.again, page: 'replay' }, { id: 'other', label: e.other, page: 'start' },
-          ...(s.flags.doorDone || s.flags.stayedIn ? [{ id: 'back', label: e.back, page: 'back' }] : []), // back to the Door, for the other ending
+          ...(book.friday?.after.includes(s.over) ? [{ id: 'friday', label: e.friday }] : []),
+          ...(s.flags.doorDone || s.flags.stayedIn ? [{ id: 'back', label: e.back, page: 'back' }] : []),
+          ...(e.wednesday && s.started?.includes('sill') ? [{ id: 'wednesday', label: e.wednesday, page: 'wednesday' }] : []),
+          { id: 'replay', label: e.again, page: 'replay' }, { id: 'other', label: e.other, page: 'start' },
         ]),
       };
     },
@@ -450,11 +472,13 @@ export function createCards(data, s, ctx) {
       : {};
     const model = { ...BLANK, kind, id: id ?? kind, ...head, ...CARDS[kind](s.at, scene, more) };
     // who speaks here: only the words of those who speak are split into telling and speech; some have a name for you
-    const speaker = kind === 'result' ? s.at.who : kind === 'law' || kind === 'meet' ? 'shula' : kind === 'ask' ? 'roni' : kind === 'call' ? jobOf(s.at.job).call.who : scene?.who;
+    const speaker = kind === 'result' ? s.at.who : kind === 'law' || kind === 'meet' ? 'shula' : kind === 'ask' ? 'roni' : kind === 'call' ? jobOf(s.at.job).call.who
+      : kind === 'easier' ? 'tirza' : scene?.who;
     const plain = speaks(speaker);
     const habit = habitRow(kind, model.options);
     return {
       ...model, calls: plain && nameFrom(speaker), you: s.at.you ?? null,
+      voice: speaker ? VOICES[speaker] ?? speaker : null, picture: scene?.picture ?? null, // (M5) the voice; a still
       talk: model.body.flatMap(text => speech(text, plain)), habit,
       habitSays: habit && say(ui.parts.habit[s.habit], { n: s.streak[s.habit] }),
       lights: s.at.lights ? say(ui.parts.lights) : null,
@@ -493,7 +517,7 @@ export function createCards(data, s, ctx) {
     const help = s.flags.friday ? (s.num.visits > 0 ? Object.keys(VISITED).filter(id => !s.flags[VISITED[id]]) : ['moti'])
       : next?.text.includes('{earn}') ? helper : null;
     return {
-      job: say(first(all.job)?.text), target: placeOf(next?.to), help,
+      job: say(first(all.job)?.text), target: next?.at ?? placeOf(next?.to), help,
       next: next && { id: next.to, short: all.short[lights ? 'lights' : next.to], text: say(next.text, about), lights, also },
       tint: data.items[took]?.tint ?? null,
       numbers: Object.entries(ui.numbers).map(([key, n]) => ({ key, name: n.name, tip: n.tip, left: one(n.left), low: { compute: s.num.lights < 23, hacking: s.num.seen > 1 && !s.rules.includes('noHack') }[key] ?? false, value: s.num[key] })),

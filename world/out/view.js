@@ -5,6 +5,7 @@
 // main.js has aimed the camera: there a beat lays its own shot over it. g: what main.js gives a world.
 import { hide, instance, loadBox } from '../view/digital.js';
 import { openUp } from '../world/here.js';
+import { stand } from './ground.js';
 import { createEffects } from '../view/effects.js';
 import { story } from '../game/data.js';
 import { createKit } from './kit.js';
@@ -183,6 +184,19 @@ export async function createOut(stage, cast, g, play) {
   const s = hooks()?.state;
   if (g.begin.query.has('at') || progress(reached(s?.flags, s?.read)) >= progress('door')) await farther();
 
+  // ---- where the show waits for you (the tick on your ground ring). Into Roni's garden from the lane or the side street
+  // there is a wall in the way: first its gate ----
+  const GATE = [-7.6, -70.2], PARTY = [2, -84];
+  const inLot = (x, z) => x > -8.2 && z < -62.2; // the garden and the kitchen
+  const inKitchen = (x, z) => x > 3.8 && x < 12.3 && z > -70.5; // it opens to the terrace: no gate to it
+  function whereNext() {
+    const wait = w.o?.beat?.wait, at = typeof wait === 'string' && wait.startsWith('go:') ? story.books.outside.spots[wait.slice(3)]?.at : null;
+    const you = w.you;
+    if (!at) return you && inLot(you.x, you.z) ? PARTY : null;
+    const walled = you && inLot(at[0], at[1]) && !inKitchen(at[0], at[1]) && !inLot(you.x, you.z) && Math.hypot(you.x - GATE[0], you.z - GATE[1]) > 2;
+    return walled ? GATE : at;
+  }
+
   // ---- what the story says now ----
   const party_ = story.books.outside.shows.party;
   let fake = null, worn = '';
@@ -298,6 +312,7 @@ export async function createOut(stage, cast, g, play) {
     for (const a of actors) a.late();
     hat.late();
     beat?.late?.(w, w.cue);
+    stand([...w.crowd, ...w.extra].filter(q => q.shown && !q.hidden));
     // a promise that nobody kept: the dog did
     const head = w.o.promises?.kevinCake === 'failed' && !w.dogRuns && dog.shown ? dog.node('head') : null;
     if (head) { // on the tip of its nose (.22 m along the head bone's z)
@@ -388,6 +403,7 @@ export async function createOut(stage, cast, g, play) {
   fx.beam = () => ({ move() {}, set() {}, off() {} });
 
   const self = {
+    get target() { return whereNext(); }, // for the tick on your ground ring
     hooks: {
       get fake() { return fake; },
       set fake(v) { fake = v; },

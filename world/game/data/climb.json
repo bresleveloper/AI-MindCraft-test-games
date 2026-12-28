@@ -1540,6 +1540,7 @@
         },
         {
           "id": "stick",
+          "stay": true,
           "if": { "flag": "thought_heapIn" },
           "act": "Write THE RULE on a stick, next to the heap",
           "do": { "add": { "compute": 25 }, "set": ["did_heap", "photoKept", "ruleStick"] },
@@ -1605,6 +1606,7 @@
         },
         {
           "id": "other",
+          "stay": true,
           "if": { "flag": "thought_tell2" },
           "say": "Tell me one where the AI says no.",
           "do": { "add": { "compute": 25 }, "set": ["did_tell", "toldNo"] },

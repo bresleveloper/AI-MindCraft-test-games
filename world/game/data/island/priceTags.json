@@ -27,7 +27,7 @@
           "start": "Now. They count down from three, all of them, and not together.",
           "miss": "A new tag is on the first thing already. It says: NOW EVEN MORE.",
           "other": {
-            "text": "“We can BE the wind,” say forty Zips. “Fifteen lights, and you only have to walk.”",
+            "text": "“We can BE the wind,” say forty Zips. “{cost} lights, and you only have to walk.”",
             "did": "They blow. All of them, with full cheeks. Five price tags fly off, and one hat."
           }
         },

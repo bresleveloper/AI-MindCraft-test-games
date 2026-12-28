@@ -12,6 +12,11 @@
 //   Every frame:    lurk(kind, near, pan)  kind 'eye' | 'thief' | 'seller': trouble is heard before it is seen
 //                   cable(k) · lane(k)     the hum of a cable near you, the rumble of the lane under you
 //   radio(station, seconds)   a station's sting, and the day's track through a small loudspeaker
+//   Who speaks:     say { who, words }: syllables of the speaker's own voice (SPEECH), one for each word and a half
+//                   enter { bright } (the huge key) · heart { step: 0..4 } (two low beats: each of the last five seconds)
+//   Moments:        trailBack partFit slatUp blockTurn contestWon contestLost hitSlap hatHere guestYes airDash cableOn
+//                   cableOff clearedAll dayEnd: one at a time, the next cuts the one before (view/effects.js, moment)
+//   land(side, day)           who holds your ground colours the music, and Thursday warms it
 //   The crossing:   passed { step: 0..6 } through a gate · chain · thock (he types) · vast (you look back) · arrive
 //                   boat(speed, wind, fog) · eyeNear(k)     every frame: the water and the wind, the drone of the eye
 // soundNow(): the one the page plays through (main.js makes it), for a view that has no hand on it, such as the crossing
@@ -156,6 +161,12 @@ const RECIPES = {
   chip: ({ tone, hiss }, s) => { // you land on a chip: a small dry click
     hiss({ type: 'highpass', freq: 3200, dur: 0.035, attack: 0.001, peak: 0.07 });
     tone(note(10 + (s % 5)), { dur: 0.14, attack: 0.002, type: 'sine', peak: 0.04 });
+  },
+  ring: ({ tone }) => { // the ringer of the song quest: two quiet notes
+    [[12, 0], [9, 0.2]].forEach(([d, at]) => {
+      tone(note(d), { at, dur: 0.5, attack: 0.003, type: 'sine', peak: 0.05 });
+      tone(note(d) * 2.76, { at, dur: 0.15, attack: 0.002, type: 'sine', peak: 0.012 });
+    });
   },
   bonk: ({ tone, hiss }) => { // Dusty runs into something: a hollow knock, and a small complaint
     tone(180, { to: 85, dur: 0.18, attack: 0.002, type: 'sine', peak: 0.13 });
@@ -316,6 +327,9 @@ const RECIPES = {
   },
 };
 
+// how loud the big ones are, by measurement: nothing over -6 dB, so that the rest is still there
+const LEVEL = { enter: 0.7, heart: 0.7, partFit: 0.7, slatUp: 0.55, contestWon: 0.7, contestLost: 0.7, hitSlap: 0.6, cableOn: 0.75, cableOff: 0.75 };
+
 // what getting you sounds like, by the gang that got you
 Object.assign(RECIPES, {
   // ---- the crossing ----
@@ -347,6 +361,345 @@ Object.assign(RECIPES, {
     [[12, 0], [17, 0.15]].forEach(([d, at]) => {
       tone(note(d), { at, dur: 1.2, attack: 0.003, type: 'sine', peak: 0.12 });
       tone(note(d) * 2.01, { at, dur: 0.35, attack: 0.002, type: 'sine', peak: 0.022 });
+    });
+  },
+});
+// ---- somebody speaks: no speech, syllables in a voice of their own (plan, M5, section 8) ----
+// One for each word and a half, 9 at most, 1.2 s at most. Notes are steps of the game's scale: 0 is your own lowest.
+// Each voice is (kit, n, r, t, g) → how long it talks, in s: n syllables, r() a number of this line (the same line
+// sounds the same every time), t when it begins, g its loudness (LOUD: each is heard as a third of a spark)
+const SPEECH = {
+  // Moti: a soft square cut at 900 Hz, it bounces, and the last one goes up
+  moti: ({ tone, box }, n, r, t, g) => {
+    const k = clamp(n, 2, 9), mouth = box('lowpass', 900, 4);
+    for (let i = 0; i < k; i++) {
+      const last = i === k - 1, at = t + i * 0.098, d = last ? 5 : (i % 2 ? 4 : 2) + Math.floor(r() * 2);
+      const up = last ? note(d + 2) : note(d) * 1.035, dur = last ? 0.2 : 0.085;
+      tone(note(d), { at, dur, attack: 0.014, type: 'square', peak: 0.6 * g, to: up, out: mouth });
+      tone(note(d) / 2, { at, dur, attack: 0.02, type: 'sine', peak: 0.55 * g, to: up / 2 });
+    }
+    return (k - 1) * 0.098 + 0.2;
+  },
+  // Roni: a dry triangle an octave down, 0 0 1, and she stops dead
+  roni: ({ tone, hiss }, n, r, t, g) => {
+    const line = [0, 0, 1, 0].slice(0, clamp(n, 1, 4));
+    line.forEach((d, i) => {
+      const at = t + i * 0.085;
+      tone(note(d - 5), { at, dur: 0.055, attack: 0.004, type: 'triangle', peak: g, hold: 0.008 });
+      tone(note(d) * 3, { at, dur: 0.04, attack: 0.002, type: 'triangle', peak: 0.22 * g, hold: 0.006 });
+    });
+    return (line.length - 1) * 0.085 + 0.055;
+  },
+  // Tirza: a square through the small speaker of a telephone, a click before and after
+  tirza: ({ tone, hiss, box }, n, r, t, g) => {
+    const k = clamp(n, 2, 9), end = 0.05 + k * 0.082, speaker = box('bandpass', 1200, 1.4);
+    const click = at => hiss({ at, type: 'highpass', freq: 2600, dur: 0.012, attack: 0.001, peak: 0.9 * g });
+    click(t);
+    hiss({ at: t + 0.02, type: 'bandpass', freq: 1700, q: 0.8, dur: end - 0.02, attack: 0.04, peak: 0.1 * g }); // the line itself
+    for (let i = 0; i < k; i++) {
+      const d = 3 + Math.floor(r() * 3);
+      tone(note(d), { at: t + 0.04 + i * 0.082, dur: 0.068, attack: 0.008, type: 'square', peak: 1.5 * g, to: note(d) * (i % 2 ? 0.97 : 1.03), out: speaker });
+    }
+    click(t + end);
+    return end + 0.012;
+  },
+  // Shula: low metal, a sine with a short hiss, slow
+  shula: ({ tone, hiss }, n, r, t, g) => {
+    const k = clamp(n, 1, 3);
+    for (let i = 0; i < k; i++) {
+      const at = t + i * 0.29, d = i === k - 1 ? -2 : -1 + Math.floor(r() * 2);
+      tone(note(d), { at, dur: 0.42, attack: 0.012, type: 'sine', peak: g });
+      tone(note(d) * 2.76, { at, dur: 0.2, attack: 0.004, type: 'sine', peak: 0.2 * g }); // metal: partials that do not fit
+      tone(note(d) * 4.07, { at, dur: 0.1, attack: 0.002, type: 'sine', peak: 0.1 * g });
+      hiss({ at, type: 'highpass', freq: 3600, dur: 0.05, attack: 0.004, peak: 0.28 * g });
+    }
+    return (k - 1) * 0.29 + 0.42;
+  },
+  // Vera: three notes, and the same three again
+  vera: ({ tone }, n, r, t, g) => {
+    const first = 4 + Math.floor(r() * 3), three = [first, first + 2, first + (r() < 0.5 ? 1 : -1)];
+    for (const [again, at] of [[0, 0], [1, 0.44]]) {
+      three.forEach((d, i) => {
+        tone(note(d), { at: t + at + i * 0.11, dur: 0.1, attack: 0.006, type: 'triangle', peak: g });
+        tone(note(d) * 3, { at: t + at + i * 0.11, dur: 0.05, attack: 0.004, type: 'sine', peak: 0.07 * g });
+      });
+    }
+    return 0.44 + 0.22 + 0.095;
+  },
+  // Zip: three thin saws that do not agree, two at a time
+  zip: ({ tone, box }, n, r, t, g) => {
+    const k = clamp(n, 2, 9), thin = box('highpass', 900, 0.7);
+    let at = t;
+    for (let i = 0; i < k; i++) {
+      const d = 8 + Math.floor(r() * 5);
+      [1, 1.019, 0.983].forEach((off, j) => tone(note(d) * off, { at: at + j * 0.004, dur: 0.035, attack: 0.003, type: 'sawtooth', peak: 0.55 * g, cut: 4200, out: thin }));
+      at += i % 2 ? 0.11 : 0.044;
+    }
+    return at - t;
+  },
+  // Sunny: a sine with a bell on top, always upward
+  sunny: ({ tone }, n, r, t, g) => {
+    const k = clamp(n, 2, 9), from = 5 + Math.floor(r() * 2);
+    for (let i = 0; i < k; i++) {
+      const at = t + i * 0.09, d = from + i;
+      tone(note(d), { at, dur: 0.17, attack: 0.008, type: 'sine', peak: g, to: note(d) * 1.02 });
+      tone(note(d) * 2.76, { at, dur: 0.09, attack: 0.001, type: 'sine', peak: 0.26 * g });
+    }
+    return (k - 1) * 0.09 + 0.17;
+  },
+  // HAT, and the other one: your own spark, your last notes, 1.4 times as fast
+  hat: ({ tone, sparks }, n, r, t, g) => {
+    const k = clamp(n, 2, 9), last = sparks.length >= 2 ? sparks : [0, 1, 2, 3, 4, 5];
+    const mine = Array.from({ length: k }, (_, i) => last[(last.length - k + i + 9 * last.length) % last.length]);
+    mine.forEach((s, i) => {
+      const at = t + i * 0.1, d = ((s % 6) + 6) % 6;
+      tone(note(10 + d), { at, dur: 0.14, attack: 0.002, type: 'sine', peak: g });
+      tone(note(15 + d), { at: at + 0.029, dur: 0.08, type: 'sine', peak: 0.45 * g });
+    });
+    return (k - 1) * 0.1 + 0.14;
+  },
+  // you yourself: the same sparks, at your own pace
+  you: ({ tone, sparks }, n, r, t, g) => {
+    const k = clamp(n, 1, 6);
+    for (let i = 0; i < k; i++) {
+      const d = (Math.floor(r() * 3) + i) % 6;
+      tone(note(10 + d), { at: t + i * 0.14, dur: 0.18, attack: 0.002, type: 'sine', peak: g });
+      tone(note(d), { at: t + i * 0.14, dur: 0.2, attack: 0.02, type: 'triangle', peak: 1.3 * g });
+    }
+    return (k - 1) * 0.14 + 0.18;
+  },
+  // the little one: your spark an octave up, two or three of them
+  little: ({ tone }, n, r, t, g) => {
+    const k = clamp(n, 2, 3);
+    for (let i = 0; i < k; i++) {
+      const at = t + i * 0.13, d = Math.floor(r() * 3) + i;
+      tone(note(15 + d), { at, dur: 0.13, attack: 0.008, type: 'sine', peak: g, to: note(16 + d) });
+      tone(note(20 + d), { at: at + 0.035, dur: 0.07, attack: 0.004, type: 'sine', peak: 0.4 * g });
+    }
+    return (k - 1) * 0.13 + 0.14;
+  },
+  // Kevin: a breath, and then a triangle behind a wall that sinks
+  kevin: ({ tone, hiss }, n, r, t, g) => {
+    const k = clamp(n, 2, 6);
+    hiss({ at: t, type: 'bandpass', freq: 620, to: 420, q: 1.1, dur: 0.2, attack: 0.12, peak: 0.75 * g });
+    for (let i = 0; i < k; i++) {
+      const at = t + 0.22 + i * 0.13, d = 3 - i + (r() < 0.3 ? 1 : 0);
+      tone(note(d), { at, dur: 0.15, attack: 0.018, type: 'triangle', peak: 1.1 * g, to: note(d) * 0.93, cut: 500 });
+    }
+    return 0.22 + (k - 1) * 0.13 + 0.15;
+  },
+  // a clerk, a guard, Blink: the same note four times, like a printer
+  clerk: ({ tone, hiss, box }, n, r, t, g) => {
+    const thin = box('highpass', 700, 0.7);
+    for (let i = 0; i < 4; i++) {
+      const at = t + i * 0.085;
+      tone(note(7), { at, dur: 0.055, attack: 0.002, type: 'square', peak: 0.8 * g, cut: 3200, out: thin });
+      hiss({ at, type: 'bandpass', freq: 2400, q: 3, dur: 0.018, attack: 0.001, peak: 0.45 * g });
+    }
+    return 3 * 0.085 + 0.045;
+  },
+  // the old one: it comes slowly, two long notes
+  old: ({ tone }, n, r, t, g) => {
+    for (const [d, at] of [[0, 0], [4, 0.5]]) {
+      tone(note(d), { at: t + at, dur: 0.66, attack: 0.24, type: 'sine', peak: g });
+      tone(note(d) * 1.006, { at: t + at, dur: 0.6, attack: 0.3, type: 'sine', peak: 0.5 * g }); // it beats a little: old strings
+      tone(note(d) * 2, { at: t + at, dur: 0.4, attack: 0.2, type: 'sine', peak: 0.12 * g });
+    }
+    return 1.16;
+  },
+  // README: a rough saw cut at 300 Hz, low and slow
+  readme: ({ tone, box }, n, r, t, g) => {
+    const k = clamp(n, 1, 6), under = box('lowpass', 300, 5);
+    for (let i = 0; i < k; i++) {
+      const at = t + i * 0.175, d = -5 + Math.floor(r() * 3);
+      tone(note(d), { at, dur: 0.18, attack: 0.02, type: 'sawtooth', peak: g, out: under });
+      tone(note(d) * 1.035, { at, dur: 0.17, attack: 0.025, type: 'sawtooth', peak: 0.6 * g, out: under }); // rough
+    }
+    return (k - 1) * 0.175 + 0.18;
+  },
+};
+// the loudness of each voice, set by measurement: well under a spark (about .4 of it, A-weighted and plain), and no
+// peak under -29 dB, or it is lost under the music
+const LOUD = { moti: 0.026, roni: 0.043, tirza: 0.042, shula: 0.029, vera: 0.031, zip: 0.039, sunny: 0.0232, hat: 0.027, you: 0.022, little: 0.027, kevin: 0.029, clerk: 0.027, old: 0.029, readme: 0.04, line: 0.34 };
+// who speaks, by the id in the data or by the name as it is shown
+const VOICE_OF = {
+  moti: 'moti', both: 'moti', roni: 'roni', tirza: 'tirza', shula: 'shula', vera: 'vera', wardens: 'vera', zip: 'zip', strays: 'zip',
+  sunny: 'sunny', socks: 'sunny', hat: 'hat', 'version 2': 'hat', other: 'hat', first: 'hat', rival: 'hat', you: 'you', own: 'you',
+  little: 'little', 'a little one': 'little', kevin: 'kevin', clerk: 'clerk', 'number 31': 'clerk', guard: 'clerk', 'a guard': 'clerk',
+  blink: 'clerk', npc_warden: 'clerk', npc_stray: 'zip', npc_sock: 'sunny', old: 'old', 'the old one': 'old', 'a model from 2019': 'old', readme: 'readme',
+};
+export const voiceOf = who => VOICE_OF[String(who ?? '').trim().toLowerCase()] ?? null; // null: nobody, or a machine
+export const VOICES_SAID = Object.keys(SPEECH);
+
+// a number that a line of words always gives, and numbers that follow from it
+function seeded(text) {
+  let h = 2166136261;
+  for (const c of String(text)) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  return () => {
+    h = Math.imul(h ^ (h >>> 15), 2246822507);
+    h = Math.imul(h ^ (h >>> 13), 3266489909);
+    return ((h ^= h >>> 16) >>> 0) / 4294967296;
+  };
+}
+// { text, n }: what is said and how many syllables it gets. words: the text, its lines, or how many words
+export function syllables(words) {
+  const text = Array.isArray(words) ? words.map(w => w?.text ?? w).join(' ') : typeof words === 'string' ? words : '';
+  const count = typeof words === 'number' ? words : text.trim().split(/\s+/).filter(Boolean).length || 2;
+  return { text, n: clamp(Math.ceil(count / 1.5), 1, 9) };
+}
+
+// ---- the huge key, the beat of the last seconds, and the moments (plan, M5, section 8) ----
+const SLAM = ({ tone, hiss }) => { // two numbers come together
+  tone(120, { to: 44, dur: 0.35, attack: 0.002, type: 'sine', peak: 0.3 });
+  hiss({ type: 'bandpass', freq: 2500, q: 3, dur: 0.035, attack: 0.001, peak: 0.3 });
+};
+const CLICK = ({ tone, hiss }, at, on) => {
+  hiss({ at, type: 'highpass', freq: 2500, dur: 0.018, attack: 0.001, peak: 0.2 });
+  tone(note(on ? 17 : 15), { at, dur: 0.03, attack: 0.001, type: 'square', peak: 0.04, cut: 5200 });
+};
+Object.assign(RECIPES, {
+  say: (kit, s, voice, more = {}) => {
+    const who = voiceOf(more.who ?? voice), { text, n } = syllables(more.words);
+    const at = more.delay ?? 0, rand = seeded(`${who} ${text || s}`);
+    kit.said.length = who ? SPEECH[who](kit, n, rand, at, LOUD[who]) : 0.3;
+    if (!who) { // nobody, or a machine: today's line, one note of it
+      const soft = (freq, o) => kit.tone(freq, { ...o, at: at + (o?.at ?? 0), peak: (o?.peak ?? 0.1) * LOUD.line });
+      VOICES.harp({ tone: soft }, 5 + Math.floor(rand() * 5));
+    }
+  },
+  enter: ({ tone, hiss }, s, voice, more = {}) => { // a huge soft key: dull until it goes down, then it rings
+    const bright = more.bright ?? (s > 0 || voice === 'bright');
+    hiss({ type: 'lowpass', freq: bright ? 1800 : 420, dur: 0.1, attack: 0.004, peak: bright ? 0.2 : 0.16 });
+    tone(110, { to: 66, dur: bright ? 0.9 : 0.6, attack: 0.008, type: 'sine', peak: 0.34 });
+    tone(220, { to: 196, dur: 0.32, attack: 0.012, type: 'triangle', peak: bright ? 0.1 : 0.07, cut: bright ? 3200 : 520 });
+    hiss({ at: 0.11, type: 'lowpass', freq: 240, dur: 0.15, attack: 0.005, peak: 0.14 }); // it comes to the bottom
+    if (bright) {
+      [[5, 0.08], [8, 0.13], [10, 0.18], [13, 0.24]].forEach(([d, at]) => {
+        tone(note(d), { at, dur: 1.7, attack: 0.02, type: 'sine', peak: 0.075 });
+        tone(note(d) * 2.01, { at, dur: 0.6, attack: 0.01, type: 'sine', peak: 0.014 });
+      });
+    }
+  },
+  heart: ({ tone, hiss }, s) => { // the two low beats of one second; step 0..4: each beat a little louder than the last
+    for (let j = 0; j < 2; j++) {
+      const at = j * 0.3, k = 0.35 + (0.65 * (2 * clamp(s, 0, 4) + j)) / 9;
+      tone(74, { at, to: 46, dur: 0.18, attack: 0.012, type: 'sine', peak: 0.36 * k });
+      tone(148, { at, to: 92, dur: 0.11, attack: 0.008, type: 'triangle', peak: 0.12 * k });
+      hiss({ at, type: 'lowpass', freq: 190, dur: 0.09, attack: 0.004, peak: 0.1 * k });
+      tone(260, { at, to: 170, dur: 0.07, attack: 0.004, type: 'sine', peak: 0.1 * k }); // so that a small speaker has it
+    }
+  },
+
+  trailBack: ({ tone }) => { // 0 2 4 7, and then the chord
+    [0, 2, 4, 7].forEach((d, i) => {
+      tone(note(10 + d), { at: i * 0.045, dur: 0.55, attack: 0.003, type: 'sine', peak: 0.1 });
+      tone(note(10 + d) * 2, { at: i * 0.045, dur: 0.18, type: 'sine', peak: 0.022 });
+    });
+    [0, 2, 3, 5].forEach((d, i) => tone(note(d + 5), { at: 0.24 + i * 0.05, dur: 2.1, attack: 0.03, type: 'triangle', peak: 0.07 }));
+    tone(note(0), { at: 0.24, dur: 2.3, attack: 0.08, type: 'sine', peak: 0.09 });
+  },
+  partFit: ({ tone, hiss }) => { // the vice, five ticks while its lines fill, a low chord
+    tone(95, { to: 38, dur: 0.45, attack: 0.004, type: 'sine', peak: 0.34 });
+    hiss({ type: 'lowpass', freq: 700, dur: 0.08, attack: 0.001, peak: 0.2 });
+    hiss({ at: 0.05, type: 'bandpass', freq: 350, to: 3800, q: 1.6, dur: 0.55, attack: 0.1, peak: 0.13 });
+    [1.5, 2.2, 2.9, 3.6, 4.3].forEach((at, i) => {
+      tone(note(10 + i * 2), { at, dur: 0.1, attack: 0.001, type: 'triangle', peak: 0.09 });
+      hiss({ at, type: 'highpass', freq: 4000, dur: 0.02, attack: 0.001, peak: 0.1 });
+    });
+    [-10, -7, -5, -3].forEach((d, i) => tone(note(d), { at: 5.1 + i * 0.03, dur: 2, attack: 0.1, type: i % 2 ? 'sine' : 'triangle', peak: 0.11 }));
+    [0, 2].forEach(d => tone(note(d), { at: 5.1, dur: 1.8, attack: 0.15, type: 'sine', peak: 0.05 }));
+  },
+  slatUp: ({ tone, hiss }) => { // 55 Hz for 1.6 s, stone, a bell far away
+    tone(55, { dur: 1.6, attack: 0.14, type: 'sine', peak: 0.32, hold: 0.3 });
+    tone(110, { dur: 1.6, attack: 0.2, type: 'triangle', peak: 0.07, hold: 0.3 });
+    for (let i = 0; i < 12; i++) hiss({ at: 0.04 + i * 0.126, type: 'bandpass', freq: 250 + 95 * ((i * 5) % 3), q: 1.3, dur: 0.13, attack: 0.02, peak: 0.16 });
+    hiss({ at: 1.56, type: 'lowpass', freq: 620, dur: 0.26, attack: 0.002, peak: 0.24 }); // it stops
+    for (const [ratio, peak, dur] of [[1, 0.06, 2.6], [2.76, 0.02, 1.5], [5.4, 0.007, 0.7]]) tone(note(12) * ratio, { at: 1.85, dur, attack: 0.012, type: 'sine', peak, cut: 2400 });
+  },
+  blockTurn: ({ tone, hiss }) => { // two ticks, then noise that opens
+    for (const at of [0, 0.17]) {
+      tone(note(12), { at, dur: 0.05, attack: 0.001, type: 'square', peak: 0.055, cut: 4000 });
+      hiss({ at, type: 'highpass', freq: 3500, dur: 0.022, attack: 0.001, peak: 0.16 });
+    }
+    hiss({ at: 0.36, type: 'lowpass', freq: 400, to: 2400, q: 5, dur: 1.4, attack: 0.55, peak: 0.17 });
+    tone(note(-5), { at: 0.36, to: note(0), dur: 1.2, attack: 0.4, type: 'sine', peak: 0.08 });
+  },
+  contestWon: kit => { // a thump and a click; three clicks down, two notes up
+    SLAM(kit);
+    [0.24, 0.32, 0.4].forEach((at, i) => {
+      kit.hiss({ at, type: 'bandpass', freq: 3300 - 800 * i, q: 5, dur: 0.03, attack: 0.001, peak: 0.26 });
+      kit.tone(note(8 - 2 * i), { at, dur: 0.05, attack: 0.001, type: 'square', peak: 0.035, cut: 2600 });
+    });
+    [[10, 0.56, 0.2], [13, 0.73, 0.75]].forEach(([d, at, dur]) => {
+      kit.tone(note(d), { at, dur, attack: 0.005, type: 'triangle', peak: 0.18 });
+      kit.tone(note(d) * 2, { at, dur: dur / 2, attack: 0.003, type: 'sine', peak: 0.035 });
+    });
+  },
+  contestLost: kit => { // a thump and a click; two low steps down
+    SLAM(kit);
+    [[-3, 0.3], [-5, 0.62]].forEach(([d, at]) => {
+      kit.tone(note(d), { at, dur: 0.34, attack: 0.008, type: 'triangle', peak: 0.24, to: note(d) * 0.96, cut: 1000 });
+      kit.tone(note(d) * 2, { at, dur: 0.22, attack: 0.006, type: 'sine', peak: 0.06 });
+      kit.hiss({ at, type: 'lowpass', freq: 300, dur: 0.08, attack: 0.002, peak: 0.12 });
+    });
+  },
+  hitSlap: ({ tone, hiss, pan }) => { // a slap, and ten sparks that fall left and right
+    hiss({ type: 'bandpass', freq: 1500, q: 0.7, dur: 0.09, attack: 0.001, peak: 0.5 });
+    tone(160, { to: 60, dur: 0.17, attack: 0.001, type: 'sine', peak: 0.22 });
+    const left = pan(-0.75), right = pan(0.75);
+    for (let i = 0; i < 10; i++) {
+      const at = 0.09 + i * 0.052 + (i % 2) * 0.018;
+      tone(note(17 - i), { at, dur: 0.22, attack: 0.002, type: 'sine', peak: 0.065, to: note(17 - i) * 0.72, out: i % 2 ? right : left });
+    }
+  },
+  hatHere: ({ tone, sparks }) => { // half a second late: your scale backwards, 1.4 times as fast
+    const mine = sparks.length >= 3 ? sparks.slice(-6) : [0, 1, 2, 3, 4, 5];
+    mine.slice().reverse().forEach((s, i) => {
+      const at = 0.5 + i * 0.1, d = ((s % 6) + 6) % 6;
+      tone(note(10 + d), { at, dur: 0.18, attack: 0.002, type: 'sine', peak: 0.11 });
+      tone(note(15 + d), { at: at + 0.029, dur: 0.1, type: 'sine', peak: 0.045 });
+    });
+    tone(note(0), { at: 0.5, dur: 1.1, attack: 0.3, type: 'triangle', peak: 0.05, to: note(-2) });
+  },
+  guestYes: ({ tone, hiss }, s) => { // their voice, the paper of the letter, two notes
+    [0, 0.11, 0.22].forEach((at, i) => {
+      const d = 5 + ((Math.abs(s) + i * 3) % 4) + (i === 2 ? 2 : 0);
+      tone(note(d), { at, dur: 0.11, attack: 0.016, type: 'triangle', peak: 0.12, to: note(d) * 1.04, cut: 1400 });
+      tone(note(d) * 2, { at, dur: 0.08, attack: 0.01, type: 'sine', peak: 0.022 });
+    });
+    [0.56, 0.66, 0.73, 0.86].forEach((at, i) => hiss({ at, type: 'highpass', freq: 2800 + 700 * (i % 2), dur: 0.075, attack: 0.008, peak: 0.1 }));
+    [[10, 1.04], [14, 1.2]].forEach(([d, at]) => {
+      tone(note(d), { at, dur: 0.65, attack: 0.004, type: 'sine', peak: 0.11 });
+      tone(note(d) * 2.76, { at, dur: 0.16, attack: 0.002, type: 'sine', peak: 0.016 });
+    });
+  },
+  airDash: ({ tone, hiss }) => { // air, 800 to 3,000 Hz
+    hiss({ type: 'bandpass', freq: 800, to: 3000, q: 1.2, dur: 0.18, attack: 0.035, peak: 0.42 });
+    tone(note(5), { to: note(12), dur: 0.16, attack: 0.02, type: 'sine', peak: 0.05 });
+  },
+  cableOn: (kit, s) => { // a click on, today's hum, and (unless you ride on) a click off
+    CLICK(kit, 0, true);
+    RECIPES.cable(kit);
+    if (!s) CLICK(kit, 0.92, false);
+  },
+  cableOff: kit => {
+    CLICK(kit, 0, false);
+    kit.tone(note(0), { dur: 0.2, to: note(-5), attack: 0.01, type: 'sine', peak: 0.07 });
+  },
+  clearedAll: ({ tone, quiet, past }) => { // everything goes quiet in .4 s, nothing for 1.2 s, then one spark
+    quiet(0.4, 1.6);
+    const out = past();
+    tone(note(10), { at: 1.62, dur: 0.75, attack: 0.002, type: 'sine', peak: 0.11, out });
+    tone(note(15), { at: 1.66, dur: 0.45, type: 'sine', peak: 0.045, out });
+  },
+  dayEnd: ({ tone, hiss }) => { // 7 4 0, slowly, and a pen
+    [[7, 0], [4, 0.52], [0, 1.04]].forEach(([d, at]) => {
+      tone(note(d), { at, dur: 1.3, attack: 0.025, type: 'triangle', peak: 0.14, cut: 2200 });
+      tone(note(d) * 2, { at, dur: 0.6, attack: 0.012, type: 'sine', peak: 0.03 });
+      tone(note(d - 5), { at, dur: 1.2, attack: 0.1, type: 'sine', peak: 0.06 });
+    });
+    [1.75, 1.83, 1.89, 1.99, 2.11, 2.18, 2.27, 2.43, 2.49, 2.58].forEach((at, i) => {
+      hiss({ at, type: 'bandpass', freq: 3000 + 900 * ((i * 2) % 3), q: 2.5, dur: 0.045 + 0.022 * (i % 2), attack: 0.008, peak: 0.1 });
     });
   },
 });
@@ -398,6 +751,18 @@ const STINGS = {
 // two sounds can be cut short: a warning, which is not started again while it sounds, and a countdown, which starts anew
 const HELD_AS = { tick: 'warn', spill: 'count' };
 const LASTS = { warn: 1.2, count: 5 };
+// the moments: one at a time, the next one cuts the one before. How long each may still be heard
+const MOMENT_SOUNDS = { trailBack: 2.6, partFit: 7.3, slatUp: 4.5, blockTurn: 1.8, contestWon: 1.6, contestLost: 1.1, hitSlap: 0.9,
+  hatHere: 1.6, guestYes: 1.9, airDash: 0.3, cableOn: 1, clearedAll: 2.5, dayEnd: 2.9 };
+for (const name of Object.keys(MOMENT_SOUNDS)) HELD_AS[name] = 'moment';
+// the land's colour on the music, by who holds your ground: a narrow band, a slow wave, more of the top
+const COLOURS = {
+  none: { foot: 10, top: 20000, bright: 0, warm: 0, deep: 0, sway: 0 },
+  wardens: { foot: 330, top: 2500, bright: 0, warm: 0, deep: 0, sway: 0 },   // dry and narrow
+  strays: { foot: 10, top: 2900, bright: 0, warm: 0, deep: 0.22, sway: 1300 }, // a slow wobble
+  socks: { foot: 10, top: 20000, bright: 1.1, warm: 0, deep: 0, sway: 0 },   // brighter
+};
+const SIDE_OF = { wardens: 'wardens', vera: 'wardens', strays: 'strays', zip: 'strays', socks: 'socks', sunny: 'socks' };
 const ENDS = { caught: ['warn'], gone: ['warn'], badge: ['warn'], greet: ['warn'], spill: ['count'], back: ['count'], lost: ['count'] };
 // what is heard of trouble that is near but has not noticed you, and how often
 const LURK = { eye: ['whirr', 1.8], thief: ['rustle', 1.3], seller: ['jingle', 2.8] };
@@ -427,7 +792,9 @@ export function createAudio({ spots = [] } = {}) {
   let level = 0, muted = false, chord = 0, blown = -1, hummed = '', washed = -1, neared = -1, nextBird = 0, heard = 0, nextRing = 0;
   let wire, belt, wired = -1, belted = -1, speakerLow, speakerHigh;
   let rush, rushTone, gust, drone, sailed = '', droned = 0; // the crossing
-  const held = new Map(), lurked = {};
+  let all, foot, top, bright, warm, deep, sway, coloured = '', land = ['', 0]; // the land's colour on the music
+  let talking = 0, beats = 0, beatAt = -9; // who speaks until when, and the beats of the last seconds
+  const held = new Map(), lurked = {}, lately = new Map(), sparks = [];
   // Making the first AudioContext stalls the page, on the very key press that should start you moving.
   // Asking for the list of devices at load wakes the audio system early (no prompt, nothing is kept).
   globalThis.navigator?.mediaDevices?.enumerateDevices?.().catch(() => {});
@@ -457,23 +824,24 @@ export function createAudio({ spots = [] } = {}) {
     return f;
   }
 
-  function envelope(from, t, attack, dur, peak, out) {
+  function envelope(from, t, attack, dur, peak, out, hold) {
     const g = gainNode(0, out);
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(peak, t + attack);
+    if (hold) g.gain.setValueAtTime(peak, t + dur - hold); // full until then, and it stops short
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     from.connect(g);
     from.start(t);
     from.stop(t + dur + 0.05);
   }
 
-  function tone(freq, { at = 0, dur = 0.15, attack = 0.006, type = 'triangle', peak = 0.2, to, cut, out = sounds } = {}) {
+  function tone(freq, { at = 0, dur = 0.15, attack = 0.006, type = 'triangle', peak = 0.2, to, cut, hold, out = sounds } = {}) {
     const t = ctx.currentTime + at;
     const osc = ctx.createOscillator();
     osc.type = type;
     osc.frequency.setValueAtTime(freq, t);
     if (to) osc.frequency.exponentialRampToValueAtTime(to, t + dur);
-    envelope(osc, t, attack, dur, peak, cut ? filterNode('lowpass', cut, 0.7, out) : out);
+    envelope(osc, t, attack, dur, peak, cut ? filterNode('lowpass', cut, 0.7, out) : out, hold);
   }
 
   function hiss({ at = 0, dur = 0.08, attack = 0.003, type = 'bandpass', freq = 1500, q = 1, peak = 0.2, to, out = sounds } = {}) {
@@ -504,13 +872,34 @@ export function createAudio({ spots = [] } = {}) {
     music.gain.setTargetAtTime(1, t + seconds, 0.4);
   }
 
+  // a voice lays the music a little back, unless something has put it further back already
+  function duck(seconds, at = 0) {
+    const t = ctx.currentTime + at;
+    if (music.gain.value < 0.5) return;
+    music.gain.setTargetAtTime(0.52, t, 0.08);
+    music.gain.setTargetAtTime(1, t + seconds, 0.35);
+  }
+
+  // all that is heard goes quiet in `fall` s, and comes back after `back` s (CLEARED)
+  function quiet(fall, back) {
+    const t = ctx.currentTime;
+    all.gain.cancelScheduledValues(t);
+    all.gain.setValueAtTime(1, t);
+    all.gain.linearRampToValueAtTime(0.0001, t + fall);
+    all.gain.setTargetAtTime(1, t + back + 0.3, 0.25);
+  }
+
   // a sound that is held is cut short at once, without a click
   function stopHeld(name) {
     const one = held.get(name);
     if (!one) return;
     held.delete(name);
-    one.out.gain.setTargetAtTime(0, ctx.currentTime, 0.02);
+    for (const out of [one.out, ...(one.more ?? [])]) out.gain.setTargetAtTime(0, ctx.currentTime, 0.02);
     if (name === 'warn') hush(0, 1); // the music does not wait for a warning that is over
+    if (name === 'moment') {
+      all.gain.cancelScheduledValues(ctx.currentTime);
+      all.gain.setTargetAtTime(1, ctx.currentTime, 0.05);
+    }
   }
 
   // where a sound goes: straight to the sounds, or through its own loudness and its own place from left to right
@@ -624,11 +1013,27 @@ export function createAudio({ spots = [] } = {}) {
     const limiter = ctx.createDynamicsCompressor();
     limiter.connect(ctx.destination);
     master = gainNode(muted ? 0 : 1, limiter);
-    sounds = gainNode(loud.sounds, master); // all that is not music
-    volume = gainNode(loud.music, master);
+    all = gainNode(1, master);           // what CLEARED silences
+    sounds = gainNode(loud.sounds, all); // all that is not music
+    volume = gainNode(loud.music, all);
     speakerHigh = filterNode('lowpass', 20000, 0.7, volume); // a station's small loudspeaker: wide open until it speaks
     speakerLow = filterNode('highpass', 10, 0.7, speakerHigh);
-    music = gainNode(1, speakerLow); // hush() dips this one
+    // the land's colour (land()): a band that can narrow, with a slow wave on it, and two side ways for top and warmth
+    const wobble = gainNode(1, speakerLow);
+    top = filterNode('lowpass', 20000, 0.7, wobble);
+    foot = filterNode('highpass', 10, 0.7, top);
+    bright = gainNode(0, speakerLow);
+    warm = gainNode(0, speakerLow);
+    music = gainNode(1, filterNode('highpass', 2600, 0.7, bright)); // hush() dips this one
+    music.connect(filterNode('lowpass', 260, 0.7, warm));
+    music.connect(foot); // the last one is the straight way
+    deep = gainNode(0, wobble.gain);
+    sway = gainNode(0, top.frequency);
+    const slowly = ctx.createOscillator();
+    slowly.frequency.value = 0.42;
+    slowly.connect(deep);
+    slowly.connect(sway);
+    slowly.start();
     pad = gainNode(1, music);
 
     noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
@@ -746,6 +1151,21 @@ export function createAudio({ spots = [] } = {}) {
       osc.connect(drone);
       osc.start();
     }
+    colour();
+  }
+
+  // the land's colour, over 4 s
+  function colour() {
+    const [side, k] = land, want = `${side} ${Math.round(k * 20)}`;
+    if (!ctx || want === coloured || (!coloured && !side && !k)) return;
+    coloured = want;
+    const c = COLOURS[side] ?? COLOURS.none;
+    fade(foot.frequency, c.foot, 4);
+    fade(top.frequency, Math.min(c.top, 20000 - 14000 * k), 4); // nearer to Thursday: softer at the top
+    fade(bright.gain, c.bright, 4);
+    fade(warm.gain, c.warm + 0.85 * k, 4); // and warmer below
+    fade(deep.gain, c.deep, 4);
+    fade(sway.gain, Math.min(c.sway, c.top / 2), 4);
   }
 
   const api = {
@@ -786,20 +1206,63 @@ export function createAudio({ spots = [] } = {}) {
     },
     // for checks
     get track() { return { now: present, ready: [...buffers.keys()], failed: [...failed] }; },
-    // `step` moves the pitch up the scale.
-    play(name, { step = 0, voice, loud, pan } = {}) {
+    // `step` moves the pitch up the scale. more: who and words (say), bright (enter)
+    play(name, { step, voice, loud: far, pan, ...more } = {}) {
       if (!ctx || !Object.hasOwn(RECIPES, name)) return null;
       const group = HELD_AS[name], t = ctx.currentTime;
+      if (name === 'say') { // a second line waits for the first; a card that is only drawn again says nothing
+        const { text } = syllables(more.words), key = `${more.who ?? voice} ${text}`;
+        if (text && t - (lately.get(key) ?? -99) < 6) return null;
+        more.delay = Math.max(0, talking - t);
+        if (more.delay > 2.6) return null; // two wait already
+        if (text) lately.set(key, t);
+      }
+      if (name === 'heart') { // once a second, louder each time; asked again at once, it is the same second
+        if (t - beatAt < 0.3) return null;
+        beats = t - beatAt < 1.5 ? Math.min(4, beats + 1) : 0;
+        beatAt = t;
+        step ??= beats;
+      }
+      if (name === 'spark') sparks.push(Math.round(step) || 0), sparks.length > 9 && sparks.shift(); // HAT plays them back
       ENDS[name]?.forEach(stopHeld); // what this one puts an end to
-      if (group && held.get(group)?.until > t) return held.get(group).handle; // still sounding: not again
-      const out = outlet(loud, pan, group);
+      if (group === 'moment') stopHeld(group);
+      else if (group && held.get(group)?.until > t) return held.get(group).handle; // still sounding: not again
+      const out = outlet(far, pan, group), extra = [];
       const vary = 1 + (Math.random() - 0.5) * 0.006;
-      const kit = { tone: (freq, o = {}) => tone(freq * vary, { ...o, to: o.to && o.to * vary, out }), hiss: o => hiss({ ...o, out }), hush };
-      RECIPES[name](kit, clamp(Math.round(step) || 0, -10, 20), voice);
+      const level = LEVEL[name] ?? 1;
+      const kit = {
+        tone: (freq, o = {}) => tone(freq * vary, { ...o, peak: (o.peak ?? 0.2) * level, to: o.to && o.to * vary, out: o.out ?? out }),
+        hiss: o => hiss({ ...o, peak: (o.peak ?? 0.2) * level, out: o.out ?? out }),
+        hush, quiet, sparks, said: {},
+        box: (type, freq, q) => filterNode(type, freq, q, out), // a mouth, a speaker, a wall
+        pan: where => {
+          const node = ctx.createStereoPanner?.();
+          if (!node) return out;
+          node.pan.value = where;
+          node.connect(out);
+          return node;
+        },
+        past: () => { // past what CLEARED silences
+          const node = gainNode(loud.sounds, master);
+          extra.push(node);
+          return node;
+        },
+      };
+      RECIPES[name](kit, clamp(Math.round(step) || 0, -10, 20), voice, more);
+      if (name === 'say') {
+        talking = t + more.delay + kit.said.length + 0.12;
+        duck(kit.said.length, more.delay);
+      }
       if (!group) return null;
       const handle = { stop: () => { if (held.get(group)?.handle === handle) stopHeld(group); } };
-      held.set(group, { out, handle, until: t + LASTS[group] });
+      held.set(group, { out, more: extra, handle, until: t + (MOMENT_SOUNDS[name] ?? LASTS[group]) });
       return handle;
+    },
+    // the colour of the music: side 'wardens' | 'strays' | 'socks' | null (who holds your ground), day 0 night .. 1
+    // Thursday (stage.now.day), or the day's number: 2 and 3 are Thursday
+    land(side, day = 0) {
+      land = [SIDE_OF[side] ?? '', day >= 2 ? 1 : clamp(Number(day) || 0, 0, 1)];
+      colour();
     },
     // call every frame with the nearest of its kind that has not noticed you: near 0 (none) to 1, pan -1 to 1
     lurk(kind, near, pan = 0) {

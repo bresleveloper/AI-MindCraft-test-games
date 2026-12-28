@@ -5,6 +5,7 @@
 // M4: 404, a hole in the shape of the numbers (it sends you somewhere else); the bridge at README's back, broken until
 // you have read him, and then it holds (solids with `open`, closed by the picture); cable ends and pages in the wind.
 import { heightAt } from '../land.js';
+import { GAPS } from '../map.js';
 
 const ground = (x, z) => heightAt(x, z);
 const HIGH = 1.1; // the string hangs this much over the ground at its posts: at your heart, as at the Switchboard
@@ -28,6 +29,11 @@ export const BRIDGE = {
   stub: 6.2, at: s => [FROM[0] + way[0] * s, FROM[1] + way[1] * s],
 };
 export const SIGNS = { title: { x: 357.6, z: -301 }, hole: { x: 332, z: -325 }, bridge: { x: 387.2, z: -353 } };
+// down in a gap, under its rim, the land hides you from a camera behind you: there the play lifts it (game/isle.js)
+export const underRim = (x, y, z) => y < BRIDGE.top - 4 && GAPS.some(([ax, az, bx, bz, w]) => {
+  const dx = bx - ax, dz = bz - az, u = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)));
+  return Math.hypot(x - ax - dx * u, z - az - dz * u) < w + 3;
+});
 // the artists' pieces (art-src/world/m4_places.json): [part, x, z, deg, size]; pages move (the picture)
 export const PIECES = [[2, 326, -326, -32, 1.45], [2, 376, -322, -50], [2, 364.5, -361, -28], [3, 338, -316, -16, 1.89],
   [4, 352, -310, -13], [7, 374, -309, -39, 1.25], [8, 357, -318, -28, 1.74]]

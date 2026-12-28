@@ -33,7 +33,7 @@ const SAY = {
     ground: '{side}’ GROUND', nobody: 'NOBODY’S GROUND', holds: 'THE GROUND IS THEIRS',
     ports: 'PORTS', keys: 'Arrows choose, Enter jumps', free: 'free', cost: '{n} lights', unsigned: 'walk there first',
     shut: 'shut to you', here: 'you are here', loan: 'Borrow 15 lights (5 trust)',
-    met: 'GUESTS MET', quests: 'QUESTS SEEN', works: 'WHAT THE NEXT JOBS MOVE', hint: 'Gold ring: NEXT. Broken lines: you have not been there.',
+    met: 'GUESTS MET', quests: 'QUESTS SEEN', done: '{n} done', works: 'WHAT THE NEXT JOBS MOVE', hint: 'Gold ring: NEXT. Broken lines: you have not been there.',
   },
   // who has seen you, on the edge of the picture (edge.js)
   edge: {

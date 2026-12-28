@@ -34,6 +34,11 @@ export const RULES = {
   // Roni at the Door (plan, M3-6): what an answer does to your trust; where the Long Stair's three landings are, when the
   // data does not say, and how near its line is on one (a band across the whole stair: game/hand.js, away)
   door: { own: 5, explain: 0, deny: -10 }, landings: [[0, -420], [0, -449], [0, -478]], landing: 10,
+  // M5: another way on the big island gets dearer each time it is paid for (counted per game), the last price stays
+  ways: [15, 20, 25, 30],
+  portsOwe: 25,              // owe more than this and no port jumps you (never with 30 guests)
+  clean: 10,                 // light for a contest won at the first try: no miss, no other way, no broken limit
+  easierAt: 3,               // times CLEARED after which Tirza offers longer warnings, once
 };
 
 // Habits: the row of a card that each one is about, and how many times running make it. `first` happens by chance, so it

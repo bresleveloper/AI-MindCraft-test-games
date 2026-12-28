@@ -168,6 +168,10 @@
     "card": "sillTree"
    },
    {
+    "wait": "go:moti",
+    "next": "תרוץ אל הזכוכית. הוא מחפש משהו מאחוריה."
+   },
+   {
     "look": "window",
     "picture": "desk",
     "card": "sillWish"

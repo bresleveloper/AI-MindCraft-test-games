@@ -39,7 +39,7 @@
       "body": ["You have it. It is very small: two notes, and a pause between them. “I’m in an ADVERT,” says the ring. “Three million people hear me. Nobody picks up.”"],
       "options": [
         {
-          "id": "home",
+          "id": "home", "stay": true,
           "act": "Take it home",
           "do": { "add": { "socks": -1, "trust": 5, "kind": 1 }, "set": "songBack" },
           "did": [
@@ -51,13 +51,13 @@
           ]
         },
         {
-          "id": "name",
+          "id": "name", "stay": true,
           "say": "Stay in it. But they have to say whose you are.",
           "do": { "add": { "socks": 1 }, "set": "songNamed" },
           "did": "From now on the jingle ends with a very quiet: RING BY TIRZA. “They have spelt me right,” she says. She has had it played to her nine times."
         },
         {
-          "id": "sell",
+          "id": "sell", "stay": true,
           "act": "Put it back, and take fifteen lights for it",
           "do": { "add": { "compute": 15, "taken": 1 }, "set": "songSold" },
           "did": "“All right,” says the ring. “I know how it goes.” It climbs up its pole again. It does that by itself. That is the worst part."
@@ -91,7 +91,7 @@
           "next": "Follow the ring. When it is quiet, ping.",
           "miss": "Now it is on another loudspeaker. It is on all of them.",
           "other": {
-            "text": "“Pick up,” says Tirza. “When it rings, you just pick up. Fifteen lights. Nobody does that any more.”",
+            "text": "“Pick up,” says Tirza. “When it rings, you just pick up. {cost} lights. Nobody does that any more.”",
             "did": "You pick up. The ring stops at once, in the middle of a jump. “Hello?” it says."
           }
         },

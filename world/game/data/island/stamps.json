@@ -44,7 +44,7 @@
           ],
           "miss": "The belt stops. “Again,” says Vera. “Slower. The belt, I mean. Not you.”",
           "other": {
-            "text": "“I can read them out to you,” says the belt. “For fifteen lights. I do all the voices.”",
+            "text": "“I can read them out to you,” says the belt. “For {cost} lights. I do all the voices.”",
             "did": "It reads. It takes the whole afternoon. It does all the voices, and every one of them asks nicely."
           }
         },

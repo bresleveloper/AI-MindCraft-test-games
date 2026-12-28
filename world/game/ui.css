@@ -441,6 +441,108 @@ body.sailing .keys .walk { display: none; } /* at sea the boat does the going (m
 #game.hidden .unhide { display: block; }
 #game:has(> .card:not(.leaving)) .unhide { display: none; }
 
+/* ---- M5: what comes of an answer is heard while you walk (ui.js hear, draw.js) ---- */
+.caption.heard { flex-direction: column; gap: .28em; padding: .5em 1.35em .62em; border-radius: 1.15em; background: rgba(5, 12, 34, .87); box-shadow: inset 0 -.17em 0 var(--tint, rgba(150, 185, 255, .35)), 0 .5em 1.8em rgba(0, 0, 0, .38); font-size: calc(var(--u) * 1.08); }
+.caption.heard .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .35em .9em; }
+.caption .who, .prior .who { font-size: var(--label); font-weight: 700; letter-spacing: .17em; text-transform: uppercase; color: var(--tint, var(--gold)); }
+.caption.heard .words { text-wrap: balance; }
+.caption.heard :is(.speech, .told), .prior :is(.speech, .told) { font-size: inherit; line-height: inherit; opacity: 1; }
+.caption.heard .told { color: var(--dim); }
+.caption.real-said { box-shadow: inset 0 0 0 1px rgba(143, 245, 225, .5), 0 .5em 1.8em rgba(0, 0, 0, .38); font-size: var(--u); color: #D3E8FF; }
+.caption.real-said .label, .caption .why .label { display: block; margin-bottom: .1em; font-size: var(--label); font-weight: 700; letter-spacing: .17em; color: var(--mint); }
+.caption .why { margin-top: .1em; padding-top: .3em; border-top: 1px solid rgba(143, 245, 225, .4); font-size: var(--u); color: #D3E8FF; text-wrap: balance; }
+/* a show says how to go on: not on the end card */
+#game.ended > .show-hint { display: none; }
+.caption .deltas { justify-content: center; }
+.caption .deltas li { background: rgba(120, 160, 230, .24); }
+#game.sheeted > .heard-banner { display: none; }
+/* the title that came of an answer: it falls into place, the numbers under it */
+.heard-banner { position: absolute; z-index: 2; left: 50%; top: 17%; translate: -50% 0; display: flex; flex-direction: column; align-items: center; gap: .55em; width: max-content; max-width: min(46em, 88vw); text-align: center; pointer-events: none; }
+.heard-banner h2 { font-size: calc(var(--u) * 2.15); font-weight: 700; letter-spacing: .12em; line-height: 1.12; text-transform: uppercase; text-wrap: balance; text-shadow: 0 0 .25em rgba(4, 12, 34, .95), 0 0 .8em rgba(4, 12, 34, .85), 0 .04em .12em rgba(4, 12, 34, .9); }
+.heard-banner h2::after { content: ''; display: block; width: 55%; height: .09em; margin: .18em auto 0; border-radius: 99px; background: linear-gradient(90deg, transparent, var(--gold) 30%, var(--gold) 70%, transparent); box-shadow: 0 0 .5em var(--gold); }
+.heard-banner .deltas { justify-content: center; }
+.heard-banner .deltas li { padding: .18em 1.15em .22em 1em; background: var(--glass); font-size: var(--u); box-shadow: inset 0 0 0 1px var(--edge); }
+/* what was just heard, dimmed on top of the next card */
+.card .prior { display: grid; gap: .18em; padding: .1em .2em .5em .75em; border-left: 2px solid rgba(190, 210, 245, .3); border-bottom: 1px solid rgba(150, 185, 255, .18); font-size: var(--small); line-height: 1.34; color: #A9BAD9; }
+.prior .who { margin-inline-end: .7em; }
+.prior .speech { color: #D5E3FA; }
+.prior .deltas { margin-top: .1em; }
+.prior .deltas li { font-size: var(--label); opacity: .85; }
+/* a still of the Window's phone, with the boxes of what the eye sees */
+.card .still { display: flex; justify-content: center; margin: 0; }
+.still svg { display: block; width: auto; max-width: 100%; height: min(18em, 37vh); border-radius: .7em; box-shadow: 0 0 0 1px var(--edge), 0 .6em 1.8em rgba(0, 0, 0, .45); }
+.card:has(.prior) .still svg { height: min(13em, 27vh); }
+.still .bx { fill: none; stroke: var(--mint); stroke-width: 7; }
+.still .lbl { fill: var(--mint); }
+.still text { fill: #06122E; font-family: Bahnschrift, "Segoe UI", sans-serif; font-weight: 700; letter-spacing: .08em; }
+
+/* ---- the end of the five ways through one door: the story, you, THE EVENING, the five pictures, the buttons ---- */
+.card.end.isle { top: .7em; max-width: 86em; padding: .15em 1.2em .5em; column-gap: 1.1em; row-gap: .65em; justify-content: center;
+  grid-template-columns: minmax(0, 26.5em) minmax(0, 17.5em) minmax(0, 31em);
+  grid-template-areas: "head head head" "story self after" "ways ways ways" "rows rows rows" "foot foot foot"; }
+.end.isle header { display: flex; align-items: baseline; gap: 1.2em; padding: .2em 1.4em .25em; }
+.end.isle header::after { display: none; }
+.end.isle header .count { letter-spacing: .2em; }
+.end.isle .story { font-size: var(--small); line-height: 1.36; gap: .5em; }
+.end.isle .story .talk { gap: .32em; }
+.end.isle .story .speech { font-size: 1.08em; }
+.end.isle .after { align-self: start; align-content: start; }
+/* up to four ways on, side by side: no wider than their words */
+.end.isle .options .row { min-width: 0; }
+.end.isle .options { gap: .65em; }
+.end .evening { display: grid; gap: .1em; font-size: var(--small); line-height: 1.34; }
+.end .evening h3 { margin-top: .55em; }
+.end .evening h3:first-child { margin-top: 0; }
+.end .evening h3.waits { color: var(--lilac); }
+.end .evening h3.left { color: var(--gold); }
+.end .evening h3.tally { color: var(--mint); }
+.end .evening li { margin-top: .16em; }
+.end .evening :is(h3, li) { animation: rise .45s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: calc(.9s + var(--i) * .25s); }
+.end .evening ul.tally li { font-size: 1.1em; font-weight: 600; }
+.end .evening ul.left li, .end .evening ul.waits li { position: relative; padding-inline-start: 1em; }
+.end .evening ul.left li::before, .end .evening ul.waits li::before { content: ''; position: absolute; inset-inline-start: .1em; top: .48em; width: .45em; height: .45em; border-radius: 50%; background: var(--gold); box-shadow: 0 0 .55em var(--gold); }
+.end .evening ul.waits li { color: #E4DCFF; }
+.end .evening ul.waits li::before { background: none; box-sizing: border-box; border: .12em solid var(--lilac); box-shadow: 0 0 .5em var(--lilac); }
+.end.all .evening :is(h3, li), .end.seen .evening :is(h3, li) { animation: none; }
+/* five pictures: this one with a gold frame, the seen ones bright, the others dark with their riddle */
+.end .ways { grid-area: ways; justify-self: center; display: flex; justify-content: center; gap: .7em; padding: .45em .55em; border-radius: .9em; background: var(--end-glass); }
+.way { position: relative; width: 11.4em; margin: 0; overflow: hidden; border-radius: .6em; box-shadow: 0 0 0 1px var(--edge); }
+.way img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #0B1531; }
+.way figcaption { position: absolute; inset: auto 0 0 0; padding: .9em .4em .22em; font-size: var(--label); font-weight: 700; letter-spacing: .12em; text-align: center; text-shadow: 0 0 .35em #000, 0 0 .2em #000; background: linear-gradient(transparent, rgba(4, 10, 30, .88)); }
+.way.now { box-shadow: 0 0 0 .16em var(--gold), 0 0 1.4em rgba(255, 196, 107, .55); }
+.way.now figcaption { color: var(--gold); }
+.way.dark img { filter: brightness(.16) saturate(.4); }
+.way.dark figcaption { inset: 0; display: grid; place-items: center; padding: .35em .7em; font-weight: 400; letter-spacing: .02em; line-height: 1.25; text-wrap: balance; color: #C6D3EE; background: none; }
+.way.dark { box-shadow: 0 0 0 1px rgba(150, 185, 255, .2); }
+.end .ways { animation: rise .55s cubic-bezier(.2, .8, .2, 1) 1.4s backwards; }
+.end.all .ways, .end.seen .ways, .end.all :is(header, .story, .self > *, .after, .options, .foot, .toy .mark) { animation: none; }
+/* a low window: the toy and the pictures smaller, or the buttons fall off the screen */
+@media (max-height: 800px) {
+  .card.end.isle { row-gap: .42em; grid-template-columns: minmax(0, 28.5em) minmax(0, 17em) minmax(0, 29.5em); }
+  .end.isle .story { line-height: 1.31; gap: .42em; }
+  .end.isle .story .talk { gap: .26em; }
+  .end.isle .toy { height: 10.6em; }
+  .end.isle .toy .orb { width: 5.4em; height: 5.4em; }
+  .end.isle .toy .orbit { width: 9em; height: 8.6em; }
+  .end.isle .self { gap: .35em; padding-top: .15em; }
+  .end.isle .last { font-size: var(--u); }
+  .way { width: 9.6em; }
+  .still svg { height: min(15em, 33vh); }
+  .card:has(.prior) .still svg { height: min(10.5em, 23vh); }
+}
+
+/* the lowest there is (a browser with its bars on a small screen): the fullest end card still stands whole */
+@media (max-height: 680px) {
+  .card.end.isle { row-gap: .3em; padding-block: 0 .25em; }
+  .end.isle header { padding-block: .05em .1em; }
+  .end.isle header h2 { font-size: calc(var(--u) * 1.6); line-height: 1.15; }
+  .end.isle .story { font-size: calc(var(--small) * .94); line-height: 1.26; gap: .28em; }
+  .end.isle .story .talk { gap: .18em; }
+  .end.isle .evening { line-height: 1.26; }
+  .end.isle .toy { height: 9.4em; }
+  .end .way { width: 7.4em; }
+}
+
 /* ---- the line from a thing to the mark it would change ---- */
 .link { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .link .way { display: none; } /* the dots run along it (draw.js) */

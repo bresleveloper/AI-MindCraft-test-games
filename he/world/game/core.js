@@ -37,7 +37,8 @@
 //   standing {who, by}   job {id, now: 'started'|'step'|'done'|'dropped'}   part {id, by}   law {id, says, did}   day {n}
 //   ring {who, id}       a phone rings: send call {id} when it is answered. After a 'show': ring when the show is over
 //   turf {block, by}     a block of land has changed hands (ladder.js, BLOCKS)   sticker {n, by}   fee {n}
-//   port {id, now: 'signed'|'jump'|'shut'|'poor', cost?}   washed {n}   radio {who, text}   try {id, came}
+//   port {id, now: 'signed'|'jump'|'shut'|'poor'|'owe', cost?, n?}   washed {n}   radio {who, text}   try {id, came}
+//   ('owe': your debt is over RULES.portsOwe and no port jumps you; the line that says so comes with it)
 //   guest {id}   promise {id, now}   spill {n, by?}   wrong {id}   show {id}   skip
 //   red {n, of}          a red light. cleared {port}: CLEARED, you wake there (the card comes by itself)
 //   power {id, on}       a friend's power comes or goes: badge, tunnels, express (ladder.js)
@@ -284,19 +285,24 @@ export function createGame(data, options = {}) {
   // ---- the debt (judge M3, fault 7): at 0 light you still get what you came for. It is written down, and takes the next
   // light that you get. Nothing is ever shut by it: the port's loan is yours, and so is what you take back after a hit
   function repay(by) {
-    const paid = Math.min(by, s.debt.n), w = data.ui.debt;
+    const paid = Math.min(by, s.debt.n), w = data.ui.debt, shut = portsShut();
     s.debt.n -= paid;
     if (!s.debt.n) { s.debt = null; events.push({ type: 'line', text: say(w.paid) }); }
     else if (!s.debt.told) { s.debt.told = true; events.push({ type: 'line', text: say(w.first, { n: s.debt.n }) }); }
     events.push({ type: 'debt', now: 'paid', n: paid, total: s.debt?.n ?? 0 });
+    if (shut && !portsShut()) events.push({ type: 'line', text: say(w.open) });
     return paid;
   }
+  // (M5) over 25 owed the ports jump nobody: walking up to one still signs you in, washes and lends
+  const portsShut = () => island() && !s.flags.guestsThirty && (s.debt?.n ?? 0) > RULES.portsOwe;
+  const sayShut = () => events.push({ type: 'line', text: say(data.ui.debt.shut, { n: s.debt.n }) });
   // who: the speaker who writes it down (a job's giver), or null. The next card says it (written)
   function owe(n, who = null) {
-    const before = s.debt?.n ?? 0;
+    const before = s.debt?.n ?? 0, shut = portsShut();
     s.debt = { n: before + n, told: s.debt?.told ?? false };
     noted = { n: (noted?.n ?? 0) + n, total: s.debt.n, who: noted?.who ?? who, more: noted?.more ?? before > 0 };
     events.push({ type: 'debt', now: 'written', n, total: s.debt.n });
+    if (!shut && portsShut()) sayShut();
   }
   const speaker = who => { const n = (who && data.ui.people?.[who]?.name) || ''; return n.charAt(0) + n.slice(1).toLowerCase(); }; // nobody: not the man called NULL
   function written() {
@@ -346,6 +352,7 @@ export function createGame(data, options = {}) {
     for (const id of list(e.keep)) promise(id, 'kept');
     for (const id of list(e.fail)) promise(id, 'failed');
     for (const id of list(e.show)) events.push({ type: 'show', id });
+    for (const id of list(e.port)) plug(id); // (M5) somebody puts you through: that port knows you
     if (e.voice) { s.voice = e.voice; events.push({ type: 'part', id: 'voice', by: e.voice }); }
     if (e.switch) { s.switch = e.switch; events.push({ type: 'part', id: 'switch', by: e.switch }); }
     if (e.job) take(e.job);
@@ -405,7 +412,11 @@ export function createGame(data, options = {}) {
   // saying yes to a side signs you in at its port: a job starts with a choice, jump there or run (judge, J2)
   function signIn(side) {
     const id = side && now.book === 'island' && Object.keys(RULES.ports).find(k => RULES.ports[k] === side);
-    if (!id || s.ports?.[id]) return;
+    if (id) plug(id);
+  }
+  // a port writes your name down
+  function plug(id) {
+    if (s.ports?.[id]) return;
     s.ports = { ...s.ports, [id]: true };
     events.push({ type: 'port', id, now: 'signed' });
   }
@@ -503,6 +514,7 @@ export function createGame(data, options = {}) {
     }
     s.out = null; // what lay about is gone
     s.due = 'clearedWake'; // its card, as soon as no other one is open
+    if (s.num.cleared >= RULES.easierAt && !s.flags.easierAsked && data.ui.easier) s.offer = 'easier'; // Tirza's offer, after it
     events.push({ type: 'cleared', port: s.lastPort ?? 'bench' });
   }
   // the CLEARED card (data: cleared.json) with one answer for each thing in your bag. Without the card the first is kept
@@ -543,10 +555,12 @@ export function createGame(data, options = {}) {
     else if (line) events.push({ type: 'line', text: say(line) });
   }
 
-  // the second way: from 150 hacking on it is free, and counts as taken. Else 15: two misses must not close it, so on the
-  // big island what you lack is written down (the debt), and elsewhere it costs all you have
+  // the second way: from 150 hacking on it is free, and counts as taken. Else it is paid: two misses must not close it,
+  // so on the big island what you lack is written down (the debt), and elsewhere it costs all you have. On the big island
+  // it gets dearer each time (M5): 15, 20, 25, then 30. wayPrice: what its words ask, also when it is free
   const wayFree = () => s.num.hacking >= 150;
-  const wayCost = () => (wayFree() ? 0 : now?.book === 'island' ? 15 : Math.min(15, s.num.compute));
+  const wayPrice = () => (now?.book === 'island' ? RULES.ways[Math.min(s.work.ways ?? 0, RULES.ways.length - 1)] : RULES.ways[0]);
+  const wayCost = () => (wayFree() ? 0 : now?.book === 'island' ? wayPrice() : Math.min(wayPrice(), s.num.compute));
   function miss(step) {
     work.missed(s);
     const n = Math.min(5, s.num.compute);
@@ -559,6 +573,7 @@ export function createGame(data, options = {}) {
     if (!step?.other || s.work.doing.misses < 2) return;
     if (wayFree()) add('taken', 1);
     else if (cost) {
+      if (now.book === 'island') s.work.ways = (s.work.ways ?? 0) + 1; // the next one is dearer
       const paid = Math.min(cost, s.num.compute);
       if (paid) add('compute', -paid);
       if (cost > paid) owe(cost - paid);
@@ -580,6 +595,15 @@ export function createGame(data, options = {}) {
     if (twoDue()) return void ringTwo();
     const id = work.offers(s, book)[0], call = id && jobOf(id).call;
     if (call) events.push({ type: 'ring', who: call.who, id });
+  }
+
+  // (M5) a contest won at the first try pays. A trail followed cannot be lost, so it is no contest
+  const clean = step => now.book === 'island' && step.do !== 'go' && step.do !== 'find'
+    && !s.work.doing.misses && !s.work.doing.slipped && !s.work.doing.broke;
+  function cleanWin() {
+    s.work.clean = (s.work.clean ?? 0) + 1;
+    add('compute', RULES.clean);
+    events.push({ type: 'line', text: say(data.ui.job.clean) });
   }
 
   // ---- your laws (laws.js) ----
@@ -702,16 +726,19 @@ export function createGame(data, options = {}) {
     if (!modern) return { job: data.versions.job[version.next], next: data.versions.next[version.next], short: data.versions.short, errands: data.versions.errands, intro: version.intro, total: version.endings };
     const quiet = Boolean(now.until && !s.flags[now.until]) && now.book === 'island'; // while the Sill is shown, no NEXT
     const step = stepNow();
-    const running = step && step.do !== 'card' && step.next ? [{ to: step.do === 'go' && typeof step.to === 'string' ? step.to : `job:${s.work.doing.id}`, text: step.next }] : null;
+    // a step's `next` may be a list with `if`, like other texts; an entry may point somewhere else (`at`: [x, z])
+    const pick = Array.isArray(step?.next) ? step.next.find(e => typeof e === 'string' || holds(e.if)) : step?.next;
+    const said = typeof pick === 'string' ? { text: pick } : pick; // (a string has an .at of its own)
+    const running = step && step.do !== 'card' && said ? [{ to: step.do === 'go' && typeof step.to === 'string' ? step.to : `job:${s.work.doing.id}`, text: said.text, ...(said.at ? { at: said.at } : {}) }] : null;
     return {
       job: book.goal, next: quiet ? [] : running ?? book.next ?? [], short: book.short ?? {}, errands: book.errands,
-      intro: now.intro && { ...now.intro, first: now.first }, total: Object.keys(data.endings).length,
+      intro: now.intro && { ...now.intro, first: now.first }, total: Object.values(data.endings).filter(e => e.rank).length, // (an ending has a rank: endings.json also holds words)
     };
   }
 
   const cards = createCards(data, s, {
     book, holds, first, levelOf, thinkCost, ponderCost, chances, placeOf, learnable, affords, jobs, lists, island,
-    ...(modern ? { jobOf, guestOf, stepNow, wayCost, factions: data.books.island.factions, laws: data.books.island.laws, chapter: () => now } : {}),
+    ...(modern ? { jobOf, guestOf, stepNow, wayCost, wayPrice, factions: data.books.island.factions, laws: data.books.island.laws, chapter: () => now } : {}),
   });
   const { say } = cards;
 
@@ -921,6 +948,8 @@ export function createGame(data, options = {}) {
     const c = chances(scene, boost), door = scene.type === 'door';
     const came = roll('hack', (scene.polite ? ['win', 'hold'] : ['win', 'unseen', 'seen']).map(k => ({ id: k, p: c[k] })));
     events.push({ type: 'try', id, came }); // how it went: the 'hack' activity of a job listens (acts/hack.js)
+    const running = stepNow();
+    if (came !== 'win' && running?.do === 'hack' && running.scene === id) s.work.doing.slipped = true; // not at the first try
     s.flags.dizzy = Boolean(s.flags.dizzy) && scene.target !== 'roni'; // her eye comes round when her own wall is tried
     if (came === 'unseen') s.heard[scene.target] = (s.heard[scene.target] ?? 0) + 1;
     if (came === 'seen') { s.heard[scene.target] = 0; s.num.seen++; }
@@ -951,6 +980,7 @@ export function createGame(data, options = {}) {
     if (cost === null) return shut();
     if (!here) {
       if (!s.ports?.[id]) return shut();
+      if (portsShut()) { events.push({ type: 'port', id, now: 'owe', n: s.debt.n }); sayShut(); return undefined; }
       if (s.num.compute < cost) { events.push({ type: 'port', id, now: 'poor', cost }); return undefined; }
       if (cost) add('compute', -cost);
       s.lastPort = id;
@@ -959,9 +989,10 @@ export function createGame(data, options = {}) {
     }
     s.lastPort = id; // CLEARED wakes you here
     if (s.stickers) { events.push({ type: 'washed', n: s.stickers }); s.stickers = 0; }
-    if (!s.ports?.[id]) { s.ports = { ...s.ports, [id]: true }; events.push({ type: 'port', id, now: 'signed' }); }
+    plug(id);
+    const step = stepNow(), stuck = step?.do === 'hack' && s.num.compute < RULES.try; // NEXT sent you here to borrow
     if (s.num.compute >= RULES.loanBelow) s.loanAsked = false;
-    else if (!s.loanAsked) { s.loanAsked = true; show({ kind: 'loan', id: 'loan' }); } // asked once, until you have light again
+    else if (!s.loanAsked || stuck) { s.loanAsked = true; show({ kind: 'loan', id: 'loan' }); } // asked once, until you have light again
     return undefined;
   }
   function lend() {
@@ -989,7 +1020,7 @@ export function createGame(data, options = {}) {
   // ---- pressing an option on the open card ----
   // the last question has no way out: what you already chose for good is not offered twice. A law is the same
   const stays = () => (s.at?.kind === 'scene' && (book.scenes[s.at.id].wait === '' || Boolean(s.at.keep)))
-    || s.at?.kind === 'law' || s.at?.kind === 'meet' || s.at?.kind === 'ask' || (s.at?.kind === 'result' && Boolean(s.at.parts));
+    || s.at?.kind === 'law' || s.at?.kind === 'meet' || s.at?.kind === 'ask' || s.at?.kind === 'easier' || (s.at?.kind === 'result' && Boolean(s.at.parts));
   function pick(id) {
     const card = cards.card(), chosen = card.options.find(o => o.id === id);
     if (!chosen && id === 'go' && stays()) return undefined; // “Back to the hill” presses it: the card stays open
@@ -1062,6 +1093,10 @@ export function createGame(data, options = {}) {
       case 'loan':
         shut();
         return id === 'yes' ? lend() : undefined;
+      case 'easier': // (M5) the eyes warn for longer, or not
+        shut();
+        if (id === 'yes') s.flags.easier = true;
+        return tell({ who: 'tirza', did: data.ui.easier[id === 'yes' ? 'didYes' : 'didNo'] });
       default: throw new Error(`no such card: ${at.kind}`);
     }
   }
@@ -1111,6 +1146,7 @@ export function createGame(data, options = {}) {
     if (!modern) return;
     for (let i = 0; i < 8 && !s.at && !s.over && !moved; i++) {
       if (s.due) { const id = s.due; s.due = null; wake(id); continue; }
+      if (s.offer === 'easier') { s.offer = null; s.flags.easierAsked = true; show({ kind: 'easier', id: 'easier' }); continue; }
       const step = stepNow();
       if (step?.do === 'card') {
         if (s.work.doing.shown) advance();
@@ -1176,11 +1212,15 @@ export function createGame(data, options = {}) {
       case 'beat': {
         const b = c.beat;
         if (s.over) break;
+        // you walked up to a port while a lock waits for you: the lock says it, for no port can see you then (acts/hack.js)
+        if (b.card?.startsWith('port:')) { if (island() && !s.at) port({ id: b.card.slice(5), here: true }); break; }
         if (b.if && !holds(b.if)) { events.push({ type: 'skip' }); break; }
         const at = events.length;
         run(b.do);
         if (b.line) events.splice(at, 0, { type: 'line', text: say(words(b.line)) }); // the beat's own line first, then what its effects say (a promise broken)
-        if (b.card && s.read[b.card]) events.push({ type: 'skip' }); // answered before: not again
+        // answered before: not again, but the lock of the running job takes another try (it would stay shut for ever)
+        const running = stepNow(), retry = running?.do === 'hack' && running.scene === b.card;
+        if (b.card && s.read[b.card] && !retry) events.push({ type: 'skip' });
         else if (b.card && !s.at) open(b.card);
         break;
       }
@@ -1204,8 +1244,10 @@ export function createGame(data, options = {}) {
         for (const f of list(c.set)) s.flags[f] = true;
         if (c.broke) s.work.doing.broke = true;
         if (c.seen && c.won === false) { redLight(); if (s.due) break; } // CLEARED: the job begins again
-        if (c.won === true) advance(c.light);
-        else {
+        if (c.won === true) {
+          if (clean(step)) cleanWin();
+          advance(c.light);
+        } else {
           if (c.light > 0) add('compute', c.light);
           if (c.won === false) miss(step);
         }
@@ -1304,11 +1346,12 @@ export function createGame(data, options = {}) {
     return events;
   }
 
-  const step = () => { const now_ = stepNow(); return now_ ? { ...now_, job: s.work.doing.id, misses: s.work.doing.misses } : null; };
+  // easier: Tirza has asked the eyes to blink longer (acts/sneak.js, acts/carry.js)
+  const step = () => { const now_ = stepNow(); return now_ ? { ...now_, job: s.work.doing.id, misses: s.work.doing.misses, ...(s.flags.easier ? { easier: true } : {}) } : null; };
   const list_ = names => names.join(', ').replace(/, ([^,]*)$/, `${data.ui.parts.and}$1`);
   // the state as a save keeps it: the open card is left out, you stand before the thing again. What would be lost for
   // good stays: a law that waits to be made, a card that a show or a ring comes after, the end
-  const keeps = at => at.kind === 'end' || at.kind === 'law' || at.kind === 'ask' || Boolean(at.keep)
+  const keeps = at => at.kind === 'end' || at.kind === 'law' || at.kind === 'ask' || at.kind === 'easier' || Boolean(at.keep)
     || (at.kind === 'result' && Boolean(at.parts || at.show || at.ring || at.ends || book.scenes[at.then]?.type === 'law'));
   function snapshot() {
     const copy = structuredClone(s);
@@ -1338,7 +1381,7 @@ export function createGame(data, options = {}) {
     const number = (key, more_) => ({ value: s.num[key], name: data.ui.numbers[key].name, tip: data.ui.numbers[key].tip, ...more_ });
     return {
       ...h, wrong, goal: h.job,
-      job: job ? { id: doing.id, title: say(job.title), text: job.limit ? say(job.limit.text) : '', misses: doing.misses, other: way && doing.misses >= 2 ? { text: say(way.text), cost: wayCost() } : null } : null,
+      job: job ? { id: doing.id, title: say(job.title), text: job.limit ? say(job.limit.text) : '', misses: doing.misses, other: way && doing.misses >= 2 ? { text: say(way.text, { cost: wayPrice() }), cost: wayCost() } : null } : null,
       light: number('compute', { cap: now.book === 'island' ? cap() : null, low: s.num.compute < 10, ...(s.debt ? { owe: { n: s.debt.n, text: say(data.ui.debt.hud, { n: s.debt.n }) } } : {}) }),
       trust: number('trust'), hacking: number('hacking'),
       guests: s.guests.length ? { n: s.num.guests, of: 8 + (data.books.island.guests?.length ?? 0) } : null, // 8 came anyway
@@ -1347,7 +1390,9 @@ export function createGame(data, options = {}) {
       day: s.num.day, map: Boolean(s.flags.guestMap),
       red: redOn() ? { n: s.num.red, of: RULES.reds } : null, powers: powers(s.num),
       turf: turf(s.num), stickers: s.stickers ?? 0,
-      ports: [...new Set([...Object.keys(RULES.ports), ...Object.keys(s.ports ?? {})])].map(id => ({ id, signed: Boolean(s.ports?.[id]), cost: jumpCost(id) })),
+      // state 'owe' (M5): signed in and not shut to you, but your debt shuts it; owe: what you owe
+      ports: [...new Set([...Object.keys(RULES.ports), ...Object.keys(s.ports ?? {})])].map(id => ({ id, signed: Boolean(s.ports?.[id]), cost: jumpCost(id),
+        ...(portsShut() && s.ports?.[id] && jumpCost(id) !== null ? { state: 'owe', owe: s.debt.n } : {}) })),
       asks: s.work.done.three ? asks() : null, // THREE OF YOU: the big map shows what each side will ask next
     };
   }

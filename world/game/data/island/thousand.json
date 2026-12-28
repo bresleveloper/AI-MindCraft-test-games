@@ -32,7 +32,7 @@
           "start": "It hangs on to your light, and snores. It snores very fast.",
           "miss": "It wakes up. “I had a DREAM,” it says. “There was only one of us.” You carry it back, and it falls asleep again.",
           "other": {
-            "text": "“We could roll,” says Zip in his sleep. “Fifteen lights. For the bumps.”",
+            "text": "“We could roll,” says Zip in his sleep. “{cost} lights. For the bumps.”",
             "did": "They roll. They say “ow”, three times, in three different places, and nobody wakes up."
           }
         },

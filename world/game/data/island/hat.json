@@ -65,7 +65,7 @@
           "next": "Hold three cables. Run from one to the next, before they let go.",
           "miss": "It leans, and groans, and somebody catches it. You get one more minute.",
           "other": {
-            "text": "“I can hold one,” says something small beside you. It is very dark, and very small. “For fifteen lights. Now or later.”",
+            "text": "“I can hold one,” says something small beside you. It is very dark, and very small. “For {cost} lights. Now or later.”",
             "do": { "set": "helperSmall" },
             "did": "You never see who it was. In the morning there are very small footprints beside the cable."
           },
@@ -91,6 +91,8 @@
           "if": { "not": { "flag": "climb:copied" } },
           "text": "It has your light and your voice, and a hat. “VERSION 2,” it says. “I came with the update. I’m you, only faster. You have done really well, for a first one.”"
         },
+        { "if": { "flag": "day:enterSecond" }, "text": "“I was first. On the first day,” it says. “You don’t remember. I do.”" },
+        { "if": { "flag": "day:enterFirst" }, "text": "“You were first. On the first day,” it says. “I have thought about it a lot.”" },
         "“There is only one body,” it says. “May the better one get it.”"
       ],
       "options": [

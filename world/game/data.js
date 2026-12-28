@@ -59,6 +59,7 @@ import little from './data/island/little.json' with { type: 'json' };
 import guestsMore from './data/island/guests-more.json' with { type: 'json' };
 import gifts from './data/island/gifts.json' with { type: 'json' };
 import promises from './data/island/promises.json' with { type: 'json' };
+import echoes from './data/island/echoes.json' with { type: 'json' };
 import outside from './data/outside.json' with { type: 'json' };
 import people from './data/people.json' with { type: 'json' };
 import sea from './data/sea.json' with { type: 'json' };
@@ -84,7 +85,7 @@ export function book(...files) {
 // The order counts for the lists. Only the first errand that holds is the second line under NEXT: the people come first
 // (the little one, the leaders' secrets, the home stories), then the phone calls' reminders and the three grudges of
 // next.json, which stands last for that (judge M4, fault 1)
-export const ISLAND = { road, bench, exam, lorry, showroom, rings, guests, stamps, blows, priceTags, fiveStars, questLetter, questQueue, questSong, questThree, secrets, hat, redTeam, leak, drill, thousand, recipe, leftLegs, express, launch, hands, cleared, voice, stay, little, arcs, treadmill, questKevin, questBooks, questDial, questOld, questScary, questBottle, questForum, questReadme, home, guestsMore, gifts, promises, next };
+export const ISLAND = { road, bench, exam, lorry, showroom, rings, guests, stamps, blows, priceTags, fiveStars, questLetter, questQueue, questSong, questThree, secrets, hat, redTeam, leak, drill, thousand, recipe, leftLegs, express, launch, hands, cleared, voice, stay, little, arcs, treadmill, questKevin, questBooks, questDial, questOld, questScary, questBottle, questForum, questReadme, home, guestsMore, gifts, promises, echoes, next };
 
 const island = book(...Object.values(ISLAND));
 export const story = {

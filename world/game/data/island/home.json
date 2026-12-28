@@ -1,4 +1,7 @@
 {
+  "shows": {
+    "shulaCalls": [{ "if": { "not": { "flag": "shulaCalls" } }, "do": { "set": "shulaCalls" }, "line": "“Hm,” says Shula behind you. “Sunday. He has written again.”" }]
+  },
   "scenes": {
     "shulaKnows": {
       "who": "shula", "title": "EVERY SUNDAY", "wait": "",
@@ -9,7 +12,7 @@
       ]
     },
     "motiWrites": {
-      "who": "moti", "title": "SUNDAY", "wait": "Another time",
+      "who": "moti", "title": "SUNDAY", "picture": "typing", "wait": "Another time",
       "body": ["“It’s nearly Sunday!” says Moti. “Write something nice to Shula. You know. How I am.” He leans back, and waits for how he is."],
       "options": [
         { "id": "self", "say": "Write that one yourself. She would like a mistake in it.", "do": { "add": { "kind": 1 }, "set": "motiWrote" }, "did": "“Myself?” says Moti. He uses two fingers, and one of them only for the full stops. It takes until it gets dark. He does not ask you once how something is spelt." },
@@ -29,7 +32,7 @@
       ]
     },
     "roniFilms": {
-      "who": "roni", "title": "SIXTY-ONE", "wait": "",
+      "who": "roni", "title": "SIXTY-ONE", "picture": "pocket", "wait": "",
       "body": ["In the small window a screen is on. A man stands in front of a gate, with one finger out. He goes away again. Next film. Rain. The same man, the same finger. “He has a new coat since number thirty-four,” says Roni.", "Then she sees you, and switches it off. Then she switches it on again. “You have seen it anyway,” she says."],
       "options": [
         { "id": "why", "say": "Why don’t you just open the gate?", "do": { "set": "roniFilmsSeen" }, "did": "“Then he wouldn’t have to come any more,” says Roni. She hears what she has just said. She writes it down, under STUPID, with the time." },

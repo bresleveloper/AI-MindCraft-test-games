@@ -217,7 +217,8 @@ function drawPicked(g, x, y, h) {
   g.restore();
 }
 // a port: a lozenge. Not signed in: broken. Shut: crossed out
-function drawPort(g, x, y, r, state) {
+function drawPort(g, x, y, r, is) {
+  const state = is === 'owe' ? 'shut' : is; // your debt shuts it
   const colour = PORT_COLOUR[state] ?? PORT_COLOUR.known;
   g.save();
   g.translate(x, y);
@@ -431,9 +432,16 @@ export function create(root, data, hands = {}) {
   const toFind = () => now.guests ?? (now.all ? (data?.books?.island?.guests ?? [])
     .filter(guest => !guest.if && !now.met.some(m => m.id === guest.id || m.name === guest.name)) : []);
   const sorted = () => [...ports.values()].sort((p, q) => (ORDER.indexOf(p.id) + 1 || 99) - (ORDER.indexOf(q.id) + 1 || 99));
-  const stateOf = p => portState(p, me ? [me.x, me.z] : null);
+  // what your debt shuts is known to the rules alone (game.hud().ports: no place on it, state 'owe'); PLAY's own
+  // records of the ports say where they are and do not say this
+  const owed = new Map();
+  const stateOf = p => {
+    const state = portState(p, me ? [me.x, me.z] : null);
+    return owed.get(p.id) != null && jumps(state) ? 'owe' : state;
+  };
   const costWords = p => {
     const state = stateOf(p);
+    if (state === 'owe') return (data?.ui?.debt?.port ?? 'you owe {n}: shut').replace('{n}', owed.get(p.id));
     if (state === 'free') return say.map.free;
     if (state === 'known') return say.map.cost.replace('{n}', p.cost ?? 5);
     return say.map[state === 'new' ? 'unsigned' : state === 'shut' ? 'shut' : 'here'];
@@ -511,6 +519,14 @@ export function create(root, data, hands = {}) {
     show(false);
     hands.port(id);
   }
+  // QUESTS SEEN: what still waits first, what is done after it, ticked
+  function questList() {
+    if (!now.quests.length) return null;
+    const done = now.quests.filter(q => q.done).length;
+    const list = [...now.quests].sort((p, q) => Boolean(p.done) - Boolean(q.done));
+    return el('section', 'atlas-todo', el('h3', '', say.map.quests, el('em', '', say.map.done.replace('{n}', done))),
+      el('ul', 'atlas-quests', list.map(q => el('li', q.done ? 'done' : '', q.title))));
+  }
   function writeSide() {
     const legend = el('ul', 'atlas-turf', Object.keys(SIDE).map(who => {
       const item = el('li', '', swatch(who), el('span', 'mark'), el('b', '', sideName(who)));
@@ -529,10 +545,10 @@ export function create(root, data, hands = {}) {
       row.addEventListener('pointerenter', () => { if (picked !== p.id) { picked = p.id; markPicked(); drawWhole(); } });
       return el('li', '', row);
     });
-    const loan = hands.loan && now.light !== null && now.light < 10 && list.some(p => stateOf(p) === 'here')
+    const light = typeof now.light === 'object' ? now.light?.value : now.light; // the rules say it with its name and tip
+    const loan = hands.loan && light != null && light < 10 && list.some(p => stateOf(p) === 'here')
       ? el('button', 'atlas-loan', say.map.loan) : null;
     loan?.addEventListener('click', () => { show(false); hands.loan(); });
-    const names = items => items.slice(-7).map(text => el('li', '', text));
     // what each side would ask next, in the words of its card's button: a part that names a side has its colour
     const sideOf = text => Object.keys(SIDE).find(who => sideName(who) && text.toLowerCase().startsWith(sideName(who).toLowerCase()));
     const asks = Object.entries(now.asks ?? {}).map(([who, ask]) => {
@@ -554,16 +570,17 @@ export function create(root, data, hands = {}) {
       item.dataset.side = gift.side;
       return item;
     });
-    side.replaceChildren(...[
+    // two columns, nothing to scroll: what you came for on the left, what you have on the right
+    const column = (...inside) => el('div', 'atlas-col', inside.filter(Boolean));
+    side.replaceChildren(
       el('header', '', el('h2', '', say.map.title), closer),
-      gifts.length ? section(say.powers.title, el('ul', 'atlas-gifts', gifts)) : null,
-      section(say.map.holds, legend),
-      list.length ? section(say.map.ports, el('ul', 'atlas-ports', rows), el('small', '', say.map.keys), loan) : null,
-      now.met.length ? section(`${say.map.met} ${now.met.length}`, el('ul', 'atlas-names', names(now.met.map(m => m.name)))) : null,
-      asks.length ? section(say.map.works, el('ul', 'atlas-works', asks)) : null,
-      now.quests.length ? section(say.map.quests, el('ul', 'atlas-quests', now.quests.map(q => el('li', q.done ? 'done' : '', q.title)))) : null,
-      el('small', 'atlas-hint', say.map.hint),
-    ].filter(Boolean));
+      column(questList(),
+        list.length ? section(say.map.ports, el('ul', 'atlas-ports', rows), el('small', '', say.map.keys), loan) : null),
+      column(gifts.length ? section(say.powers.title, el('ul', 'atlas-gifts', gifts)) : null,
+        asks.length ? section(say.map.works, el('ul', 'atlas-works', asks)) : null,
+        now.met.length ? section(`${say.map.met} ${now.met.length}`, el('p', 'atlas-names', now.met.slice(-12).reverse().map(m => m.name).join(', '))) : null,
+        section(say.map.holds, legend),
+        el('small', 'atlas-hint', say.map.hint)));
   }
   function markPicked(show = false) {
     for (const row of side.querySelectorAll('.atlas-port')) {
@@ -642,6 +659,7 @@ export function create(root, data, hands = {}) {
     if (part.powers !== undefined) gifts(part.powers);
     if (part.met !== undefined) now.met = (part.met ?? []).map(m => (typeof m === 'string' ? data?.books?.island?.guests?.find(one => one.id === m) ?? { id: m, name: m } : m));
     for (const p of part.ports ?? []) {
+      if (p.at === undefined && p.x === undefined && 'signed' in p) owed.set(p.id, p.state === 'owe' ? p.owe ?? 0 : null);
       const had = ports.get(p.id);
       const at = p.at ?? (p.x !== undefined ? [p.x, p.z] : had?.at);
       ports.set(p.id, { ...had, ...p, at });

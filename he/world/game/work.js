@@ -28,14 +28,14 @@ export function start(state, id, book, holds) {
 export function won(state, book, holds) {
   const doing = state.work.doing, steps = stepsOf(book, doing.id), now = stepNow(state, book);
   const next = now?.then ? from(steps, steps.findIndex(s => s.id === now.then), holds) : from(steps, steps.indexOf(now) + 1, holds);
-  if (next) Object.assign(doing, { step: next.id, misses: 0, shown: false });
+  if (next) Object.assign(doing, { step: next.id, misses: 0, slipped: false, shown: false });
   return next;
 }
 
 // the running job back at its first step (CLEARED): what you did on it is gone, the job is not
 export function restart(state, book, holds) {
   const doing = state.work.doing, step = from(stepsOf(book, doing.id), 0, holds);
-  if (step) Object.assign(doing, { step: step.id, misses: 0, broke: false, shown: false });
+  if (step) Object.assign(doing, { step: step.id, misses: 0, slipped: false, broke: false, shown: false });
 }
 
 export function missed(state) {

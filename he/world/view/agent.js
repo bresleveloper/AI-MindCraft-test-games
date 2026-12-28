@@ -22,6 +22,9 @@ const AFLOAT = .45;                          // in the sea the heart rides no lo
 const GOLD = [1, .479, .074];                // your light (#FFB84D), linear
 const WIDE = 1.24, BIG = .28, FEW = 13, LEAST = 10, UNDER = .62; // the name: m at most across and m high; px at least, and at the very least; the second line's share
 const HOP = .18, HOPS = 3;                   // a laugh: seconds for each squash, and how many
+// the other one of the race on the first day (createAgent's `other`): a light like yours, a little paler and a little
+// smaller. #DDE6FF, linear
+const OTHER = .92, PALE = [.72, .79, 1];
 // what a mark waits for before it fills (the thing is still on its way to you), and how much your light jumps
 const WAIT = { mind: .5, bag: .4, tools: 0, rules: .5 }, FLARE = { mind: 1, bag: .45, tools: .55, rules: .45 };
 // where the marks sit, from the heart, in the plane that faces you: your first rule, four in your mind, two tools, the bag
@@ -130,12 +133,12 @@ const HEART_VERTEX = `precision highp float; attribute vec3 position, normal; un
 ${NEARER}
 void main() { vec4 p = world * vec4(position, 1.); vP = p.xyz; vN = mat3(world) * normal; gl_Position = nearer(p.xyz, world[3].xyz); }`;
 // uIris: the gold ring of the eye that Moti's camera gave you. It is measured from the line of sight, so it always looks at you
-const HEART_FRAGMENT = `precision highp float; uniform vec3 uEye; uniform float uLit, uNear, uIris; varying vec3 vP, vN;
+const HEART_FRAGMENT = `precision highp float; uniform vec3 uEye; uniform float uLit, uNear, uIris, uPale; varying vec3 vP, vN;
 void main() {
   float f = clamp(1. - abs(dot(normalize(uEye - vP), normalize(vN))), 0., 1.);
   vec3 c = mix(vec3(.012, .0045, .042), vec3(.052, .018, .19), f * f);
-  vec3 gold = vec3(1., .479, .074) * (.14 * f * f + 1.5 * f * f * f * f * f);
-  vec3 rim = vec3(1.75, 1.45, 1.) * smoothstep(.62, .9, f);
+  vec3 gold = mix(vec3(1., .479, .074), vec3(${PALE.join(', ')}), uPale) * (.14 * f * f + 1.5 * f * f * f * f * f);
+  vec3 rim = mix(vec3(1.75, 1.45, 1.), vec3(1.4, 1.6, 2.), uPale) * smoothstep(.62, .9, f);
   float from = sqrt(max(0., 1. - (1. - f) * (1. - f))), aa = fwidth(from), ring = uIris * (1. - smoothstep(.06 - aa, .08 + aa, abs(from - .6)));
   gl_FragColor = vec4(c + (gold + rim) * uLit * mix(.45, 1., uNear) + vec3(1., .479, .074) * 2.4 * ring, 1.);
 }`;
@@ -157,13 +160,13 @@ void main() {
   vO = position.xy;
   vW = p;
 }`;
-const HALO_FRAGMENT = `precision highp float; uniform float uLit, uNear; uniform vec3 uEye, uFoot; uniform vec2 uSlope; varying vec2 vO; varying vec3 vW;
+const HALO_FRAGMENT = `precision highp float; uniform float uLit, uNear, uPale; uniform vec3 uEye, uFoot; uniform vec2 uSlope; varying vec2 vO; varying vec3 vW;
 ${OVER_RING}
 void main() {
   float r = length(vO);
   float a = exp(-pow(max(r - .72, 0.) / .48, 1.1)) * smoothstep(.695, .74, r) * (1. - smoothstep(1.3, 2.2, r)) * smoothstep(-1.2, -.3, vO.y);
   a *= min(1.4, uLit) * uNear * overRing(vW, uEye, uFoot, uSlope);
-  gl_FragColor = vec4(vec3(1.45, .48, .05) * a * .48, a * .3);
+  gl_FragColor = vec4(mix(vec3(1.45, .48, .05), vec3(${PALE.map(c => (c * 1.3).toFixed(3)).join(', ')}), uPale) * a * .48, a * .3);
 }`;
 
 // rows of small dashes that circle the heart, and stream behind it along the way it came
@@ -187,11 +190,11 @@ void main() {
   gl_Position = nearer(p, uHeart);
 }`;
 // laid over the land, not added to it: gold stays gold on bright ground
-const THREAD_FRAGMENT = `precision highp float; varying vec2 vS; varying float vSeed, vClear; varying vec3 vW; uniform float uTime, uOpen, uLit, uNear; uniform vec3 uEye, uFoot; uniform vec2 uSlope;
+const THREAD_FRAGMENT = `precision highp float; varying vec2 vS; varying float vSeed, vClear; varying vec3 vW; uniform float uTime, uOpen, uLit, uNear, uPale; uniform vec3 uEye, uFoot; uniform vec2 uSlope;
 ${OVER_RING}
 void main() {
   float d = fract(vS.x * 13. - uTime * 1.5 + vSeed * 5.), data = smoothstep(.22, .3, d) * (1. - smoothstep(.9, .98, d));
-  vec3 c = mix(vec3(1., .76, .42), vec3(1., .479, .074), vS.x) * mix(1.1, 2.1, uNear * uNear);
+  vec3 c = mix(mix(vec3(1., .76, .42), vec3(1., .479, .074), vS.x), vec3(${PALE.join(', ')}), .8 * uPale) * mix(1.1, 2.1, uNear * uNear);
   float a = clamp((1. - vS.y * vS.y) * pow(max(1. - vS.x, 0.), .7) * mix(.2, 1., data) * vClear * uOpen * uLit, 0., 1.) * overRing(vW, uEye, uFoot, uSlope);
   gl_FragColor = vec4(c * a, a);
 }`;
@@ -287,7 +290,10 @@ function nameplate(stage) {
   };
 }
 
-export function createAgent(stage, kit, { calm = false } = {}) {
+// other: the second light of the race on the first day. It is drawn and nothing else: no light on the ground round it, no
+// name, no marks, and it leaves what you wear (YOU) alone
+export function createAgent(stage, kit, { calm = false, other = false } = {}) {
+  const Y = other ? { ...YOU, r: HEART * OTHER, h: HOVER * OTHER } : YOU;
   follow(stage);
   const B = globalThis.BABYLON, { scene } = stage;
   const position = new B.Vector3(stage.now.player.x, stage.now.player.y + HOVER, stage.now.player.z);
@@ -304,27 +310,30 @@ export function createAgent(stage, kit, { calm = false } = {}) {
   };
 
   // ---- the parts: the glow, the heart, the threads, the marks. The see-through ones are drawn after everything else ----
-  const glow = shader('wisp halo', HALO_VERTEX, HALO_FRAGMENT, ['position'], ['world', 'view', 'viewProjection', 'uEye', 'uFoot', 'uSlope', 'uSize', 'uLit', 'uNear', 'uDeep']);
+  const glow = shader('wisp halo', HALO_VERTEX, HALO_FRAGMENT, ['position'], ['world', 'view', 'viewProjection', 'uEye', 'uFoot', 'uSlope', 'uSize', 'uLit', 'uNear', 'uDeep', 'uPale']);
   const halo = part(B.MeshBuilder.CreatePlane('wisp halo', { size: 5 }, scene), glow);
-  const glass = shader('wisp heart', HEART_VERTEX, HEART_FRAGMENT, ['position', 'normal'], ['world', 'viewProjection', 'uEye', 'uLit', 'uNear', 'uDeep', 'uIris'], false);
+  const glass = shader('wisp heart', HEART_VERTEX, HEART_FRAGMENT, ['position', 'normal'], ['world', 'viewProjection', 'uEye', 'uLit', 'uNear', 'uDeep', 'uIris', 'uPale'], false);
   const ball = part(B.MeshBuilder.CreateSphere('wisp heart', { diameter: HEART * 2, segments: 32 }, scene), glass);
-  const silk = shader('wisp threads', THREAD_VERTEX, THREAD_FRAGMENT, ['position', 'aU', 'aV', 'aK'], ['viewProjection', 'uHeart', 'uEye', 'uFoot', 'uSlope', 'uPast', 'uTime', 'uOpen', 'uLit', 'uNear', 'uDeep', 'uSize', 'uSquash']);
-  part(threads(B, scene), silk);
+  const silk = shader('wisp threads', THREAD_VERTEX, THREAD_FRAGMENT, ['position', 'aU', 'aV', 'aK'], ['viewProjection', 'uHeart', 'uEye', 'uFoot', 'uSlope', 'uPast', 'uTime', 'uOpen', 'uLit', 'uNear', 'uDeep', 'uSize', 'uSquash', 'uPale']);
+  const strands = part(threads(B, scene), silk);
   const chalk = shader('wisp marks', MARKS_VERTEX, MARKS_FRAGMENT, ['position'], ['world', 'view', 'viewProjection', 'uSize', 'uGrow', 'uFade', 'uTime', 'uNear']);
   chalk.depthFunction = B.Engine.ALWAYS; // the first rule's mark is inside the heart
   const square = new B.Mesh('wisp marks', scene), corners = new B.VertexData();
   Object.assign(corners, { positions: [-1.45, -1.1, 0, 1.45, -1.1, 0, 1.45, 1.45, 0, -1.45, 1.45, 0], indices: [0, 1, 2, 0, 2, 3] });
   corners.applyToMesh(square);
   const marks = part(square, chalk);
-  halo.alphaIndex = square.alphaIndex = Infinity;
-  scene.getMeshByName('wisp threads').alphaIndex = Infinity;
+  halo.alphaIndex = square.alphaIndex = strands.alphaIndex = Infinity;
+  // the same programs draw both lights: each material says which it is, or one would be drawn with the other's
+  for (const m of [glow, glass, silk]) m.setFloat('uPale', other ? 1 : 0);
+  const meshes = [halo, ball, strands, square];
+  if (other) square.setEnabled(false);
 
-  const light = new B.PointLight('wisp light', position.clone(), scene);
-  Object.assign(light, { diffuse: new B.Color3(1, .6, .27), specular: B.Color3.Black(), range: 9 });
+  const light = other ? null : new B.PointLight('wisp light', position.clone(), scene); // one more light would change every shader
+  if (light) Object.assign(light, { diffuse: new B.Color3(1, .6, .27), specular: B.Color3.Black(), range: 9 });
 
   const floor = createMark(stage);
-  const motes = createMotes(stage, 'wisp motes', 72);
-  const plate = nameplate(stage);
+  const motes = createMotes(stage, other ? 'wisp motes, the other one' : 'wisp motes', 72);
+  const plate = other ? null : nameplate(stage);
   let lv = 0;
   stage.onLevel(n => { lv = n; });
 
@@ -336,7 +345,7 @@ export function createAgent(stage, kit, { calm = false } = {}) {
     if (calm) return;
     const f = flying[(next = (next + 1) % flying.length)];
     Object.assign(f, { kind, x, y, z, vx, vy, vz, age: 0, turn: some(0, 6.3), spin: some(-6, 6) });
-    if (kind === 0) Object.assign(f, { life: some(.5, 1), half: some(.05, .1), colour: [GOLD[0] * 2.4, GOLD[1] * 2.4, GOLD[2] * 3], alpha: 1, fall: -.5, drag: 1.5 });
+    if (kind === 0) Object.assign(f, { life: some(.5, 1), half: some(.05, .1), colour: other ? PALE.map(c => c * 2.4) : [GOLD[0] * 2.4, GOLD[1] * 2.4, GOLD[2] * 3], alpha: 1, fall: -.5, drag: 1.5 });
     if (kind === 1) Object.assign(f, { life: some(.8, 1.4), half: some(.06, .11), colour: Math.random() < .5 ? [1, .46, .55] : [.93, .82, .62], alpha: 1, fall: 2.6, drag: 1.8 });
     if (kind === 2) Object.assign(f, { life: some(.45, .8), half: some(.14, .26), colour: [.56, .42, .24], alpha: .5, fall: -.2, drag: 3 });
   }
@@ -375,7 +384,7 @@ export function createAgent(stage, kit, { calm = false } = {}) {
   let time = 0, rise = null, dip = 0, dipV = 0, squash = 0, squashV = 0, still = 0, fade = 1, size = 1, hover = HOVER, lit = 1, open = 1, pulse = 0;
   let full = false, giggle = Infinity, near = 1, flicker = 1; // full: bright(). giggle: seconds since it began to laugh
   const asked = { mind: 0, bag: 0, tools: 0, rules: 0 }, shown = { ...asked };
-  let due = [], flare = 0;
+  let due = [], flare = 0, left = 1; // left: how much of it there is (dim)
 
   function grow(dt) {
     for (const d of due) if (time >= d.at) { shown[d.key] = d.value; if (d.more) flare = Math.max(flare, FLARE[d.key] * (calm ? .4 : 1)); }
@@ -399,7 +408,7 @@ export function createAgent(stage, kit, { calm = false } = {}) {
       squash += squashV * h;
     }
     size = damp(size, awake ? 1 : SMALL, 6, dt);
-    hover = damp(hover, awake ? YOU.h : LOW, 4, dt);
+    hover = damp(hover, awake ? Y.h : LOW, 4, dt);
     open = damp(open, awake ? 1 : 0, 3.5, dt);
     lit = damp(lit, awake ? 1 : Math.min(.9, .45 + .045 * Array.from(name).length), 8, dt);
     pulse = damp(pulse, 0, 8, dt);
@@ -414,15 +423,15 @@ export function createAgent(stage, kit, { calm = false } = {}) {
       written = Math.min(SAY.agent.length, Math.floor(writeClock / .05));
     }
 
-    const bob = calm ? 0 : .03 * Math.sin((time * Math.PI * 2) / 2.2) * (1 - YOU.legs); // on legs you stand
-    const high = Math.max(rise + hover, AFLOAT) + bob - dip + YOU.lift * YOU.legs, [nx, ny, nz] = YOU.neck;
-    position.set(s.x + nx * YOU.head, high + ny * YOU.head, s.z + nz * YOU.head);
+    const bob = calm ? 0 : .03 * Math.sin((time * Math.PI * 2) / 2.2) * (1 - Y.legs); // on legs you stand
+    const high = Math.max(rise + hover, AFLOAT) + bob - dip + Y.lift * Y.legs, [nx, ny, nz] = Y.neck;
+    position.set(s.x + nx * Y.head, high + ny * Y.head, s.z + nz * Y.head);
     // for the body round you: its feet, how far a landing has bent it, and how long it still talks
-    const feet = high - hover + (dip - bob) * YOU.legs;
-    Object.assign(YOU, {
-      x: s.x, y: feet, z: s.z, foot: s.y, high: high - feet, heading: s.heading ?? YOU.heading,
-      speed: Math.hypot(s.vx ?? 0, s.vz ?? 0), ground: s.ground !== false, hover: Boolean(s.hover), squash: (dip / hover) * YOU.legs, ride: Boolean(s.ride),
-      talk: Math.max(0, YOU.talk - dt),
+    const feet = high - hover + (dip - bob) * Y.legs;
+    Object.assign(Y, {
+      x: s.x, y: feet, z: s.z, foot: s.y, high: high - feet, heading: s.heading ?? Y.heading,
+      speed: Math.hypot(s.vx ?? 0, s.vz ?? 0), ground: s.ground !== false, hover: Boolean(s.hover), squash: (dip / hover) * Y.legs, ride: Boolean(s.ride),
+      talk: Math.max(0, Y.talk - dt),
     });
 
     // the threads follow the path it really took
@@ -444,7 +453,7 @@ export function createAgent(stage, kit, { calm = false } = {}) {
 
     // the heart stretches along the way it goes, and squashes
     const v = Math.hypot(s.vx ?? 0, s.vz ?? 0), k = clamp(v / 14.5, 0, 1), sq = clamp(squash, -.2, .25);
-    const air = s.ground ? 0 : clamp(Math.abs(s.vy ?? 0) / 14, 0, 1), s1 = size * (1 + .05 * pulse + .16 * flare) * (YOU.r / HEART);
+    const air = s.ground ? 0 : clamp(Math.abs(s.vy ?? 0) / 14, 0, 1), s1 = size * (1 + .05 * pulse + .16 * flare) * (Y.r / HEART) * (.2 + .8 * left);
     if (v > .5) ball.rotation.y = Math.atan2(s.vx, s.vz);
     ball.scaling.set(s1 * (1 - .05 * k + .5 * sq) * squeeze.x, s1 * (1 - sq + .1 * air) * squeeze.y, s1 * (1 + .15 * k + .5 * sq) * squeeze.x);
     ball.position.copyFrom(position);
@@ -452,9 +461,11 @@ export function createAgent(stage, kit, { calm = false } = {}) {
     marks.position.copyFrom(position);
 
     // the light it casts on what is round it
-    light.position.set(position.x, position.y + .45, position.z);
-    light.intensity = (awake ? 4 : 1.5) * flicker * (1 + .8 * flare) * near * (1 + .35 * stage.now.gloom); // in the dark it lights further
-    light.range = 9 + 5 * stage.now.gloom;
+    if (light) {
+      light.position.set(position.x, position.y + .45, position.z);
+      light.intensity = (awake ? 4 : 1.5) * flicker * (1 + .8 * flare) * near * (1 + .35 * stage.now.gloom); // in the dark it lights further
+      light.range = 9 + 5 * stage.now.gloom;
+    }
 
     // where the ring is: on your floor, or on the water. In the air there is none to keep clear
     foot.set(s.x, s.ground ? Math.max(s.y, 0) : -999, s.z);
@@ -475,14 +486,14 @@ export function createAgent(stage, kit, { calm = false } = {}) {
     up.set(m[1], m[5], m[9]);
     back.set(m[2], m[6], m[10]);
     near = .35 + .65 * smooth(3.8, 8.2, B.Vector3.Distance(eye, position));
-    const power = lit * flicker * (1 + .8 * flare), t = calm ? 0 : time, k = YOU.r / HEART;
+    const power = lit * flicker * (1 + .8 * flare) * left, t = calm ? 0 : time, k = (Y.r / HEART) * (.2 + .8 * left);
     for (const mat of [glow, glass, silk]) {
       mat.setVector3('uEye', eye);
       mat.setFloat('uNear', near);
       mat.setFloat('uLit', power);
-      mat.setFloat('uDeep', 2.6 + (.3 - 2.6) * YOU.head);
+      mat.setFloat('uDeep', 2.6 + (.3 - 2.6) * Y.head);
     }
-    glass.setFloat('uIris', YOU.iris);
+    glass.setFloat('uIris', Y.iris);
     glow.setVector2('uSize', size2.set(size * squeeze.x * k, size * squeeze.y * k));
     silk.setVector3('uHeart', position);
     for (const mat of [glow, silk]) {
@@ -494,16 +505,16 @@ export function createAgent(stage, kit, { calm = false } = {}) {
     silk.setFloat('uOpen', open);
     silk.setFloat('uSize', size * (1 + .05 * pulse + .16 * flare) * k);
     silk.setVector2('uSquash', squeeze);
-    const chalked = fade * (1 - YOU.body); // the marks are of things, not of parts: a body has none
+    const chalked = fade * (1 - Y.body); // the marks are of things, not of parts: a body has none
     chalk.setVector2('uSize', size2);
     chalk.setFloats('uGrow', grown);
     chalk.setFloat('uFade', chalked);
     chalk.setFloat('uTime', t);
     chalk.setFloat('uNear', near);
-    marks.setEnabled(chalked > .02);
+    marks.setEnabled(!other && chalked > .02);
     // your name lies on the heart while that is .42 m or more. As a head it has the name over it, while you stand
-    const over = YOU.r < HEAD;
-    plate.place(over ? above.set(position.x, position.y + YOU.r + .42, position.z) : position, over && still < .6 ? '' : name, typing,
+    const over = Y.r < HEAD;
+    plate?.place(over ? above.set(position.x, position.y + Y.r + .42, position.z) : position, over && still < .6 ? '' : name, typing,
       Math.floor(time * 2) % 2 === 0, awake ? written : 0, [squeeze.x, squeeze.y], over ? 1 : k);
   }
 
@@ -523,7 +534,7 @@ export function createAgent(stage, kit, { calm = false } = {}) {
     face,
     // where a mark is in the world, as it faced you in the last frame. part: 'rule', 'mind', 'tool' or 'bag'
     anchor(part, i = 0) {
-      const spots = AT[part], [x, y, z] = spots[clamp(i, 0, spots.length - 1)], k = size * (YOU.r / HEART);
+      const spots = AT[part], [x, y, z] = spots[clamp(i, 0, spots.length - 1)], k = size * (Y.r / HEART);
       return position.add(right.scale(x * k * squeeze.x)).addInPlace(up.scale(y * k * squeeze.y)).addInPlace(back.scale(z * k));
     },
     // the marks in full light, also just after moving
@@ -532,7 +543,7 @@ export function createAgent(stage, kit, { calm = false } = {}) {
       if (calm) fade = !awake ? 0 : full || still > 1 ? 1 : .35;
     },
     // three quick squashes, without a sound. Nothing moves with reduced motion
-    laugh() { YOU.talk = 1.2; if (!calm) giggle = 0; },
+    laugh() { Y.talk = 1.2; if (!calm) giggle = 0; },
     jump() {
       squashV += 4;
       for (let i = 0; i < 6; i++) throwUp(0, position.x + some(-.4, .4), position.y - .6, position.z + some(-.4, .4), some(-1, 1), some(-.5, .8), some(-1, 1));
@@ -547,8 +558,15 @@ export function createAgent(stage, kit, { calm = false } = {}) {
     },
     // the name: being typed, or already known
     ask() { name = ''; awake = false; typing = true; written = 0; writeClock = 0; },
-    say(typed) { if (typed.length > name.length) pulse = 1; name = typed; YOU.talk = 1.2; },
+    say(typed) { if (typed.length > name.length) pulse = 1; name = typed; Y.talk = 1.2; },
     wake(called) { name = called; awake = true; typing = false; written = 0; writeClock = 0; squashV += 3; },
     known(called) { name = called; awake = true; typing = false; written = SAY.agent.length; size = 1; hover = HOVER; open = 1; lit = 1; },
+    // seen or not: its parts, and the ring under it. Then update() and face() draw it while it is seen
+    show(on) {
+      for (const mesh of meshes) mesh.setEnabled(on && !(other && mesh === square));
+      if (!on) { floor.hide(); for (let i = 0; i < 72; i++) motes.off(i); motes.done(); flying.forEach(f => { f.life = 0; }); }
+    },
+    // how much of it is left: it goes out like a lamp (0: gone)
+    dim(k) { left = k; },
   };
 }

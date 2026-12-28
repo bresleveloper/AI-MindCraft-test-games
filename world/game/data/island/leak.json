@@ -42,7 +42,7 @@
           "next": "Catch it. It runs like somebody who wants to be caught.",
           "miss": "It hides. You hear it say “phew”. Then it looks out, to see if you are still coming.",
           "other": {
-            "text": "“You could sit down,” says Tirza in your ear. “With fifteen lights beside you. I would come.”",
+            "text": "“You could sit down,” says Tirza in your ear. “With {cost} lights beside you. I would come.”",
             "did": "You sit down. You look at something else. After a while something very small sits next to you."
           }
         },

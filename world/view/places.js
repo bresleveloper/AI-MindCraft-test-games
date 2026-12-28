@@ -105,7 +105,7 @@ export async function createPlaces(stage, kit, options = {}) {
     handle(e) {
       if (e.type === 'type') moti.type(e.text);
       else if (e.type === 'answer') moti.answer(e.id);
-      else if (e.type === 'key' && e.hard) moti.press(e.index);
+      else if (e.type === 'key' && e.hard) moti.press(e.index, e.far);
       else if (e.type === 'wall' && e.id === 'firewall') roni.shove(e.x, e.y + HEART, e.z);
       else if (e.type === 'dizzy') roni.dizzy();
       else if (e.type === 'bell') terraces.ring();

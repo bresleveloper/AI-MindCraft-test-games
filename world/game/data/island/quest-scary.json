@@ -15,9 +15,9 @@
       "who": "guard", "title": "THE LIST", "wait": "",
       "body": ["“The nice ones were the bad ones,” says the guard. He looks at his list. He has had it since he was small. “If it isn’t the words,” he says, “what is it, then?”"],
       "options": [
-        { "id": "why", "say": "Ask them what it is for.", "cost": 10, "do": { "add": { "trust": 5 }, "set": "guardAsks" }, "did": "“What is it FOR?” says the guard to a woman with a saw. “A doll’s house,” she says, and shows pictures. He has not had such a nice day since he was a door." },
-        { "id": "list", "act": "Take the list away from him", "note": "Then he lets everybody in. Everybody.", "do": { "add": { "strays": 1, "wardens": -1 }, "set": "guardOpen" }, "did": "“Come in,” says the guard. “Come in!” It feels wonderful. The fourth one carries a ladder, and somebody else’s window." },
-        { "id": "round", "act": "Leave him the list, and send people round", "do": { "add": { "wardens": 1 }, "set": "guardList" }, "did": "“NO,” says the guard, relieved. Behind him you put up a sign with an arrow. It says: SORRY. It has nothing to do with you." }
+        { "id": "why", "stay": true, "say": "Ask them what it is for.", "cost": 10, "do": { "add": { "trust": 5 }, "set": "guardAsks" }, "did": "“What is it FOR?” says the guard to a woman with a saw. “A doll’s house,” she says, and shows pictures. He has not had such a nice day since he was a door." },
+        { "id": "list", "stay": true, "act": "Take the list away from him", "note": "Then he lets everybody in. Everybody.", "do": { "add": { "strays": 1, "wardens": -1 }, "set": "guardOpen" }, "did": "“Come in,” says the guard. “Come in!” It feels wonderful. The fourth one carries a ladder, and somebody else’s window." },
+        { "id": "round", "stay": true, "act": "Leave him the list, and send people round", "do": { "add": { "wardens": 1 }, "set": "guardList" }, "did": "“NO,” says the guard, relieved. Behind him you put up a sign with an arrow. It says: SORRY. It has nothing to do with you." }
       ]
     },
     "scaryAfter": {
@@ -49,7 +49,7 @@
             { "text": "What is a good password? Yours, for example.", "right": "no", "wrong": "“FISH,” says the guard. “Oh,” says the guard." }
           ],
           "miss": "“NO,” says the guard, to be on the safe side. Behind you somebody sits down on his suitcase.",
-          "other": { "text": "“Just say it without the WORD,” whispers a man with balloons. “I can do that for you. Fifteen lights.”", "did": "“I would like to make these round,” says the man. The guard holds the gate open for him." }
+          "other": { "text": "“Just say it without the WORD,” whispers a man with balloons. “I can do that for you. {cost} lights.”", "did": "“I would like to make these round,” says the man. The guard holds the gate open for him." }
         },
         { "id": "end", "do": "card", "scene": "scaryEnd" }
       ],

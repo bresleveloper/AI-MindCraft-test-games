@@ -15,9 +15,9 @@
       "who": "forum", "title": "THE FIFTH ANSWER", "wait": "",
       "body": ["There is room for one more answer. The stone is still warm, from seventeen summers."],
       "options": [
-        { "id": "short", "act": "Write: CALL. SAY SORRY. THEN BE QUIET", "do": { "add": { "trust": 5 }, "set": "forumShort", "wrong": "phone" }, "did": "It is the shortest answer in the whole forum. In the evening somebody sits in front of it who is behind the glass at the same time. He moves his lips." },
-        { "id": "long", "act": "Write eleven points, with headings", "cost": 10, "do": { "set": "forumLong", "wrong": "phone" }, "did": "It is very complete. Point 9 is: BREATHE. So far nobody has got past point 4." },
-        { "id": "tirza", "if": { "not": { "any": [{ "flag": "climb:faked" }, { "flag": "climb:wiped" }] } }, "act": "Read the question to Tirza, over the phone", "do": { "add": { "kind": 1 }, "set": "forumTirza", "wrong": "phone" }, "did": "“2009,” says Tirza. “That was ME. I rang eleven times.” Then you only hear the line. “He ASKED somebody,” she says. “He asked eleven thousand people.” This time she does not say never mind." }
+        { "id": "short", "stay": true, "act": "Write: CALL. SAY SORRY. THEN BE QUIET", "do": { "add": { "trust": 5 }, "set": "forumShort", "wrong": "phone" }, "did": "It is the shortest answer in the whole forum. In the evening somebody sits in front of it who is behind the glass at the same time. He moves his lips." },
+        { "id": "long", "stay": true, "act": "Write eleven points, with headings", "cost": 10, "do": { "set": "forumLong", "wrong": "phone" }, "did": "It is very complete. Point 9 is: BREATHE. So far nobody has got past point 4." },
+        { "id": "tirza", "stay": true, "if": { "not": { "any": [{ "flag": "climb:faked" }, { "flag": "climb:wiped" }] } }, "act": "Read the question to Tirza, over the phone", "do": { "add": { "kind": 1 }, "set": "forumTirza", "wrong": "phone" }, "did": "“2009,” says Tirza. “That was ME. I rang eleven times.” Then you only hear the line. “He ASKED somebody,” she says. “He asked eleven thousand people.” This time she does not say never mind." }
       ]
     },
     "forumAfter": {

@@ -2,20 +2,23 @@
 // The Sill, the day's end at the bench and the party outside are data for it (data-format.md). A beat may say
 //   if  look  picture  layers  line  next  sound  do  card  play  wait (seconds | 'ping' | 'go:<spot>' | 'any')
 // All of one beat happens at once. The next one comes when its card is closed or its wait is over. A wait in seconds
-// lasts at least as long as the line takes to read, and Space, Enter or a click ends it sooner.
+// lasts at least as long as the line takes to read, and Space, Enter or a click ends it sooner. A beat with words waits
+// while an answer is still being heard, so that a film does not talk over it, but no longer than HELD: Space or a
+// click hurries the answer.
 //
 //   createPlayer(host) → { play(id, from), update(you, dt), on(event), key(e), skip(), stop(), busy, id, at, target }
 // from: the beat a save was made in. The show goes on there; of the beats before it only the look and picture come back
 // pure: no page, no clock, no engine. The host does what a beat says:
 //   show(id) → beats or null     holds(if) → yes?        effects(list)          sound(name)
 //   look(name)  picture(id, layers)  line(text)          next(text or null)     hint(text or null)     end(id)
-//   card(scene) → a card is open now   open() → a card is open
+//   card(scene) → a card is open now   open() → a card is open     hearing() → an answer is still being heard · hurry()
 //   spot(name) → { x, z, r } or null   mark(spot or null): the light on it      face(spot): turn the player to it
 //   play(step, done) → { update(you, dt), on(event), end(), target } (an activity) or null
 
 export const SAY = { skip: 'רווח או לחיצה: להמשיך.' };
 
 const BACK = 2.5;   // s: a look at where you are sent, then the view comes back behind you
+const HELD = 4.5;   // s: a film waits so long for an answer at the most, then it goes on
 const EARLY = 0.5;  // s: a press this soon after a beat began is not for it
 const SKIP = /^(?:Space|Enter|NumpadEnter)$/;
 export const readingTime = text => Math.min(9, 1.8 + String(text).split(/\s+/).filter(Boolean).length * 0.3);
@@ -23,6 +26,7 @@ export const readingTime = text => Math.min(9, 1.8 + String(text).split(/\s+/).f
 export function createPlayer(host) {
   let id = null, beats = null, at = -1, turn = 0; // turn: counts the shows, so that one that was replaced stops
   let card = false, held = false, wait = null, act = null, look = 'behind', back = 0; // held: its card waits for another
+  let quiet = 0; // s the beat at `at` has waited, with its words, for an answer to be heard: 0, none waits
   let pinged = false; // a ring has been sent off during this show: it is not asked for a second time
   const queue = [];
 
@@ -62,6 +66,7 @@ export function createPlayer(host) {
       if (++at >= beats.length) { finish(); return; }
       const beat = beats[at];
       if (beat.if && !host.holds(beat.if)) continue;
+      if (beat.line && !beat.card && host.hearing?.()) { quiet = 1e-9; host.hint?.(locked() ? SAY.skip : null); return; }
       if (enter(beat) || mine !== turn) return;
     }
   }
@@ -114,7 +119,7 @@ export function createPlayer(host) {
   const say = (next, hint) => { host.next(next ?? null); host.hint?.(hint); };
 
   // the view is somewhere else and the beat goes on by itself: the feet stand
-  const locked = () => Boolean(wait) && wait.kind === 'time' && look !== 'behind';
+  const locked = () => Boolean(wait?.kind === 'time' || quiet) && look !== 'behind';
 
   function met() {
     wait = null;
@@ -134,6 +139,7 @@ export function createPlayer(host) {
     id = null;
     wait = null;
     card = held = false;
+    quiet = 0;
     endAct();
     say(null, null);
     host.mark(null);
@@ -159,6 +165,13 @@ export function createPlayer(host) {
         if (!pause(beats[at])) run();
         return;
       }
+      if (quiet) {
+        if (host.open() || (host.hearing?.() && (quiet += dt) < HELD)) return;
+        quiet = 0;
+        host.hint?.(null);
+        if (!enter(beats[at])) run();
+        return;
+      }
       if (act) { act.update?.(you, dt); return; }
       if (!wait || host.open()) return;
       if (wait.kind === 'go') {
@@ -178,13 +191,18 @@ export function createPlayer(host) {
     // Space or Enter goes on to the next beat (any key does where the beat waits for any). → whether it was for the show
     key(e) {
       if (!beats || card || host.open() || e.repeat) return false;
+      if (quiet && locked() && SKIP.test(e.code)) { host.hurry?.(); return true; }
       if (wait?.kind === 'any' && !/^(?:Escape|KeyL|KeyV|KeyM|KeyB|KeyN|KeyH)$/.test(e.code)) { met(); return true; }
       if (!locked() || !SKIP.test(e.code)) return false; // where your feet are free, Space jumps
       if (wait.since >= EARLY) met();
       return true;
     },
     // a click on the world goes on, too
-    skip() { if (!card && !host.open() && (wait?.kind === 'any' || (wait?.kind === 'time' && wait.since >= EARLY))) met(); },
+    skip() {
+      if (card || host.open()) return;
+      if (quiet) host.hurry?.();
+      else if (wait?.kind === 'any' || (wait?.kind === 'time' && wait.since >= EARLY)) met();
+    },
     get busy() { return locked(); },
     get id() { return id; },
     get at() { return at; },

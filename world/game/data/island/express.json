@@ -33,7 +33,7 @@
           "start": "Three of them are quiet. The fourth one goes tick, tick, tick. “That’s only the JOY in it!” says Sunny.",
           "miss": "The parcel comes back by itself. It says: YOU WERE NOT AT HOME.",
           "other": {
-            "text": "“You could throw them,” says a small sock. “I look away for fifteen lights.”",
+            "text": "“You could throw them,” says a small sock. “I look away for {cost} lights.”",
             "did": "They fly. They are socks. Nothing in the world is easier to throw."
           }
         },

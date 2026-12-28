@@ -11,6 +11,7 @@ const R = .6;                                  // m: its ball (yours is .7: newe
 const HAT_SIZE = 1.6, HAT_AT = 1.05;           // times the file's hat; where it sits, in radii: the tag must hang clear
 const STRANDS = 5, POINTS = 18, LONG = .42;    // its threads: how many, how smooth, how many s behind they reach
 const SEE = 140;                               // m: beyond this from the camera it is not drawn
+const CLOSE = [3.5, 5];                        // m from the camera: its hat shrinks away (it would fill the picture)
 const PRICE = 'חינם*';                         // it came with the update (out/ writes the same on Thursday)
 const GOLD = [.81, .53, .10];                  // its tint, #E8C15A, linear
 
@@ -207,7 +208,8 @@ export function createHatView({ stage, kit, effects }) {
     } else if (v.says && back) tip = .25 + .12 * Math.sin(time * 9);
     hatRoot.position.set(v.x, y + (R * HAT_AT + lift) * k, v.z);
     hatRoot.rotation.set(-pitch * .45 + tip * .5, yaw, lean + tip * .3 + (stage.calm ? 0 : Math.sin(time * 4.1) * .03));
-    hatRoot.scaling.setAll(HAT_SIZE * k);
+    const room = Math.hypot(eye.x - v.x, eye.y - hatRoot.position.y, eye.z - v.z);
+    hatRoot.scaling.setAll(HAT_SIZE * k * clamp((room - CLOSE[0]) / (CLOSE[1] - CLOSE[0]), 0, 1)); // the shader has no fade
 
     // threads: where it was, wound round
     trail.push([time, v.x, y, v.z]);

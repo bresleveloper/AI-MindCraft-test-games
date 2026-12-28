@@ -2,10 +2,13 @@
 // comes back as the walker event { type: 'try', id, came } (game/core.js): 'win' wins; a try nobody noticed is offered
 // again by the card itself; 'seen' is a miss. After a miss, or with the card closed, a ring stays at the lock: walk back
 // into it for another try. Without the event, a hacking that has grown by ten or more when the cards are gone is a win.
+// A try that cannot be paid sends you to a port (NEXT). A waiting lock is a running game to the walker, so no port
+// notices you then: walking up to one is told to the rules from here (core.js, `beat`).
 import { SAY, fxOf, panel, walkerOf } from './shared.js';
+import { PORTS } from '../isle/things.js';
 
 export const FIELDS = { scene: 'string' };
-export const HACK = { ring: 1.8, away: 3.2, settle: 0.4, grown: 10 };
+export const HACK = { ring: 1.8, away: 3.2, settle: 0.4, grown: 10, port: 2.5, left: 6 };
 
 // your hacking, asked of the rules as a condition (ctx.holds)
 export function hackingOf(ctx) {
@@ -22,7 +25,13 @@ let seenAt = null; // { step, x, z }: where a try was seen, so that the next one
 
 export function create(step, ctx) {
   const fx = fxOf(ctx), shown = panel(ctx);
-  let me = null, state = 'open', lock = null, hoop = null, before = 0, since = 0, armed = false, tries = 0;
+  let me = null, state = 'open', lock = null, hoop = null, before = 0, since = 0, armed = false, tries = 0, visit = null;
+  const short = () => ctx.holds?.({ max: { compute: 4 }, not: { rule: 'noThink' } }); // a try costs 5
+  function ports() {
+    const by = r => PORTS.find(p => Math.hypot(me.x - p.x, me.z - p.z) < r), p = by(HACK.port);
+    if (p && visit !== p.id) { visit = p.id; if (short()) ctx.card?.('port:' + p.id); }
+    else if (visit && !by(HACK.left)) visit = null;
+  }
 
   const win = () => {
     if (state === 'done') return;
@@ -40,7 +49,8 @@ export function create(step, ctx) {
 
   return {
     get state() { return state; },
-    get target() { return lock && state === 'wait' ? { x: lock.x, z: lock.z } : null; },
+    // with less the beam is not held at the lock, so that NEXT can point at a port (fault 7)
+    get target() { return lock && state === 'wait' && !short() ? { x: lock.x, z: lock.z } : null; },
     home: () => null,
     update(you, dt) {
       me = walkerOf(ctx, you);
@@ -65,6 +75,7 @@ export function create(step, ctx) {
           hoop = null;
           state = 'open';
         }
+        ports();
       }
       if (state !== 'done') shown(state === 'wait' ? { title: SAY.lock, text: SAY.again, time: '' } : null);
     },

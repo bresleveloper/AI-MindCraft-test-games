@@ -81,7 +81,7 @@
       ],
       "options": [
         {
-          "id": "ok",
+          "id": "ok", "stay": true,
           "act": "Let the two hundred people through",
           "do": [{ "wrong": "queue" }, { "if": { "not": { "any": [{ "flag": "queueClock" }, { "flag": "queueFirst" }] } }, "set": "queueWide" }]
         }

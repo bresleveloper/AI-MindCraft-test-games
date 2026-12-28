@@ -26,7 +26,7 @@ export async function wire(g) {
       play.handle?.(e);
       set.handle?.(e);
     },
-    target: () => [0, -30],
+    target: () => set.target ?? [0, -30],
     draw(drawn, dt) {
       play.update(dt);
       set.update(drawn, dt); // before the bodies move

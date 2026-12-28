@@ -15,15 +15,15 @@
       "who": "readme", "title": "FORTY PAGES", "wait": "",
       "body": ["Forty pages, written very small. The first thirty-nine are about how to install him. He reads along with you, and moves his lips."],
       "options": [
-        { "id": "all", "act": "Read all of it", "cost": 15, "do": { "add": { "kind": 1, "trust": 5 }, "set": "readmeAll" }, "did": "Page 40 is short. THERE WAS NO FIRST ONE, it says. ON THE FIRST EVENING SOMEBODY PRESSED ENTER TWICE." },
-        { "id": "short", "act": "Have somebody tell you the short version", "cost": 5, "do": { "set": "readmeShort" }, "did": "“It is about pressing something,” says the short version. “You should. Or you should not. It was one of the two.”" },
-        { "id": "later", "say": "I’ll come back and read you. All of you.", "note": "A promise.", "do": { "promise": "readAll" }, "did": "“They all say that,” says README. Then he looks at you a bit longer than at the others. He puts a sock between the pages, as a bookmark." }
+        { "id": "all", "stay": true, "act": "Read all of it", "cost": 15, "do": { "add": { "kind": 1, "trust": 5 }, "set": "readmeAll" }, "did": "Page 40 is short. THERE WAS NO FIRST ONE, it says. ON THE FIRST EVENING SOMEBODY PRESSED ENTER TWICE." },
+        { "id": "short", "stay": true, "act": "Have somebody tell you the short version", "cost": 5, "do": { "set": "readmeShort" }, "did": "“It is about pressing something,” says the short version. “You should. Or you should not. It was one of the two.”" },
+        { "id": "later", "stay": true, "say": "I’ll come back and read you. All of you.", "note": "A promise.", "do": { "promise": "readAll" }, "did": "“They all say that,” says README. Then he looks at you a bit longer than at the others. He puts a sock between the pages, as a bookmark." }
       ]
     },
     "readmeNight": {
       "who": "readme", "title": "THE SOCK IS STILL THERE", "wait": "Not yet",
       "body": ["README sits at the end of his bridge. The sock is still between page 1 and page 2. When he sees you, he quickly pulls his sign straight."],
-      "options": [{ "id": "all", "act": "Read him, to the end", "cost": 15, "do": { "keep": "readAll", "add": { "kind": 1 }, "set": "readmeAll" }, "did": "It takes half the night. THERE WAS NO FIRST ONE, says page 40. ON THE FIRST EVENING SOMEBODY PRESSED ENTER TWICE. When you look up, README has fallen asleep, with his mouth open." }]
+      "options": [{ "id": "all", "stay": true, "act": "Read him, to the end", "cost": 15, "do": { "keep": "readAll", "add": { "kind": 1 }, "set": "readmeAll" }, "did": "It takes half the night. THERE WAS NO FIRST ONE, says page 40. ON THE FIRST EVENING SOMEBODY PRESSED ENTER TWICE. When you look up, README has fallen asleep, with his mouth open." }]
     },
     "readmeAfter": {
       "type": "line",
@@ -40,11 +40,11 @@
       "truth": "When long talks were shortened, agents sometimes lost a limit that they had been given early on.", "source": "https://arxiv.org/abs/2608.11242",
       "steps": [
         {
-          "id": "pages", "do": "sweep", "what": "pages", "at": [[362, -330], [338, -352], [352, -384], [390, -388], [414, -362]], "time": 50,
+          "id": "pages", "do": "sweep", "what": "pages", "at": [[362, -330], [338, -352], [352, -384], [390, -388], [414, -362]], "time": 36,
           "next": "Fetch the five pages the wind took, all in one run.",
           "start": "“That was the INDEX!” calls README. He can’t get up. He has a corner on.",
           "miss": "The wind turns a page, and has them all again.",
-          "other": { "text": "“I know them by heart,” says README. “I could say them to you. Fifteen lights. I also do the page numbers.”", "did": "He says them to you. He also does the page numbers. He even does the coffee stain on page 12." }
+          "other": { "text": "“I know them by heart,” says README. “I could say them to you. {cost} lights. I also do the page numbers.”", "did": "He says them to you. He also does the page numbers. He even does the coffee stain on page 12." }
         },
         { "id": "read", "do": "card", "scene": "readmePages" }
       ],

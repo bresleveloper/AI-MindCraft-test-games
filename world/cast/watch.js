@@ -28,6 +28,7 @@ import { blocked, floorAt, heightAt, pushOut } from '../world/here.js';
 import { createBrain } from './brain.js';
 
 export const WARN = 1.2;      // s of warning before anything happens
+const EASIER = .6;             // s more of it once you took Tirza's offer (M5): the eyes blink longer
 export const SAFE = 25;       // m: none this near the Sill, the bench, a port, a guest or somebody who gives work
 export const MOST = 3;        // awake near you, at most
 export const NEAR = 60;       // m: further off nothing is awake
@@ -112,6 +113,7 @@ function beat(post, K) {
 export function createWatch(state, { posts: list = posts() } = {}) {
   let clock = 0, steps = 0, grace = 0, last = null, badgeTold = -Infinity;
   const pending = [];
+  const warning = () => WARN + (state.flags?.easier ? EASIER : 0); // read each time: the offer comes mid-game
 
   const watchers = list.map((post, n) => {
     const kind = post.kind, K = KINDS[kind], path = beat(post, K), home = post.path || kind === 'seller' ? path[0] : [post.x, post.z];
@@ -123,7 +125,7 @@ export function createWatch(state, { posts: list = posts() } = {}) {
       badge: false, politely: false, badgeAt: -Infinity,
     };
     if (path.length > 1) w.heading = bearing(w.x, w.z, path[1][0], path[1][1]);
-    w.brain = createBrain({ sees: () => w.seen, warn: WARN, rest: .1, act: kind === 'thief' ? .1 : ACT });
+    w.brain = createBrain({ sees: () => w.seen, warn: warning, rest: .1, act: kind === 'thief' ? .1 : ACT });
     return w;
   });
 
@@ -314,7 +316,7 @@ export function createWatch(state, { posts: list = posts() } = {}) {
         }
       }
       // the time of the warning is up and you are out of it: it gives up at once, no late STOP
-      if (w.brain.now === 'warn' && w.brain.since > WARN + .1 && !w.seen) {
+      if (w.brain.now === 'warn' && w.brain.since > warning() + .1 && !w.seen) {
         w.brain.reset();
         w.quiet = REST;
         w.lock = null;

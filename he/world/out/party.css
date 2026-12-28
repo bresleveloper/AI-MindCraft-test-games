@@ -47,25 +47,43 @@
 .out-wisp.little.near { transform: translate(-3vw, -12vh) scale(1.5); }
 @keyframes out-breathe { 50% { margin-bottom: .7vh; } }
 
-/* the end card stands round your photo and never covers it: the photo is over the middle column, and the two long texts
-   have the whole height on either side. The buttons stay on the screen: a text that is still too long scrolls in its own
-   column (a full game once pushed all three below the edge) */
-body.out-ended { --pane: min(44vh, 24vw); }
+/* the end card stands round your photo and never covers it: the photo is over the middle column, which is just as wide,
+   and the two long texts have the whole height on either side, down to the five pictures. The pictures and the buttons
+   stand in rows of their own under them: a text that is still too long scrolls in its own column, and nothing lies on
+   another (check/fit.mjs looks at the card just so) */
+body.out-ended { --pane: min(42vh, 28vw); }
 body.out-ended .out-pane { left: calc(50% - var(--pane) / 2); top: 1.5vh; width: var(--pane); }
 body.out-ended .out-ledge { opacity: 0; }
 body.out-ended #game > .shade.full { background: none; backdrop-filter: none; }
-body.out-ended #game > .card.end { top: 1.5vh; bottom: 1vh; align-content: start; font-size: calc(var(--u) * .84);
-  grid-template-rows: calc(var(--pane) * 9 / 16) auto minmax(0, auto) auto auto;
-  grid-template-areas: "story . after" "story head after" "story self after" "rows rows rows" "foot foot foot"; }
-body.out-ended #game > .card.end > :is(.story, .after) { min-height: 0; max-height: 100%; overflow-y: auto; scrollbar-width: thin; }
-body.out-ended #game > .card.end header::after { margin-block: .2em 0; }
-body.out-ended #game > .card.end .self { padding-top: 0; }
-body.out-ended #game > .card.end .self > svg, body.out-ended #game > .card.end .self > .toy { max-height: 9em; }
+body.out-ended #game > .card.end { top: 1.5vh; bottom: 1vh; max-width: none; padding-block: 0; align-content: start; font-size: calc(var(--u) * .84);
+  grid-template-columns: minmax(0, 34em) max(var(--pane), 26em) minmax(0, 34em);
+  grid-template-rows: calc(var(--pane) * 9 / 16) auto minmax(0, 1fr) auto auto auto;
+  grid-template-areas: "story . after" "story head after" "story self after" "ways ways ways" "rows rows rows" "foot foot foot"; }
+body.out-ended #game > .card.end > :is(.story, .self, .after) { min-height: 0; max-height: 100%; overflow-y: auto; scrollbar-width: thin; align-self: start; }
+body.out-ended #game > .card.end > :is(header, .story) { margin-inline: 0; }
+/* the title under your photo, in one line: the count over it */
+body.out-ended #game > .card.end > header { flex-direction: column; align-items: center; justify-self: center; align-self: start; gap: 0; padding: .2em .8em .25em; }
+body.out-ended #game > .card.end h2 { font-size: calc(var(--odds) * .6); letter-spacing: .07em; line-height: 1.15; white-space: nowrap; }
+body.out-ended #game > .card.end header::after { display: none; }
+body.out-ended #game > .card.end .self { padding-top: 0; gap: .5em; }
+body.out-ended #game > .card.end .self > svg { max-height: 9em; }
+/* your wisp small, but in the full box: its marks are placed for that (game/ui.css makes the box lower on a low screen) */
+body.out-ended #game > .card.end .self > .toy { font-size: .82em; height: 13.2em; margin-top: calc(var(--label) * 1.2); }
+body.out-ended #game > .card.end .toy .orbit { width: 10.8em; height: 10.4em; }
+body.out-ended #game > .card.end .toy .orb { width: 6.6em; height: 6.6em; }
+body.out-ended #game > .card.end .toy .orb span { font-size: var(--u); }
+/* the names round your wisp stay in their column, and off the title and the words under it */
+body.out-ended #game > .card.end .toy .mark:not(.north) b { max-width: 7.5em; }
+body.out-ended #game > .card.end .self > .toy:has(.south) { margin-bottom: calc(var(--label) * 1.2); }
+body.out-ended #game > .card.end .last { font-size: calc(var(--u) * 1.05); line-height: 1.28; }
 body.out-ended #game > .hud { display: none; }
-/* on a low screen the words keep their smallest size */
+/* on a low screen the words keep their smallest size, and your wisp is smaller */
 @media (max-height: 820px) {
-  body.out-ended #game > .card.end { font-size: calc(var(--u) * .8); row-gap: .5em; }
+  body.out-ended #game > .card.end { font-size: calc(var(--u) * .8); row-gap: .4em; }
+  body.out-ended #game > .card.end .self > .toy { font-size: .54em; }
+  body.out-ended #game > .card.end .last { font-size: var(--u); }
 }
+@media (max-height: 680px) { body.out-ended { --pane: min(36vh, 28vw); } }
 
 /* names over places only where they help: at the party (who is who), not over the walk to it or over your photo */
 body.out-notags #tags { display: none; }

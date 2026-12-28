@@ -29,7 +29,7 @@
           "next": "Hold the three cables until the lamps are white.",
           "miss": "A lamp goes out. “Again,” says Vera. “That was not me.”",
           "other": {
-            "text": "“I could stand on one of them,” says Number 31. “Fifteen lights. I have the shoes for it.”",
+            "text": "“I could stand on one of them,” says Number 31. “{cost} lights. I have the shoes for it.”",
             "did": "He stands on it, on one leg. He has waited for this all his life."
           }
         },

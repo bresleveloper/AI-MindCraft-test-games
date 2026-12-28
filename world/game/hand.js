@@ -8,6 +8,7 @@ import { createEffects } from '../view/effects.js';
 import { heightAt, LOOK, SPOTS } from '../world/here.js';
 import { createGame } from './core.js';
 import { story } from './data.js';
+import { echo } from './heard.js';
 import { create as createNext } from './hud/next.js';
 import { createDraw } from './draw.js';
 import { addressOf, bookOf, chapterEntry, curtain, entryOf, showAddress, startState, turnOver, worldOf } from './route.js';
@@ -44,8 +45,11 @@ export function createHand(g, hooks = {}) {
   let pending = null;      // the next chapter is another book: its curtain, then its page
   let title = null;        // the next chapter's title waits for its show to end
   let again = resumed ? entry.show ?? null : null; // the show that was running when the page was closed: { id, at }
-  let marks = null, looked = 'behind', last = null, hold = 0;
-  const shut = new Set(), silent = new Set(), tags = new Map(), queue = [], names = createNames({ calm });
+  let marks = null, looked = 'behind', last = null;
+  const shut = new Set(), silent = new Set(), tags = new Map(), names = createNames({ calm });
+  // HEARD (M5): what cards with one button said, not yet told · the card that one stands dimmed on
+  const toHear = [];
+  let lead = null;
 
   // ---- cards ----
   const ui = createUi(gameRoot, story, {
@@ -68,11 +72,21 @@ export function createHand(g, hooks = {}) {
   document.body.classList.add('game'); // styles.css
 
   // ---- the rules, one command at a time; their events become what you see and hear ----
-  function apply(command) {
+  function apply(command, answered = null) {
     if (gone || pending) return [];
     let events = [];
     try {
+      let at = game.state.at;
       events = game.apply(command) ?? [];
+      // a card with one button is no card (heard.js): the rules go on as if you had pressed it, and it is heard instead.
+      // Only what this command has just brought: a card that a save or an earlier command left open stays
+      for (let i = 0; i < 3 && game.state.at && game.state.at !== at; i++) {
+        const said = echo(game.state.at, game.card(), i ? null : answered);
+        if (!said) break;
+        toHear.push(said);
+        at = game.state.at;
+        events.push(...(game.apply({ type: 'pick', id: 'go' }) ?? []));
+      }
     } catch (e) {
       console.error(`rules: ${JSON.stringify(command)}: ${e?.stack ?? e}`);
     }
@@ -109,8 +123,12 @@ export function createHand(g, hooks = {}) {
     } catch (e) {
       console.error(`card: ${e?.stack ?? e}`);
     }
+    // what a card with one button said stands dimmed on the card that came after it (model.lead; ui.js draws it)
+    if (model && !model.end && toHear.length) { lead = { at: game.state.at, said: toHear.pop() }; listen(); }
+    if (model && lead?.at === game.state.at) model = { ...model, lead: lead.said };
     ui.card(model);
     current = model;
+    if (model?.end && !had?.end) keeper.now(); // an ending is written down when it comes, not at the next 30 s
     if (!model) about = null;
     stage.now.card = model?.id ?? null;
     things = game.things();
@@ -125,25 +143,39 @@ export function createHand(g, hooks = {}) {
 
   function pick(id) {
     const option = current?.options?.find(o => o.id === id);
-    apply({ type: 'pick', id });
+    apply({ type: 'pick', id }, option ?? null);
     if (option) hooks.picked?.(option);
   }
 
-  // captions: several at once follow one another, each for as long as it takes to read. While the world holds them back
-  // (hooks.hush: HAT's race) they wait; what is said aloud (a show's line, the race's own) comes up at once, over them
+  // captions: the first at once, the others behind it (ui.js holds two at most, and none for long). While the world holds
+  // them back (hooks.hush: HAT's race) the last two wait here, and only so long: the rest goes into the log. What is said
+  // aloud (a show's line, the race's own) comes up at once, over them
   let aloud = false, read = 0; // read: s the caption that is up still asks for
+  const held = [], HELD = 7000; // ms
   function sayAloud(text) {
     const was = aloud;
     aloud = true;
     try { apply(beat({ line: text })); } finally { aloud = was; }
   }
+  // heard while you walk (ui.hear): banner, captions, voice, numbers, the log
+  function listen() {
+    for (const said of toHear.splice(0)) ui.hear(said);
+  }
+  function tell(lines) {
+    ui.line(lines.join('\n'));
+    read = readingTime(lines.join(' '));
+  }
   function speak(lines) {
-    if (aloud) { ui.line(lines.join('\n')); read = hold = readingTime(lines.join(' ')); return; }
-    if (queue.length || hooks.hush?.()) { queue.push(...lines); return; }
-    const [first, ...rest] = lines;
-    ui.line(first);
-    read = hold = readingTime(first);
-    queue.push(...rest);
+    if (aloud) { tell(lines); return; }
+    if (toHear.length && !game.state.at) { // what follows an answer is heard with it, or it would talk over it
+      const said = toHear.at(-1);
+      said.lines = [...said.lines, ...lines];
+      listen();
+      return;
+    }
+    if (!hooks.hush?.()) { tell(lines); return; }
+    held.push(...lines.map(text => ({ text, at: performance.now() })));
+    while (held.length > 2) ui.note(held.shift().text);
   }
 
   const open = () => ui.open;
@@ -186,6 +218,7 @@ export function createHand(g, hooks = {}) {
   function hint(text) {
     if (!hintBox) {
       hintBox = gameRoot.appendChild(document.createElement('p'));
+      hintBox.className = 'show-hint'; // ui.css
       hintBox.style.cssText = 'position:absolute;inset-block-end:1rem;inset-inline-end:1rem;margin:0;padding:.35em .8em;pointer-events:none;'
         + 'border-radius:.6em;background:#05070DB0;color:#CFE0FF;font:600 .95rem/1.3 Bahnschrift,"Segoe UI",sans-serif';
       hintBox.dir = 'auto';
@@ -219,6 +252,8 @@ export function createHand(g, hooks = {}) {
     look,
     picture: (id, layers) => hooks.picture?.(id, layers),
     line: text => sayAloud(text),
+    hearing: () => toHear.length > 0 || ui.telling, // a film waits for an answer to be heard before its next words
+    hurry: () => ui.hurry(),
     next: text => { nextText = text ?? null; hooks.next?.(); },
     hint,
     card: scene => { apply(beat({ card: scene })); return Boolean(current); },
@@ -252,9 +287,10 @@ export function createHand(g, hooks = {}) {
       return d < t.r && t.stage !== 'done' && Math.abs(you.y - (t.y ?? heightAt(t.at[0], t.at[1]))) < HIGH;
     }).sort((a, b) => away(a) - away(b));
     const offers = t => hooks.passing?.(t, away(t)); // it does not stop you as you pass: the key asks
-    const fresh = here.find(t => !shut.has(t.id) && !offers(t));
+    const free = here.filter(t => !hooks.holding?.(t)); // one that is still speaking neither opens nor offers
+    const fresh = free.find(t => !shut.has(t.id) && !offers(t));
     if (fresh) { openThing(fresh.id); return; }
-    standing = here.find(t => !silent.has(t.id) && (shut.has(t.id) || offers(t)))?.id ?? null;
+    standing = free.find(t => !silent.has(t.id) && (shut.has(t.id) || offers(t)))?.id ?? null;
     ui.prompt(standing !== null);
   }
 
@@ -304,6 +340,13 @@ export function createHand(g, hooks = {}) {
       location.assign(addressOf('door'));
       return;
     }
+    if (what === 'wednesday') { // "Wednesday again" (M5): the state as this game's Wednesday began
+      const old = save.read() ?? {}, sill = old.starts?.sill;
+      if (sill) save.write({ ...old, chapter: 'sill', state: sill, arriving: 'sill', show: null, you: null });
+      gone = true;
+      location.assign(addressOf('sill'));
+      return;
+    }
     if (what === 'start') keeper.now(); // where you stand now: nothing of the last 30 s is lost by leaving
     gone = true;
     // "Play this game again": from the door this game was begun at, not from the last chapter
@@ -348,11 +391,12 @@ export function createHand(g, hooks = {}) {
   function update(dt) {
     if (!begun || gone) return;
     player.update(you, dt);
+    if (toHear.length && !open()) listen(); // no card came after it
     if (read > 0 && !open()) read -= dt;
-    if (queue.length && !hooks.hush?.() && !open() && (hold -= dt) <= 0) {
-      const text = queue.shift();
-      ui.line(text);
-      read = hold = readingTime(text);
+    if (held.length && !hooks.hush?.() && !open()) {
+      const fresh = [];
+      for (const l of held.splice(0)) if (performance.now() - l.at < HELD) fresh.push(l.text); else ui.note(l.text);
+      if (fresh.length) tell(fresh);
     }
     if (pending && !open()) {
       if (!pending.shown) { pending.shown = true; curtain(pending.id, { light: pending.id === 'outside' }); }
@@ -386,7 +430,7 @@ export function createHand(g, hooks = {}) {
     get begun() { return begun; },
     get pending() { return pending; },
     get nextText() { return nextText; },
-    get reading() { return read > 0 || queue.length > 0; }, // an answer is still being read
+    get reading() { return read > 0 || ui.telling || held.length > 0; }, // an answer is still being read
     get card() { return current; },
     get things() { return things; },
     get about() { return about; },
@@ -394,6 +438,8 @@ export function createHand(g, hooks = {}) {
     say: text => apply(beat({ line: text })), // a line of the data, with its names filled in
     sayAloud, // one that comes up even while the others are held (HAT's race)
     unshut: id => shut.delete(id),            // it opens by itself when you walk into it
+    // words to stand dimmed on the open card (the little one's hail; heard.js's shape)
+    leadIn: said => { if (game.state.at) { lead = { at: game.state.at, said }; refresh(); } },
     leapt: () => { leapt = true; },
     openThing,
     begin: start,

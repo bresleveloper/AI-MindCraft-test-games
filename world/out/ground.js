@@ -21,6 +21,21 @@ export const SPOTS = {
 const floor = () => 0;
 const shapes = createShapes({ heightAt: floor });
 
+// whoever stands at the party (view.js says who): a soft push round each, so that you do not walk through them
+const ROUND = .6;
+let people = [];
+export function stand(list) { people = list; }
+function softly(out) {
+  for (const q of people) {
+    const dx = out.x - q.x, dz = out.z - q.z, d = Math.hypot(dx, dz);
+    if (d >= ROUND || d < 1e-4) continue;
+    const by = (ROUND - d) * .35;
+    out.x += (dx / d) * by;
+    out.z += (dz / d) * by;
+  }
+  return out;
+}
+
 // a box by its edges; a floor to stand on (the camera passes), and a wall
 const box = (id, x0, x1, z0, z1, top, more = {}) => ({ id, x: (x0 + x1) / 2, z: (z0 + z1) / 2, w: x1 - x0, d: z1 - z0, bottom: -1, top, stand: false, ...more });
 const ground = (id, x0, x1, z0, z1, top) => box(id, x0, x1, z0, z1, top, { stand: true, cam: false });
@@ -97,7 +112,7 @@ export default {
   slopeAt: () => 0,
   floorAt: shapes.floorAt,
   ceilingAt: shapes.ceilingAt,
-  pushOut: shapes.pushOut,
+  pushOut: (...at) => softly(shapes.pushOut(...at)),
   clear: shapes.clear,
   blocked: shapes.blocked,
   crowded: shapes.crowded,
