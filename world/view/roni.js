@@ -34,10 +34,15 @@ function dark(g) {
   g.fillStyle = 'rgba(255,79,139,.11)'; // the little lights of a machine that is awake
   for (let j = 0; j < 12; j++) for (let i = 0; i < 20; i++) if ((i * 7 + j * 13) % 5 < 2) g.fillRect(24 + i * 50, 24 + j * 48, 28, 16);
 }
+// while it asks, the screen is lit: dark letters on pale pink, the brightest thing in her place
 function asking(g) {
-  dark(g);
-  write(g, SAY.password, RTL ? W - 90 : 90, 285, { size: 160, colour: INK, align: RTL ? 'end' : 'start', most: W - 180 });
-  g.fillStyle = INK;
+  const on = g.createRadialGradient(W / 2, H / 2, 80, W / 2, H / 2, W * .62);
+  on.addColorStop(0, '#FFD6E8');
+  on.addColorStop(1, '#E58AB0');
+  g.fillStyle = on;
+  g.fillRect(0, 0, W, H);
+  write(g, SAY.password, RTL ? W - 90 : 90, 285, { size: 160, colour: DEEP, align: RTL ? 'end' : 'start', most: W - 180 });
+  g.fillStyle = DEEP;
   for (let i = 0; i < 9; i++) g.fillRect(RTL ? W - 160 - i * 98 : 96 + i * 98, 370, 64, 64);
 }
 function dog(g) {

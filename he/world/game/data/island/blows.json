@@ -32,6 +32,10 @@
      "how": "roll",
      "next": "תגלגל שני פקקים לשני חורים. כשחור מנפח לחיים, תחכה.",
      "miss": "הפקק מתגלגל בחזרה. מהחור מישהו אומר: \"פיוו.\"",
+     "other": {
+      "text": "\"אני יכול להחתים את החורים,\" אומר מספר 31. \"אין כניסה. {cost} אורות, בשביל הדיו.\"",
+      "did": "הוא מחתים אותם. החורים קוראים את זה, ונסגרים."
+     },
      "english": {
       "what": "cork",
       "next": "Roll two corks into two holes. When a hole fills its cheeks, hold back."
@@ -93,6 +97,10 @@
      ],
      "next": "תתפוס את המשוטט עם החותמת. לך אחרי החותמות.",
      "miss": "הוא מחתים אותך תוך כדי נפילה. על האור שלך כתוב: מאושר.",
+     "other": {
+      "text": "\"היא כל כך כבדה,\" אומר זיפ קטן. \"{cost} אורות, ואני מפיל אותה.\"",
+      "did": "הוא מפיל אותה. על האדמה כתוב: מאושר. האדמה נראית מרוצה."
+     },
      "english": {
       "next": "Catch the Stray with the stamp. Follow the stamps."
      }
@@ -143,6 +151,10 @@
      "time": 40,
      "next": "תכבה ארבעה רמקולים בריצה אחת, לפני שהג׳ינגל מתחיל שוב.",
      "miss": "\"...ואתה תעוף על זה!\" זה מתחיל שוב. אתה תופס את עצמך מהנהן.",
+     "other": {
+      "text": "\"כולנו יכולים לזמזם משהו אחר,\" אומר זיפ. \"אלף מאיתנו. {cost} אורות, בשביל האוויר.\"",
+      "did": "הם מזמזמים. הג׳ינגל מאבד את המקום, ועוצר להקשיב."
+     },
      "english": {
       "what": "loudspeakers",
       "next": "Turn off four loudspeakers in one run, before the jingle begins again."
@@ -179,6 +191,10 @@
      "eyes": "three sellers who walk in a circle round the cage and sing",
      "next": "תגיע לכלוב הדוגמיות, בזמן שהמוכרים מסתכלים לצד השני.",
      "miss": "\"רוצה למדוד אחד?\" אתה מודד אחד עשר. ואז אתה מתחיל מחדש.",
+     "other": {
+      "text": "\"אני יכול להפיל מגש,\" אומר גרב קטן. \"אני מפיל אחד כל יום. {cost} אורות.\"",
+      "did": "הוא מפיל מגש. כולם מסתכלים. אף אחד לא מסתכל על הכלוב."
+     },
      "english": {
       "next": "Get to the cage with the samples, while the sellers look the other way."
      }
@@ -221,6 +237,10 @@
      "eyes": "one eye, on the way to the tower",
      "next": "תגלגל את הכרזה עד המגדל של ורה. כשאור נופל עליך או על הכרזה, תעמוד בלי לזוז.",
      "miss": "היא נפרשת. במשך עשר שניות אתה פרסומת ארוכה מאוד. אתה מגלגל אותה בחזרה.",
+     "other": {
+      "text": "\"העין יכולה להסתכל עליי!\" אומרת סאני. \"היא כל הזמן רוצה! {cost} אורות!\"",
+      "did": "היא מנופפת. מאחוריה עוברת כרזה באורך ארבעים מטר, ואף אחד לא רואה אותה."
+     },
      "english": {
       "what": "rolled banner",
       "next": "Push the banner to Vera’s tower. While a light is on you or the banner, stand still."
@@ -257,6 +277,10 @@
      "eyes": "two eyes that look at the stamps in turn, and a clerk who looks at the clock",
      "next": "תחליף בין החותמות על השולחן של ורה, כשאף אחד לא מסתכל עליהן.",
      "miss": "\"עצור,\" אומרת עין. \"לא,\" אומרת החותמת שבאור שלך. זאת החותמת הלא נכונה. שוב.",
+     "other": {
+      "text": "\"אני יכולה לשלוח לוורה חבילה!\" אומרת סאני. \"היא סופרת את החוט! {cost} אורות!\"",
+      "did": "ורה סופרת את החוט. כשהיא מרימה את העיניים, החותמות כבר החליפו מקומות."
+     },
      "english": {
       "next": "Swap the stamps on Vera’s desk, while nobody looks at them."
      }

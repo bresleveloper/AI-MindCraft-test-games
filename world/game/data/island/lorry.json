@@ -145,6 +145,9 @@
           "if": { "offered": "lorry" },
           "text": "“You found us!” says Zip. “Nobody finds us!” says Zip. There is a big sign with an arrow. “The lorry?” they all say."
         },
+        { "if": { "offered": "thousand" }, "text": "“The SWEEPER is coming!” they all say. “Can you carry us? Only three. We are very light. We are mostly comments.”" },
+        { "if": { "offered": "recipe" }, "text": "“The Feed has a RECIPE,” says Zip. “It says why you can’t stop,” says Zip. “We want to give it to EVERYBODY,” they all say." },
+        { "if": { "offered": "leftLegs" }, "text": "“We have LEGS!” says Zip. “Two! They have never met!” Nine of them have to go through the tunnel, and somebody has to RUN." },
         { "if": { "wants": "strays", "max": { "strays": -1 } }, "text": "“We don’t like you,” says Zip. “We like you a bit,” says the small one. “Do us a thing.”" },
         {
           "if": { "not": { "wants": "strays" }, "job": "lorry" },

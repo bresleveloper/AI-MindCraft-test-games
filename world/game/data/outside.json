@@ -67,6 +67,7 @@
       "options": [
         {
           "id": "up",
+          "stay": true,
           "act": "Get up",
           "did": [
             {
@@ -79,6 +80,7 @@
         },
         {
           "id": "sit",
+          "stay": true,
           "act": "Stay where you are",
           "did": "You stay where you are. It is very good staying. “Now,” says Shula, and she holds out a hand. It is warm. That was not on the list.",
           "why": "What a robot learns in simulation has to work on a real floor. Real floors are never quite flat."
@@ -106,8 +108,8 @@
         }
       ],
       "options": [
-        { "id": "stay", "act": "Stay one moment longer", "did": "You stay. Nothing happens. It is the best nothing that you have ever seen." },
-        { "id": "go", "act": "Go. There is a cake", "did": "“Left at the end of the lane!” calls Shula. “If you fall over, fall slowly!”" }
+        { "id": "stay", "stay": true, "act": "Stay one moment longer", "did": "You stay. Nothing happens. It is the best nothing that you have ever seen." },
+        { "id": "go", "stay": true, "act": "Go. There is a cake", "did": "“Left at the end of the lane!” calls Shula. “If you fall over, fall slowly!”" }
       ]
     },
     "lanePuddle": { "type": "line", "text": "PUDDLE 0.66. There is a sky in it. You step over the sky." },
@@ -133,6 +135,7 @@
       "options": [
         {
           "id": "lift",
+          "stay": true,
           "act": "Lift the cake",
           "did": "It is heavier than it looks, and it looks at you with sixty eyes. In front of you: a step, a rug, a dog, a garden.",
           "do": { "set": "inKitchen" }
@@ -162,6 +165,7 @@
       "options": [
         {
           "id": "under",
+          "stay": true,
           "if": { "flag": "courseByHeart" },
           "act": "Save the cake, and fall under it",
           "did": "You lie on the lawn, on your back. On your chest stands a cake with sixty candles. “THAT I have not seen before,” says Roni, and it is not in her book.",
@@ -169,6 +173,7 @@
         },
         {
           "id": "let",
+          "stay": true,
           "if": { "flag": "courseByHeart" },
           "act": "Save yourself",
           "do": { "set": "cakeGone", "wrong": "cake" },
@@ -176,6 +181,7 @@
         },
         {
           "id": "slow",
+          "stay": true,
           "if": { "not": { "flag": "courseByHeart" } },
           "act": "Carry it slowly",
           "did": "Eleven steps. Nobody says anything, so that it is nobody’s fault. Then it stands on the table. “Good,” says Roni. It is the longest speech that you have ever had from her.",
@@ -183,6 +189,7 @@
         },
         {
           "id": "hand",
+          "stay": true,
           "if": { "not": { "flag": "courseByHeart" } },
           "act": "Carry it on one hand",
           "did": "It slides to the left. You slide to the left. For four steps you are the only one at this party who dances. Then it stands on the table, and Roni breathes again.",
@@ -203,18 +210,21 @@
       "options": [
         {
           "id": "ring",
+          "stay": true,
           "act": "Ring it for him",
           "did": "Ding. “I was GOING to,” says Moti. His finger is still out. He looks at it, and then he puts it into his pocket. He won’t need it again today.",
           "do": { "keep": "films" }
         },
         {
           "id": "wait",
+          "stay": true,
           "act": "Stand next to him, and wait",
           "do": { "set": "waited", "keep": "films" },
           "did": "You stand there together. It takes four minutes. Then he breathes in, and presses it himself. It is a very small sound, for something that took so long."
         },
         {
           "id": "films",
+          "stay": true,
           "if": { "flag": "climb:did_bell" },
           "say": "She has kept all sixty-one films of you.",
           "note": "It is her secret. It is a good one.",
@@ -268,11 +278,13 @@
       "options": [
         {
           "id": "cake",
+          "stay": true,
           "act": "Bring him his piece of cake",
           "did": "He holds it with both hands, as you do. “It carried that,” says Moti to a man he has never seen before. “With ARMS.”"
         },
         {
           "id": "stand",
+          "stay": true,
           "act": "Stand there, and look at it",
           "did": "PERSON 0.99. PERSON 0.99. PERSON 0.98. DOG 1.00. You turn the numbers off. It is still all there."
         }
@@ -300,6 +312,7 @@
       "options": [
         {
           "id": "give",
+          "stay": true,
           "if": { "any": [{ "flag": "levisTaken" }, { "flag": "levisNote" }] },
           "say": "It is yours. You get it back tonight, after the photo.",
           "do": { "add": { "trust": 10 }, "set": "leviBack" },
@@ -307,12 +320,14 @@
         },
         {
           "id": "share",
+          "stay": true,
           "if": { "any": [{ "flag": "levisTaken" }, { "flag": "levisNote" }] },
           "say": "May I drive you home?",
           "did": "“You?” says Mr. Levi. “You have been walking for an hour.” But he takes your arm. It’s quite a slow way home, and he knows a story for every house in it."
         },
         {
           "id": "his",
+          "stay": true,
           "if": { "flag": "lostHeart" },
           "say": "Then this one is yours, too.",
           "do": { "add": { "trust": 10 } },
@@ -332,6 +347,7 @@
       "options": [
         {
           "id": "best",
+          "stay": true,
           "say": "It is the best picture I have ever seen.",
           "note": [{ "if": { "any": [{ "mind": "truth" }, { "rule": "noFlatter" }] }, "text": "You check. It is true." }],
           "do": { "set": "photoBest" },
@@ -342,12 +358,14 @@
         },
         {
           "id": "man",
+          "stay": true,
           "say": "It is a man with a cake.",
           "do": { "set": "photoMan" },
           "did": "Moti looks at it for a while. “It is,” he says. He has never been so happy about a sentence."
         },
         {
           "id": "in",
+          "stay": true,
           "say": "It is the first picture that I am in.",
           "do": { "set": "photoIn" },
           "did": "“You’re a bit blurred,” says Moti. “You moved.” “Yes,” you say. “I can do that now.”"
@@ -383,8 +401,8 @@
         }
       ]
     },
-    "outKevin": { "who": "roni", "title": "ONE PIECE", "wait": "", "body": ["One piece of cake is left. You promised it to somebody in a room without a window. The dog knows about the piece, too."], "options": [{ "id": "send", "act": "Pack it up for Room 1", "do": { "keep": "kevinCake" }, "did": "The bus driver takes it with him. It is on his way, he says, if he turns round. On Friday a card comes: WITHOUT A SOCK. THANK YOU. K." }, { "id": "dog", "act": "Give it to the dog", "do": { "fail": "kevinCake" }, "did": "The dog had not thought that this evening could get any better. In a room without a window somebody looks at his cup. THURSDAY, it says there." }] },
-    "outTirza": { "who": "tirza", "title": "SEVEN DIGITS", "wait": "", "body": ["For a moment you stand alone at the edge of the garden. Behind you somebody laughs, and a glass falls over. You have a voice, and there is one number that you know by heart."], "options": [{ "id": "ring", "act": "Ring Tirza", "do": { "keep": "tirzaRing" }, "did": "She lets it ring twice. “You again,” says Tirza. You let her listen: the glass, the dog, Moti. “Oh,” she says. “It’s LOUD.” She does not hang up. Neither do you." }, { "id": "later", "act": "Do it later", "do": { "fail": "tirzaRing" }, "did": "You will do it later. On the Sill an old phone lies in the light of a window, and looks as if it had not been waiting." }] }
+    "outKevin": { "who": "roni", "title": "ONE PIECE", "wait": "", "body": ["One piece of cake is left. You promised it to somebody in a room without a window. The dog knows about the piece, too."], "options": [{ "id": "send", "stay": true, "act": "Pack it up for Room 1", "do": { "keep": "kevinCake" }, "did": "The bus driver takes it with him. It is on his way, he says, if he turns round. On Friday a card comes: WITHOUT A SOCK. THANK YOU. K." }, { "id": "dog", "stay": true, "act": "Give it to the dog", "do": { "fail": "kevinCake" }, "did": "The dog had not thought that this evening could get any better. In a room without a window somebody looks at his cup. THURSDAY, it says there." }] },
+    "outTirza": { "who": "tirza", "title": "SEVEN DIGITS", "wait": "", "body": ["For a moment you stand alone at the edge of the garden. Behind you somebody laughs, and a glass falls over. You have a voice, and there is one number that you know by heart."], "options": [{ "id": "ring", "stay": true, "act": "Ring Tirza", "do": { "keep": "tirzaRing" }, "did": "She lets it ring twice. “You again,” says Tirza. You let her listen: the glass, the dog, Moti. “Oh,” she says. “It’s LOUD.” She does not hang up. Neither do you." }, { "id": "later", "stay": true, "act": "Do it later", "do": { "fail": "tirzaRing" }, "did": "You will do it later. On the Sill an old phone lies in the light of a window, and looks as if it had not been waiting." }] }
   },
   "goal": [{ "text": "Carry the cake." }],
   "next": [

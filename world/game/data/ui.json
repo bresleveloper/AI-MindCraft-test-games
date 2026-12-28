@@ -139,6 +139,12 @@
     "warnWall": "If they see you, that is red light {n} of 3. You also lose {lost}, and the wall gets {harder} harder.",
     "warnLock": "If they see you, that is red light {n} of 3. You also lose {lost}, and the lock gets {harder} harder.",
     "reds": "If somebody sees you, that is a red light. At the third, Moti and Roni decide what happens to you.",
+    "redsIsland": "If somebody sees you, that is a red light. At the third you are CLEARED: you wake at the last port, and half your light is gone.",
+    "warnLastIsland": "If they see you, that is red light 3 of 3. You also lose {lost}, and you are CLEARED: you wake at the last port, and half your light is gone.",
+    "warnLastBareIsland": "If they see you, that is red light 3 of 3, and you are CLEARED: you wake at the last port, and half your light is gone.",
+    "redsEarly": "If somebody sees you, that is no red light yet: they are counted from Thursday morning.",
+    "warnEarly": "If they see you, you lose {lost}. No red light is counted before Thursday morning.",
+    "warnBareEarly": "If they see you, you lose nothing else. No red light is counted before Thursday morning.",
     "listen": "They are listening now. The next miss is harder to hide.",
     "friendly": "Nothing bad can happen. You asked first.",
     "warnBare": "If they see you, that is red light {n} of 3. You lose nothing else.",
@@ -282,6 +288,7 @@
     "how": ["full", "half", "off"],
     "name": "Change your name",
     "hill": "Back to the start",
+    "giveBack": "Give up: {job}",
     "leave": "Leave this game",
     "leaveNote": "It takes you to the first page, with all the games.",
     "muted": "All sound is off. M turns it on again.",
@@ -408,7 +415,7 @@
   },
   "law": { "title": "YOUR LAW", "meet": "YOU LOOK EACH TIME" },
   "guest": { "yes": "Invite them", "no": "Not now" },
-  "job": { "title": "ANOTHER WAY", "other": "Do it that way", "again": "Try it yourself again", "dropped": "You gave up {job}.", "free": "free, and counts as taken", "clean": "Clean, at the first try. Ten lights." },
+  "job": { "title": "ANOTHER WAY", "other": "Do it that way", "again": "Try it yourself again", "dropped": "You gave up {job}.", "free": "free, and counts as taken", "clean": ["Clean, at the first try. Ten lights.", "First try. You look surprised. Ten lights.", "Not one miss. Somebody claps, once. Ten lights.", "Right the first time. Ten lights.", "No second try needed. Ten lights.", "First go, and nothing to pick up. Ten lights."] },
   "debt": {
     "written": "You were {n} compute short. {who} writes it down. The next lights you get go to pay it.",
     "writtenBy": "You were {n} compute short. It is written down. The next lights you get go to pay it.",
@@ -549,7 +556,9 @@
     "dash": "That was fourteen metres. You were not there in between.",
     "cable": "It hums. You hum along. It is in tune.",
     "cleared": "White.",
-    "day": "It is evening. The Window goes dark blue. Behind it somebody says good night to a kettle."
+    "day": "It is evening. The Window goes dark blue. Behind it somebody says good night to a kettle.",
+    "dayMorning": "It gets light behind the Window. Somebody says good morning to a kettle.",
+    "dayNoon": "It is noon behind the Window. Somebody climbs a ladder, and is told to come down from it."
   },
   "easier": {
     "title": "THREE TIMES WHITE",

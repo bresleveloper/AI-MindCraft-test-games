@@ -32,10 +32,14 @@ export function createSound(muted = () => false) {
     rain.start();
   }
   if (typeof addEventListener === 'function') for (const type of ['keydown', 'pointerdown']) addEventListener(type, start);
+  globalThis.document?.addEventListener?.('visibilitychange', () => { // a hidden tab is silent, as audio.js is
+    if (ctx) (document.hidden ? ctx.suspend() : ctx.resume())?.catch?.(() => {});
+  });
 
   function hiss({ at = 0, dur = .2, freq = 1000, q = 1, peak = .1, type = 'bandpass', to = null }) {
     const t = ctx.currentTime + at, src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
     src.buffer = noise;
+    src.loop = true; // it starts anywhere in the 2 s: without going round, a long one ran off the end and was cut
     f.type = type;
     f.frequency.setValueAtTime(freq, t);
     if (to) f.frequency.exponentialRampToValueAtTime(to, t + dur);

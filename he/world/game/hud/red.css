@@ -17,6 +17,12 @@
 .hud-flash { position: absolute; inset: 0; z-index: 3; pointer-events: none; box-shadow: inset 0 0 9em 2em rgba(255, 60, 48, .75); }
 .hud-flash.white { box-shadow: none; background: radial-gradient(ellipse at center, rgba(255, 255, 255, .92), rgba(255, 190, 182, .5) 60%, rgba(255, 70, 56, .55)); }
 .hud-flash[hidden] { display: none; }
+/* in the calm setting the white of CLEARED (game/beside.js: a cover over everything) does not flash: a dim one that comes
+   slowly and goes slowly */
+@keyframes hr-come { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  #game.hr-woke > div[style*="z-index: 30"] { background: #565C68 !important; animation: hr-come .9s ease !important; transition: opacity .6s ease !important; }
+}
 
 /* CLEARED: on the left, where the card does not stand */
 .hud-cleared { position: absolute; z-index: 3; left: 2em; top: 50%; translate: 0 -50%; box-sizing: border-box; width: 27em; max-width: calc(100% - 4em); padding: 1em 1.3em 1.1em; border-radius: .3em 1.5em 1.5em 1.5em;

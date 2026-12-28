@@ -300,7 +300,15 @@ export function lookOfEye(mesh, post, time) {
 
 // ---- words on boards: one canvas and one draw for all of them ----
 // list: [{ x, y, z, face (a heading: the way it looks), w, h, paint: (g, pw, ph) => void }]
-export function signs(stage, kit, name, list, { level = 1.1 } = {}) {
+// signs.steps(…) is the same in steps, for a place that is built while you walk (yield* signs.steps(…)): a few boards are
+// painted a step, then the canvas goes to the card, then the boards are made. All at once it was a slow frame
+export function signs(stage, kit, name, list, options) {
+  const made = signs.steps(stage, kit, name, list, options);
+  let step = made.next();
+  while (!step.done) step = made.next();
+  return step.value;
+}
+signs.steps = function* (stage, kit, name, list, { level = 1.1 } = {}) {
   const wide = 1024, rooms = [];
   let x = 0, y = 0, row = 0;
   for (const one of list) {
@@ -311,8 +319,8 @@ export function signs(stage, kit, name, list, { level = 1.1 } = {}) {
     row = Math.max(row, ph);
   }
   const high = 2 ** Math.ceil(Math.log2(y + row + 1));
-  const sheet = sign(stage, wide, high);
-  sheet.draw(g => list.forEach((one, i) => {
+  const sheet = sign(stage, wide, high), g = sheet.texture.getContext();
+  for (const [i, one] of list.entries()) {
     const [px, py, pw, ph] = rooms[i];
     g.save();
     g.beginPath();
@@ -321,7 +329,10 @@ export function signs(stage, kit, name, list, { level = 1.1 } = {}) {
     g.translate(px, py);
     one.paint(g, pw, ph);
     g.restore();
-  }));
+    if (i % 6 === 5) yield;
+  }
+  sheet.texture.update(true);
+  yield;
   const quads = list.map((one, i) => {
     const [px, py, pw, ph] = rooms[i], u0 = px / wide, u1 = (px + pw) / wide, v0 = 1 - (py + ph) / high, v1 = 1 - py / high;
     const f = [-Math.sin(one.face), 0, -Math.cos(one.face)], r = [f[2], 0, -f[0]];
@@ -337,7 +348,7 @@ export function signs(stage, kit, name, list, { level = 1.1 } = {}) {
       mesh.dispose();
     },
   };
-}
+};
 
 // words as the signs have them: a plate, a frame, centred lines [text, size 0..1 of the height, colour, y 0..1]
 export function plate(back, frame, lines) {

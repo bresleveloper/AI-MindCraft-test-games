@@ -33,7 +33,7 @@ export function create(root, data) {
     }
     return Boolean(caption) && clock < until;
   }
-  const busy = () => speaking() || BUSY.test(root.className) || Boolean(root.querySelector(':scope > .atlas:not([hidden]), :scope > .start'));
+  const busy = () => speaking() || BUSY.test(root.className) || Boolean(root.querySelector(':scope > .atlas:not([hidden]), :scope > .start, :scope > .sortdesk'));
 
   function show({ who, text, station }) {
     box.dataset.side = who;

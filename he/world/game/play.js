@@ -82,8 +82,9 @@ export function createPlay(args) {
   const later = [];            // lights and laps that came while a needle ran
   let things = [], last = null;
   let card = null;             // the card as of the last refresh
-  let goal = null, fetch = false; // [x, z] of what is next, and whether lights are to be caught first
+  let goal = null, fetch = false; // [x, z] of the rules' NEXT, and whether lights are to be caught first
   let target = null, flock = null; // where the beam stands, and the flock of lights it is on
+  let mapped = null;               // where the minimap's ring was last put: by point() alone
   let started = false, running = false;
   let standing = null;         // the thing whose circle you stand in with its card closed: Enter opens it again
   let mood = null, fades = Infinity; // Moti's face, and when it leaves his screen after the talk
@@ -140,7 +141,8 @@ export function createPlay(args) {
     places.face(mood);
   }
 
-  // the beam: on what is next, or, when you are sent for lights first, on the nearest flock that has some
+  // where NEXT points, for the beam, the minimap's ring and the distance alike: what is next; in the race, ENTER; when
+  // you are sent for lights first, the nearest flock that has some
   function point() {
     const finish = race && !race.over ? FINISH : null; // the race: the beam stands on ENTER
     if (fetch && !finish) {
@@ -152,6 +154,7 @@ export function createPlay(args) {
     const next = game.state.over ? null : target;
     stage.now.goal = next;
     props.beam(card ? null : next); // machines has a beam too: only one of them
+    if (next !== mapped) ui.map?.set({ next: (mapped = next) });
     ui.near(next ? Math.hypot(me.x - next[0], me.z - next[1]) : null);
   }
 
@@ -206,7 +209,7 @@ export function createPlay(args) {
     stage.now.about = subject();
     goal = hud.target;
     fetch = Boolean(hud.next?.lights);
-    ui.map?.set({ next: goal, things, flags: game.state.flags, lights: lights(), help: hud.help ?? null });
+    ui.map?.set({ things, flags: game.state.flags, lights: lights(), help: hud.help ?? null });
     if (turnAsked && !turned) { // "The big screen turns round. It squeaks."
       turned = true;
       places.turn?.(true);
@@ -341,7 +344,8 @@ export function createPlay(args) {
   const raceDue = () => chapter === 'day' && Boolean(other) && begin.query?.get('first') !== '0' && !game.state.over
     && !['enterFirst', 'enterSecond', 'fishDone', 'job'].some(f => game.state.flags[f]) && (game.state.at?.kind === 'intro' || (resumed && Boolean(entry.race)));
 
-  // ENTER goes down (view/moti.js gives it its dip; far: 1 m, when it learns to), and a ring of light runs through the keys
+  // ENTER goes down (view/moti.js gives it its dip; with far it goes as deep as its tray lets it, .29 m), and a ring of
+  // light runs through the keys
   function press(size, far = null) {
     places.handle?.({ type: 'key', index: ENTER, hard: true, ...(far ? { far } : {}) });
     ring(...FINISH, size, me.time);

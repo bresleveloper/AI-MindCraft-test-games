@@ -4,6 +4,7 @@ import { heading, lerp, smooth } from '../actor.js';
 
 // REACH: from there, turned .65 rad from the bell, the left arm raised .82 rad puts a finger on it (measured)
 const MOTI = [-9.147, -69.641], BELL = [-8.59, 1.15, -69.52], YOU = [-9.72, -70.85], REACH = [-8.95, -70.14];
+const IN = [-6.5, -70.3]; // through the open gate, on the garden side
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 
 export default {
@@ -13,6 +14,9 @@ export default {
       w.warp(YOU[0], YOU[1], heading(YOU, [-8.9, -69.6]));
       w.memo.rung = [];
     } else {
+      // at the bell you stand with the wall between you and the garden: you turn to the open gate
+      const at = [w.you.x, w.you.z];
+      if (Math.hypot(at[0] - YOU[0], at[1] - YOU[1]) < 1.5) w.warp(...at, heading(at, IN));
       w.memo.trail = [[w.you.x, w.you.z]];
       if (!w.moti.shown) w.moti.put(MOTI[0], MOTI[1], -Math.PI / 2);
       w.memo.moti = [w.moti.x, w.moti.z];

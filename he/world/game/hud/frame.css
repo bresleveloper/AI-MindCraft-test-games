@@ -40,7 +40,25 @@
   body:has(#game > .you > :not([hidden])) #help { padding: 0 calc(var(--u) * 21); }
   body:has(#game > .you > .sides:not([hidden])) #help { padding: 0 calc(var(--u) * 12) 0 calc(var(--u) * 36); }
 }
+/* 1500 px and less: your panels have the left of the foot. The line stands at the foot beside them, not lifted over them
+   onto your own figure (judge-final, fault 6); the key hints go over it (ui.js, stack). While a card is open it stays
+   lifted: the card has the right side */
 @media (max-width: 1500px) {
-  #game:has(> .you > :not([hidden])) > .caption { bottom: calc(var(--u) * 16); }
+  #game:has(> .you > :not([hidden])):not(.reading) > .caption { left: calc(50% + var(--u) * 8.5); bottom: .8em; max-width: min(var(--u) * 44, 100% - var(--u) * 19); }
+  #game:has(> .you > .sides:not([hidden])):not(.reading) > .caption { left: calc(50% + var(--u) * 17); max-width: min(var(--u) * 44, 100% - var(--u) * 36); }
+  #game.reading:has(> .you > :not([hidden])) > .caption { bottom: calc(var(--u) * 16); }
   body:has(#game > .you > :not([hidden])) #help { bottom: calc(var(--u) * 16); }
+  #game:has(> .sortdesk):has(> .caption:not(.leaving)) > .isle-keys { display: none !important; } /* the desk has the right */
+  #game > .hud-sprint { left: calc(50% + var(--u) * 9); } /* HAT's clock keeps right of your numbers */
+  #game:has(> .caption:not(.leaving)) > .keyhint { top: 64%; }
+  #game:has(> .caption:not(.leaving)) > .spill { top: 61%; }
 }
+/* at every width: the sorting desk (acts/sort.js) has the right, and the line stands between it and you */
+#game:has(> .you > :not([hidden])):has(> .sortdesk):not(.reading) > .caption { left: calc(50% - var(--u) * 3.5); max-width: min(var(--u) * 44, 100% - var(--u) * 42); }
+#game:has(> .you > .sides:not([hidden])):has(> .sortdesk):not(.reading) > .caption { left: calc(50% + var(--u) * 4.5); max-width: min(var(--u) * 44, 100% - var(--u) * 55); }
+@media (max-height: 760px) { #game > .sortdesk .sd-belt { height: 10em; } } /* it starts under the round map and its button */
+/* the title after an answer keeps right of your traits and under HAT's clock; the name of a place keeps right of the three
+   sides (a line up there hides it anyway: index.html) */
+#game:has(> .isle-top) > .heard-banner { left: calc(50% + var(--u) * 9); max-width: calc(100% - var(--u) * 48); }
+#game:has(> .hud-sprint:not([hidden])) > .heard-banner { top: calc(var(--u) * 10.5); }
+body:has(#game > .you > .sides:not([hidden])) #place { left: calc(var(--u) * 16); }

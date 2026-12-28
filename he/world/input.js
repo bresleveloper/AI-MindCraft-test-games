@@ -23,7 +23,8 @@ export function createInput(canvas, on) {
       return;
     }
     if (on.asking()) { // while the name is open, keys only write. A card or the first screen is up: M still mutes
-      if (e.code === 'KeyM' && !e.repeat && e.target?.type !== 'text') { on.gesture(); on.mute(); }
+      on.gesture(); // any key starts the sound: the first screen has its own music
+      if (e.code === 'KeyM' && !e.repeat && e.target?.type !== 'text') on.mute();
       return;
     }
     const move = MOVE[e.code], jump = e.code === 'Space', verb = VERBS[e.code];

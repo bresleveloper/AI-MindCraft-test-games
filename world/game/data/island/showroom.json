@@ -127,7 +127,10 @@
       "who": "sunny",
       "body": [
         { "if": { "offered": "fiveStars" }, "text": "“It’s YOU!” says Sunny. “Five customers, five TINY problems! Will you help?”" },
-        { "if": { "offered": "showroom" }, "text": "“It’s YOU!” says Sunny. She has never seen you before. “You look like somebody who needs LEGS!”" },
+        { "if": { "offered": "showroom" }, "text": "“It’s YOU!” says Sunny, as if for the very first time. “You look like somebody who needs LEGS!”" },
+        { "if": { "offered": "express" }, "text": "“Hiii!” says Sunny. “Four parcels, four lanes, one YOU! One of them is a SURPRISE for Vera!”" },
+        { "if": { "offered": "launch" }, "text": "“We’re LAUNCHING!” says Sunny. “SOCK 2! It has never been so new! Somebody has to talk to Vera’s eyes for two minutes!”" },
+        { "if": { "offered": "hands" }, "text": "“ARMS!” says Sunny. “They are already WARM! There is only one small form. It has forty pages, but they’re very THIN!”" },
         { "if": { "wants": "socks", "max": { "socks": -1 } }, "text": "“We’re not FRIENDS any more!” says Sunny. “But we COULD be! Everybody can!”" },
         { "if": { "not": { "wants": "socks" }, "job": "showroom" }, "text": "“How are the legs?” says Sunny. “Out of five? You can also say five!”" },
         { "if": { "not": { "any": [{ "wants": "socks" }, { "job": "showroom" }] } }, "text": "“Hiii!” says Sunny. “Nothing for you! Nothing at ALL! Isn’t that restful?”" }

@@ -146,26 +146,38 @@ export function createCards(data, s, ctx) {
       : cant(s.num.hacking < 1 ? d.hackCant : weak ? say(d.hackWeak, { half }) : null);
   }
 
+  // The big island has its own rule for a try that is seen: from Thursday morning a red light, and the third one is
+  // CLEARED, not Moti and Roni (judge, fault 8). Its words are day one's keys with `Island`; a key without one is day one's.
+  // Where no red light is counted (the island before that morning; the crossing, which has no hearing) they end in `Early`
+  const counted = () => (island() ? s.num.day >= RULES.redDay : Boolean(book.scenes.hearing));
+  const lockWord = key => (!counted() && ui.hack[`${key}Early`]) || (island() && ui.hack[`${key}Island`]) || ui.hack[key];
+
   // What being seen would take from you, in numbers, on top of the try itself. It is worked out as core.js does it:
   // the price of the try, then what is added, then the share of each number
   function ifSeen(scene) {
     const door = scene.type === 'door', at = scene.target, num = { trust: s.num.trust, hacking: s.num.hacking, compute: s.num.compute };
     if (!s.rules.includes('noThink')) num.compute = Math.max(0, num.compute - RULES.try);
     const was = { ...num };
-    let level = s.levels[at];
+    let level = s.levels[at], red = 0;
     for (const e of list((door ? book.hack : scene).seen.do)) {
       if (!holds(e.if)) continue;
       for (const [k, by] of Object.entries(e.add ?? {})) if (k in num) num[k] = Math.max(0, num[k] + by);
       if (e.pct) for (const k in num) num[k] -= Math.ceil((num[k] * -e.pct) / 100);
       const by = (e.levelHere ?? 0) + (e.level?.[at] ?? 0);
       if (by) level = Math.max(5, Math.min((version().levels?.[at] ?? level) + RULES.harder, level + by));
+      red += e.red ?? 0;
     }
+    // a red light costs trust too, once they are counted (core.js, redLight)
+    if (island() && counted()) num.trust = Math.max(0, num.trust - red * RULES.redTrust);
     const lost = Object.keys(num).filter(k => num[k] < was[k]).map(k => `${was[k] - num[k]} ${ui.numbers[k].name.toLowerCase()}`);
     const harder = level - s.levels[at];
-    const last = s.num.seen + 1 >= RULES.seen && book.scenes.hearing; // then it is no longer only about numbers
+    // which one this would be, and whether it is the last: then it is no longer only about numbers. The island counts its
+    // red lights (they go out at a day's end), day one every try that was seen
+    const n = Math.min(RULES.seen, (island() ? s.num.red : s.num.seen) + 1);
+    const last = island() ? red > 0 && s.num.red + 1 >= RULES.reds : s.num.seen + 1 >= RULES.seen && book.scenes.hearing;
     const what = lost.join(', ').replace(/, ([^,]*)$/, `${ui.parts.and}$1`), key = last ? 'warnLast' : harder > 0 ? (door ? 'warnLock' : 'warnWall') : 'warn';
-    const words = (!what && ui.hack[`${key}Bare`]) || ui.hack[key]; // with nothing to lose it does not say that you lose nothing
-    return say(words, { n: Math.min(RULES.seen, s.num.seen + 1), harder, lost: what || ui.parts.nothing });
+    const words = (!what && lockWord(`${key}Bare`)) || lockWord(key); // with nothing to lose it does not say that you lose nothing
+    return say(words, { n, harder, lost: what || ui.parts.nothing });
   }
 
   // what Moti and Roni call you now, from the last thing they saw you do. Roni may have no name for you yet
@@ -319,7 +331,7 @@ export function createCards(data, s, ctx) {
       return {
         title: h.title, body: [...at.lead, ...lines(scene.type === 'door' ? book.hack.body : scene.body, more), ...(c.quiet < RULES.quiet && !scene.polite ? [h.listen] : [])],
         // your first try where you can be seen: what half the lock does, and what the third red light does
-        first: scene.polite || s.risked ? null : `${say(scene.type === 'door' ? h.enoughLock : h.enoughWall, { wall: c.wall, half: Math.ceil(c.wall / 2) })} ${h.reds}`,
+        first: scene.polite || s.risked ? null : `${say(scene.type === 'door' ? h.enoughLock : h.enoughWall, { wall: c.wall, half: Math.ceil(c.wall / 2) })} ${lockWord('reds')}`,
         duel: {
           you: { n: c.skill, label: you }, them: { n: c.wall, label: scene.type === 'door' ? d.lock : d.wall },
           rows: scene.polite

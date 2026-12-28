@@ -4,7 +4,7 @@
 // decide, this shows them. PLAY's file.
 //   const play = await createIsle(g)      g: main.js's, with kit, cast, agent, land, turf, effects (main-island.js)
 import { createHat } from '../cast/hat.js';
-import { BLOCKS, LOOKS, PLACES, TURF_INK, turfAt } from '../isle/map.js';
+import { BLOCKS, LOOKS, PLACES, STAIR, TURF_INK, turfAt } from '../isle/map.js';
 import { underRim } from '../isle/places/links.js';
 import { PLACE_FILES } from '../isle/solids.js';
 import { straight, way } from '../isle/ways.js';
@@ -65,6 +65,19 @@ const TALK = 3.2; // s: a caption of a race waits until the one before has been 
 const faceTo = ([x, z], [tx, tz]) => Math.atan2(-(tx - x), -(tz - z)); // yaw 0 faces -z
 const cap = word => word[0].toUpperCase() + word.slice(1);
 
+// ---- three small questions that the tests ask too (test/island.test.js, test/hat.test.js) ----
+// The words of a moment (ui.json `moments`). A day begins as a part goes on at the bench: the first in the evening, then
+// Thursday's morning and its noon (judge, fault 7)
+export const momentLine = (moments, id, n) => (id === 'day' && moments?.[['dayMorning', 'dayNoon'][n - 2]]) || moments?.[id];
+// on the Long Stair and at the Door on top of it no job rings: it is hundreds of metres from all of them
+export const onStair = (x, z) => Math.abs(x) < STAIR.x && z < STAIR.z0;
+// HAT may come to race: not in the second a job ends, and never while another HAT is still to be seen.
+// now, job: when the last job ended, raced: when a HAT last raced (all in s of the walker's clock)
+const HAT_WAIT = 30; // s after a job
+const HAT_GONE = 20; // s after a race: on a marked line its figure runs on till its own time is up, and 2.5 s (sprints.js)
+export const hatOut = (now, raced) => now - raced < HAT_GONE;
+export const hatMayCome = (now, job, raced) => now - job >= HAT_WAIT && !hatOut(now, raced);
+
 const load = async path => {
   try {
     return await import(path);
@@ -107,6 +120,7 @@ export async function createIsle(g) {
   let called = false, hinted = ''; // called: you have used F, and somebody near is no reason to say it any more
   let walked = BREATHER, last = null; // m walked since the last card closed (the BREATHER) · where you were
   let littleAt = 'little', hailed = -Infinity; // the spot the little one's body stands by · when it spoke up
+  let jobDone = -Infinity, hatRan = -Infinity; // when the last job ended · when a HAT last raced (hatMayCome)
   let filmed = false; // the Window shows the still of a card
   let talked = -Infinity, met1 = 0; // met1: when the show of the first meeting began
   const bodies = new Map(), guests = new Map(), rings = [], said = new Set(), met = new Set();
@@ -271,7 +285,9 @@ export async function createIsle(g) {
   let sitter = null;
   function hatSits() {
     const spot = story.books.island.spots?.hatStair;
-    const on = Boolean(spot && hand.things.some(t => t.id === 'hatStair') && cast.knows?.('hat'));
+    // not while another HAT is out, on a trail or on a marked line: two hats at once are one too many
+    const away = hatOut(you.time, hatRan) && !(hand.card && hand.about === 'hatStair');
+    const on = Boolean(spot && !away && hand.things.some(t => t.id === 'hatStair') && cast.knows?.('hat'));
     if (on && !sitter) sitter = cast.make('hat', { at: spot.at, yaw: faceTo(spot.at, [spot.at[0], spot.at[1] + 30]), name: false }); // it looks down the way up; the spot's label names it
     else if (!on && sitter) { sitter.dispose(); sitter = null; }
     sitter?.mood(hand.card && hand.about === 'hatStair' ? 'talk' : 'idle');
@@ -345,7 +361,8 @@ export async function createIsle(g) {
   }
 
   // ---- the twelve moments (M5): view/effects.js draws and sounds each; here its small words are said, the rare ones
-  // each time, the others the first time. The music takes the colour of whose ground you stand on (audio.land) ----
+  // each time, the others the first time (words: what fills them; quiet: none). The music takes the colour of whose
+  // ground you stand on (audio.land) ----
   const RARE = ['part', 'slat', 'guest', 'cleared', 'day'], SMALL = ['hit', 'dash', 'cable'];
   let told = new Set(), turned = null, slatIn = 0, dayWas = null, landWas = '';
   // effects.js holds one moment at a time, a contest's the greatest: a rare one that comes with it waits (s left of it)
@@ -355,7 +372,7 @@ export async function createIsle(g) {
     if (busy > 0 && RARE.includes(id)) { due.push([id, at, words]); return; }
     if (!SMALL.includes(id)) busy = 2;
     g.effects?.moment?.(id, at);
-    const line = story.ui.moments?.[id];
+    const line = !words?.quiet && momentLine(story.ui.moments, id, words?.n);
     if (!line || (told.has(id) && !RARE.includes(id))) return;
     told.add(id);
     hand.say(line.replace(/\{(\w+)\}/g, (all, key) => words?.[key] ?? all));
@@ -445,13 +462,14 @@ export async function createIsle(g) {
   }
 
   // ---- the telephones: after a quiet moment the one that rings is heard, then you see who it is. Each waits its own time,
-  // counted while you walk, and they never ring back to back ----
+  // counted while you walk, and they never ring back to back. On the Long Stair no call for a job comes ----
   let rest = 0, afterJob = false; // s until the next may ring; a job was just done, so its offers wait
   function calls(dt) {
     if (!rings.length || walked < BREATHER || hand.card || hand.player.id || hand.pending || gangs.loose || racing() || you.ride || (act && act.kind !== 'go')) return; // not while you pick up, race or ride, nor just after a card
     let one = rings.find(r => r.rang);
     if (!one) {
-      const may = r => !r.idle || !hand.game.state.work.doing; // a follow-up call waits till your hands are free
+      // a follow-up call waits till your hands are free; one with work in it till you are off the Long Stair
+      const may = r => (!r.idle || !hand.game.state.work.doing) && !((jobs.has(r.id) || r.id === 'twoCalls') && onStair(you.x, you.z));
       rest -= dt;
       for (const r of rings) if (may(r)) r.left -= dt;
       one = rest <= 0 && rings.find(r => may(r) && r.left <= 0);
@@ -506,6 +524,7 @@ export async function createIsle(g) {
     if (s.work.doing && QUESTS.includes(t.id) && hand.game.step()?.to !== t.id) return true;
     // while you race HAT, on its trail or on a sprint line, nothing opens by itself and holds your feet: the key asks
     if (racing() && hand.game.step()?.to !== t.id) return true;
+    if (t.id === 'hatStair' && hatOut(you.time, hatRan)) return true; // it is not sitting there yet (hatSits)
     if (t.id !== 'shula' || hand.game.step()?.to === t.id) return false;
     if (s.work.doing) return true;
     if (PARTS.some(p => s.made[p] && !s.flags[`bench${cap(p)}`]) || (PARTS.every(p => s.flags[`bench${cap(p)}`]) && !s.voice)) return false;
@@ -542,8 +561,9 @@ export async function createIsle(g) {
 
   function rival(dt) {
     const s = hand.game.state;
+    if (racing()) hatRan = you.time;
     for (const e of hat.step({
-      you, after: PARTS.some(p => s.made[p]), show: Boolean(hand.player.id), target: targetNow(),
+      you, after: PARTS.some(p => s.made[p]) && hatMayCome(you.time, jobDone, hatRan), show: Boolean(hand.player.id), target: targetNow(),
       quiet: Boolean(hand.card || hud.open || gangs.loose || sprints?.running || you.ride || (act && act.kind !== 'go')),
       seat: hand.things.find(t => t.id === 'hatStair')?.at, // its fork on the stair: the trail that ends there it leaves be
     }, dt)) raced(e);
@@ -686,15 +706,17 @@ export async function createIsle(g) {
           return true;
         case 'part':
           celebrate();
-          if (e.id !== 'switch') moment('part');
+          // a part of the body is only on its way to the bench: its picture now, no "It fits". The bench says that
+          // itself as the part goes on (shows.benchDay). A voice has no bench to go to: it fits at once
+          if (e.id !== 'switch') moment('part', undefined, { quiet: PARTS.includes(e.id) });
           if (e.id === 'voice' && e.by === 'own') setTimeout(() => audio.play('own', { voice: heard(hand.game.state.flags) }), 900);
           return true;
         case 'job':
           audio.play(e.now === 'done' ? 'chord' : e.now === 'step' ? 'line' : 'answer');
-          if (e.now === 'done') { afterJob = true; nextRing(e.id); }
+          if (e.now === 'done') { afterJob = true; jobDone = you.time; nextRing(e.id); }
           if (e.now === 'dropped') hand.say(String(story.ui.job?.dropped ?? '').replace('{job}', story.books.island.jobs?.[e.id]?.title ?? e.id));
           return true;
-        case 'day': moment('day'); hat.stop(); sprints?.stop(); regrow(); return true;
+        case 'day': moment('day', undefined, { n: e.n }); hat.stop(); sprints?.stop(); regrow(); return true;
         case 'law': audio.play('answer'); return true;
         case 'red': // a red light, from Thursday morning on (the rules count them, and the line is theirs)
           hand.fx.ring({ at: [you.x, you.y + 1.2, you.z], size: 9, colour: '#FF4D6D', length: 1.1 });
@@ -788,8 +810,10 @@ export async function createIsle(g) {
     passing,
     keep: () => ({ ...beside?.keep(), hat: hat.keep(), sprints: sprints?.keep(), moments: [...told] }),
     seenFrom: id => beside?.seenFrom(id),
-    // the little one, once met, walks about with you: the name over its first place shows only from far off
-    unlabelled: t => t.id === 'little' && hand.game.state.flags.littleMet && Math.hypot(you.x - t.at[0], you.z - t.at[1]) < 30,
+    // the little one, once met, walks about with you: the name over its first place shows only from far off. HAT's name on
+    // the stair goes with its body while a HAT is out
+    unlabelled: t => (t.id === 'little' && hand.game.state.flags.littleMet && Math.hypot(you.x - t.at[0], you.z - t.at[1]) < 30)
+      || (t.id === 'hatStair' && hatOut(you.time, hatRan) && !(hand.card && hand.about === 'hatStair')),
     restore(entry) {
       beside?.restore(entry.beside);
       hat.restore(entry.hat);

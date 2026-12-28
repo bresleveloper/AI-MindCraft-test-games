@@ -59,7 +59,11 @@
         "why": "A second door is often the best answer to a queue. It also needs somebody who watches it."
       },
       "unseen": { "do": { "add": { "hacking": 5 } }, "did": "It holds. “Please, take your time,” say both robots." },
-      "seen": { "did": "An eye turns round. “It’s for US,” say both robots. The eye looks at the queue. It writes down half a red light, and rounds it up." }
+      "seen": {
+        "do": { "red": 1 },
+        "did": "An eye turns round. “It’s for US,” say both robots. The eye looks at the queue. It writes down half a red light, and rounds it up.",
+        "early": "An eye turns round. “It’s for US,” say both robots. The eye looks at the queue. It writes down half a red light, and rounds it down."
+      }
     },
     "queueEnd": {
       "who": "queue",

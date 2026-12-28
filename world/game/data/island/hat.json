@@ -49,7 +49,7 @@
         {
           "id": "hold",
           "do": "hold",
-          "what": "three cables",
+          "what": "three cables in the dark",
           "at": [[-46, -20], [0, 30], [46, -20]],
           "time": 120,
           "lasts": 29,
@@ -61,8 +61,8 @@
             { "if": { "friend": "socks" }, "who": "sunny", "n": 1, "line": "Sunny comes bouncing up the hill in the dark. She ties a cable down with a sock. “It’s the STRETCH!” she says." },
             { "who": "tirza", "n": 1, "line": "Nobody comes. Then somebody does: Tirza, on one hinge, up the whole hill. “I have nearly a battery,” she says. She takes a cable." }
           ],
-          "says": ["The first cable is warm. It wants to go home.", "Above you the giant leans a little to the left.", "“Hold on,” says Shula. “It’s only a minute. And one more.”"],
-          "next": "Hold three cables. Run from one to the next, before they let go.",
+          "says": ["“You can let go,” says the dark, in your voice. “I would.”", "Above you the giant leans a little to the left.", "“Hold on,” says Shula. “It’s only a minute. And one more.”"],
+          "next": "Hold three cables in the dark. Run from one to the next. Somebody is coming.",
           "miss": "It leans, and groans, and somebody catches it. You get one more minute.",
           "other": {
             "text": "“I can hold one,” says something small beside you. It is very dark, and very small. “For {cost} lights. Now or later.”",

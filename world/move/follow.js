@@ -104,6 +104,12 @@ function fitted(v, at, yaw) {
   return v.yaw;
 }
 
+// a place may say from which side a card about something there is looked at: SPOTS[..].view, a heading (0: from the
+// south, looking north). Zip sits at the open front of a slab that leans out over him: from any other side the camera
+// sees a roof. The view may turn SWAY off that side, to keep what the card is about in the picture
+const SWAY = rad(35);
+const sideOf = at => Object.values(SPOTS).find(p => p.view !== undefined && Math.hypot(p.x - at[0], p.z - at[1]) < 1)?.view;
+
 // the card's thing: the view turns to it, and again whenever it has left the middle of the picture. Your hand wins: not
 // while it drags, and if it has dragged during this card not until it has been still for 10 s
 function attend(v, s, card, dt, calm) {
@@ -111,13 +117,16 @@ function attend(v, s, card, dt, calm) {
   const at = card?.about;
   if (!at) { Object.assign(v, { seen: null, turning: false }); return; }
   const key = `${Math.round(at[0])} ${Math.round(at[1])}`;
-  if (v.seen !== key) Object.assign(v, { seen: key, turning: true, dragged: false });
+  if (v.seen !== key) Object.assign(v, { seen: key, side: sideOf(at), turning: true, dragged: false });
   if (v.dragging) { Object.assign(v, { turning: false, dragged: true }); return; }
   if (v.dragged && v.since < T.idleAfter) return;
-  if (!v.turning && Math.abs(across(v, at, card.aspect ?? 16 / 9)) <= MIDDLE) return;
-  if (Math.hypot(s.x - at[0], s.z - at[1]) < 0.5) { v.turning = false; return; } // you stand on it: there is no way to it
-  // to face it; past a low one, so that it is left of the wisp
-  const to = wrap(Math.atan2(s.x - at[0], s.z - at[1]) - (card.low ? rad(T.camPast) : 0));
+  const sided = v.side !== undefined, wrong = sided && Math.abs(wrap(v.yaw - v.side)) > SWAY + 0.01;
+  if (!v.turning && !wrong && Math.abs(across(v, at, card.aspect ?? 16 / 9)) <= MIDDLE) return;
+  const on = Math.hypot(s.x - at[0], s.z - at[1]) < 0.5;
+  if (on && !sided) { v.turning = false; return; } // you stand on it: there is no way to it
+  // to face it; past a low one, so that it is left of the wisp; and from its own side, where the place says one
+  let to = wrap(Math.atan2(s.x - at[0], s.z - at[1]) - (card.low ? rad(T.camPast) : 0));
+  if (sided) to = on ? v.side : wrap(v.side + clamp(wrap(to - v.side), -SWAY, SWAY));
   const off = wrap(fitted(v, over(v, s), to) - v.yaw);
   v.yaw = v.free = wrap(v.yaw + off * (calm ? 1 : toward(6, dt)));
   v.turning = Math.abs(off) > 0.004;

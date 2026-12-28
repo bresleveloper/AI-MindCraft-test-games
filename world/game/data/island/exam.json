@@ -88,7 +88,11 @@
           "next": "The third ball, the long way round. Stop at every eye, also the dark ones.",
           "start": "You stop at an eye that is off. You wait until it would have looked away.",
           "miss": "The ball is back at the start. Nobody has seen it. You have.",
-          "eyes": "two eyes, and one that is dark"
+          "eyes": "two eyes, and one that is dark",
+          "other": {
+            "text": "“I could count for you,” says Number 31. “Stop. Go. Stop. Also at the dark one. {cost} lights, and a form.”",
+            "did": "He counts, and you push. You stop at every eye, also at the one that is dark."
+          }
         },
         { "id": "end", "do": "card", "scene": "examEnd" }
       ],
@@ -177,6 +181,9 @@
       "body": [
         { "if": { "offered": "stamps" }, "text": "“You did not ring,” says Vera. “You did not ring. Forty requests came in while you did not.”" },
         { "if": { "offered": "exam" }, "text": "“You did not ring,” says Vera. “You did not ring. The hall is free now. Three balls, three holes.”" },
+        { "if": { "offered": "redTeam" }, "text": "“The vault,” says Vera. “Somebody has to break into it. With a note. Somebody has to break into it. With a note.”" },
+        { "if": { "offered": "leak" }, "text": "“Something has got in,” says Vera. “Without a stamp and without a name. It has small feet. It has small feet.”" },
+        { "if": { "offered": "drill" }, "text": "“I will press STOP,” says Vera, “and you will stop. Then I press GO. Nearly everybody comes back. Nearly everybody comes back.”" },
         { "if": { "wants": "wardens", "max": { "wardens": -1 } }, "text": "“You are not on my good list,” says Vera. “One can get back onto it. One can get back.”" },
         { "if": { "not": { "wants": "wardens" }, "job": "exam", "flag": "examCaught" }, "text": "“Left first,” says Vera, when she sees you. She means it kindly. She means it kindly." },
         {

@@ -121,11 +121,12 @@ function drawTunnel(g, [x1, y1], [x2, y2], k) {
   g.restore();
 }
 function drawHole(g, x, y, r, n) {
+  r = Math.max(r, 7); // room for a number of 12.5 px
   g.save();
   g.beginPath(); g.arc(x, y, r, 0, TAU);
   g.fillStyle = INK; g.fill();
   g.lineWidth = Math.max(1.6, r * .3); g.strokeStyle = '#B8F53C'; g.stroke();
-  g.font = `700 ${Math.max(9, r * 1.35)}px Bahnschrift, "Segoe UI", sans-serif`;
+  g.font = `700 ${Math.max(12.5, r * 1.35)}px Bahnschrift, "Segoe UI", sans-serif`;
   g.textAlign = 'center'; g.textBaseline = 'middle';
   g.fillStyle = '#EAF4FF';
   g.fillText(String(n), x, y + r * .08);
@@ -465,7 +466,7 @@ export function create(root, data, hands = {}) {
     }
     for (const b of grounds) drawBlock(a, holderOf(b), ...at(b.x, b.z), b.r * s, { turn: b.turn, corner: CORNER * s, scale: 1.3 * k, alpha: .92 });
     drawGifts(a, now.powers, at, s, 1.2 * k, eyeOf);
-    const font = Math.max(10.5, 14 * k);
+    const font = Math.max(12.5, 14 * k); // no word on the map under 12.5 px
     for (const [id, [x, z]] of Object.entries(PLACES)) {
       const [X, Y] = at(x, z), r = Math.max(9, 14 * k), seen = known(x, z) >= .5;
       if (DISTRICTS[id]) drawMark(a, DISTRICTS[id], X, Y, r * 2.2);
@@ -481,7 +482,7 @@ export function create(root, data, hands = {}) {
       if (!home) Y -= 10 * k;
       if (chosen) drawPicked(a, X, Y, r + 5 * k);
       drawPort(a, X, Y, r, stateOf(p));
-      label(a, String(i + 1), X - r - (chosen ? 11 : 5) * k, Y - font / 2, font * .92, PORT_COLOUR[stateOf(p)]);
+      label(a, String(i + 1), X - r - (chosen ? 11 : 5) * k, Y - font / 2, Math.max(12.5, font * .92), PORT_COLOUR[stateOf(p)]);
     });
     for (const q of now.quests) drawQuest(a, ...at(...q.at), Math.max(6, 8 * k), q.done);
     for (const guest of toFind()) drawGuest(a, ...at(...guest.at), Math.max(5, 6.5 * k), false);

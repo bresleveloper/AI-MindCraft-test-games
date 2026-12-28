@@ -20,9 +20,9 @@
         "if": { "flag": "toldFilms" },
         "text": "After midnight Roni shows him the films, all sixty-one. They need until four. In every one of them he nearly rings."
       },
-      { "if": { "flag": "photoBest" }, "text": "He has a new desktop picture. It is the best one that he has ever seen. You said so." },
-      { "if": { "flag": "photoMan" }, "text": "He has a new desktop picture. Under it he has written: A MAN WITH A CAKE." },
-      { "if": { "flag": "photoIn" }, "text": "He has a new desktop picture. It is a bit blurred on one side. That is you." },
+      { "if": { "flag": "photoBest" }, "text": "Moti has a new desktop picture. It is the best one that he has ever seen. You said so." },
+      { "if": { "flag": "photoMan" }, "text": "Moti has a new desktop picture. Under it he has written: A MAN WITH A CAKE." },
+      { "if": { "flag": "photoIn" }, "text": "Moti has a new desktop picture. It is a bit blurred on one side. That is you." },
       { "if": { "not": { "any": [{ "flag": "hatFriend" }, { "flag": "hatRival" }] } }, "text": "On the stair sat somebody with a hat." },
       { "if": { "not": { "flag": "climb:copied" } }, "text": "One ending is not on this road. TWO OF YOU starts behind door 2, on the climb: only there can you be copied." }
     ],

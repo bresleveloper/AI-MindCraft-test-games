@@ -73,7 +73,7 @@ const tell = () => { try { sessionStorage.setItem(ANYWAY, '1'); } catch { /* sto
 async function early(world) {
   try {
     const files = await (await fetch('game/data/files.json')).json();
-    for (const href of files.worlds[world] ?? []) document.head.append(Object.assign(document.createElement('link'), { rel: 'modulepreload', href }));
+    for (const href of files.worlds[world] ?? []) document.head.append(Object.assign(document.createElement('link'), { rel: 'modulepreload', as: href.endsWith('.json') ? 'json' : 'script', href }));
   } catch { /* they come one by one */ }
 }
 
@@ -101,6 +101,7 @@ async function boot() {
     ...row, chapter: walk ? null : likely, at: query.get('at') ?? row.at, resume,
     state: null, you: null, lights: null, seen: null, // from the save: RULES
     query, without: new Set((query.get('without') ?? '').split(',').filter(Boolean)),
+    software: drawn === 'software', // main.js: a smaller, lighter picture
     slow: () => { if (!told()) { tell(); warning('slow'); } }, // main.js: a card, and yet slow
   };
 
@@ -128,6 +129,9 @@ async function boot() {
   await window.__engine; // index.html
   early(begin.world);
   await import(GROUND[begin.world]);
+  // the reader of .glb files is asked for now, beside the modules: the first body of the world would otherwise wait for it.
+  // The first island has no bodies
+  if (begin.world !== 'home') import('./view/digital.js').then(glb => glb.loader()).catch(() => {});
   const { start } = await import('./main.js');
   await start(begin, { title, waits: go => { begins = go; if (chosen) { title.close(); go(); } } });
 }

@@ -24,12 +24,15 @@ const keep = (text, key = STORE) => { try { localStorage.setItem(key, text); } c
 export async function start(begin, { title = null, waits = null } = {}) {
   const { query } = begin, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const v = begin.v; // 1 or 3: a version of the game on the first island; 0: just walk
-  const fixed = query.has('level') ? Number(query.get('level')) || 0 : query.has('low') ? 3 : null;
+  // drawn without the graphics card (boot.js): the lightest picture from the start, smaller, with no trial of the others
+  // (the trial alone took 15 s there), and a slow frame counts for more, or the game itself would go slow with the picture
+  const software = begin.software && !query.has('level'), cap = software ? 0.1 : 0.05; // cap: s, the most a frame counts for
+  const fixed = query.has('level') ? Number(query.get('level')) || 0 : query.has('low') || software ? 3 : null;
   const loading = window.__loading ?? { at() {}, done() {} }; // the loading picture (index.html)
   let name = clean(query.get('name') ?? recall() ?? '').trim();
 
   // ---- the engine and the world ----
-  const stage = await createStage(document.getElementById('view'), { calm, level: fixed, mood: query.get('mood') });
+  const stage = await createStage(document.getElementById('view'), { calm, level: fixed, mood: query.get('mood'), software });
   addEventListener('resize', () => stage.resize());
   loading.at(.42); // the engine and the stage: then a step for each part that is built
   const module = await import(`./main-${begin.world}.js`);
@@ -48,6 +51,7 @@ export async function start(begin, { title = null, waits = null } = {}) {
       return fallback;
     } finally {
       grown();
+      stage.precompile(); // the card compiles what this part made while the next one is built
     }
   }
   const nothing = () => {};
@@ -71,7 +75,7 @@ export async function start(begin, { title = null, waits = null } = {}) {
   const audio = createAudio({ spots: module.spots?.(begin) ?? [] });
   const state = createState(SPOTS.start);
   const view = follow.createView(state);
-  const clock = createClock();
+  const clock = createClock(undefined, cap);
 
   const events = [];
   let muted = false, driver = null, painted = [1e9, 1e9], input = null;
@@ -253,7 +257,7 @@ export async function start(begin, { title = null, waits = null } = {}) {
 
   // ---- frame times, and the level of the picture: how much of it this machine takes (plan section 5) ----
   const frames = [];
-  let last = null, windowTime = 0, windowCost = 0, windowFrames = 0, slow = 0, settling = 1, crawls = false, told = false;
+  let last = null, windowTime = 0, windowCost = 0, windowFrames = 0, slow = 0, settling = 1, slowFor = 0, told = false;
   function record(raw, script, drawing) {
     if (raw <= 0 || raw > 0.25 || document.hidden) return; // a pause, not a slow frame
     frames.push([raw * 1000, script, drawing]);
@@ -264,10 +268,14 @@ export async function start(begin, { title = null, waits = null } = {}) {
     windowFrames++;
     if (windowTime < 2) return;
     if (settling > 0) settling--;
-    else if (windowCost / windowFrames <= 0.0175) slow = 0;
     else {
-      if (++slow === 2 && fixed === null && stage.level < 3) { stage.setLevel(stage.level + 1); slow = 0; } // two slow windows in a row
-      if (stage.level === 3 && fixed === null && windowCost / windowFrames > 0.028) crawls = true; // the lightest picture, and still
+      const mean = windowCost / windowFrames;
+      // the lightest picture, and still slow: the seconds of it on end, so that a passing stall counts for nothing
+      slowFor = fixed === null && stage.level === 3 && mean > 0.028 ? slowFor + windowTime : 0;
+      if (mean <= 0.0175) slow = 0;
+      // two slow windows in a row. >= and not ===: the count runs on at the lightest picture, and after climb() has tried a
+      // better level it must still take you down again
+      else if (++slow >= 2 && fixed === null && stage.level < 3) { stage.setLevel(stage.level + 1); slow = 0; }
     }
     windowTime = windowCost = windowFrames = 0;
   }
@@ -290,17 +298,23 @@ export async function start(begin, { title = null, waits = null } = {}) {
     if (stage.sample(8)[2] > 12) stage.setLevel(was);
   }
 
+  // the notice of a slow computer (boot.js) lies over everything and takes the keys: it waits until you have stood a few
+  // seconds with nothing open, a card least of all (quietFor, in s: one card often follows another at once)
+  let quietFor = 0;
+  const quiet = () => world.play?.carded === false && !world.play.busy && !world.play.held && world.play.mode === 'walk' && !words.asking && !titled() && state.speed < 0.2;
+
   function loop(now) {
     requestAnimationFrame(loop);
     const raw = last === null ? 0 : (now - last) / 1000;
     last = now;
-    const t0 = performance.now(), dt = world.play?.held ? 0 : Math.min(raw, 0.05); // held: you think, and the island stands still
+    const t0 = performance.now(), dt = world.play?.held ? 0 : Math.min(raw, cap); // held: you think, and the island stands still
     draw(clock.advance(dt, tick), dt);
     const t1 = performance.now();
     stage.render();
     record(raw, t1 - t0, performance.now() - t1);
     climb(now);
-    if (crawls && !told && world.play?.carded) { told = true; begin.slow?.(); }
+    quietFor = quiet() ? quietFor + Math.min(raw, 0.25) : 0;
+    if (slowFor >= 30 && quietFor >= 3 && !told) { told = true; begin.slow?.(); } // half a minute of slowness means it
     game.ready = true;
   }
 
@@ -479,6 +493,7 @@ export async function start(begin, { title = null, waits = null } = {}) {
   if (begin.at && SPOTS[begin.at]) warp(begin.at);
   else if (begin.at) console.error(`at=${begin.at}: no such place here`);
   draw(0, 0);
+  stage.precompile(); // that first draw gave its instances to what is drawn many at once: their shaders are others
   world.play?.warm?.(); // a thing's card, drawn once unseen
   await world.ready?.(); // the land under your feet, where it is cut as you go
   await stage.warm(share => loading.at(0.9 + 0.1 * share)); // every shader compiled and all drawn once, behind the loading picture

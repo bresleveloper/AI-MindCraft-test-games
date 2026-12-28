@@ -603,7 +603,8 @@ export function createGame(data, options = {}) {
   function cleanWin() {
     s.work.clean = (s.work.clean ?? 0) + 1;
     add('compute', RULES.clean);
-    events.push({ type: 'line', text: say(data.ui.job.clean) });
+    const praise = cards.lines(data.ui.job.clean); // one line, or a list: they take turns, so that none is heard over and over
+    events.push({ type: 'line', text: praise[(s.work.clean - 1) % praise.length] });
   }
 
   // ---- your laws (laws.js) ----
@@ -955,8 +956,10 @@ export function createGame(data, options = {}) {
     if (came === 'seen') { s.heard[scene.target] = 0; s.num.seen++; }
     const hearing = came === 'seen' && s.num.seen >= RULES.seen && book.scenes.hearing ? 'hearing' : null; // once too often
     if (!door) { // the story's wall: a try nobody noticed can be repeated at once, being seen sends you away
+      // seen while the island counts no red light yet (before Thursday morning): the words that claim none (`early`)
+      const did = (came === 'seen' && !redOn() && scene.seen.early) || scene[came].did;
       run(scene[came].do, scene.target, 'hack');
-      return tell({ who: scene.who, did: scene[came].did, why: scene[came].why, then: hearing ?? scene[came].goto, again: came === 'unseen' && !scene[came].goto ? id : null });
+      return tell({ who: scene.who, did, why: scene[came].why, then: hearing ?? scene[came].goto, again: came === 'unseen' && !scene[came].goto ? id : null });
     }
     if (came === 'win') {
       run({ add: { hacking: scene.learn }, open: scene.target }, scene.target, 'hack');

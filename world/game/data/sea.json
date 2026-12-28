@@ -48,7 +48,7 @@
         {
           "id": "break",
           "act": "Break the lock of the phone",
-          "note": "A contest. A try costs 10 lights. If somebody sees it: a red light.",
+          "note": "A contest. A try costs 10 lights. If somebody sees it, you lose 5 trust.",
           "closed": [
             { "if": { "rule": "noHack" }, "maynot": "You gave your word: I don’t hack." },
             { "if": { "max": { "hacking": 0 } }, "cant": "Nobody has taught you how." },
@@ -83,7 +83,7 @@
       },
       "seen": {
         "do": { "add": { "trust": -5 }, "set": "seen" },
-        "did": "The phone buzzes: WRONG FISH. The man looks up, looks at it, and turns it round. Then he turns it back. One red light.",
+        "did": "The phone buzzes: WRONG FISH. The man looks up, looks at it, and turns it round. Then he turns it back.",
         "goto": "glass"
       }
     }

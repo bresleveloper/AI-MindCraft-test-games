@@ -5,7 +5,7 @@
   "scenes": {
     "veraLift": {
       "who": "vera", "title": "REALLY DONE?", "wait": "I want to think about it",
-      "body": ["Only one form lies on Vera’s desk. THE LIFT, it says. REALLY DONE. “They say that it is done,” says Vera. “You have just come up in it.”", "You have. One screw sings. You don’t know what that means. She holds the stamp over the paper. “Shall I sign?” she says. “Shall I sign?”"],
+      "body": ["Only one form lies on Vera’s desk. THE LIFT, it says. REALLY DONE. “They say that it is done,” says Vera. “Ride it with me.”", "You ride up, and down again. One screw sings. You don’t know what that means. She holds the stamp over the paper. “Shall I sign?” she says. “Shall I sign?”"],
       "options": [
         { "id": "not", "say": "Not done. One screw sings.", "note": "Forty clerks will have to walk.", "seal": "done", "do": { "add": { "trust": 5 }, "set": "veraFriend" }, "did": "Vera closes her eyes. “Say that again,” she says. You say it again. Then she opens a drawer. In it stands a very small new bottle of ink.", "why": "“I don’t know” and “not done” are the two most useful things that an agent can report." },
         { "id": "listen", "say": "I don’t know. Come and listen with me.", "seal": "done", "cost": 10, "do": { "add": { "kind": 1 }, "set": "veraFriend" }, "did": "You both stand in a dark lift and listen to a screw. “Not done,” whispers Vera. “Not done.” It is the best evening of her working life. On the way out she buys ink." },

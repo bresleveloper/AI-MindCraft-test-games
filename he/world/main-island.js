@@ -20,6 +20,7 @@ export async function wire(g) {
   const grass = await part('isle/view/grass', 'createGrass', { chunk: nothing, update: nothing }, stage, kit, options);
   const noLand = { update: nothing, nearReady: () => true, handle: nothing, dark: nothing, ping: nothing, reveal: nothing, knownAt: () => 0, seen: () => null, see: nothing };
   const land = await part('isle/view/land', 'createBigLand', noLand, stage, { onChunk: (what, one) => grass.chunk(what, one) });
+  land.prefetch?.(state.x, state.z); // the worker cuts the land under your feet while the rest is built
   const turf = await part('isle/view/turf', 'createTurf', { set: nothing, update: nothing }, stage);
   const beacons = await part('isle/view/beacons', 'createBeacons', { update: nothing }, stage); // the holders' signs, high up
   const props = await part('isle/view/props', 'createProps', still, stage, kit);

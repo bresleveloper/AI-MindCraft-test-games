@@ -94,7 +94,7 @@
           "if": { "flag": "threeVague", "not": { "flag": "threeClear" } },
           "do": "chase",
           "who": "you",
-          "route": [[86, 296], [40, 240], [70, 160], [130, 180], [120, 260], [86, 296]],
+          "route": [[40, 240], [70, 160], [130, 180], [120, 260], [86, 296], [86, 296]],
           "time": 45,
           "says": ["Chair number 7 goes up.", "Chair number 7 comes down again.", "“DONE!” says somebody under chair number 7."],
           "next": "Follow chair number 7. Something is not right with chair number 7.",

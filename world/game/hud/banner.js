@@ -49,7 +49,7 @@ export function create(root) {
   }
 
   function update(dt) {
-    const hidden = covered(root);
+    const hidden = covered(root) || Boolean(root.querySelector(':scope > .sortdesk')); // the sorting desk has its side
     if (now && hidden && !over) { // a card has just come up over it
       if (back || left < total / 2) now = null;
       else back = true;

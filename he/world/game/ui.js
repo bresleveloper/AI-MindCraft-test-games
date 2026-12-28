@@ -5,8 +5,11 @@
 //   const ui = createUi(root, data, hands);   hands: pick(id) leave() again() key(code) page(what) version(v)
 //                                             gesture() sound(name, step) closed(option) levels(next?) rename() home()
 //                                             muted() mute() (optional: M has silenced all, and the menu says so)
-//                                             name() (optional: your name, written on the wisp of the end card)
-//   ui.start(); ui.card(model | null); ui.line(text, { aside, who }); ui.hud(model); ui.prompt(on); ui.menu(); ui.log()
+//                                             name() (optional: your name, written on the wisp of the end card, and
+//                                             what you are called when you speak)
+//                                             job() giveBack() (optional: the job you can give back, a row of the menu)
+//   ui.start(); ui.card(model | null); ui.line(text, { aside, who, rank, loud }); ui.hud(model); ui.prompt(on)
+//   ui.menu(); ui.log()                       rank: RANK above (what comes first on the line); loud: said aloud
 //   ui.hear(said)  what came of an answer, heard while you walk (game/heard.js, plan M5): the banner, the lines one after
 //                  another in the speaker's colour and voice, the numbers, "in real AI" last. ui.hearing: some still to come
 //   model.lead (the shape of said) stands dimmed on top of a card, model.picture is a still of assets/window/
@@ -16,6 +19,7 @@
 //   ui.anchors({ heart, mind, rule, tool, bag })    each frame, in px ({ x, y, r }): where the wisp and its marks are
 //   ui.covers() is what stands over the world, in px; ui.toggle() hides the words, ui.hidden; await ui.roll(event, onStop)
 //   ui.redrawMenu() when M was pressed: an open menu says what it did. ui.warm(card) draws one that nobody sees
+//   ui.restack()  the island's key hints or a film's "go on" (hand.js) came or changed size: they go over the line again
 //   ui.key(e) is true when the key was used; ui.open: something is on the screen.
 //   ui.map is the minimap (map.js): set() after each command, turn() each frame. It is part of what covers() gives
 import { createDraw } from './draw.js';
@@ -58,9 +62,81 @@ const BANNER = 2200;               // ms: the title of what came of an answer st
 const EVENING = { from: 900, step: 250 }; // ms: the lines of THE EVENING come one after another (ui.css has the same)
 const LEFT_RIGHT = /^(?:Arrow(?:Left|Right)|Key[AD])$/;
 
+// ---- the line you read while you walk: who comes up and who waits. Every line has a rank: the answer to your own
+// choice first, and it is never dropped; then what the job brought; then any other line; news about the ground and
+// about who holds it last, and dropped first ----
+export const RANK = { news: 0, line: 1, job: 2, answer: 3 };
+const rankOf = e => e.rank ?? RANK.line;
+// whether two things on the screen share some of its width
+const across = (a, b) => { const p = a.getBoundingClientRect(), q = b.getBoundingClientRect(); return p.width > 0 && p.left < q.right && q.left < p.right; };
+
+// into those that wait: before the first of a lower rank; with front, before the first of its own rank too
+export function waitIn(tale, entries, front = false) {
+  for (const entry of front ? [...entries].reverse() : entries) {
+    const i = tale.findIndex(e => (front ? rankOf(e) <= rankOf(entry) : rankOf(e) < rankOf(entry)));
+    tale.splice(i < 0 ? tale.length : i, 0, entry);
+  }
+}
+// at most `most` wait beside the answers. What goes is of the lowest rank, of those the oldest, of one age the last
+export function crowdOut(tale, most = MANY) {
+  const dropped = [];
+  for (;;) {
+    const others = tale.filter(e => rankOf(e) < RANK.answer);
+    if (others.length <= most) return dropped;
+    const worst = others.reduce((w, e) => (rankOf(e) < rankOf(w) || (rankOf(e) === rankOf(w) && e.born <= w.born) ? e : w));
+    dropped.push(...tale.splice(tale.indexOf(worst), 1));
+  }
+}
+// has it waited too long to be said? The answer never has; what the job brought may wait twice as long as the rest
+export const stale = (e, now) => rankOf(e) < RANK.answer && now - e.born > (rankOf(e) === RANK.job ? 2 : 1) * STALE;
+// under a card or a menu no line grows older
+export function unaged(tale, since, now) {
+  for (const e of tale) e.born += now - Math.max(e.born, since);
+}
+// the next that waits: one that has waited too long goes only into the log
+function takeNext(tale, now, dropped) {
+  let entry;
+  while ((entry = tale.shift()) && stale(entry, now)) dropped.push(entry);
+  return entry ?? null;
+}
+// New lines come. up: the caption that is up ({ entry, read, at }) or null. A line of the moment takes its place,
+// unless it is still unread and of a higher rank (an answer waits behind an answer); what was heard (queued) waits
+// behind it, unless it ranks higher. What is said aloud (loud) always comes up. under: a card or a menu is up.
+// → { say: the one to put up now, or null, dropped: what goes only into the log }; the rest stands in tale
+export function admit(tale, up, entries, { queued = false, under = false, now }) {
+  const cur = up && !up.read ? up.entry : null;
+  // one that is cut off before it was seen comes again, if it is part of an answer or of what the job brought
+  const cut = cur && now - up.at < ENOUGH && (cur.heard || rankOf(cur) >= RANK.job) ? [cur] : [];
+  const over = e => !cur || Boolean(e.loud) || (rankOf(e) > rankOf(cur) && !cur.loud)
+    || (!queued && rankOf(e) === rankOf(cur) && rankOf(e) < RANK.answer);
+  const dropped = [];
+  let say = null;
+  if (queued) {
+    waitIn(tale, entries);
+    if (!under && tale.length && over(tale[0])) say = takeNext(tale, now, dropped);
+    if (say) waitIn(tale, cut, true);
+  } else {
+    const [first, ...rest] = entries;
+    if (over(first) && (first.loud || !(tale.length && rankOf(tale[0]) > rankOf(first)))) {
+      say = first;
+      waitIn(tale, [...rest, ...cut], true);
+    } else waitIn(tale, entries);
+  }
+  if (!say && !cur && !under) say = takeNext(tale, now, dropped); // nothing is up: the highest that waits
+  dropped.push(...crowdOut(tale));
+  return { say, dropped };
+}
+// what the log keeps of a line: who speaks, by person(who) (draw.js: you are there under your own name)
+export function logged({ text, who, aside, real }, person, label) {
+  if (real) return { kind: 'mint', text: `${label}: ${text}` };
+  const p = person(who);
+  if (p && text.includes('“')) return { kind: 'speech', who: p.name, tint: p.tint, text };
+  return { kind: aside ? 'aside' : 'caption', text };
+}
+
 export function createUi(root, data, hands) {
-  const draw = createDraw(data), still = matchMedia('(prefers-reduced-motion: reduce)');
-  const map = createMap(root, { data, calm: still.matches }); // it shows once the numbers stand there (ui.css)
+  const draw = createDraw(data, () => hands.name?.()), still = matchMedia('(prefers-reduced-motion: reduce)');
+  const map = createMap(root, { data, calm: still.matches, ahead: hands.map !== false }); // it shows once the numbers stand there (ui.css)
   const gesture = () => hands.gesture?.(), sound = (name, step) => hands.sound?.(name, step);
   let first = null;    // the first screen: { node, born }
   let current = null;  // the open card: { node, model, born, marked, armed: { id, at } | null, sealing, stale, pressed }
@@ -77,7 +153,9 @@ export function createUi(root, data, hands) {
   let walked = 0, leapt = false, far = null;
   let heard = { music: 1, sounds: 1 }; // the levels, when nobody else keeps them
   const said = [];     // the last lines, oldest first
-  let tale = [];       // captions still to come: { text, who, aside, real, chips, heard } (heard: it waits out a card)
+  let tale = [];       // captions still to come: { text, who, aside, real, chips, rank, born, heard (it waits out a card) }
+  let heldSince = null; // since when a card or a menu has held them: they grow no older under it
+  let picking = false; // a pick is being carried out: a line that comes of it is an answer (hand.js says so itself)
   let later = [];      // the "in real AI" of a card's lead: said once the card has gone and you walk
   let banner = null;   // the title that came of an answer, for a moment
   let evening = [];    // the timers of THE EVENING's notes
@@ -196,8 +274,9 @@ export function createUi(root, data, hands) {
 
   function show(model) {
     if (first) { drop(first.node, 150); first = null; }
-    // drawn again without its lead (a refresh of the same card): what was heard stays on top of it
-    if (current?.model.lead && !model.lead && identity(model) === identity(current.model)) model = { ...model, lead: current.model.lead };
+    // drawn again without its lead, or without what was put on it since (a refresh of the same card): that stays on top
+    const had = current?.model.lead;
+    if (had && identity(model) === identity(current.model) && (!model.lead || model.lead.lines?.every(l => had.lines?.includes(l)))) model = { ...model, lead: had };
     if (current && !current.stale) {
       if (JSON.stringify(model) === JSON.stringify(current.model) && me().name === current.name) return;
       // an end card is only ever drawn again, say with your new name: nothing on it comes in a second time
@@ -207,11 +286,24 @@ export function createUi(root, data, hands) {
     const cut = model.kind === 'end' ? null : unseen();
     if (cut?.text && !cut.aside) {
       const lead = { who: cut.who ?? null, said: null, lines: [], deltas: [], why: null, ...model.lead };
-      model = { ...model, lead: { ...lead, lines: [...lead.lines, cut.text] } };
-      if (cut.why) later.push({ text: cut.why, real: true, heard: true });
-      clearCaption();
+      const has = lead.lines.some(l => l.includes(cut.text)) || model.talk?.some(t => t.text.includes(cut.text));
+      if (!has) model = { ...model, lead: { ...lead, lines: [...lead.lines, cut.text] } };
+      if (cut.why) later.push({ text: cut.why, real: true, heard: true, rank: RANK.line });
+      clearCaption(true); // at once: the card has it now, and it does not stand on the screen twice
+    }
+    // an answer that has waited out one card does not wait out a second: it stands on that one, dimmed. Else what came
+    // of card after card piles up and is told long after, and whatever waits for it waits that long (the walk home)
+    const late = model.kind === 'end' || model.kind === 'mind' ? [] : tale.filter(e => e.carded && e.text && rankOf(e) === RANK.answer);
+    if (late.length) {
+      const lead = { who: late[0].who ?? null, said: null, lines: [], deltas: [], why: null, ...model.lead };
+      const lines = late.map(e => e.text).filter(text => !lead.lines.some(l => l.includes(text)));
+      // from: who said each of them, for what was said (L): the name on the dimmed lines is one only
+      model = { ...model, lead: { ...lead, lines: [...lead.lines, ...lines], from: Object.fromEntries(late.map(e => [e.text, e.who])) } };
+      tale = tale.filter(e => !late.includes(e));
+      for (const e of late) if (e.why) later.push({ text: e.why, real: true, heard: true, rank: RANK.line });
     }
     holdTale();
+    for (const e of tale) e.carded = true;
     clearBanner();
     clearAway();
     const old = current, node = draw.card(model, me());
@@ -220,6 +312,7 @@ export function createUi(root, data, hands) {
     if (old) drop(old.node, 120);
     shadeFor(model.kind);
     add(node);
+    draw.fit(node); // no card has to be scrolled
     // in the same talk it cross-fades; a new one slides in from the right. The end card brings itself in (ui.css)
     if (old) move(node, [{ opacity: 0 }, { opacity: 1 }], 140);
     else if (model.kind !== 'end') move(node, [{ opacity: 0, translate: '28px 0' }, { opacity: 1, translate: '0 0' }], 240);
@@ -227,7 +320,7 @@ export function createUi(root, data, hands) {
     partsFor(model);
     remember(model);
     voice(model.voice, model.talk?.map(t => t.text).join(' '));
-    if (model.lead?.why) later.push({ text: model.lead.why, real: true, heard: true });
+    if (model.lead?.why) later.push({ text: model.lead.why, real: true, heard: true, rank: RANK.line });
     flyTrust(model);
     if (model.kind === 'end') playEvening(node);
   }
@@ -254,6 +347,7 @@ export function createUi(root, data, hands) {
     const old = current.node, was = current.model, node = draw.card(model, me()), at = old.scrollTop;
     if (model.kind === 'end') node.classList.add('seen'); // ui.css: it has risen once
     old.replaceWith(node);
+    draw.fit(node, old);
     node.scrollTop = at;
     current.node = node;
     current.model = model;
@@ -344,7 +438,7 @@ export function createUi(root, data, hands) {
 
   // ---- the menu (Esc or V) and what was said (L): a card of their own over whatever is there ----
   const levels = () => hands.levels?.() ?? heard;
-  const menuNow = () => draw.menuModel(levels(), { muted: Boolean(hands.muted?.()), over: current?.model.kind === 'end' });
+  const menuNow = () => draw.menuModel(levels(), { muted: Boolean(hands.muted?.()), over: current?.model.kind === 'end', job: hands.job?.() ?? null });
   // where nothing can be written down, leaving the game is losing it: the second press must say that
   function honest(node) {
     if (save.works === false && data.ui.arm.leaveLost) node.querySelector('.armline.leave')?.replaceChildren(data.ui.arm.leaveLost);
@@ -363,6 +457,7 @@ export function createUi(root, data, hands) {
       add(node);
       shadeFor(kind);
     }
+    draw.fit(node);
     draw.trim(node);
     move(node, [{ opacity: 0, translate: '28px 0' }, { opacity: 1, translate: '0 0' }], 220);
     sound('line', 2);
@@ -373,6 +468,7 @@ export function createUi(root, data, hands) {
     drop(sheet.node, 160, { translate: '28px 0' });
     sheet = null;
     root.classList.remove('sheeted');
+    if (current) draw.fit(current.node, current.node); // it may have been drawn while it could not be measured
     if (!current) shadeFor(null);
     place();
     settled();
@@ -387,6 +483,9 @@ export function createUi(root, data, hands) {
     } else if (id === 'hill') { // back to the hill: whatever is open is gone through first (play.js)
       closeSheet();
       hands.home?.();
+    } else if (id === 'giveBack') { // the job you are on goes back: another way may open
+      closeSheet();
+      hands.giveBack?.();
     } else if (id === 'quit') hands.page('start');
     else { // music, sounds: full, half, off. When M has silenced all, the press brings the sound back instead
       if (hands.muted?.()) hands.mute();
@@ -403,6 +502,7 @@ export function createUi(root, data, hands) {
     if (sheet?.kind !== 'menu') return;
     const model = menuNow(), node = honest(draw.card(model));
     sheet.node.replaceWith(node);
+    draw.fit(node, sheet.node);
     Object.assign(sheet, { node, model });
     draw.mark(node, sheet.marked, Boolean(sheet.armed));
   }
@@ -429,10 +529,13 @@ export function createUi(root, data, hands) {
     if (model.end && !was) keep({ kind: 'aside', text: model.end.last });
   }
 
-  function rememberHeard({ who, said: mine, lines = [] }) {
-    const you = draw.youSaid({ said: mine }), p = draw.person(who);
+  function rememberHeard({ who, said: mine, lines = [], from = {} }) {
+    const you = draw.youSaid({ said: mine });
     if (you) keep({ kind: 'mine', text: you });
-    for (const text of lines) keep(p && text.includes('“') ? { kind: 'speech', who: p.name, tint: p.tint, text } : { kind: 'told', text });
+    for (const text of lines) {
+      const p = draw.person(text in from ? from[text] : who);
+      keep(p && text.includes('“') ? { kind: 'speech', who: p.name, tint: p.tint, text } : { kind: 'told', text });
+    }
   }
 
   // ---- the marker: on one row, or nowhere. What is marked is what Enter presses ----
@@ -478,7 +581,10 @@ export function createUi(root, data, hands) {
     if (step) sound('key', step);
     if (sheet) menuAct(o.id);
     else if (o.page) hands.page(o.page);
-    else hands.pick(o.id);
+    else {
+      picking = true;
+      try { hands.pick(o.id); } finally { picking = false; }
+    }
   }
   // what is for ever is stamped, gold, or lilac for what is rejected, and only then it happens
   function stamp(o) {
@@ -533,43 +639,44 @@ export function createUi(root, data, hands) {
   // ---- one line, low in the middle: it stays until you have walked on and had time to read it ----
   // A line of the moment (of a film, of what to do, of what just happened) takes the place of the one up. What comes of
   // an answer (hear), and the parts of one line (a "\n" between them), wait behind what is up, but not long: then the one
-  // up gives way (time). At most MANY wait, and none past STALE: what is left out goes only into the log (L)
-  function line(text, { aside = false, who = null } = {}) {
-    const born = performance.now(), [first, ...rest] = text.split('\n').map(t => ({ text: t, who, aside, born }));
-    const cut = unseen(); // part of an answer that was only just up: it comes again, after this one
-    tale = [...rest.map(e => ({ ...e, heard: true })), ...(cut?.heard ? [cut] : []), ...tale];
-    say(first);
-    crowd();
+  // up gives way (time). Who comes first goes by rank (admit, above). At most MANY wait beside the answers, and but for
+  // an answer none past STALE: what is left out goes only into the log (L)
+  function line(text, { aside = false, who = null, rank = picking && !aside ? RANK.answer : RANK.line, loud = false } = {}) {
+    const born = performance.now();
+    come(String(text).split('\n').map((t, i) => ({ text: t, who, aside, born, rank, loud, heard: i > 0 })), false);
+  }
+  // new lines: one of them may come up at once, the others wait. What is up or waits already is not said twice
+  function come(entries, queued) {
+    const there = new Set([...(caption && !caption.read ? [caption.entry.text] : []), ...tale.map(e => e.text)]);
+    const fresh = entries.filter(e => !e.text || !there.has(e.text));
+    if (!fresh.length) return;
+    const { say: head, dropped } = admit(tale, caption, fresh, { queued, under: Boolean(current || sheet), now: performance.now() });
+    if (head) say(head);
+    dropped.forEach(toLog);
     time();
   }
-  // something of what was heard is still to come, or is up and not yet read
-  const telling = () => tale.some(e => e.heard) || Boolean(caption?.entry.heard && !caption.read);
+  // something of what was heard is still to come, or is up and not yet read (a side note on real AI holds nothing up)
+  const telling = () => tale.some(e => e.heard && !e.real) || Boolean(caption?.entry.heard && !caption.entry.real && !caption.read);
   // the one up, if it has not been up long enough to have been seen
   const unseen = () => (caption && !caption.read && performance.now() - caption.at < ENOUGH ? caption.entry : null);
   const count = text => String(text).split(/\s+/).filter(Boolean).length;
   function toLog(entry) {
-    if (entry.text) keep(logged(entry));
-    if (entry.why) keep(logged({ text: entry.why, real: true }));
+    if (entry.text) keep(logged(entry, draw.person, data.ui.parts.real));
+    if (entry.why) keep(logged({ text: entry.why, real: true }, draw.person, data.ui.parts.real));
   }
-  function crowd() { // the one that has waited longest goes first; of one answer's parts, the last
-    while (tale.length > MANY) {
-      let old = 0;
-      tale.forEach((e, i) => { if (e.born <= tale[old].born) old = i; });
-      toLog(tale.splice(old, 1)[0]);
-    }
-  }
-  // the next that waits: one that has waited too long goes only into the log
+  // the next that waits
   function turn() {
-    let entry;
-    while ((entry = tale.shift()) && performance.now() - entry.born > STALE) toLog(entry);
+    const dropped = [], entry = takeNext(tale, performance.now(), dropped);
+    dropped.forEach(toLog);
     return entry;
   }
-  // when the one up is done: in its own time, or sooner while others wait, so that none waits much longer than WAIT
+  // when the one up is done: in its own time, or sooner while others of its rank or higher wait, so that none of them
+  // waits much longer than WAIT
   function time() {
     if (!caption || caption.read) return;
     clearTimeout(caption.timer);
     let end = caption.at + caption.full;
-    tale.forEach((e, i) => { end = Math.min(end, Math.max(caption.at + SHORT, e.born + WAIT - i * SHORT)); });
+    tale.filter(e => rankOf(e) >= rankOf(caption.entry)).forEach((e, i) => { end = Math.min(end, Math.max(caption.at + SHORT, e.born + WAIT - i * SHORT)); });
     caption.timer = setTimeout(onward, Math.max(0, end - performance.now()));
   }
   function onward() {
@@ -579,15 +686,7 @@ export function createUi(root, data, hands) {
     moved(0);
   }
   // behind what is up; at once when nothing is, or that one has been read. Under a card or a menu it waits for resume
-  function queue(entries) {
-    tale.push(...entries);
-    if (!(caption && !caption.read) && !current && !sheet) {
-      const entry = turn();
-      if (entry) say(entry);
-    }
-    crowd();
-    time();
-  }
+  const queue = entries => come(entries, true);
   function say(entry) {
     clearCaption(true); // at once: two captions never lie on each other
     for (const old of root.querySelectorAll(':scope > .caption.leaving')) old.remove();
@@ -604,23 +703,22 @@ export function createUi(root, data, hands) {
     time();
     stack();
   }
-  function logged({ text, who, aside, real }) {
-    if (real) return { kind: 'mint', text: `${data.ui.parts.real}: ${text}` };
-    const p = draw.person(who);
-    if (p && text.includes('“')) return { kind: 'speech', who: p.name, tint: p.tint, text };
-    return { kind: aside ? 'aside' : 'caption', text };
-  }
-  // a card or a menu comes: what was heard and not yet seen waits for it to go. What was up for ENOUGH does not come again
+  // a card or a menu comes: what was heard, or brought by the job, and not yet seen waits for it to go, and grows no
+  // older meanwhile. What was up for ENOUGH does not come again
   function holdTale() {
-    const cut = unseen();
-    if (cut?.heard) tale.unshift(cut);
-    tale = tale.filter(e => e.heard);
-    crowd();
+    const waits = e => e.heard || rankOf(e) >= RANK.job, cut = unseen();
+    if (cut && waits(cut)) waitIn(tale, [cut], true);
+    tale.filter(e => !waits(e)).forEach(toLog);
+    tale = tale.filter(waits);
+    crowdOut(tale).forEach(toLog);
+    heldSince ??= performance.now();
     clearCaption();
   }
   function resume() {
     setTimeout(() => {
       if (current || sheet || ending) return;
+      if (heldSince !== null) unaged(tale, heldSince, performance.now());
+      heldSince = null;
       if (caption && !caption.read) { time(); return; }
       const entry = turn();
       if (entry) say(entry);
@@ -647,7 +745,8 @@ export function createUi(root, data, hands) {
       if (last && count(last.text) + count(why) <= ONE + 20) last.why = why;
       else entries.push({ text: why, real: true, heard: true, born });
     }
-    if (entries.length) queue(entries);
+    // what was said or happened is the answer; what it says of real AI is a side note, and may be left to the log
+    if (entries.length) queue(entries.map(e => ({ ...e, rank: e.real ? RANK.line : RANK.answer })));
   }
   function clearCaption(atOnce = false) {
     if (!caption) return;
@@ -700,15 +799,32 @@ export function createUi(root, data, hands) {
       again = null;
     }
   }
-  // it stands where ui.css puts it, or higher: a line under it may be two or three lines tall, and it goes over that
+  // it stands where ui.css puts it, or higher: a line under it may be two or three lines tall, and it goes over that.
+  // In a small window the line is at the foot (hud/frame.css): the island's key hints (hand.js) go over it too, and so
+  // does a film's "go on" (hand.js). That one then ends where the line ends: further right the shot may have your figure
   function stack() {
-    if (!again) return;
-    again.style.top = '';
+    const keys = root.querySelector(':scope > .isle-keys'), hints = keys?.firstElementChild;
+    const goOn = root.querySelector(':scope > .show-hint');
+    if (keys) keys.style.bottom = '.8em'; // where hand.js puts them
+    if (goOn) goOn.style.translate = ''; // translate, so that the Hebrew page's fixed side holds too
+    if (again) again.style.top = '';
     if (!caption) return;
-    const free = caption.node.offsetTop - again.offsetHeight - 8; // offsetTop: where it lands, not where it slides from
+    const line = caption.node;
+    let top = line.offsetTop; // offsetTop: where it lands, not where it slides from
+    if (goOn && across(goOn, line) && goOn.offsetTop < top + line.offsetHeight && top < goOn.offsetTop + goOn.offsetHeight) {
+      const left = Math.min(0, line.getBoundingClientRect().right - goOn.getBoundingClientRect().right);
+      goOn.style.translate = `${left}px ${top - 8 - goOn.offsetTop - goOn.offsetHeight}px`;
+    }
+    if (hints && across(hints, line) && keys.offsetTop < top + line.offsetHeight && top < keys.offsetTop + keys.offsetHeight) {
+      keys.style.bottom = `${root.clientHeight - top + 8}px`;
+      if (again && across(again, hints)) top = keys.offsetTop;
+    }
+    if (!again) return;
+    const free = top - again.offsetHeight - 8;
     if (free < again.offsetTop) again.style.top = `${free}px`;
   }
   addEventListener('resize', stack);
+  addEventListener('resize', () => { for (const at of [current, sheet]) if (at) draw.fit(at.node); });
   function prompt(on) {
     prompting = Boolean(on);
     prompts();
@@ -767,6 +883,7 @@ export function createUi(root, data, hands) {
   function paint() {
     const open = Boolean(current || ending || sheet);
     root.classList.toggle('reading', open);
+    stack(); // a card that comes or goes moves the line
     if (!head) return;
     const h = head.model, words = sheet || current?.model.self ? '' : current?.node.textContent ?? '';
     const jobOn = Boolean(h.job) && (open ? words.includes(data.ui.hud.job) : job.full);
@@ -1043,6 +1160,7 @@ export function createUi(root, data, hands) {
 
   return {
     start, card, line, hear, hud, prompt, moved, near, roll, key, link, found, warm, map,
+    restack: stack,
     get hearing() { return telling() || later.length > 0; },
     get telling() { return telling(); }, // an answer is still being heard: a film waits for it (shows.js)
     hurry() { if (caption?.entry.heard && !caption.read && performance.now() - caption.at > 600) { clearTimeout(caption.timer); onward(); } },

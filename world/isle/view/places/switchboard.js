@@ -190,7 +190,7 @@ export function* build({ stage, kit }) {
     const x = p.x + Math.sin(p.turn) * .122, z = p.z + Math.cos(p.turn) * .122;
     sign(x, Y(p.x, p.z) + 2.28, z, p.turn + Math.PI, 1.36, .17, [[`${WORDS.line} ${p.line}`, .84, PALE]], INK, null);
   }
-  const words = signs(stage, kit, 'switchboard words', list);
+  const words = yield* signs.steps(stage, kit, 'switchboard words', list); // some 40 boards: in one step, a slow frame
   yield;
 
   // ---- the strings that hum ----

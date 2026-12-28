@@ -7,7 +7,8 @@
 // now" loses nothing, for whom NEXT sends you to help and, on Friday, for the places you can still visit: never more than
 // four names. The minus in its corner folds it, and that is kept. ui.css says when it is off the screen. Its words are
 // data.ui.map's, and the names of people and things.
-//   const map = createMap(root, { data, calm });     // root: #game. It makes <div id="map"> in it
+//   const map = createMap(root, { data, calm, ahead }); // root: #game. It makes <div id="map"> in it. ahead false: the
+//                                                    // island is painted only when the map first shows
 //   map.set({ next, things, flags, lights, help });  // after each command. next: [x, z] or null. things: game.things().
 //                                                    // flags: game.state.flags. lights: how many are left in each
 //                                                    // meadow, five numbers in the order of FLOCKS (world/places.js).
@@ -331,7 +332,7 @@ function paint() {
 }
 
 // ---- the map on the screen ----
-export function createMap(root, { data, calm }) {
+export function createMap(root, { data, calm, ahead = true }) {
   // the two walks' places. The expansion's books (the big island, outside) have no map yet: nothing to draw there
   const words = data.ui.map, spots = { ...data.scenes?.spots, ...data.climb?.spots };
   const doors = new Set([...(data.climb?.doors ?? []), ...(data.scenes?.doors ?? [])]);
@@ -387,6 +388,7 @@ export function createMap(root, { data, calm }) {
     last = performance.now();
     const wide = canvas.clientWidth, D = canvas.clientHeight; // the map is D across; its canvas is wider, for the lines
     if (!wide) return; // off the screen: it stays stale
+    base ??= paint();
     stale = false;
     if (canvas.width !== wide * 2 || canvas.height !== D * 2) Object.assign(canvas, { width: wide * 2, height: D * 2 });
     const off = wide - D, k = D / 221, s = D / (2 * REACH); // k: 1 on a 1080 screen
@@ -478,10 +480,9 @@ export function createMap(root, { data, calm }) {
   });
   shut(folded);
   new ResizeObserver(again).observe(canvas); // paints it when it comes on the screen, and again when the window changes it
-  setTimeout(() => { // the island is painted a moment later, so that the map is not in the way of the start
-    base = paint();
-    again();
-  }, 0);
+  // the island is painted a moment later, so that the map is not in the way of the start. Not where this map does not show
+  // (ahead false: the big island and outside have their own): there the painting only held the load up
+  if (ahead) setTimeout(() => { base ??= paint(); again(); }, 0);
 
   return {
     set(news) {

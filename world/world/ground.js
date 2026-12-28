@@ -32,6 +32,9 @@ const LOOK = {
       [50, -10, 36, '#2FE08C', .72], [50, 4, 22, '#2FE08C', .34], [-72, -50, 38, '#6F9CFF', .74], [122, -36, 62, '#8FB4FF', .66],
       [-108, 38, 46, '#FF3E7E', .55], [12, 170, 34, '#7A3CFF', .5], [16, -112, 16, '#5FD4FF', .4], [-84, 122, 26, '#8FF5E1', .22],
       [92, 82, 18, '#FFB070', .28],
+      // the light Roni's fire throws on the ground round her gutter, on the side you come from
+      [-76, 38, 21, '#FF7AAE', 1], [-80, 20, 21, '#FF7AAE', 1], [-80, 56, 21, '#FF7AAE', 1],
+      [18, -90, 24, '#3F7FFF', .45], // the sea's blue on the wet sand west of Tirza
       ...FLOCKS.map(([x, z]) => [x, z, 9, '#FFA437', .85]),
       ...PADS.map(([x, z, r]) => [x, z, r * 2.2, '#8FF5E1', z > 80 ? .05 : .14]),
     ],

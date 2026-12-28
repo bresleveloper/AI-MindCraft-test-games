@@ -241,6 +241,17 @@ export function createBigLand(stage, { near = 1, mid = 3, midCell = 2, onChunk =
     glass.setTexture('uPadMap', raw(scene, map, PAD_N, PAD_N));
   }
 
+  // the near land's shader takes the card the longest of all, seconds on Windows. No chunk is here yet, so a piece of
+  // nothing with the same vertex data asks for it now, and it is compiled beside everything that is built after. It stays,
+  // switched off: put away, it would take the compiled shader with it
+  {
+    const none = new B.Mesh('shader of the near land', scene);
+    for (const [kind, size] of [['position', 3], ['normal', 3], ['a', 4], ['l', 2]]) none.setVerticesData(kind, new Float32Array(3 * size), false, size);
+    none.setIndices([0, 1, 2]);
+    Object.assign(none, { material: glass, isPickable: false });
+    none.setEnabled(false);
+  }
+
   // ---- the far mesh ----
   const FC = 8, fn = SPAN * 2 / FC + 1, FP = new Float32Array(fn * fn * 3), FN = new Float32Array(fn * fn * 3), FI = [];
   for (let j = 0; j < fn; j++) for (let i = 0; i < fn; i++) {
@@ -306,8 +317,8 @@ export function createBigLand(stage, { near = 1, mid = 3, midCell = 2, onChunk =
     }
     ask();
   }
-  function ask() { // two jobs in the worker's hands at most, so that the order can still change
-    while (busy < 2) {
+  function ask(most = 2) { // two jobs in the worker's hands at most, so that the order can still change
+    while (busy < most) {
       let best = null;
       for (const [key, w] of want) { if (have.get(key)?.cell === w.cell || have.get(key)?.empty || asked.get(key) === w.cell) continue; const rank = (w.cell === 1 ? 0 : 1e4) + w.far; if (!best || rank < best.rank) best = { key, w, rank }; }
       if (!best) return;
@@ -339,6 +350,9 @@ export function createBigLand(stage, { near = 1, mid = 3, midCell = 2, onChunk =
   }
   return {
     glass, farMesh, have, report, knownMap,
+    // behind the loading picture: the near chunks of where you start are asked for at once, all of them, so that the
+    // worker cuts them while the rest is built. update() puts them up, one a frame, as ever
+    prefetch(x, z) { plan(x, z); ask([...want.values()].filter(w => w.cell === 1).length); },
     ready: () => [...want].every(([k, w]) => have.get(k)?.cell === w.cell || have.get(k)?.empty),
     nearReady: () => [...want].every(([k, w]) => w.cell !== 1 || have.get(k)?.cell === 1 || have.get(k)?.empty),
     update(x, z) {

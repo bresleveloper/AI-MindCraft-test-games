@@ -424,12 +424,16 @@ body.sailing .keys .walk { display: none; } /* at sea the boat does the going (m
 #game.ended .hud :is(.job, .next, .tip, .left) { display: none; }
 
 /* one line, under the wisp, over the keys. An aside is your agent speaking */
-.caption { position: absolute; left: 50%; bottom: 4.2em; translate: -50% 0; display: flex; align-items: center; justify-content: center; gap: .65em; box-sizing: border-box; width: max-content; max-width: min(calc(var(--u) * 44), 84vw); padding: .4em 1.2em .46em; border-radius: 1.4em; background: rgba(5, 12, 34, .76); line-height: 1.34; text-align: center; }
+.caption { position: absolute; left: 50%; bottom: 4.2em; translate: -50% 0; display: flex; align-items: center; justify-content: center; gap: .65em; box-sizing: border-box; width: max-content; max-width: min(calc(var(--u) * 44), 84vw); padding: .4em 1.2em .46em; border-radius: 1.4em; background: rgba(5, 12, 34, .76); line-height: 1.34; text-align: center; text-wrap: balance; } /* no word alone on the last row */
 .caption.aside { padding: .5em 1.1em .56em .95em; font-size: var(--big); text-align: left; background: rgba(5, 12, 34, .88); box-shadow: 0 0 0 1px rgba(255, 196, 107, .55), 0 0 1.6em rgba(255, 184, 77, .35); }
 .caption.aside b { flex: none; font-size: var(--label); font-weight: 600; letter-spacing: .14em; color: var(--gold); }
 .caption.aside b.rule { color: var(--lilac); }
 .caption.aside::before { content: ''; flex: none; width: .72em; height: .72em; border-radius: 50%; background: var(--gold); box-shadow: 0 0 .7em var(--gold); }
 #game.reading .caption { left: calc((100% - var(--u) * 30) / 2); max-width: calc(100% - var(--u) * 33); } /* clear of the card */
+/* no word under 12.5 px, the least that check/fit.mjs allows (judge-final, P3): "the AI Agent" under your name, where view/agent.js writes 9 to 11 px on it,
+   and the line under your photo on the end card (out/party.css: 8.5 px at 1280) */
+#tags .wisp-name > div + div:is([style*="font-size: 9px"], [style*="font-size: 9."], [style*="font-size: 10px"], [style*="font-size: 10."], [style*="font-size: 11px"], [style*="font-size: 11."], [style*="font-size: 12px"], [style*="font-size: 12."]) { font-size: 12.5px !important; }
+body.out-ended #game .out-pane .under { font-size: max(12.5px, calc(var(--pane) * .028)); }
 
 .again { position: absolute; left: 50%; top: 76%; translate: -50% 0; padding: .3em 1.1em .36em; border: 0; border-radius: 99px; background: var(--glass); white-space: nowrap; color: var(--gold); pointer-events: auto; }
 .again:hover { text-decoration: underline; text-underline-offset: .2em; }
@@ -622,6 +626,26 @@ body.sailing .keys .walk { display: none; } /* at sea the boat does the going (m
   .duel .side { max-width: 7.2em; }
   .bar > span { font-size: var(--label); letter-spacing: 0; }
 }
+
+/* a card that would have to be scrolled, one step at a time (draw.js, fit). The letters keep their size. Wider only where
+   there is room for it, and what stands beside the card (a contest's panel, the line under the wisp) makes way */
+@media (min-width: 1101px) {
+  .card.fit-wide { width: 33em; }
+  #game:has(> .card.fit-wide) > .duel { right: 35.8em; }
+  #game.reading:has(> .card.fit-wide) .caption { left: calc((100% - var(--u) * 33) / 2); max-width: calc(100% - var(--u) * 36); }
+  .card.fit-wider { width: 37em; }
+  #game:has(> .card.fit-wider) > .duel { right: 39.8em; }
+  #game.reading:has(> .card.fit-wider) .caption { left: calc((100% - var(--u) * 37) / 2); max-width: calc(100% - var(--u) * 40); }
+}
+.card.fit-close { gap: .24em; padding-top: .3em; padding-bottom: .3em; line-height: 1.24; }
+.card.fit-close :is(.talk, .options) { gap: .18em; }
+.card.fit-close .title { line-height: 1.16; }
+.card.fit-close .row:not(.shut-done) { padding-top: .16em; padding-bottom: .18em; line-height: 1.2; }
+.card.fit-close :is(.reason, .mint) { line-height: 1.22; }
+.card.fit-close .prior { gap: .08em; padding-bottom: .25em; line-height: 1.24; }
+.card.fit-recap .prior > p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.card.fit-recap .prior .deltas { display: none; }
+.card.fit-bare .prior { display: none; }
 
 .warm { position: absolute; inset: 0; opacity: .01; } /* ui.warm: there, for the GPU only */
 .leaving { pointer-events: none !important; }

@@ -47,6 +47,8 @@ const MOODS = {
 };
 const SHARE = [1, .85, .75, .65]; // of the screen's own pixels, by level
 const MOST = 2.1e6;               // px: never more than this is drawn
+const BARE = .4;                  // the share where the browser draws without the graphics card (main.js): each pixel is
+                                  // the processor's work, and at this share it draws about twice the frames
 // what is close under the camera goes a little soft, as in a photograph of something small; the island itself stays sharp
 const SOFT = `precision highp float; varying vec2 vUV; uniform sampler2D textureSampler; uniform vec2 px; uniform float radius;
 void main(){
@@ -63,7 +65,7 @@ void main(){
 
 const lerp = (a, b, t) => a + (b - a) * t;
 
-export async function createStage(canvas, { calm = false, level = null, mood = null } = {}) {
+export async function createStage(canvas, { calm = false, level = null, mood = null, software = false } = {}) {
   const B = globalThis.BABYLON;
   // (no depth on the canvas itself: the scene is drawn into the pipeline's own target, which has it)
   const engine = new B.Engine(canvas, false, { stencil: false, depth: false, powerPreference: 'high-performance', audioEngine: false }, false);
@@ -251,7 +253,7 @@ export async function createStage(canvas, { calm = false, level = null, mood = n
     if (w && h) engine.setSize(w, h);
     else {
       const W = canvas.clientWidth || innerWidth, H = canvas.clientHeight || innerHeight, d = devicePixelRatio || 1;
-      engine.setHardwareScalingLevel(1 / (d * Math.min(1, Math.sqrt(MOST / (W * H * d * d))) * SHARE[lv]));
+      engine.setHardwareScalingLevel(1 / (d * Math.min(1, Math.sqrt(MOST / (W * H * d * d))) * (software ? BARE : SHARE[lv])));
     }
     aim(eye);
   }
@@ -282,6 +284,12 @@ export async function createStage(canvas, { calm = false, level = null, mood = n
     scene.render();
     engine.endFrame();
   }
+  // what is built so far asks for its shaders now, and they are compiled while the rest is built: on Windows the card takes
+  // seconds over some, and warm() would otherwise only then ask for them. Nothing is drawn
+  function precompile() {
+    for (const m of scene.meshes) if (m.subMeshes?.length) try { m.isReady(true); } catch { /* warm() asks again */ }
+  }
+
   // n frames one after another, each waited for: their times in ms, the shortest first
   function sample(n) {
     const gl = engine._gl, pixel = new Uint8Array(4), times = [];
@@ -359,6 +367,7 @@ export async function createStage(canvas, { calm = false, level = null, mood = n
     onShadows: fn => listen(shadowFns, fn, false),
     render,
     sample,
+    precompile,
     warm,
     setLevel,
     resize,

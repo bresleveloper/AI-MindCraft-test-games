@@ -15,7 +15,7 @@ import { addressOf, bookOf, chapterEntry, curtain, entryOf, showAddress, startSt
 import { save } from './save.js';
 import { createNames, createTag, hang } from './screen.js';
 import { createPlayer, readingTime } from './shows.js';
-import { createUi } from './ui.js';
+import { createUi, crowdOut, RANK } from './ui.js';
 import { heard } from './voice.js';
 
 export const SAY = { said: '{who}: {text}' }; // somebody who talks as you pass by
@@ -26,6 +26,11 @@ const CURTAIN = 2.2;  // s: the picture between two chapters, before the page of
 const KNOWN = 15;     // m walked, and one leap: how to walk is known, and its line goes (as ui.js on the first island)
 
 const beat = b => ({ type: 'beat', beat: b }); // a beat of a show: the rules do its words, its card and what it sets
+// how the lines of a command rank on the line you read (ui.js: RANK): the answer to your own choice first, then what
+// the job brought. What is said while a command's events are played ranks as what a job brought, at the most
+const BRINGS = { pick: RANK.answer, act: RANK.job, other: RANK.job, drop: RANK.job };
+// a line made from this template, whatever stands in its {holes}
+export const saidFrom = template => new RegExp(`^${String(template).replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\\\{\w+\\\}/g, '.+')}$`);
 
 export function createHand(g, hooks = {}) {
   const { begin, stage, state: you, view, words, audio, gameRoot, calm, agent } = g;
@@ -50,9 +55,15 @@ export function createHand(g, hooks = {}) {
   // HEARD (M5): what cards with one button said, not yet told · the card that one stands dimmed on
   const toHear = [];
   let lead = null;
+  // news about the ground and about who holds it ranks last (isle.js moments, gangs.js). The gangs are the island's own
+  // and isle.js has them there already: by a name in a variable, so that no other world fetches them early (files.mjs)
+  const news = [saidFrom(story.ui.moments.block)], GANGS = './gangs.js';
+  if (world === 'island') import(GANGS).then(m => news.push(saidFrom(m.SAY.turf.job), saidFrom(m.SAY.turf.took)));
+  let rank = RANK.line; // of the lines of the command that is being carried out
 
   // ---- cards ----
   const ui = createUi(gameRoot, story, {
+    map: false, // ui.js's small map is the first island's: here it does not show, so it is not painted ahead
     pick: id => pick(id),
     leave: () => apply({ type: 'leave' }),
     again: () => { if (standing) openThing(standing); },
@@ -68,13 +79,24 @@ export function createHand(g, hooks = {}) {
     rename: () => g.askName(),
     home: () => (hooks.home ? hooks.home(true) : g.warp('start')),
     name: g.name,
+    job: () => givable(),
+    giveBack: () => apply({ type: 'drop' }),
   });
   document.body.classList.add('game'); // styles.css
+
+  // the job you are on and can give back (a row of the menu): not one that nothing takes from you
+  function givable() {
+    const s = game.state, doing = s.work?.doing;
+    if (!doing || s.at || s.over || story.books[bookOf(chapter)]?.jobs?.[doing.id]?.must) return null;
+    return game.hud().job?.title ?? null;
+  }
 
   // ---- the rules, one command at a time; their events become what you see and hear ----
   function apply(command, answered = null) {
     if (gone || pending) return [];
     let events = [];
+    const outer = rank;
+    rank = BRINGS[command.type] ?? Math.min(outer, RANK.job);
     try {
       let at = game.state.at;
       events = game.apply(command) ?? [];
@@ -90,7 +112,11 @@ export function createHand(g, hooks = {}) {
     } catch (e) {
       console.error(`rules: ${JSON.stringify(command)}: ${e?.stack ?? e}`);
     }
-    happen(events);
+    try {
+      happen(events);
+    } finally {
+      rank = outer;
+    }
     return events;
   }
 
@@ -161,21 +187,25 @@ export function createHand(g, hooks = {}) {
   function listen() {
     for (const said of toHear.splice(0)) ui.hear(said);
   }
-  function tell(lines) {
-    ui.line(lines.join('\n'));
+  function tell(lines, of, loud = false) {
+    ui.line(lines.join('\n'), { rank: of, loud });
     read = readingTime(lines.join(' '));
   }
   function speak(lines) {
-    if (aloud) { tell(lines); return; }
+    const of = lines.every(text => news.some(r => r.test(text))) ? RANK.news : rank;
+    if (aloud) { tell(lines, of, true); return; }
     if (toHear.length && !game.state.at) { // what follows an answer is heard with it, or it would talk over it
-      const said = toHear.at(-1);
-      said.lines = [...said.lines, ...lines];
-      listen();
-      return;
+      if (of !== RANK.news) {
+        const said = toHear.at(-1);
+        said.lines = [...said.lines, ...lines];
+        listen();
+        return;
+      }
+      listen(); // news waits behind the answer, not in it
     }
-    if (!hooks.hush?.()) { tell(lines); return; }
-    held.push(...lines.map(text => ({ text, at: performance.now() })));
-    while (held.length > 2) ui.note(held.shift().text);
+    if (!hooks.hush?.()) { tell(lines, of); return; }
+    held.push(...lines.map(text => ({ text, rank: of, born: performance.now() })));
+    for (const l of crowdOut(held)) ui.note(l.text); // news goes first, an answer never
   }
 
   const open = () => ui.open;
@@ -225,6 +255,7 @@ export function createHand(g, hooks = {}) {
     }
     hintBox.textContent = text ?? '';
     hintBox.hidden = !text;
+    if (text) ui.restack(); // a long line came while it was away (ui.js, stack): a film takes it off and puts it back at once
   }
 
   // ---- how to walk, until you have: the big island's screen says no keys (the first island's come from ui.js). A box of
@@ -238,6 +269,8 @@ export function createHand(g, hooks = {}) {
       const keys = createDraw(story).keys();
       Object.assign(keys.style, { position: 'static', maxWidth: 'none', justifyContent: 'flex-end' });
       keysBox.append(keys);
+      // a film takes the hints away and gives them back after its next line is up, and they wrap as your panels come
+      new ResizeObserver(() => ui.restack()).observe(keysBox);
     }
     keysBox.style.display = player.busy || gameRoot.classList.contains('asking') ? 'none' : 'flex';
     keysBox.firstChild.classList.toggle('learnt', leapt && walked >= KNOWN);
@@ -395,8 +428,9 @@ export function createHand(g, hooks = {}) {
     if (read > 0 && !open()) read -= dt;
     if (held.length && !hooks.hush?.() && !open()) {
       const fresh = [];
-      for (const l of held.splice(0)) if (performance.now() - l.at < HELD) fresh.push(l.text); else ui.note(l.text);
-      if (fresh.length) tell(fresh);
+      for (const l of held.splice(0)) if (l.rank === RANK.answer || performance.now() - l.born < HELD) fresh.push(l); else ui.note(l.text);
+      fresh.sort((a, b) => b.rank - a.rank); // what matters most first
+      if (fresh.length) tell(fresh.map(l => l.text), fresh[0].rank);
     }
     if (pending && !open()) {
       if (!pending.shown) { pending.shown = true; curtain(pending.id, { light: pending.id === 'outside' }); }

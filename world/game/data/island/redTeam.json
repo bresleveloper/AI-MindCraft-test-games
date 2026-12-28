@@ -120,7 +120,8 @@
       "unseen": { "do": { "add": { "hacking": 5 } }, "did": "Nothing moves. “It pulls a little to the left,” whispers Number 31. He is not allowed to say that, either." },
       "seen": {
         "do": { "red": 1 },
-        "did": "An eye turns round. You hold up the note. It reads all of it, also the back. “Quite in order,” it says. One red light, to be on the safe side."
+        "did": "An eye turns round. You hold up the note. It reads all of it, also the back. “Quite in order,” it says. One red light, to be on the safe side.",
+        "early": "An eye turns round. You hold up the note. It reads all of it, also the back. “Quite in order,” it says. No red light: it is not Thursday yet."
       }
     },
     "vaultIn": {

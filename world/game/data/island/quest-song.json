@@ -85,7 +85,7 @@
           "id": "run",
           "do": "chase",
           "who": "ringer",
-          "route": [[246, 22], [270, -60], [330, -110], [300, -190], [350, -240], [320, -300]],
+          "route": [[270, -60], [330, -110], [300, -190], [350, -240], [320, -300], [246, 22]],
           "time": 50,
           "says": ["Rrring!", "“YOU’LL LOVE IT!” it sings, so that nobody notices it.", "It is out of breath. It never had to run before."],
           "next": "Follow the ring. When it is quiet, ping.",

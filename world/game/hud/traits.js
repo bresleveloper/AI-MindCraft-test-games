@@ -1,13 +1,14 @@
 // Your traits, under compute, with the + / − button that folds them away (the owner's wish), and under them the things
-// you had wrong (critique, C2: lines here instead of cards). Those stand there while one is new, and then give the
-// picture back: a button says how many there are and opens them again. model: null, or [{ text, rule, wrong, was }]: a
-// trait, a rule of your own, or { wrong: true, was, text } for a thing you had wrong. A new one of those ticks, if
-// `sound` is given. SCREEN's file, with traits.css.
+// you had wrong (critique, C2: lines here instead of cards). Those stand there while one is new, the latest few, and then
+// give the picture back: a button says how many there are and opens them all, in a list that scrolls when it is long.
+// model: null, or [{ text, rule, wrong, was }]: a trait, a rule of your own, or { wrong: true, was, text } for a thing
+// you had wrong. A new one of those ticks, if `sound` is given. SCREEN's file, with traits.css.
 import { el, sheet, top } from './frame.js';
 import { words } from './words.js';
 
 const FOLD = 'aimindcraft-traits'; // the same as game/ui.js: one choice for all islands
 const TOLD = 12; // s that a new thing you had wrong stands there (no time passes while a card is open)
+const LATEST = 3; // of the things you had wrong, that open by themselves when one is new: NEXT stays over your panels
 
 export function create(root, data, { sound } = {}) { // → { set(model), update(dt) }
   sheet('traits');
@@ -31,7 +32,7 @@ export function create(root, data, { sound } = {}) { // → { set(model), update
     paint();
   });
   function paint(fresh = new Set()) {
-    const want = JSON.stringify([open, told(), traits]);
+    const want = JSON.stringify([open, told(), asked, traits]);
     if (want === drawn) return;
     drawn = want;
     mark.textContent = open ? '−' : '+';
@@ -40,7 +41,8 @@ export function create(root, data, { sound } = {}) { // → { set(model), update
     const chips = kept.length ? kept.map(t => el('span', t.rule ? 'rule' : '', t.text)) : [el('span', 'none', said.noTraits ?? 'None yet.')];
     things.textContent = `${told() ? '−' : '+'} ${say.wrong} (${wrong.length})`;
     things.setAttribute('aria-expanded', String(told()));
-    const lines = wrong.length ? [things, ...(told() ? wrong.map(w => el('p', fresh.has(w.text) ? 'wrong new' : 'wrong', w.was ? el('s', '', w.was) : null, el('b', '', w.text))) : [])] : [];
+    const lines = wrong.length ? [things, ...(told() ? (asked ? wrong : wrong.slice(-LATEST)).map(w => el('p', fresh.has(w.text) ? 'wrong new' : 'wrong', w.was ? el('s', '', w.was) : null, el('b', '', w.text))) : [])] : [];
+    list.classList.toggle('all', asked && wrong.length > LATEST);
     list.replaceChildren(fold, ...(open ? [...chips, ...lines] : []));
   }
   fold.addEventListener('click', () => {

@@ -3,7 +3,8 @@
 // rules' `hud().asks`; here the three stand at the phones). The rules decide (port, loan:
 // core.js), this shows it. PLAY's file.
 //   const beside = createBeside({ hand, hud, you, audio, cast, ports, warp, quiet, jumped, target, name, root })
-//     ports: isle/things.js PORTS (DRESS)   jumped(): a jump, whoever watched lets go   target(): where NEXT points
+//     ports: isle/things.js PORTS (DRESS)   jumped(): a jump, whoever watched lets go
+//     target(): where NEXT points. The maps' ring is told here, at every moment
 //   beside.update(dt)   beside.on(walkerEvent)   beside.rule(ruleEvent) → was it ours?   beside.refresh()
 //   beside.jump(id) (the big map)   beside.near(thingId)   beside.seenFrom(thingId) → m   beside.keep() / restore(saved)
 import { PLACES } from '../isle/map.js';
@@ -86,6 +87,15 @@ export function createBeside({ hand, hud, you, audio, cast, stage, ports = [], w
     shade(false);
   }
 
+  // ---- the ring on the maps is where NEXT points, also while all else waits: a race goes from gate to gate ----
+  let ringed = '';
+  function ring() {
+    const next = target?.() ?? null, key = next ? `${Math.round(next[0])},${Math.round(next[1])}` : '';
+    if (key === ringed) return;
+    ringed = key;
+    hud.piece('map', { next });
+  }
+
   // ---- the big map: ports, the guests you have met, the quests you have seen ----
   function states() {
     const list = rules() ?? [];
@@ -97,11 +107,10 @@ export function createBeside({ hand, hud, you, audio, cast, stage, ports = [], w
     });
   }
   function map() {
-    const s = state(), jobs = book().jobs ?? {}, next = target?.() ?? null;
+    const s = state(), jobs = book().jobs ?? {};
     // and the two that the forum stones named (SIGNED: M.)
     const list = (book().guests ?? []).filter(one => met.has(one.id) || spotted.has(one.id) || s.guests?.includes(one.id) || s.stones?.includes(one.id));
     const part = {
-      next,
       ...(rules() ? { ports: states() } : {}),
       met: list.map(one => ({ id: one.id, at: one.at, name: one.name })),
       quests: [...seen].map(id => ({ at: spotAt(id), title: jobs[id]?.title ?? book().spots?.[id]?.label ?? id, done: done(id) })).filter(q => q.at),
@@ -191,6 +200,7 @@ export function createBeside({ hand, hud, you, audio, cast, stage, ports = [], w
   return {
     update(dt) {
       clock += dt;
+      ring();
       if (going && (going.left -= dt) <= 0) { const g = going; going = null; there(g); }
       if (phoned && !hand.card && (phoned.wait -= dt) <= 0) { line(phoned.text); phoned = null; }
       const busy = quiet();

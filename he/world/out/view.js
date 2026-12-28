@@ -49,9 +49,9 @@ export async function createOut(stage, cast, g, play) {
 
   // ---- the set ----
   // Before you play only what the garage and the lane show is fetched (architecture.md 13: at most 1 MB of assets before
-  // you play). The kitchen, the garden and who waits in them come while the door rolls up, or at once where the story is
-  // already farther than the garage
-  const NEAR = ['set_lane', 'prop_door', 'npc_guests', 'prop_things'], FAR = ['set_kitchen', 'set_garden', 'prop_cake', 'prop_bus', 'prop_hat'];
+  // you play). The kitchen, the garden and who waits in them (the guests and what they hold too) come while the door rolls
+  // up, or at once where the story is already farther than the garage
+  const NEAR = ['set_lane', 'prop_door'], FAR = ['set_kitchen', 'set_garden', 'prop_cake', 'prop_bus', 'prop_hat', 'npc_guests', 'prop_things'];
   const boxes = {}, anchors = {};
   async function bring(names) {
     const got = await Promise.all(names.map(n => loadBox(scene, n)));
@@ -106,7 +106,7 @@ export async function createOut(stage, cast, g, play) {
   // HAT, your copy: its body and its hat come with the garden, if the story wants it there
   const hat = createHat(stage, kit, cast);
   actors.push(hat.actor);
-  const crowd = kit.crowd(boxes.npc_guests, boxes.prop_things);
+  let crowd = null; // the guests: built when their files come (farther)
   const shades = kit.shadows();
   const confetti = kit.confetti();
   kit.sky();
@@ -170,8 +170,12 @@ export async function createOut(stage, cast, g, play) {
       props.more();
       labels.hang(props.busNode);
       hangLamps();
+      await new Promise(done => setTimeout(done, 16)); // a frame between: this can come while you play
+      crowd ??= kit.crowd(boxes.npc_guests, boxes.prop_things);
       await Promise.all([moti.wake(), roni.wake(), hat.wake(boxes.prop_hat)]);
       await Promise.all([moti, roni, hat.actor].map(a => a.mesh?.material?.forceCompilationAsync?.(a.mesh).catch(() => {})));
+      // the guests are drawn many at once, so their shader is made now: they are first seen at the surprise
+      await Promise.all([...crowd.outlines, ...crowd.hands].map(o => o.mesh.material.forceCompilationAsync(o.mesh, { useInstances: true }).catch(() => {})));
       stage.again();
     })().catch(e => {
       console.error(`out: the garden did not arrive: ${e?.message ?? e}`);
@@ -189,12 +193,12 @@ export async function createOut(stage, cast, g, play) {
   const GATE = [-7.6, -70.2], PARTY = [2, -84];
   const inLot = (x, z) => x > -8.2 && z < -62.2; // the garden and the kitchen
   const inKitchen = (x, z) => x > 3.8 && x < 12.3 && z > -70.5; // it opens to the terrace: no gate to it
+  const behindWall = (x, z) => Boolean(w.you) && inLot(x, z) && !inKitchen(x, z) && !inLot(w.you.x, w.you.z); // from you
   function whereNext() {
     const wait = w.o?.beat?.wait, at = typeof wait === 'string' && wait.startsWith('go:') ? story.books.outside.spots[wait.slice(3)]?.at : null;
     const you = w.you;
     if (!at) return you && inLot(you.x, you.z) ? PARTY : null;
-    const walled = you && inLot(at[0], at[1]) && !inKitchen(at[0], at[1]) && !inLot(you.x, you.z) && Math.hypot(you.x - GATE[0], you.z - GATE[1]) > 2;
-    return walled ? GATE : at;
+    return behindWall(at[0], at[1]) ? GATE : at;
   }
 
   // ---- what the story says now ----
@@ -332,11 +336,11 @@ export async function createOut(stage, cast, g, play) {
       if (q.name === 'birdseed') props.sparrow(q.x, y + size * 1.49, q.z, q.yaw); // on his head
       else props.umbrella(q.x - Math.cos(q.yaw) * .32, y + size * 1.9, q.z + Math.sin(q.yaw) * .32, q.yaw); // in her left hand
     }
-    crowd.begin();
+    crowd?.begin();
     for (const q of [...w.crowd, ...w.extra]) if (q.shown && !q.hidden) {
-      crowd.put(q.outline, { x: q.x, y: q.y ?? groundAt(q.x, q.z), z: q.z, yaw: q.yaw, size: q.size ?? 1, tilt: q.tilt ?? 0, shirt: q.shirt, trousers: q.trousers, hair: q.hair, phase: q.phase, arms: q.arms, walk: q.walking, mouth: q.mouth, hat: q.hat ?? 0, held: q.held ?? 0 });
+      crowd?.put(q.outline, { x: q.x, y: q.y ?? groundAt(q.x, q.z), z: q.z, yaw: q.yaw, size: q.size ?? 1, tilt: q.tilt ?? 0, shirt: q.shirt, trousers: q.trousers, hair: q.hair, phase: q.phase, arms: q.arms, walk: q.walking, mouth: q.mouth, hat: q.hat ?? 0, held: q.held ?? 0 });
     }
-    crowd.flush();
+    crowd?.flush();
     shades.begin();
     for (const a of actors) if (a.shown) shades.put(a.x, groundAt(a.x, a.z), a.z, a.r, a.h * (1 - .7 * a.lie), 1);
     for (const q of [...w.crowd, ...w.extra]) if (q.shown && !q.hidden) shades.put(q.x, groundAt(q.x, q.z), q.z, .3, 1.6, .85);
@@ -401,6 +405,21 @@ export async function createOut(stage, cast, g, play) {
   // show's beam comes from the stage's one set of effects (view/effects.js), so it is stilled there, not in MOVE's file
   const fx = createEffects(stage, null);
   fx.beam = () => ({ move() {}, set() {}, off() {} });
+  // the show's ring on a spot behind the garden wall lies at the open gate until you are through it, then on the spot
+  const rings = new Set(), hoop = fx.hoop.bind(fx);
+  fx.hoop = (x, z, r, more) => {
+    const h = hoop(x, z, r, more), ring = { h, x, z, r };
+    if (!inLot(x, z) || inKitchen(x, z)) return h; // no wall can be between
+    rings.add(ring);
+    return { move: h.move, set: h.set, off() { rings.delete(ring); h.off(); } };
+  };
+  function layRings() {
+    for (const { h, x, z, r } of rings) {
+      const out = behindWall(x, z);
+      h.move(out ? GATE[0] : x, out ? GATE[1] : z);
+      h.set({ radius: out ? 1.2 : r });
+    }
+  }
 
   const self = {
     get target() { return whereNext(); }, // for the tick on your ground ring
@@ -448,6 +467,7 @@ export async function createOut(stage, cast, g, play) {
       w.since += dt;
       const p = progress(cue);
       lines(dt);
+      layRings();
       if (!far && p >= progress('door')) farther().catch(() => {}); // the garage is left: the rest comes now
       document.body.classList.toggle('out-notags', p < progress('party') || p >= progress('photo'));
       setAir(airOf(p));

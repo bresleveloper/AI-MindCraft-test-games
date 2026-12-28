@@ -10,7 +10,7 @@
 //   TREES  { x, z, h, r, to }: a fibre tree on shown(x, z); h: the stem of 2.3 (3 to 4 m), r: the trunk, it stops your feet
 //   CIRCLES { x, z, r }: the quests' circles, left free.   TOUR [[x, z], …]: the legs of main.js tour(), left free
 import { heightAt, HOLLOW, sm } from './land.js';
-import { CLOUD, FIREWALL, FLOCKS, LIBRARY, MOTI, PLATES, PLINTHS, PLOT, RONI, START } from './places.js';
+import { CLOUD, FIREWALL, FLOCKS, LIBRARY, MOTI, PLATES, PLINTHS, PLOT, RONI, START, TRAIL } from './places.js';
 import climb from '../game/data/climb.json' with { type: 'json' };
 import items from '../game/data/items.json' with { type: 'json' };
 import scenes from '../game/data/scenes.json' with { type: 'json' };
@@ -125,6 +125,10 @@ function open(x, z, r) {
     && TOUR.slice(1).every((p, i) => toLeg(x, z, TOUR[i], p) - r > 0.8)
     && Math.hypot(x - START.x, z - START.z) - r > 5.2;
 }
+// the first race runs down the trail of lights (world/places.js, TRAIL), and a hand that is not careful strays from it:
+// from where it leaves the hill no chip or tree stands within 9 m of it
+const RACED = TRAIL.slice(5);
+const raced = (x, z, r) => RACED.slice(1).some((p, i) => toLeg(x, z, RACED[i], p) - r < 9);
 // (x, z) if ok, else the nearest place beside it that is, no farther than `most`
 function settle(x, z, ok, most = 14) {
   for (let far = 0; far <= most; far += 0.5) {
@@ -148,7 +152,7 @@ export const CHIPS = [];
     const r = Math.hypot(w, d + 0.5) / 2, c = Math.cos(turn), s = Math.sin(turn);
     // the drawn ground under it
     const under = (x, z) => [-0.5, -0.25, 0, 0.25, 0.5].flatMap(u => [-0.5, 0, 0.5].map(v => shown(x + u * w * c + v * d * s, z - u * w * s + v * d * c)));
-    const may = (x, z) => heightAt(x, z) > 1.2 && !beach(x, z) && !grounds(x, z) && open(x, z, r)
+    const may = (x, z) => heightAt(x, z) > 1.2 && !beach(x, z) && !grounds(x, z) && open(x, z, r) && !raced(x, z, r)
       && CHIPS.every(o => Math.hypot(x - o.x, z - o.z) > r + Math.hypot(o.w, o.d + 0.5) / 2 + 1.6);
     // on one sheet of glass if there is room for that close by, so that it stands no higher than it is; else over the step
     const at = settle(sx, sz, (x, z) => may(x, z) && Math.max(...under(x, z)) - Math.min(...under(x, z)) < 0.01, 2.5) ?? settle(sx, sz, may);
@@ -177,7 +181,7 @@ export const TREES = [];
   spots.push(...SINGLE);
   const R = 0.25;
   for (const [sx, sz, h] of spots) {
-    const at = settle(sx, sz, (x, z) => heightAt(x, z) > 1.2 && !beach(x, z) && !grounds(x, z, -6) && wayAt(x, z, 9).d >= 2.6 && open(x, z, R)
+    const at = settle(sx, sz, (x, z) => heightAt(x, z) > 1.2 && !beach(x, z) && !grounds(x, z, -6) && wayAt(x, z, 9).d >= 2.6 && open(x, z, R) && !raced(x, z, R)
       && CHIPS.every(c => Math.hypot(x - c.x, z - c.z) > Math.hypot(c.w, c.d) / 2 + 1.4)
       && TREES.every(t => Math.hypot(x - t.x, z - t.z) > 2.2));
     if (!at) continue;

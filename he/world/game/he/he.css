@@ -163,3 +163,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 /* the sorting desk: the card flies to the side of its button, and the arrow keys stand where they point */
 .sortdesk .sd-buttons { direction: ltr; }
 .sortdesk .sd-buttons button > span { direction: rtl; }
+/* a show's "Space or a click" stays at the right foot, as in English: at the left it lay under the outline of you (its
+   place is set in the element itself, by the direction of its words, so this has to overrule it) */
+#game > .show-hint { left: auto !important; right: 1rem !important; }

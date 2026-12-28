@@ -6,6 +6,8 @@
 /* the things you had wrong: the old thought struck through, the new one in mint. The heading is a button that opens them */
 .isle-top > .traits .had { margin-top: .25em; padding: .14em .8em .18em; border: 0; border-radius: 99px; background: var(--glass); font-size: var(--label); font-weight: 600; letter-spacing: .14em; color: var(--mint); pointer-events: auto; cursor: pointer; }
 .isle-top > .traits .had:hover { color: var(--ink); }
+/* all of them, asked for: as tall as the picture has room for over your panels, and the wheel does the rest */
+.isle-top > .traits.all { max-height: max(12em, 100vh - var(--u) * 33); overflow-y: auto; pointer-events: auto; scrollbar-width: thin; }
 /* while a job runs they are in the way of what has to be seen */
 .isle-top:has(> .job:not([hidden])) > .traits :is(.had, .wrong) { display: none; }
 .isle-top > .traits .wrong { flex-basis: 100%; margin: 0; padding: .24em .8em .3em; border-radius: .8em; border-inline-start: .2em solid var(--mint); background: var(--glass); font-size: var(--small); line-height: 1.3; }

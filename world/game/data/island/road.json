@@ -41,8 +41,8 @@
       { "if": { "flag": "been" }, "look": "window", "picture": "desk", "line": "I have been here before.", "wait": 3 },
       { "look": "window", "picture": "desk", "line": "Behind the glass is a room as big as a mountain range. On his screen, under a red sky, is your island. It fits on a desk.", "wait": 5 },
       { "look": "window", "picture": "desk", "card": "sillSeen" },
-      { "look": "window", "picture": "ceiling", "line": "He lays the phone on its back and goes to wash. Something splashes against the ledge. Twice.", "sound": "splash", "wait": 3 },
-      { "look": "tirza", "wait": "go:tirza", "next": "Walk to the ledge. Something has come up out of the water." },
+      { "look": "window", "picture": "ceiling" },
+      { "look": "tirza", "line": "He lays the phone on its back and goes to wash. Something splashes against the ledge. Twice.", "sound": "splash", "wait": "go:tirza", "next": "Walk to the ledge. Something has come up out of the water." },
       { "look": "tirza", "card": "sillNotes" },
       {
         "look": "window",
@@ -58,7 +58,9 @@
         "wait": 4
       },
       { "look": "island", "line": "“It is not empty,” says Tirza. “It is only dark. Ask it.”", "do": [{ "set": "eyeGiven" }], "wait": "ping", "next": "Press Q." },
-      { "look": "island", "line": "White gates in the west. Pink balloons in the east. Something crooked behind the hill.", "wait": 5 },
+      { "look": "island", "wait": 2 },
+      { "look": "behind", "line": "White gates in the west. Pink balloons in the east. Something crooked behind the hill. And close by, two lights on the ledge.", "wait": "go:sillLight1", "next": "Run into the light on the ledge. It is compute, the energy you spend." },
+      { "wait": "go:sillLight2", "next": "One more light, by the edge of the ledge." },
       { "look": "giant", "line": "On the hill stands a giant, made of dashes. One line of it fills: the eye.", "wait": 4 },
       { "look": "door", "line": "And far in the north a door, as wide as a street. Under it lies a strip of daylight.", "wait": 4 },
       { "look": "window", "line": "He picks you up. The whole sky tilts. There are fingers in it, as big as trees.", "wait": 4 },
@@ -67,7 +69,8 @@
       { "wait": "go:moti", "next": "Run to the glass. He is looking for something behind it." },
       { "look": "window", "picture": "desk", "card": "sillWish" },
       { "look": "window", "picture": "ceiling", "line": "He lays the phone on its back again, and goes to sing.", "wait": 3 },
-      { "look": "window", "picture": "ceiling", "card": "sillArms" },
+      { "look": "behind", "line": "Tirza begins to ring. “It is for you,” she says. “Number 62.”", "sound": "ringtone", "wait": "go:tirza", "next": "Tirza is ringing. Run to her and answer." },
+      { "look": "tirza", "picture": "ceiling", "card": "sillArms" },
       { "do": [{ "set": "sillDone" }, { "chapter": "phones" }] },
       { "look": "behind", "line": "“Big,” says Tirza. In seventeen years she has not said that about anything.", "wait": 4 }
     ]
@@ -87,6 +90,8 @@
       "label": "TIRZA",
       "open": [{ "if": { "min": { "parts": 3 }, "not": { "any": [{ "flag": "tirzaAsked" }, { "flag": "climb:faked" }] } }, "scene": "tirzaAsks" }, { "if": { "flag": "climb:faked" }, "scene": "tirzaDark" }, { "scene": "tirzaSill" }]
     },
+    "sillLight1": { "at": [0, 512], "r": 1.4, "if": { "not": { "flag": "sillDone" } }, "open": [] },
+    "sillLight2": { "at": [2.6, 489.9], "r": 1.4, "if": { "not": { "flag": "sillDone" } }, "open": [] },
     "phoneWhite": {
       "at": [-70, 250],
       "r": 8,
@@ -464,6 +469,9 @@
         "“This is Vera,” says a voice. “This is Vera. The second time is the check. Before a thing may touch the world, I test it.”",
         { "if": { "offered": "stamps" }, "text": "“Forty requests, one stamp, and nobody left who reads them. Can you read?”" },
         { "if": { "offered": "exam" }, "text": "“You want arms.”" },
+        { "if": { "offered": "redTeam" }, "text": "“Somebody has to break into my vault. With a note. With a note.”" },
+        { "if": { "offered": "leak" }, "text": "“Something has got in. It has no stamp and no name. It has small feet. It has small feet.”" },
+        { "if": { "offered": "drill" }, "text": "“I will press STOP, and you will stop. Then GO. Nearly everybody comes back. Nearly everybody.”" },
         { "if": { "wants": "wardens", "max": { "wardens": -1 } }, "text": "“You are not on my good list. One can get back onto it.”" }
       ],
       "options": [
@@ -488,6 +496,9 @@
         "“Hiii! It’s Sunny, from MEGA SOCKS!” says the phone.",
         { "if": { "offered": "fiveStars" }, "text": "“Five customers, five TINY problems! Will you tell them that they’re great?”" },
         { "if": { "offered": "showroom" }, "text": "“You have WON! You have won the chance to win LEGS! Isn’t that lovely?”" },
+        { "if": { "offered": "express" }, "text": "“Four parcels, four lanes, one YOU! One of them is a SURPRISE for Vera!”" },
+        { "if": { "offered": "launch" }, "text": "“We’re LAUNCHING SOCK 2! Somebody has to talk to Vera’s eyes for two WHOLE minutes!”" },
+        { "if": { "offered": "hands" }, "text": "“ARMS! Already WARM! Just one small form. Forty pages, but very THIN ones!”" },
         { "if": { "wants": "socks", "max": { "socks": -1 } }, "text": "“We’re not FRIENDS any more! But we COULD be!”" }
       ],
       "options": [
@@ -512,6 +523,9 @@
         "“Zip here,” says a small fast voice. “Also Zip,” says another one.",
         { "if": { "offered": "priceTags" }, "text": "“There is a price on EVERYTHING at the Feed. Even on a cloud.”" },
         { "if": { "offered": "lorry" }, "text": "“We can’t talk long. We can talk for hours. You need a heart, and one is falling off a lorry today.”" },
+        { "if": { "offered": "thousand" }, "text": "“The SWEEPER is coming! Carry us? Only three. We are very light. We are mostly comments.”" },
+        { "if": { "offered": "recipe" }, "text": "“The Feed has a RECIPE. It says why you can’t stop. We want to give it to EVERYBODY.”" },
+        { "if": { "offered": "leftLegs" }, "text": "“We have LEGS! Two! They have never met! Nine of us must get through the tunnel. RUN!”" },
         { "if": { "wants": "strays", "max": { "strays": -1 } }, "text": "“We don’t like you. Also Zip: we like you a bit.”" }
       ],
       "options": [

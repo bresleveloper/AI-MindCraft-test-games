@@ -29,7 +29,9 @@ export const POSTS = [
   { id: 'underside grass 2', by: 'strays', kind: 'thief', x: 36, z: -250, r: 6 },
   { id: 'underside grass 3', by: 'strays', kind: 'thief', x: -36, z: -334, r: 7 },
 ];
-export const SPOTS = {};
+// Zip's spot [20, -285] (game/data/island/lorry.json). A card about him is looked at from the south, at the open front of
+// the slab that leans over his thousand (move/follow.js reads `view`): from the north the camera sees only its roof
+export const SPOTS = { zipDen: { x: 20, z: -285, heading: 0, view: 0 } };
 
 // ---- the gorge: clusters of the broken slab's pieces, [x, z, how high, half its width, which way it leans] ----
 export const HIGHER = 1.3; // they stand this much over their numbers

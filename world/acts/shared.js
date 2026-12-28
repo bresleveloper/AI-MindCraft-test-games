@@ -16,7 +16,7 @@ export const SAY = {
   // a thing with a name that is carried a long way, with places to rest
   walkIt: 'Walk up to it.', stillIt: 'Stand still while a light is on you or on it.', restSign: 'REST', rests: 'Rested {n} of {of}',
   rest: 'A place to rest. If it falls now, you start again from here.', rested: 'You are back at your last rest. Pick it up again.',
-  belt: 'THE BELT', card: 'Card {n} of {of}', row: '{n} in a row', hold: 'HOLD THE BELT', space: 'Space', fell: 'It fell off the belt.', cork: 'CORK', corks: '{n} of {of} in', puff: 'Wait for the puff, then push.', push: 'Walk up to the cork.',
+  belt: 'THE BELT', card: 'Card {n} of {of}', row: '{n} in a row', holdBelt: 'HOLD THE BELT', space: 'Space', fell: 'It fell off the belt.', cork: 'CORK', corks: '{n} of {of} in', puff: 'Wait for the puff, then push.', push: 'Walk up to the cork.',
   shove: 'Walk into it and it rolls.', metres: '{n} m to go',
   quietly: 'QUIETLY', press: 'Press Space while nobody looks.', swapping: 'Swapping. Hold still.',
   first: 'Touch one, and the clock starts.', run: 'All of them in one run.', count: '{n} of {of}',

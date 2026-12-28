@@ -1,4 +1,5 @@
-// The activity 'carry' (architecture.md, section 5; critique C3). ACTS' file. A glass ball waits at `from`; walk up to it
+// The activity 'carry' (architecture.md, section 5; critique C3). ACTS' file. A glass ball (or, as `what` says, the old
+// model or a sleeping Zip) waits at `from`; walk up to it
 // and it stays in front of you on a soft spring (no free physics), and you go slower under it. The spring is between you
 // and the ball, not the ground: stop, and it stops with you; turn, and it swings round. An eye that sees it move
 // breaks it: stand still while it looks. It says so before it does (the cone flickers and ticks), and a ping turns it to
@@ -136,6 +137,22 @@ function corkMesh(ctx) {
   for (const x of [-0.48, 0.38]) b.paint('#7A4E27', '#E0AE72', { glow: 0.2 }).tube([[x, 0, 0], [x + 0.12, 0, 0]], [0.79, 0.8], 16);
   return b.done('cork', { cast: false });
 }
+const SLEEPER = 0.85; // rad to the right: a small thin thing rides farther aside than the ball, to be seen past your name
+// a small Zip fast asleep, as his thousand are drawn (isle/view/places/underside.js): the hood and two eyes, shut, and
+// the z of its snores above. It faces +z, its feet R under the middle of the thing
+function sleeperMeshes(ctx) {
+  if (!ctx.kit?.build) return null;
+  const k = 2.7, y = up => up * k - CARRY.r, b = ctx.kit.build(), z = ctx.kit.build();
+  b.paint('#3B1C70', '#9A6BFF', { glow: 0.35 }).tube([[0, y(0), 0], [0, y(0.3), 0]], [0.15 * k, 0.09 * k], 12);
+  b.paint('#4A2A8C', '#B89CFF', { glow: 0.3 }).tube([[0, y(0.28), 0], [0, y(0.42), 0], [0, y(0.62), -0.05 * k]], [0.05 * k, 0.14 * k, 0.01 * k], 12);
+  b.paint('#B8F53C', '#F2FFC9', { glow: 1.6 });
+  for (const e of [-0.065 * k, 0.065 * k]) b.tube([[e - 0.05 * k, y(0.425), 0.14 * k], [e, y(0.4), 0.15 * k], [e + 0.05 * k, y(0.425), 0.14 * k]], 0.014 * k, 5); // shut: two lids that sag
+  z.paint('#E8FFB8', '#FFFFFF', { glow: 1.4 }); // up and to the right as you look at it, away from your own light
+  for (const [cx, cy, half] of [[0.55, 1.1, 0.13], [0.98, 1.55, 0.2]]) z.tube([[cx - half, cy + half, 0], [cx + half, cy + half, 0], [cx - half, cy - half, 0], [cx + half, cy - half, 0]], 0.036, 5);
+  const body = b.done('sleeping Zip', { cast: false }), snore = z.done('snore', { cast: false });
+  snore.parent = body;
+  return { body, snore };
+}
 function eyeMesh(ctx, eye) {
   if (!ctx.kit?.build) return null;
   const pole = ctx.kit.build();
@@ -239,7 +256,8 @@ export function create(step, ctx) {
   });
   const watch = createEyes(ctx, fx, way.eyes);
   const lights = way.lights.map(at => ({ at, lit: true })), dots = way.lights.length ? add(fx.dots(way.lights, { colour: '#FFB84D', size: 0.38 })) : null;
-  const ball = cork ? corkMesh(ctx) : ballMesh(ctx), eyes = watch.eyes;
+  const sleeper = step.what === 'sleeping copy' ? sleeperMeshes(ctx) : null;
+  const ball = cork ? corkMesh(ctx) : sleeper?.body ?? ballMesh(ctx), eyes = watch.eyes;
   let blows = 0, blown = null, spin = 0, hole = holes[0];
 
   const b = { x: sx, y: heightAt(sx, sz) + R, z: sz, vx: 0, vz: 0 }, rel = { x: 0, z: 0, vx: 0, vz: 0 }; // rel: from you to it
@@ -258,7 +276,7 @@ export function create(step, ctx) {
 
   function follow(dt) {
     const vx = me.vx ?? 0, vz = me.vz ?? 0, trail = Math.min(CARRY.lag, 0.45 / (Math.hypot(vx, vz) || 1));
-    const toward = (me.heading ?? 0) - (cork ? CORK.aside : spec?.aside ?? CARRY.aside);
+    const toward = (me.heading ?? 0) - (cork ? CORK.aside : spec?.aside ?? (sleeper ? SLEEPER : CARRY.aside));
     const tx = -Math.sin(toward) * AHEAD - vx * trail, tz = -Math.cos(toward) * AHEAD - vz * trail;
     for (let left = dt; left > 1e-6; left -= 1 / 120) {
       const h = Math.min(left, 1 / 120);
@@ -421,13 +439,18 @@ export function create(step, ctx) {
           const v = Math.hypot(b.vx, b.vz);
           if (v > 0.3) ball.rotation.y = heading(b.vx, b.vz);
           ball.rotation.x = spin -= (state === 'blown' ? 14 : v / R) * dt;
+        } else if (sleeper) { // it does not roll: it hangs, turned to you, and snores very fast
+          if (Math.hypot(me.x - b.x, me.z - b.z) > 0.5) ball.rotation.y = Math.atan2(me.x - b.x, me.z - b.z);
+          ball.rotation.z = 0.14 * Math.sin(time * 1.7);
+          ball.scaling.y = 1 + 0.035 * Math.sin(time * 9);
+          sleeper.snore.position.y = 0.07 * Math.sin(time * 9);
         } else {
           ball.rotation.x += (b.vz * dt) / CARRY.r;
           ball.rotation.z -= (b.vx * dt) / CARRY.r;
         }
       }
       if (state !== 'done') {
-        const named = Boolean(spec); // a thing with a name is "it", not "the ball"
+        const named = Boolean(spec) || step.what === 'sleeping copy'; // a thing with a name is "it", not "the ball"
         shown({
           title: (step.what ?? '').toUpperCase() + (cork && count > 1 ? 'S' : ''),
           text: cork ? (state === 'free' ? SAY.push : SAY.puff) : state === 'free' ? (passed >= 0 ? SAY.rested : named ? SAY.walkIt : SAY.walk) : eyes.length ? (named ? SAY.stillIt : SAY.stillBall) : way.lights.length ? SAY.take : '',

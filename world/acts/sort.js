@@ -64,7 +64,7 @@ function deskUI(step, { closed, holds, choose, hold }) {
   const yes = button(closed ? 'sd-yes sd-crossed' : 'sd-yes', el('kbd', '', '←'), el('span', '', yesWord)), no = button('sd-no', el('span', '', noWord), el('kbd', '', '→'));
   const why = el('p', 'sd-why');
   const pips = holds ? Array.from({ length: holds }, () => el('i')) : [];
-  const holder = holds ? button('sd-hold', el('kbd', '', SAY.space), el('span', '', SAY.hold), pips) : null;
+  const holder = holds ? button('sd-hold', el('kbd', '', SAY.space), el('span', '', SAY.holdBelt), pips) : null;
   const box = el('div', 'sortdesk', el('header', '', count, lamps, row), belt, el('div', 'sd-buttons', yes, no), holder, why);
   box.setAttribute('role', 'group');
   for (const [b, act] of [[yes, () => choose(true)], [no, () => choose(false)], [holder, hold]]) {

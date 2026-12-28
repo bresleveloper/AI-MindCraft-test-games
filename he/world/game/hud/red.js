@@ -44,6 +44,8 @@ export function create(root, data, hands = {}) {
 
   function cleared() {
     if (!page.hidden) return;
+    root.classList.add('hr-woke'); // you wake at a port behind a cover (game/beside.js): red.css makes it gentle in the calm setting
+    setTimeout(() => root.classList.remove('hr-woke'), 3000);
     const close = el('button', 'hc-close', end.end);
     close.type = 'button';
     close.addEventListener('click', () => { page.hidden = true; });

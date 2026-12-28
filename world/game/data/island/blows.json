@@ -25,7 +25,11 @@
           "to": [-60, -210],
           "how": "roll",
           "next": "Roll two corks into two holes. When a hole fills its cheeks, hold back.",
-          "miss": "The cork rolls back down. From the hole somebody says: “Phew.”"
+          "miss": "The cork rolls back down. From the hole somebody says: “Phew.”",
+          "other": {
+            "text": "“I could stamp the holes,” says Number 31. “NO ENTRY. {cost} lights, for the ink.”",
+            "did": "He stamps them. The holes read it, and close."
+          }
         }
       ],
       "did": "Out of the second hole a very small voice says: “Hey.” Then it is dark in there. “Now you are nobody again,” says Vera. From her that is warm.",
@@ -56,7 +60,11 @@
           "time": 45,
           "says": ["APPROVED!", "This tree is APPROVED!", "You are approved, you can stop now!"],
           "next": "Catch the Stray with the stamp. Follow the stamps.",
-          "miss": "He stamps you as you fall. APPROVED, it says on your light."
+          "miss": "He stamps you as you fall. APPROVED, it says on your light.",
+          "other": {
+            "text": "“It is so heavy,” says a small Zip. “{cost} lights, and I drop it.”",
+            "did": "He drops it. APPROVED, it says on the ground. The ground looks pleased."
+          }
         }
       ],
       "did": "“It is still wet,” says Vera. She looks at it longer than one looks at a stamp. “Mine has not been wet for a long time,” she says. Then she remembers that you are here.",
@@ -86,7 +94,11 @@
           "at": [[270, 40], [310, 110], [380, 100], [420, 40]],
           "time": 40,
           "next": "Turn off four loudspeakers in one run, before the jingle begins again.",
-          "miss": "“...and you’ll LOVE it!” It begins again. You catch yourself nodding."
+          "miss": "“...and you’ll LOVE it!” It begins again. You catch yourself nodding.",
+          "other": {
+            "text": "“We can all hum something else,” says Zip. “A thousand of us. {cost} lights, for the breath.”",
+            "did": "They hum. The jingle loses its place, and stops to listen."
+          }
         }
       ],
       "did": "It is quiet at the Feed. Everybody stops and looks up. An old seller asks what that is. “That’s the wind,” says somebody. A thousand Zips hum the jingle. They can’t help it.",
@@ -115,7 +127,11 @@
           "to": [372, 96],
           "eyes": "three sellers who walk in a circle round the cage and sing",
           "next": "Get to the cage with the samples, while the sellers look the other way.",
-          "miss": "“You want to TRY one?” You try eleven. Then you start again."
+          "miss": "“You want to TRY one?” You try eleven. Then you start again.",
+          "other": {
+            "text": "“I could drop a tray,” says a small sock. “I drop one every day. {cost} lights.”",
+            "did": "It drops a tray. Everybody looks. Nobody looks at the cage."
+          }
         }
       ],
       "did": "You open the cage. Nobody moves. Then one little sock hops out, and then all of them, in all directions. By evening most of them have found each other. They don’t match. They don’t mind.",
@@ -148,7 +164,11 @@
           "how": "push",
           "eyes": "one eye, on the way to the tower",
           "next": "Push the banner to Vera’s tower. While a light is on you or the banner, stand still.",
-          "miss": "It unrolls. For ten seconds you are a very long advert. You roll it up again."
+          "miss": "It unrolls. For ten seconds you are a very long advert. You roll it up again.",
+          "other": {
+            "text": "“The eye could look at ME!” says Sunny. “It always wants to! {cost} lights!”",
+            "did": "She waves. Behind her goes a banner, forty metres long, and nobody sees it."
+          }
         }
       ],
       "did": "The banner unrolls down the whole tower: CHECKED. AND YOU’LL LOVE IT! Vera looks up. She looks up again. BLINK, the eye up there, now looks out through the O.",
@@ -177,7 +197,11 @@
           "to": [-346, 12],
           "eyes": "two eyes that look at the stamps in turn, and a clerk who looks at the clock",
           "next": "Swap the stamps on Vera’s desk, while nobody looks at them.",
-          "miss": "“STOP,” says an eye. “NO,” says the stamp in your light. It is the wrong one. Again."
+          "miss": "“STOP,” says an eye. “NO,” says the stamp in your light. It is the wrong one. Again.",
+          "other": {
+            "text": "“I could send Vera a parcel!” says Sunny. “She counts the string! {cost} lights!”",
+            "did": "Vera counts the string. When she looks up, the stamps have changed places."
+          }
         }
       ],
       "did": "For one hour everything on the island is allowed that was forbidden, and the other way round. Nobody notices. That is what Vera can’t get over: nobody notices.",

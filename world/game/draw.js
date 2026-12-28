@@ -11,7 +11,27 @@ const asset = path => new URL(`../assets/${path}`, import.meta.url).href;
 let boxes = null; // what the eye sees in each still (assets/window/boxes.json), asked once
 const boxesOf = () => (boxes ??= fetch(asset('window/boxes.json')).then(r => r.json()).catch(() => ({})));
 
-export function createDraw(data) {
+// A card never has to be scrolled. One that is taller than the window takes the next of these steps until it stands
+// whole, the gentlest first (ui.css says what each is): wider; set closer; both; wider still; then what you have just
+// heard shortened, at last left out (L still has it). The letters keep their size all along. card must stand on the
+// page. was: the same card as it stood before (a thought has come): it begins at the step it had, so that it does not
+// jump about. A card that waits unseen under a menu is left as it is, and fitted when it shows (ui.js). The end card has
+// a layout of its own, and what was said leaves out its oldest lines instead (trim)
+const WIDE = 'fit-wide', CLOSE = 'fit-close', WIDER = 'fit-wider', RECAP = 'fit-recap', BARE = 'fit-bare';
+const FIT = [[], [WIDE], [CLOSE], [CLOSE, WIDE], [CLOSE, WIDER], [CLOSE, WIDER, RECAP], [CLOSE, WIDER, BARE]];
+export function fit(card, was = null) {
+  if (card.classList.contains('end') || card.classList.contains('log') || !card.clientHeight) return; // 0: unseen
+  let n = Number(was?.dataset.fit ?? 0);
+  const take = () => {
+    card.classList.remove(WIDE, CLOSE, WIDER, RECAP, BARE);
+    card.classList.add(...FIT[n]);
+    card.dataset.fit = n;
+  };
+  for (take(); n < FIT.length - 1 && card.scrollHeight > card.clientHeight + 1; take()) n++;
+}
+
+// myName: what you are called, for when you are the one who speaks (people.json has {NAME} for it)
+export function createDraw(data, myName = () => null) {
   const { parts, hud: H, arm, risk, people, mind: MIND, menu: MENU, log: LOG, end: END } = data.ui;
   const quote = text => `“${text}”`;
   function el(tag, className, ...inside) {
@@ -95,7 +115,12 @@ export function createDraw(data) {
   };
 
   // ---- M5: what came of an answer (heard.js), and a still ----
-  const person = who => (who && people?.[who]?.name ? people[who] : null);
+  const person = who => {
+    const p = who && people?.[who];
+    if (!p?.name) return null;
+    // you, under your own name: in capitals as on the plates (cards.js), 'Nobody' as the rules call one without
+    return p.name.includes('{') ? { ...p, name: fill(p.name, { NAME: `\u2068${String(myName() || 'Nobody').toLocaleUpperCase()}\u2069` }) } : p;
+  };
   // a paragraph in its telling and its speech, on one line of running text
   const bits = (text, p) => speech(text, p?.speaks ?? null).flatMap((t, i) => [i ? ' ' : null, el('span', t.kind === 'told' ? 'told' : 'speech', t.text)]);
   const speaker = p => {
@@ -356,9 +381,11 @@ export function createDraw(data) {
   });
   const option = (id, label, key, more) => ({ id, label, key: String(key), open: true, say: false, tag: '', note: null, first: null, why: null, shut: null, seal: null, group: null, mark: null, ...more });
   const how = level => MENU.how[level > 0.75 ? 0 : level > 0.2 ? 1 : 2];
-  // muted: M has silenced all, whatever the levels say. over: the game has ended, and there is no walking up any hill
-  const menuModel = (levels = {}, { muted = false, over = false } = {}) => {
+  // muted: M has silenced all, whatever the levels say. over: the game has ended, and there is no walking up any hill.
+  // job: the title of the job you are on, when you can give it back
+  const menuModel = (levels = {}, { muted = false, over = false, job = null } = {}) => {
     const music = muted ? 0 : levels.music ?? 1, sounds = muted ? 0 : levels.sounds ?? 1;
+    const back = job && MENU.giveBack; // the words of the old walks (data/old, preview.html) have no such row
     return sheet('menu', {
       title: MENU.title, leave: MIND.close, keys: MENU.keys, first: muted ? MENU.muted : null,
       options: [
@@ -367,7 +394,8 @@ export function createDraw(data) {
         option('sounds', fill(MENU.sounds, { how: how(sounds) }), 3, { level: sounds }),
         option('name', MENU.name, 4),
         option('hill', MENU.hill, 5, over ? { open: false, why: MENU.overWhy, shut: { how: 'cant', text: MENU.over } } : {}),
-        option('quit', MENU.leave, 6, { seal: 'leave', note: MENU.leaveNote }),
+        ...(back ? [option('giveBack', fill(back, { job }), 6)] : []),
+        option('quit', MENU.leave, back ? 7 : 6, { seal: 'leave', note: MENU.leaveNote }),
       ],
     });
   };
@@ -565,6 +593,6 @@ export function createDraw(data) {
   return {
     card, duel, verdict, mirror, leads, hole, menuModel, logModel, trim, youSaid,
     hud, under, traits, keys, unhide, again, job, next, line, shade, wire, aim, found, point, mark, firstMark, start, risky, isPerson,
-    banner, person,
+    banner, person, fit,
   };
 }

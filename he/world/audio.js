@@ -34,14 +34,14 @@ const VOICES = {
     tone(note(s) * 2, { dur: 0.22, type: 'sine', peak: 0.028 });
     tone(note(s) * 3, { dur: 0.09, type: 'sine', peak: 0.012 });
   },
-  blip: ({ tone }, s) => { // Moti's computer
-    tone(note(s), { dur: 0.13, attack: 0.002, type: 'square', peak: 0.026 });
-    tone(note(s + 5), { at: 0.05, dur: 0.08, type: 'square', peak: 0.012 });
+  blip: ({ tone }, s) => { // Moti's computer (as loud as the harp, by measurement: quieter, it is lost under the music)
+    tone(note(s), { dur: 0.13, attack: 0.002, type: 'square', peak: 0.06 });
+    tone(note(s + 5), { at: 0.05, dur: 0.08, type: 'square', peak: 0.028 });
   },
   glass: ({ tone }, s) => { // the library
     for (const [ratio, peak, dur] of [[1, 0.065, 1.2], [2.76, 0.024, 0.7], [5.4, 0.009, 0.35]]) tone(note(s) * ratio, { dur, type: 'sine', peak });
   },
-  muted: ({ tone }, s) => tone(note(s), { dur: 0.24, attack: 0.004, peak: 0.09, cut: 700 }), // behind Roni's wall
+  muted: ({ tone }, s) => tone(note(s), { dur: 0.24, attack: 0.004, peak: 0.12, cut: 700 }), // behind Roni's wall
   deep: ({ tone }, s) => { // the dark web: an octave lower and dull
     tone(note(s - 5), { dur: 0.75, type: 'sawtooth', peak: 0.045, cut: 380 });
     tone(note(s - 5), { dur: 0.75, type: 'sine', peak: 0.06 });
@@ -158,9 +158,9 @@ const RECIPES = {
     [0, 2, 4].forEach((d, i) => tone(note(d - 5), { at: i * 0.05, dur: 1.9, attack: 0.25, type: 'triangle', peak: 0.04, cut: 1200 }));
     tone(note(5), { at: 0.6, dur: 1.2, attack: 0.1, type: 'sine', peak: 0.02 });
   },
-  chip: ({ tone, hiss }, s) => { // you land on a chip: a small dry click
-    hiss({ type: 'highpass', freq: 3200, dur: 0.035, attack: 0.001, peak: 0.07 });
-    tone(note(10 + (s % 5)), { dur: 0.14, attack: 0.002, type: 'sine', peak: 0.04 });
+  chip: ({ tone, hiss }, s) => { // you land on a chip: a small dry click (the games' warning tick too, so it must be heard)
+    hiss({ type: 'highpass', freq: 3200, dur: 0.035, attack: 0.001, peak: 0.105 });
+    tone(note(10 + (s % 5)), { dur: 0.14, attack: 0.002, type: 'sine', peak: 0.06 });
   },
   ring: ({ tone }) => { // the ringer of the song quest: two quiet notes
     [[12, 0], [9, 0.2]].forEach(([d, at]) => {
@@ -295,8 +295,8 @@ const RECIPES = {
   },
   gate: ({ tone, hiss }, s) => { // the queue gates, in time: one, two, and. On the third you can go
     if (s < 2) {
-      tone(note(5 + s), { dur: 0.11, attack: 0.001, peak: 0.2 });
-      hiss({ type: 'bandpass', freq: 2400, q: 3, dur: 0.03, peak: 0.2 });
+      tone(note(5 + s), { dur: 0.11, attack: 0.001, peak: 0.3 });
+      hiss({ type: 'bandpass', freq: 2400, q: 3, dur: 0.03, peak: 0.3 });
     } else {
       tone(note(12), { dur: 0.45, attack: 0.002, type: 'sine', peak: 0.17 });
       tone(note(15), { at: 0.02, dur: 0.45, attack: 0.002, type: 'sine', peak: 0.085 });
@@ -520,7 +520,7 @@ const SPEECH = {
 };
 // the loudness of each voice, set by measurement: well under a spark (about .4 of it, A-weighted and plain), and no
 // peak under -29 dB, or it is lost under the music
-const LOUD = { moti: 0.026, roni: 0.043, tirza: 0.042, shula: 0.029, vera: 0.031, zip: 0.039, sunny: 0.0232, hat: 0.027, you: 0.022, little: 0.027, kevin: 0.029, clerk: 0.027, old: 0.029, readme: 0.04, line: 0.34 };
+const LOUD = { moti: 0.026, roni: 0.043, tirza: 0.042, shula: 0.029, vera: 0.031, zip: 0.039, sunny: 0.0232, hat: 0.027, you: 0.022, little: 0.027, kevin: 0.029, clerk: 0.027, old: 0.029, readme: 0.04, line: 0.92 };
 // who speaks, by the id in the data or by the name as it is shown
 const VOICE_OF = {
   moti: 'moti', both: 'moti', roni: 'roni', tirza: 'tirza', shula: 'shula', vera: 'vera', wardens: 'vera', zip: 'zip', strays: 'zip',
@@ -778,6 +778,7 @@ const PAD = [
   { loud: 0.012, type: 'triangle', chords: [[7, 8], [8, 10]] },
 ];
 const CHORD_MS = 12000;
+const PAD_LEVEL = 0.45; // on the loudness above: the pad stands in for a track and is to be no louder than one (by measurement)
 
 const TRACK = 0.25; // every track's gain: at "full" the music goes out between -32 and -26 dBFS, under the effects
 const STORE = 'aimindcraft-he-sound';
@@ -999,7 +1000,7 @@ export function createAudio({ spots = [] } = {}) {
   }
 
   function setLayers() {
-    layers.forEach((layer, i) => layer.gain.gain.setTargetAtTime(i === 0 || i <= level ? PAD[i].loud : 0, ctx.currentTime, 0.8));
+    layers.forEach((layer, i) => layer.gain.gain.setTargetAtTime(i === 0 || i <= level ? PAD[i].loud * PAD_LEVEL : 0, ctx.currentTime, 0.8));
   }
 
   function nextChord() {
@@ -1036,7 +1037,7 @@ export function createAudio({ spots = [] } = {}) {
     slowly.start();
     pad = gainNode(1, music);
 
-    noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    noise = ctx.createBuffer(1, ctx.sampleRate * 4, ctx.sampleRate); // 4 s: a loop of 1 s is heard going round in the wind and the surf
     const data = noise.getChannelData(0);
     for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
 
@@ -1311,16 +1312,16 @@ export function createAudio({ spots = [] } = {}) {
       const s = Math.round(clamp(speed / 14.5, 0, 1) * 40) / 40;
       if (s === blown) return;
       blown = s;
-      breeze.gain.setTargetAtTime(0.012 + 0.13 * s * s, ctx.currentTime, 0.25);
+      breeze.gain.setTargetAtTime(0.012 + 0.045 * s * s, ctx.currentTime, 0.25); // at a run the music is still heard over it
       breezeTone.frequency.setTargetAtTime(260 + 1100 * s, ctx.currentTime, 0.25);
     },
-    // .01 at rest to .04 at full speed, a tone higher in a leap, muffled in the sea
+    // .01 at rest to .03 at full speed, a tone higher in a leap, muffled in the sea
     hum(speed, leaping, sea) {
       if (!ctx) return;
       const s = Math.round(clamp(speed / 14.5, 0, 1) * 20) / 20, key = `${s} ${leaping} ${sea}`;
       if (key === hummed) return;
       hummed = key;
-      humGain.gain.setTargetAtTime(0.01 + 0.03 * s, ctx.currentTime, 0.2);
+      humGain.gain.setTargetAtTime(0.01 + 0.02 * s, ctx.currentTime, 0.2);
       humTone.frequency.setTargetAtTime(sea ? 130 : 2000, ctx.currentTime, 0.1);
       for (const { osc, step } of voices) osc.frequency.setTargetAtTime(note(step) * (leaping ? 2 ** (2 / 12) : 1), ctx.currentTime, 0.06);
     },
@@ -1369,9 +1370,9 @@ export function createAudio({ spots = [] } = {}) {
       if (key === sailed) return;
       sailed = key;
       const t = ctx.currentTime, dull = fog ? 0.55 : 1;
-      rush.gain.setTargetAtTime(s ? (0.014 + 0.09 * s * s) * dull : 0, t, 0.25);
+      rush.gain.setTargetAtTime(s ? (0.014 + 0.04 * s * s) * dull : 0, t, 0.25);
       rushTone.frequency.setTargetAtTime((230 + 640 * s) * dull, t, 0.25);
-      gust.gain.setTargetAtTime(0.055 * w, t, 0.3);
+      gust.gain.setTargetAtTime(0.04 * w, t, 0.3);
     },
     // how near the eye's light on the water is, 0 to 1
     eyeNear(k) {
