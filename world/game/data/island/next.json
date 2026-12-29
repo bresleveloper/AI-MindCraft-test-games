@@ -1,6 +1,6 @@
 {
   "next": [
-    { "if": { "max": { "parts": 0, "jobsDone": 0 } }, "to": "switchboard", "text": "Three phones are ringing at the Switchboard, down on the plain. Pick one up." },
+    { "if": { "max": { "parts": 0, "jobsDone": 0 } }, "to": "switchboard", "at": [70, 250], "text": "Three phones are ringing at the Switchboard, down on the plain. Pick one up." },
     { "if": { "offered": "exam", "not": { "part": ["arms", "heart"] } }, "to": "vera", "text": "Vera’s exam: three glass balls. It pays a part of your body." },
     { "if": { "offered": "lorry", "not": { "part": ["heart", "legs"] } }, "to": "zip", "text": "Zip knows a lorry. It pays a part of your body." },
     { "if": { "offered": "showroom", "not": { "part": ["legs", "arms"] } }, "to": "sunny", "text": "Sunny’s showroom: the best score wins. It pays a part of your body." },

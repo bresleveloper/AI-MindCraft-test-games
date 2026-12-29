@@ -2,7 +2,8 @@
 //
 // ctx: { stage, kit, ground, walker, line(text), sound(name), hud(piece, model), win(result), miss(why) }, and if the page
 // has them: spot(name) → { at: [x, z], r } for the spots of the job data, effects (else one is made for the stage),
-// card(scene, done), rnd() for a course or a test, warp(spot) to set the walker down. walker: its state, or { state }.
+// card(scene, done), rnd() for a course or a test, warp(spot) to set the walker down, link (the game's side of
+// api/link.js, where a set of screens draws the world: the desk, the boat, the swap). walker: its state, or { state }.
 import { createEffects } from '../view/effects.js';
 import { floorAt, heightAt, pushOut, SPOTS } from '../world/here.js';
 
@@ -108,43 +109,43 @@ export function road(points) {
 export const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 export const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
-// Keys an activity takes for itself while it runs (by place on the board): the walker and the view do not get them, for
-// this listens before input.js does. down(code) is called once a press. Call tick() every update: when the activity
-// waits under a card or a show, the keys go through again. In a test there is no page, and nothing listens
-export function keys(codes, down) {
-  const held = new Set();
-  if (typeof addEventListener !== 'function' || typeof document === 'undefined') return { held, tick() {}, off() {} };
-  let live = 0;
-  const mine = e => codes.includes(e.code) && !e.ctrlKey && !e.metaKey && !e.altKey && e.target?.type !== 'text';
-  const press = e => {
-    if (!mine(e) || performance.now() - live > 250) return;
-    e.preventDefault();
-    e.stopImmediatePropagation();
-    held.add(e.code);
-    if (!e.repeat) down?.(e.code);
-  };
-  const lift = e => held.delete(e.code), blur = () => held.clear();
-  addEventListener('keydown', press, true);
-  addEventListener('keyup', lift, true);
-  addEventListener('blur', blur);
+// What an activity takes from you while it runs, out of the link (link: ctx.link): the walker and the view do not get
+// it. names: the intents it wants: 'move', 'jump', and of 'press' only the dash. held: left, right, up, down (a move
+// past 0.3; up and down at once when it says `both`) and jump, as they stand now. down(cap) is called once for each new
+// press, cap: one of those, or 'dash'.
+// Call tick() every update: when the activity waits under a card or a show, or you are away from its place, everything
+// goes where it goes otherwise. Without a link, as in the tests, it does nothing
+const HELD = {
+  left: link => (link.last('move')?.x ?? 0) < -0.3,
+  right: link => (link.last('move')?.x ?? 0) > 0.3,
+  up: link => (link.last('move')?.y ?? 0) > 0.3 || Boolean(link.last('move')?.both),
+  down: link => (link.last('move')?.y ?? 0) < -0.3 || Boolean(link.last('move')?.both),
+  jump: link => Boolean(link.last('jump')?.down),
+};
+const OF = { move: ['left', 'right', 'up', 'down'], jump: ['jump'] };
+export function intents(link, names, down) {
+  const held = Object.defineProperties({}, Object.fromEntries(Object.entries(HELD)
+    .map(([cap, is]) => [cap, { enumerable: true, get: () => Boolean(link) && is(link) }])));
+  if (!link) return { held, tick() {}, off() {} };
+  let live = -Infinity, was = {}; // was: what was held at the last look, so that a press is seen once
+  const back = link.take(names, (intent, data) => {
+    if (intent === 'press') {
+      if (data.what !== 'dash') return false; // ping, grab and call are not for an activity
+      down?.('dash');
+    }
+    for (const cap of OF[intent] ?? []) {
+      const is = held[cap], fresh = is && !was[cap];
+      was[cap] = is;
+      if (fresh) down?.(cap);
+    }
+    return true;
+  }, () => performance.now() - live < 250);
   return {
     held,
-    tick() { live = performance.now(); },
-    off() { removeEventListener('keydown', press, true); removeEventListener('keyup', lift, true); removeEventListener('blur', blur); held.clear(); },
+    tick() {
+      was = { ...held };
+      live = performance.now();
+    },
+    off: back,
   };
-}
-
-// a page element: el('div', 'name', child or text …). Null where there is no page
-export function el(tag, className = '', ...inside) {
-  if (typeof document === 'undefined') return null;
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  node.append(...inside.flat().filter(x => x !== null && x !== undefined && x !== false && x !== ''));
-  return node;
-}
-
-// one sheet of looks, put in the page once
-export function looks(id, css) {
-  if (typeof document === 'undefined' || document.getElementById(id)) return;
-  document.head.append(Object.assign(document.createElement('style'), { id, textContent: css }));
 }

@@ -27,6 +27,11 @@
      "id": "way",
      "do": "go",
      "to": "vera",
+     "comes": {
+      "max": {
+       "jobsDone": 0
+      }
+     },
      "next": "לך לוורה, במחסום.",
      "english": {
       "next": "Go to Vera, at the Checkpoint."

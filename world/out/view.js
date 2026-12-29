@@ -1,20 +1,20 @@
 // The world outside: the three sets, the light of the day, the people, and the ten beats of the way out. OUT's file.
-// What happens is decided by the story (game/shows.js, the rules): this only watches it and stages it.
-//   createOut(stage, cast, g, play) → { update(drawn, dt), late(dt), after(drawn, dt), handle(e), mode, hooks, cue }
+// What happens is decided by the story (game/shows.js, the rules): this only watches it and stages it. What a screen
+// draws of it (the boxes of your eye, the dark, the Window) is told over the link (out/tell.js), and drawn by a set.
+//   createOut(stage, cast, g, play) → { update(drawn, dt), late(dt), after(drawn, dt), handle(e), open(), ready, mode, hooks, cue }
 // main-out.js calls update before cast.update and late after it (the poses, the crowd, the shades), and after once
-// main.js has aimed the camera: there a beat lays its own shot over it. g: what main.js gives a world.
+// main.js has aimed the camera: there a beat lays its own shot over it. g: what main.js gives a world, and the sound.
 import { hide, instance, loadBox } from '../view/digital.js';
 import { openUp } from '../world/here.js';
 import { stand } from './ground.js';
 import { createEffects } from '../view/effects.js';
 import { story } from '../game/data.js';
 import { createKit } from './kit.js';
-import { createDom } from './dom.js';
-import { createSound } from './sound.js';
+import { createTell } from './tell.js';
 import { createActor, groundAt, heading, lerp, smooth } from './actor.js';
 import { cueOf, progress, reached } from './cue.js';
 import { cake as cakeAt, crowd as peopleOf, echoSpots, piecesOf, told, wobbleOf } from './party.js';
-import { createProps } from './props.js';
+import { createProps, promisesAt } from './props.js';
 import { W } from './words.js';
 import { createLabels } from './labels.js';
 import { createHat, STANDS } from './hat.js';
@@ -28,6 +28,8 @@ import surprise from './beats/7-surprise.js';
 import party from './beats/8-party.js';
 import photo from './beats/9-photo.js';
 import lastLook from './beats/10-window.js';
+
+export const linked = true; // a set of screens draws this world (docs/visual-comm/plan-b.md, 3.8)
 
 const BEATS = [wake, door, lane, kitchen, cake, gate, surprise, party, photo, lastLook];
 const byCue = Object.fromEntries(BEATS.flatMap(b => b.cues.map(c => [c, b])));
@@ -44,7 +46,8 @@ const LENS = ['x', 'y', 'z', 'tx', 'ty', 'tz', 'fov', 'sx', 'sy'];
 export async function createOut(stage, cast, g, play) {
   const B = globalThis.BABYLON, { scene } = stage;
   const hooks = () => play?.hooks ?? null;
-  const kit = createKit(stage), dom = createDom(g.gameRoot), sound = createSound(g.muted);
+  const kit = createKit(stage), tell = createTell(g.link, g.where), sound = g.sound;
+  const tags = document.getElementById('tags'); // the names over things: the picture's own layer
   const test = ['at', 'state', 'part', 'law', 'job', 'step', 'level', 'seed', 'name', 'without'].some(k => g.begin.query.has(k));
 
   // ---- the set ----
@@ -217,7 +220,7 @@ export async function createOut(stage, cast, g, play) {
   // ---- the stage hand: what the beats work with ----
   const onceDone = new Set();
   const w = {
-    stage, kit, dom, sound, g, anchors, props, confetti, crowd: [], echoes: [], robot, moti, roni, shula, dog, actors, setDoor,
+    stage, kit, tell, sound, g, anchors, props, confetti, crowd: [], echoes: [], robot, moti, roni, shula, dog, actors, setDoor,
     get door() { return doorK; },
     scenes: story.books.outside.scenes,
     o: watch(), cue: null, prev: null, since: 0, cardSince: 0, asked: null, t: 0, dt: 0,
@@ -352,7 +355,7 @@ export async function createOut(stage, cast, g, play) {
 
   // ---- the things you had wrong: a new one stands at the side for a while (not under a card) ----
   const WRONG = new Map([...(story.books.outside.wrong ?? []), ...(story.books.island.wrong ?? [])].map(x => [x.id, x]));
-  let knew = null, fresh = [];
+  let knew = null, fresh = [], wrong = null; // wrong: what stands there now, as the state `out` tells it
   function lines(dt) {
     const ids = w.o.wrong;
     if (!knew) knew = new Set(ids);
@@ -360,7 +363,8 @@ export async function createOut(stage, cast, g, play) {
     const hidden = Boolean(w.o.card) || progress(w.cue) >= progress('wave');
     if (!hidden) for (const x of fresh) x.left -= dt;
     fresh = fresh.filter(x => x.left > 0);
-    dom.wrong(W.wrong, hidden ? null : fresh.slice(-2).map(x => ({ was: x.was, is: x.is })), ids.length);
+    const shown = hidden ? [] : fresh.slice(-2).map(x => ({ was: x.was, is: x.is }));
+    wrong = shown.length ? { title: W.wrong, lines: shown, count: String(ids.length) } : null;
   }
 
   // ---- the camera: a beat's shot over main.js's, gliding from one to the next ----
@@ -388,16 +392,16 @@ export async function createOut(stage, cast, g, play) {
       if (b.points) { // round these points of the world, as they lie on the screen
         const on = b.points.map(p => stage.project(p));
         if (on.some(q => !q)) continue;
-        const pad = b.pad * on[0].per, x = Math.min(...on.map(q => q.x)) - pad, y = Math.min(...on.map(q => q.y)) - pad;
-        marks.push({ key: b.key, label: b.label, x, y, w: Math.max(...on.map(q => q.x)) + pad - x, h: Math.max(14, Math.max(...on.map(q => q.y)) + pad - y), gold: b.gold, below: b.below });
+        const pad = b.pad * on[0].per, x = Math.min(...on.map(q => q.x)) - pad, y = Math.min(...on.map(q => q.y)) - pad, p = b.points[0];
+        marks.push({ key: b.key, label: b.label, x, y, w: Math.max(...on.map(q => q.x)) + pad - x, h: Math.max(14, Math.max(...on.map(q => q.y)) + pad - y), gold: b.gold, below: b.below, at: [p.x, p.y, p.z] });
         continue;
       }
       const foot = stage.project({ x: b.x, y: b.y, z: b.z }), head = stage.project({ x: b.x, y: b.y + b.height, z: b.z });
       if (!foot || !head) continue;
       const half = b.half * head.per, h = Math.max(14, foot.y - head.y);
-      marks.push({ key: b.key, label: b.label, x: head.x - half, y: head.y, w: half * 2, h, gold: b.gold, below: b.below });
+      marks.push({ key: b.key, label: b.label, x: head.x - half, y: head.y, w: half * 2, h, gold: b.gold, below: b.below, at: [b.x, b.y + b.height / 2, b.z] });
     }
-    dom.mark(marks);
+    tell.mark(marks);
   }
 
   w.aim = stage.aim; // for the photo: placed at once
@@ -435,15 +439,39 @@ export async function createOut(stage, cast, g, play) {
       const p = progress(w.cue);
       return p >= progress('window') ? 'title' : p >= progress('door') && p < progress('surprise') ? 'quiet' : undefined;
     },
+    // your body as it is drawn, [x, y, z, radius] at its heart (a beat walks it and lays it down where it likes). While
+    // you look through its eyes it is a point just ahead of them, low in the middle, where your own words stand: a body
+    // there would lie on the camera and cover the whole glass for a set. It has no marks of its own out here: a part of it
+    // (where: 'you:mind:0') is a small spot there
+    body(part) {
+      if (robot.shown) return [robot.x, robot.y + 1.15 - .8 * robot.lie, robot.z, part && part !== 'heart' ? .16 : .7];
+      const B = globalThis.BABYLON, e = stage.eye;
+      const ahead = new B.Vector3(e.tx - e.x, e.ty - e.y, e.tz - e.z).normalize(), up = B.Vector3.Up().subtract(ahead.scale(ahead.y)).normalize();
+      const at = new B.Vector3(e.x, e.y, e.z).add(ahead.scale(2)).subtract(up.scale(2 * Math.tan(e.fov * Math.PI / 360) * .4));
+      return [at.x, at.y, at.z, 0];
+    },
+    // where somebody who speaks has their face, [x, y, z, radius], for the tail of a bubble (main-out.js: where), or null
+    speaker(who) {
+      const actor = { moti, roni, shula }[who];
+      if (actor) return actor.shown ? [actor.x, actor.y + actor.h - .25, actor.z, .35] : null;
+      if (who === 'tirza') { const [x, z] = promisesAt().phone; return [x, .6, z, .2]; } // the old phone
+      const some = who === 'levi' ? w.extra.filter(q => q.id === 'levi') : who === 'guests' ? w.crowd.filter(q => q.shown) : [];
+      if (!some.length) return null;
+      const mean = f => some.reduce((sum, q) => sum + f(q), 0) / some.length;
+      return [mean(q => q.x), mean(q => q.y ?? groundAt(q.x, q.z)) + 1.6, mean(q => q.z), .35];
+    },
     handle(e) { beat?.handle?.(w, e); },
-    key(e) { return Boolean(w.cue && beat?.key?.(w, e)); }, // → whether the beat took it
+    open() { return Boolean(w.cue && beat?.open?.(w)); }, // Enter or a click on a bubble: → whether the beat took it
+    get ready() { return Boolean(w.memo.ready); },        // somebody in reach has something to say
     late() { if (w.cue) late(); },
     // main.js has aimed the camera: the beat's own shot goes over it, then the boxes of your eye lie on what is seen
     after() {
       if (!w.cue) return;
       stage.aim(shot({ ...stage.eye }));
+      tell.talk(); // the party fills it, below
       boxesNow();
       beat?.after?.(w, w.cue);
+      tell.send(w.cue, wrong);
     },
     update(drawn, dt) {
       w.dt = dt;
@@ -469,7 +497,9 @@ export async function createOut(stage, cast, g, play) {
       lines(dt);
       layRings();
       if (!far && p >= progress('door')) farther().catch(() => {}); // the garage is left: the rest comes now
-      document.body.classList.toggle('out-notags', p < progress('party') || p >= progress('photo'));
+      // names over places only where they help: at the party (who is who), not over the walk to it or over your photo
+      const bare = p < progress('party') || p >= progress('photo');
+      if (tags && tags.hidden !== bare) tags.hidden = bare;
       setAir(airOf(p));
       arrange(p);
       beat.frame?.(w, cue);

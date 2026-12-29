@@ -1,7 +1,7 @@
-// The play of the big island (design/architecture.md, sections 9 and 16): the hand (hand.js), the screen over the picture
-// (hud/), your body, the running job's activity one after the other, the telephones, the signs of your laws, the lights
-// that lie in trails, what the three sides do round you (gangs.js) and your races with HAT (cast/hat.js). The rules
-// decide, this shows them. PLAY's file.
+// The play of the big island (design/architecture.md, sections 9 and 16): the hand (hand.js), what stands on the screen
+// (told over the link, g.link; a set of screens draws it), your body, the running job's activity one after the other,
+// the telephones, the signs of your laws, the lights that lie in trails, what the three sides do round you (gangs.js)
+// and your races with HAT (cast/hat.js). The rules decide, this shows them. It touches no page. PLAY's file.
 //   const play = await createIsle(g)      g: main.js's, with kit, cast, agent, land, turf, effects (main-island.js)
 import { createHat } from '../cast/hat.js';
 import { BLOCKS, LOOKS, PLACES, STAIR, TURF_INK, turfAt } from '../isle/map.js';
@@ -11,17 +11,18 @@ import { straight, way } from '../isle/ways.js';
 import { DUSTY, startDusty } from '../move/dusty.js';
 import * as follow from '../move/follow.js';
 import { TUNE } from '../tune.js';
+import { createTag, hang } from '../view/names.js';
 import { heightAt, openUp } from '../world/here.js';
 import { createBeside, QUESTS } from './beside.js';
 import { createCandle } from './candle.js';
 import { story } from './data.js';
 import { createGangs } from './gangs.js';
 import { createHand } from './hand.js';
-import { createHud } from './hud/all.js';
 import { MOVES, offerOf, rung } from './ladder.js';
-import { createTag, hang } from './screen.js';
 import { createSprints } from './sprints.js';
 import { createVoice, heard } from './voice.js';
+
+export const linked = true; // a set of screens draws this world (docs/visual-comm/plan-b.md, 3.8)
 
 const CALL = 2;      // s of quiet before a telephone rings
 const NEXT_RING = 30; // s after a job before its next offer rings: not one more card in the row (judge M3, fault 8)
@@ -29,6 +30,7 @@ const WAY_BACK = 60;  // s after a job before the side you turned against you ri
 const GIFT = 20;      // s of walking before what you did comes back by phone (fault 5)
 const REST = 8;       // s after one call before the next may ring
 const LIT = 9;        // m: in THE BLACKOUT you see so far round you, and no farther (fault 1)
+const GLOOM = 0.4;    // how much of its veil a set lays over the island's own dark: your glowing cables show through
 const COME_UP = 4;   // m: nearer than this, somebody you have not met stops you; else they only offer
 const BREATHER = 12; // m of walking after a card has closed: till then nothing new opens or rings by itself (M5)
 const HAIL = 14, HAILED = 2.5; // m at which the little one by the bench speaks up · s before its card may open
@@ -44,7 +46,10 @@ const FACING = { roni: [0, -500] }; // who looks where you come from; anybody el
 const ON_GLASS = ['moti', 'shula']; // on the island these two are pictures: the Window, and the bench's screen (DRESS)
 const NO_BODY = ['queue'];          // who speaks and the cast cannot stand up yet (two delivery robots: wishes.md)
 const TOY_SOUNDS = ['lane', 'bounce', 'hole', 'gate', 'bonk']; // the walker's word for a toy it touched (audio.js)
-const CARD_SHOTS = { shula: 'bench', roni: 'atDoor', door: 'atDoor' }; // whose card is watched from a place of its own (LOOKS)
+const CARD_SHOTS = { shula: 'bench', roni: 'atDoor', door: 'atDoor', moti: 'window' }; // whose card is watched from a place of its own (LOOKS)
+const FACE = [-11, 104, 612, 14];   // Moti's face on the Window: the tail of his bubble is on it (J2, F2-4)
+const CALLERS = ['vera', 'zip', 'sunny']; // who comes to you when they speak on a card from out of sight
+const EARSHOT = 22;                 // m: this near, somebody is in the picture already
 export const SAY = {
   home: 'לחיצה נוספת על R מחזירה לאדן החלון.',
   // a race with HAT (cast/hat.js): who speaks, what there is to do, and the count at its end
@@ -52,14 +57,11 @@ export const SAY = {
   race: 'Get past it: every light that you reach first is yours.',
   won: 'You took {you} of this trail and VERSION 2 took {hat}. The trail is yours: three lights more.',
   lost: 'VERSION 2 took {hat} of this trail and you took {you}.',
-  // the two keys that nothing else tells where you look
-  ride: 'Ride the cable',
-  call: 'Call out. Heads turn.',
   // on Dusty (M4-4): its two minutes on the clock
   dusty: 'DUSTY',
   dustyRide: 'It sweeps up every light on the way. Arrows: steer. Space: get off.',
 };
-Object.assign(SAY, {"home":"לחיצה נוספת על R מחזירה לאדן החלון.","hat":"גרסה 2","race":"לעקוף אותו: כל אור שתגיע אליו ראשון שלך.","won":"מהשביל הזה: {you} אצלך, {hat} אצל גרסה 2. השביל שלך: עוד שלושה אורות.","lost":"מהשביל הזה: {hat} אצל גרסה 2, {you} אצלך.","ride":"לגלוש על הכבל","call":"לקרוא בקול. ראשים מסתובבים.","dusty":"פירור","dustyRide":"הוא שואב כל אור בדרך. חצים: לנהוג. רווח: לרדת."});
+Object.assign(SAY, {"home":"לחיצה נוספת על R מחזירה לאדן החלון.","hat":"גרסה 2","race":"לעקוף אותו: כל אור שתגיע אליו ראשון שלך.","won":"מהשביל הזה: {you} אצלך, {hat} אצל גרסה 2. השביל שלך: עוד שלושה אורות.","lost":"מהשביל הזה: {hat} אצל גרסה 2, {you} אצלך.","dusty":"פירור","dustyRide":"הוא שואב כל אור בדרך. חצים: לנהוג. רווח: לרדת."});
 const GIFTS = { badge: 'wardens', tunnels: 'strays', express: 'socks' };
 const DARK = 10; // s the drill switches you off
 const TALK = 3.2; // s: a caption of a race waits until the one before has been read
@@ -89,36 +91,34 @@ const load = async path => {
 };
 
 export async function createIsle(g) {
-  const { state: you, stage, audio, gameRoot, cast, land } = g;
+  const { state: you, stage, audio, cast, land, link } = g;
   const [lying, ...loaded] = await Promise.all(['../isle/things.js', ...['go', 'carry', 'chase', 'race'].map(name => `../acts/${name}.js`)].map(load));
   const acts = Object.fromEntries(['go', 'carry', 'chase', 'race'].map((name, i) => [name, loaded[i]]));
-  // the screen over the picture; its big map jumps and lends through the rules
-  const hud = createHud(gameRoot, story, {
-    sound: name => audio.play(name),
-    knownAt: (x, z) => land.knownAt?.(x, z) ?? 1,
-    port: id => beside?.jump(id),
-    loan: () => hand.apply({ type: 'loan' }),
-  });
+  // what stands on the screen, by the name of each piece of it: parts of the big map, who watches you, what happens once,
+  // and states under their own names (spill, stickers, sprint, dark)
+  const hud = {
+    piece(name, data) {
+      if (name === 'map') hand.ui.map.set(data);
+      else if (name === 'edge') link.tell('watch', data.watch);
+      else if (name === 'hit' || name === 'radio' || name === 'cleared') link.say(name, data);
+      else link.tell(name, data);
+    },
+  };
+  link.on('port', ({ id }) => { beside?.jump(id); }); // the big map jumps and lends: the rules decide
+  link.on('loan', () => { hand.apply({ type: 'loan' }); });
+  const mapOpen = () => { const p = link.last('pause'); return Boolean(p?.on && p.why === 'map'); }; // the island holds
   const jobs = new Set(Object.keys(story.books.island.jobs ?? {}));
   // HAT: when it comes, what it eats, copies and says is its own (cast/hat.js); here that is heard, shown and paid
   const hat = createHat({ holds: c => hand.game.holds(c), lines: () => story.books.island.hat ?? [] });
+  // where HAT runs, for a set that points at it when it is far
+  g.where?.add('hat', () => { const at = hat.racing ? hat.at : null; return at ? [at[0], heightAt(at[0], at[1]) + 1.2, at[1], 1] : null; });
   const talk = []; // captions of a race that wait for their turn: two at most
   function chat(text, score = false) {
     talk.push({ text, score, born: performance.now() });
     while (talk.length > 2) hand.ui.note(talk.shift().text); // the older ones go only into the log
   }
   let after = false, ruling = false; // the meeting's beats that look away wait for the end of the race · the rule is up
-  const rule = document.createElement('div'); // the one rule of a race, up from the moment HAT comes until the end
-  rule.hidden = true;
-  rule.style.cssText = 'position:absolute;top:.75em;left:50%;translate:-50% 0;z-index:1;max-width:21em;pointer-events:none;'
-    + 'padding:.4em 1em;border-radius:14px;background:rgba(12,18,44,.9);border:1px solid #E8C15A;color:#fff;'
-    + 'font-weight:600;text-align:center;line-height:1.3';
-  gameRoot.append(rule);
-  const keyHint = document.createElement('p'); // E or F, low in the middle (ui.css)
-  keyHint.className = 'keyhint';
-  keyHint.hidden = true;
-  gameRoot.append(keyHint);
-  let called = false, hinted = ''; // called: you have used F, and somebody near is no reason to say it any more
+  let called = false; // you have used F, and somebody near is no reason to say it any more
   let walked = BREATHER, last = null; // m walked since the last card closed (the BREATHER) · where you were
   let littleAt = 'little', hailed = -Infinity; // the spot the little one's body stands by · when it spoke up
   let jobDone = -Infinity, hatRan = -Infinity; // when the last job ended · when a HAT last raced (hatMayCome)
@@ -126,6 +126,7 @@ export async function createIsle(g) {
   let talked = -Infinity, met1 = 0; // met1: when the show of the first meeting began
   const bodies = new Map(), guests = new Map(), rings = [], said = new Set(), met = new Set();
   let hand = null, act = null, again = 0, model = null, far = null, legs = 1, worn = '', beacon = null, beaconAt = '', metShula = false;
+  let sent = null; // the state `hud` as it was last told
   let left = null; // what a won activity leaves standing (acts/chase.js): { view, update(you, taken) → still there? }
   let doorWaits = false; // the switch is being answered: the last slats stay until you “Look at the Door”
   let candle = null; // the errand of the long walk (candle.js)
@@ -205,32 +206,32 @@ export async function createIsle(g) {
   }
 
   // ---- the screen over the picture ----
+  const steps = m => (m === null ? null : Math.max(5, Math.round(m / 5) * 5)); // the metres on NEXT move in steps of 5
   function paint() {
     if (!hand?.begun) return;
     const h = hand.game.hud();
     const left = you.ride ? Math.ceil(you.ride.left) : 0;
     const onDusty = you.ride ? { title: SAY.dusty, text: SAY.dustyRide, time: `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` } : null;
-    const panel = onDusty ?? act?.panel ?? candle?.panel, job = panel ?? (h.job ? { title: h.job.title, text: h.job.text } : null);
     const next = hand.nextText ? { text: hand.nextText } : h.next ? { ...h.next, follow: act?.kind === 'chase' } : null;
-    if (next) next.far = far;
+    if (next) next.far = steps(far);
     model = h;
-    hud.set({ ...h, job, next, body: h.body ? { ...h.body, ready: { legs } } : null });
+    // the panel of an activity stands in the job's place (the state `job`); the job itself goes whole, but one that nothing
+    // takes from you by its name alone: the menu has no way to give that one back
+    const must = h.job && story.books.island.jobs?.[h.job.id]?.must, body = h.body ? { ...h.body, ready: { legs } } : null;
+    link.tell('job', onDusty ?? (act?.panel ? { ...act.panel, act: true } : null) ?? candle?.panel ?? null);
+    link.tell('body', body);
+    hand.ui.hud(sent = { ...h, job: must ? h.job.title : h.job, next, body });
   }
 
-  // ---- THE ONE WHO STAYED ends on the island (plan, M3-7): while its end card is up, OUT lays the party round it ----
-  let party = null, bare = false; // null · 'loading' · OUT's view; bare: your numbers are put away
+  // ---- THE ONE WHO STAYED ends on the island (plan, M3-7): while its end card is up, the party is laid round it (the
+  // state `out`: your friend HAT at the window, else the party and after a while the garage; a set draws it) ----
+  let bare = false;
   function stayed() {
     const on = hand.card?.end?.id === 'stayed';
-    if (on !== bare) { // the card stands round the window, and your numbers would lie on its words
-      const top = gameRoot.querySelector(':scope > .isle-top');
-      if (top) top.style.display = on ? 'none' : '';
-      bare = on;
-    }
-    if (on && !party) {
-      party = 'loading';
-      import('../out/stayed.js').then(m => { party = hand.card?.end?.id === 'stayed' ? m.showStayed(gameRoot, hand.game.state.flags) : null; })
-        .catch(e => console.warn('the party of THE ONE WHO STAYED did not load', e));
-    } else if (!on && party && party !== 'loading') { party.remove(); party = null; }
+    if (on === bare) return;
+    bare = on;
+    const friend = hand.game.state.flags.hatFriend ? { still: 'stayed-hat' } : null;
+    link.tell('out', on ? { cue: null, eye: [], talkers: [], wrong: null, window: friend, stayed: true } : null);
   }
 
   // ---- THE DRILL (story-4): ten black seconds before its card: no picture, no sound, and no key presses anything away ----
@@ -239,18 +240,13 @@ export async function createIsle(g) {
     if (hand.card?.id !== 'drillBlack') { drilled = false; return; }
     if (black || drilled) return;
     black = true;
-    const shade = document.createElement('div');
-    shade.className = 'drill-black';
-    shade.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#000;cursor:none';
-    const eat = e => { e.preventDefault(); e.stopImmediatePropagation(); };
-    addEventListener('keydown', eat, true); // before input.js hears it
-    document.activeElement?.blur?.();
-    document.body.append(shade);
+    link.tell('dark', { why: 'drill', to: 1, secs: 0, white: false });
+    const back = link.take(['move', 'jump', 'press', 'open', 'leave', 'pick', 'mind', 'home', 'rename'], () => {});
     const muted = g.muted?.() ?? false;
     audio.mute?.(true);
     setTimeout(() => {
-      shade.remove();
-      removeEventListener('keydown', eat, true);
+      link.tell('dark', null);
+      back();
       audio.mute?.(muted);
       black = false;
       drilled = true;
@@ -403,7 +399,7 @@ export async function createIsle(g) {
     if (acts[step.do] === undefined) return; // on its way
     const it = { key: keyOf(step), kind: step.do, step, activity: null, outcome: null, panel: null };
     const ctx = {
-      stage, kit: g.kit, walker: you, cast, effects: hand.fx, rnd: Math.random,
+      stage, kit: g.kit, walker: you, cast, effects: hand.fx, rnd: Math.random, link: g.link,
       title: hand.game.hud().job?.title, // the job's name, over an activity that has none of its own
       spot: name => { const s = hand.spot(name); return s && { at: [s.x, s.z], r: s.r }; },
       card: (scene, done) => { hand.apply({ type: 'beat', beat: { card: scene } }); done?.(); },
@@ -479,10 +475,13 @@ export async function createIsle(g) {
       one.rang = true;
       one.left = RING;
       audio.play('call', { voice: one.who });
+      const phone = hand.things.find(t => t.prop?.startsWith('phone') && t.who === one.who); // a sign over it (the state `ring`)
+      link.tell('ring', { who: one.who, ...(phone ? { ref: `thing:${phone.id}` } : {}) });
       return;
     }
     if ((one.left -= dt) > 0) return;
     rings.splice(rings.indexOf(one), 1);
+    link.tell('ring', null);
     rest = REST;
     hand.apply({ type: 'call', id: one.id });
   }
@@ -494,10 +493,15 @@ export async function createIsle(g) {
   function blackout() {
     const s = hand.game.state, show = hand.player.id;
     const on = !s.flags.blackoutDone && (show === 'blackout' || s.work.doing?.id === 'blackout' || (show === 'blackoutEnd' && hand.player.at < litAt));
-    if (on === dimmed) return;
-    dimmed = on;
-    if (on) land.dark?.(LIT, true);
-    else land.lit?.();
+    if (on !== dimmed) {
+      dimmed = on;
+      if (on) land.dark?.(LIT, true);
+      else land.lit?.();
+    }
+    // the glass goes dark with the island (a set reads the state `dark`); the white of waking is beside.js's, and goes first
+    const now = link.now('dark');
+    if (dimmed && !now) link.tell('dark', { why: 'blackout', to: GLOOM, secs: 1, white: false });
+    else if (!dimmed && now?.why === 'blackout') link.tell('dark', null);
   }
 
   // after a green job or a way back nothing led back to the giver (the slice check): they stand beside you, so they ring
@@ -517,6 +521,7 @@ export async function createIsle(g) {
   // Shula stops you only when she has something for you, or when you come right up to her the first time; somebody a step
   // of your job leads to always does. Else the key asks (the slice check: passing the bench stopped you)
   function passing(t, d) {
+    if (t.id === 'dusty' && d > 4) return true; // [Enter] on him from farther off: it says what he is (J2, F2-5)
     // the BREATHER: after a card, nothing new opens just because you stand there. The key asks; a step of your job opens
     if (walked < BREATHER && !t.echo && !t.bottle && hand.game.step()?.to !== t.id) return true;
     const s = hand.game.state;
@@ -544,7 +549,6 @@ export async function createIsle(g) {
       moment('hat', [x, you.y, z]);
       // the first time STORY's show tells what is going on; after that its own line is enough
       ruling = true; // said at once: it was too late after the show (M3 slice check)
-      rule.textContent = `${SAY.hat} · ${SAY.race}`;
       if (e.first && !hand.game.state.flags.hatMet) { met1 = you.time; hand.player.play('hatComes'); }
     } else if (e.type === 'eat') audio.play('spark', { step: (e.n * 2) % 10 + 2 }); // it plays your scale, a bit faster
     else if (e.type === 'line') chat(`${SAY.hat}: ${e.text}`);
@@ -565,7 +569,7 @@ export async function createIsle(g) {
     if (racing()) hatRan = you.time;
     for (const e of hat.step({
       you, after: PARTS.some(p => s.made[p]) && hatMayCome(you.time, jobDone, hatRan), show: Boolean(hand.player.id), target: targetNow(),
-      quiet: Boolean(hand.card || hud.open || gangs.loose || sprints?.running || you.ride || (act && act.kind !== 'go')),
+      quiet: Boolean(hand.card || mapOpen() || gangs.loose || sprints?.running || you.ride || (act && act.kind !== 'go')),
       seat: hand.things.find(t => t.id === 'hatStair')?.at, // its fork on the stair: the trail that ends there it leaves be
     }, dt)) raced(e);
     // the first meeting: its words do not hold the race up. It turns to you as you reach it, or once it has had its three
@@ -578,9 +582,10 @@ export async function createIsle(g) {
       talked = you.time;
       hand.sayAloud(talk.shift().text);
     }
-    rule.hidden = !(ruling && hat.racing && !hand.card && !hud.open);
+    // the one rule of a race, up from the moment HAT comes until the end
+    link.tell('rule', ruling && hat.racing && !hand.card && !mapOpen() ? `${SAY.hat} · ${SAY.race}` : null);
     // what the first meeting kept back (the giant wears a hat): once the race is over and its score has been said
-    if (after && !hat.racing && !talk.length && you.time - talked > 2.5 && !hand.card && !hand.player.id && !hud.open) {
+    if (after && !hat.racing && !talk.length && you.time - talked > 2.5 && !hand.card && !hand.player.id && !mapOpen()) {
       after = false;
       hand.player.play('hatAfter');
     }
@@ -601,7 +606,7 @@ export async function createIsle(g) {
   }
 
   // ---- who watches you: nobody over a card, a show or a job's own game, and nobody near the safe places ----
-  const quiet = () => Boolean(!hand.begun || hand.card || hand.player.id || hand.player.busy || hand.pending || hud.open || you.ride || (act && act.kind !== 'go'));
+  const quiet = () => Boolean(!hand.begun || hand.card || hand.player.id || hand.player.busy || hand.pending || mapOpen() || you.ride || (act && act.kind !== 'go'));
   let calmSpots = [], calmAt = -1;
   function safe() {
     if (calmAt >= 0 && you.time - calmAt < 1) return calmSpots; // once a second is plenty
@@ -620,8 +625,8 @@ export async function createIsle(g) {
     return (model?.next?.id === 'switchboard' ? story.books.island.spots.phonePink?.at : null) ?? model?.target ?? null;
   }
 
-  function light() {
-    const t = !act && !hand.player.busy && !hand.player.target ? targetNow() : null, key = t ? t.join() : '';
+  function light() { // while a set marks the goal in the world (main.js: marked), this light steps back
+    const t = !act && !hand.player.busy && !hand.player.target && !g.marked?.() ? targetNow() : null, key = t ? t.join() : '';
     if (key !== beaconAt) {
       beacon?.off();
       beacon = t ? hand.fx.beam({ at: [t[0], heightAt(t[0], t[1]), t[1]], height: 26, width: 1.1, alpha: 0.35 }) : null;
@@ -630,17 +635,17 @@ export async function createIsle(g) {
     beacon?.set({ alpha: t && Math.hypot(you.x - t[0], you.z - t[1]) > SOFT ? 0.35 : 0 });
   }
 
-  // ---- E and F where you look (J3, fault 4): E while a cable is in reach; F where a call helps (acts/find.js, and the
-  // eyes of acts/hold.js), and near somebody until you have called once ----
+  // ---- which keys do something now (the state `can`; game/can.js). E and F where you look (J3, fault 4): E while a cable
+  // is in reach; F where a call helps (acts/find.js, and the eyes of acts/hold.js), and near somebody until you have
+  // called once ----
   function hintKeys() {
-    const free = !hand.card && !hand.player.id && !hand.pending && !hud.open && !hand.ui.open && !you.ride;
+    const free = !hand.card && !hand.player.id && !hand.pending && !mapOpen() && !hand.ui.open && !you.ride;
     const helps = () => act?.kind === 'find' || (act?.kind === 'hold' && /eye/i.test(act.step.english?.what ?? act.step.what ?? ''));
     const near = () => !called && hand.things.some(t => (t.guest || (t.who && !t.prop)) && Math.hypot(you.x - t.at[0], you.z - t.at[1]) < 14);
-    const key = !free ? '' : you.canRide ? 'E' : you.parts?.voice && (helps() || near()) ? 'F' : '';
-    if (key === hinted) return;
-    hinted = key;
-    keyHint.hidden = !key;
-    if (key) keyHint.replaceChildren(Object.assign(document.createElement('kbd'), { textContent: key }), key === 'E' ? SAY.ride : SAY.call);
+    const ride = free && Boolean(you.canRide), call = free && Boolean(you.parts?.voice) && (helps() || near());
+    hand.keys({ ride, call });
+    hand.offer('grab', ride);
+    hand.offer('call', call);
   }
 
   // ---- R, and the menu's way home: back to the ring of your job. With none, R asks a second press before the Sill ----
@@ -684,9 +689,30 @@ export async function createIsle(g) {
     for (const [i, back] of Object.entries(you.home ?? {})) if (back === Infinity) { delete you.home[i]; delete you.ate?.[i]; }
   }
 
+  // ---- whoever speaks on a card from out of sight comes to you for it: a face in the picture, and the tail on it (J2,
+  // F2-4). Moti is behind the glass and his view is the Window's (CARD_SHOTS), a phone speaks as a phone, and Version 2,
+  // the first time, is looked at where it runs ----
+  let visitor = null, rivalSeen = false; // visitor: { who, body, at: [x, z] }
+  function visit(card) {
+    if (card?.id === 'hatMeet' && hat.at) { follow.look(g.view, hat.at); rivalSeen = true; }
+    else if (rivalSeen && !card) { rivalSeen = false; follow.look(g.view, 'behind'); }
+    const who = card && !card.self && !card.end && card.kind !== 'call' && CALLERS.includes(card.voice) ? card.voice : null;
+    if (visitor && visitor.who !== who) { visitor.body?.dispose(); visitor = null; }
+    if (who && !visitor && !hand.things.some(t => t.who === who && Math.hypot(t.at[0] - you.x, t.at[1] - you.z) < EARSHOT)) {
+      const yaw = g.view.yaw, far = 5, side = 2.2; // ahead of you, a little to the left, facing you
+      const at = [you.x - Math.sin(yaw) * far - Math.cos(yaw) * side, you.z - Math.cos(yaw) * far + Math.sin(yaw) * side];
+      const body = cast.make?.(who, { at, yaw: faceTo(at, [you.x, you.z]) });
+      body?.clip('talk');
+      visitor = { who, body, at };
+    }
+    if (visitor) stage.now.about = visitor.at;
+  }
+
   // ---- what the hand asks of the island ----
   const hooks = {
-    home,
+    ownKeys: true, // hintKeys tells the state `can`: E and F depend on what only the island knows
+    doing: () => ({ target: act?.activity?.target ?? null, left: act?.activity?.left }), // of the running job, for the goal
+    target: () => targetNow(),
     event(e) {
       if (e.type === 'turf') turned = e;
       if (e.type === 'spill') moment('hit');
@@ -748,7 +774,13 @@ export async function createIsle(g) {
         default: return false;
       }
     },
+    speakerAt(who) {
+      if (who === 'moti') return FACE;
+      const at = who === 'hat' && hat.racing ? hat.at : visitor?.who === who ? visitor.at : null;
+      return at ? [at[0], heightAt(at[0], at[1]) + 1.7, at[1], 0.8] : null;
+    },
     refreshed(card, had) {
+      visit(card);
       if (had && !card) walked = 0;
       // Moti writes with two fingers (M5): the Window behind his card shows it, and goes back to his day afterwards
       if (card?.picture && hand.about === 'moti') { if (!filmed) g.window?.film?.(card.picture); filmed = true; }
@@ -828,9 +860,10 @@ export async function createIsle(g) {
   };
 
   hand = createHand(g, hooks);
-  gangs = createGangs({ hand, hud, you, audio, view: g.view, turf: g.turf, quiet, safe, tell: e => g.places?.(e), root: gameRoot });
+  const speaking = () => Boolean(link.now('line')); // a line is up, your own aside too: the radio waits
+  gangs = createGangs({ hand, hud, you, audio, view: g.view, turf: g.turf, quiet, safe, tell: e => g.places?.(e), speaking });
   gangs.refresh();
-  beside = createBeside({ hand, hud, you, audio, cast, stage, ports: lying?.PORTS, warp: g.warp, quiet, jumped: () => gangs.reset(), target: targetNow, name: g.name, root: gameRoot });
+  beside = createBeside({ hand, hud, you, audio, cast, stage, ports: lying?.PORTS, warp: g.warp, quiet, jumped: () => gangs.reset(), target: targetNow, name: g.name });
   sounds = createVoice({ hand, you, audio });
   sprints = createSprints({ hand, hud, you, audio, cast, stage, words: story.ui, sign: text => createTag(text, 'thing'), hang });
   if (story.books.island.candle) candle = createCandle({ data: story.books.island.candle, kit: g.kit, cast, fx: hand.fx, you, state: () => hand.game.state,
@@ -865,31 +898,35 @@ export async function createIsle(g) {
       ground(dt);
       rim(dt);
       sprints.update(dt, {
-        held: Boolean(hand.card || hand.player.id || hud.open),
+        held: Boolean(hand.card || hand.player.id || mapOpen()),
         free: !hat.racing && !gangs.loose && !you.ride && !(act && act.kind !== 'go'),
       });
       sounds.update(dt);
       audio.lane?.(you.lane ? 1 : 0);
       if (cables.length) audio.cable?.(hum());
-      hud.turn?.(you.x, you.z, g.view?.yaw ?? 0);
       candle?.update(dt);
       if (left && !left.update(you, Boolean(hand.game.state.flags.levisTaken || hand.game.state.flags.levisNote))) left = null;
       calls(dt);
       meet();
       const t = targetNow(), m = t ? toWalk(t) : null, ready = Math.max(0, 1 - (you.dashCool ?? 0) / TUNE.dashCool);
-      if (m === null || far === null ? m !== far : Math.abs(m - far) >= 1) { far = m; hud.near(far); }
+      if (m === null || far === null ? m !== far : Math.abs(m - far) >= 1) {
+        far = m;
+        const next = sent?.next; // NEXT says it anew, when the step of 5 m is another one
+        if (next && next.far !== steps(far)) hand.ui.hud(sent = { ...sent, next: { ...next, far: steps(far) } });
+      }
       if (Math.abs(ready - legs) > 0.04 || (ready === 1 && legs !== 1)) {
         legs = ready;
-        if (model?.body) hud.piece('body', { ...model.body, ready: { legs } });
+        if (model?.body) link.tell('body', { ...model.body, ready: { legs } });
       }
       light();
       hintKeys();
-      hud.update(dt);
+      stage.now.cover = hand.ui.covers(); // what the set has on the glass: HAT's name keeps off it (cast/hatview.js)
     },
     handle(e) {
       if (!hand.begun) return;
       if (e.type === 'jump') hand.leapt();
       if (e.type === 'call') called = true;
+      hand.did(e);
       if (e.type === 'cable') moment('cable');
       if (e.type === 'dash' && !told.has('dash')) moment('dash'); // the first one
       hand.player.on(e);
@@ -908,14 +945,14 @@ export async function createIsle(g) {
         audio.play('spark', { step: hand.game.state.num.compute % 8 });
       }
     },
-    key: hand.key,
-    home: () => home(false),
+    home: sure => home(sure),
     rename: hand.rename,
     warm: hand.warm,
+    hurry: () => hand.fx.hurry?.(),
     get busy() { return hand.busy || gangs.frozen; },
-    get held() { return Boolean(hud.open); }, // the big map is open: the island stands still
+    get held() { return mapOpen(); }, // the big map is open: the island stands still
     get carded() { return hand.carded; },
-    get aside() { return hand.aside; },
+    get aside() { return visitor?.at ?? hand.aside; }, // your wisp steps off whoever came
     get target() { return hand.begun ? targetNow() : null; },
     get mode() {
       if (!hand.begun || hand.game.state.over) return 'title';

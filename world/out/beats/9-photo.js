@@ -95,8 +95,8 @@ export function capture(w, { more = [], keep = true, look = LOOK, plain = false,
 export default {
   cues: ['photo'],
   enter(w) {
-    w.dom.dark(1, .01, true); // the evening comes while everybody gets in
-    requestAnimationFrame(() => w.dom.dark(0, 1.4, true));
+    w.tell.dark('night', 1, .01, true); // the evening comes while everybody gets in
+    requestAnimationFrame(() => w.tell.dark('night', 0, 1.4, true));
     w.memo.shot = false;
     w.photo = null;
   },
@@ -110,8 +110,8 @@ export default {
     w.memo.shot = true;
     w.photo = capture(w);
     w.sound.play('shutter');
-    w.dom.dark(.9, .01, true);
-    requestAnimationFrame(() => w.dom.dark(0, .7, true));
+    w.tell.dark('sun', .9, .01, true);
+    requestAnimationFrame(() => w.tell.dark('sun', 0, .7, true));
   },
   camera() {
     return { ...LOOK, cut: true };

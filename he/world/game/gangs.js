@@ -1,9 +1,10 @@
 // What the three sides do round you on the big island (plan, M2-4 and M2-5): turf that changes hands, the eyes, thieves
 // and sellers that catch you (cast/watch.js), the lights that leave you (move/toys.js rolls them) and, after each hit,
 // why. The rules say what a hit costs (hit, snatch); this shows it and says it. PLAY's file.
-//   const gangs = createGangs({ hand, hud, you, audio, view, turf, quiet, safe, tell, root })
+//   const gangs = createGangs({ hand, hud, you, audio, view, turf, quiet, safe, tell, speaking })
 //     quiet() → a card, a show or a job's activity holds you: nobody watches    safe() → [{ x, z, r }]
 //     tell(e): what a watcher does, for the places (DRESS turns the eye on its pole)
+//     speaking() → a line is up, low in the middle: the radio waits (it would talk over it)
 //   gangs.update(dt)   each frame            gangs.on(walkerEvent)        gangs.rule(ruleEvent) → was it ours?
 //   gangs.refresh()    after each card       gangs.frozen → you stand     gangs.loose → lights of yours lie about
 import * as watching from '../cast/watch.js';
@@ -48,7 +49,7 @@ const fill = (text, values) => String(text ?? '').replace(/\{(\w+)\}/g, (all, k)
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const kindOf = e => (e.kind === 'clerk' ? 'eye' : e.kind ?? 'eye');
 
-export function createGangs({ hand, hud, you, audio, view, turf, quiet, safe, tell, root }) {
+export function createGangs({ hand, hud, you, audio, view, turf, quiet, safe, tell, speaking = () => false }) {
   const state = () => hand.game.state;
   const words = () => story.ui.troubles ?? {};
   const watch = watching.createWatch?.(state()) ?? null;
@@ -275,7 +276,7 @@ export function createGangs({ hand, hud, you, audio, view, turf, quiet, safe, te
       if (grace > 0 && !hand.card) grace -= dt;
       // the radio: the station of whose ground you stand on, now and then Tirza. The rules choose the line, once each.
       // It waits while somebody speaks low in the middle: its sting would talk over them
-      if (!busy && !loose && (radioIn -= dt) <= 0 && !later.length && !root?.querySelector(':scope > .caption')) {
+      if (!busy && !loose && (radioIn -= dt) <= 0 && !later.length && !speaking()) {
         radioIn = RADIO[1];
         hand.apply({ type: 'radio', by: ++radios % 4 === 0 ? 'tirza' : ground.turfAt?.(you.x, you.z, state().num) ?? null });
       }

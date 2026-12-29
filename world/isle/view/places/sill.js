@@ -1,6 +1,6 @@
 // sill: its picture, built within 260 m and put away beyond 330 m (architecture.md, section 5). DRESS's file.
 // The Window behind the ledge is isle/view/window.js's. Here: Tirza, the old flip phone, up out of the water on the
-// ledge (her look from the first island, game/tirza.js, without her sand), dripping into a puddle. In the first show
+// ledge (her look from the first island, view/home/tirza.js, without her sand), dripping into a puddle. In the first show
 // something splashes against the ledge twice and there she is: after its third card (stage.now.card), or when you walk up.
 // And DEAR RONI, Moti's letter on an easel by the Window (game/data/island/quest-letter.json, spot [30, 562]): there once
 // you have a part of your own, empty until you have helped him.

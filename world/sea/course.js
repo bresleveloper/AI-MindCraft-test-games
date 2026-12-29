@@ -114,15 +114,19 @@ export function restartOf(course, water, z) {
 
 // ---- the crossing as it is sailed ----
 // Whoever plays it sets voyage.on as the chapter begins (else the boat sails by itself, as in M1), then writes here and
-// the view reads. keys is filled by sea/view.js from the keyboard: main.js hands no keys to the feet of somebody in a boat.
+// the view reads: the boat and its events, and what the view would else have to ask the page or the game for.
 export const voyage = {
   on: false,   // the crossing is played
   boat: null,  // { x, z, heading (radians, 0 north, + to the right), speed (m/s), lean, letGo (0 to 1) }; null: not sailed yet
   t: 0,        // seconds into the crossing, for the eye's sweep (spotAt)
-  keys: { left: false, right: false, lean: false, letGo: false },
   events: [],  // for the view, each read once: { type: 'gate', id } { type: 'miss', why: 'chain'|'wide'|'seen' } { type: 'notice' } { type: 'lose' }
-  course: null, // the course of this game: the view makes it from game.state as the chapter begins
+  course: null, // the course of this game: the view makes it from the rules as the chapter begins
   onGate: null, // PLAY sets it: (gate) => the line of its scene (gate.line); ACTS calls it as you sail through
+  // PLAY sets these four as the chapter is made (game/crossing.js); the view calls them
+  rules: () => null,      // the rules' state, for the course
+  card: () => null,       // the open card
+  covered: () => false,   // something stands over the picture: the title, the question of your name, your menu
+  white: () => {},        // the white of the fog that carries you: a model of the state `dark`, or null
 };
 
 export const SAIL = 28;                 // s from the jetty to the glass

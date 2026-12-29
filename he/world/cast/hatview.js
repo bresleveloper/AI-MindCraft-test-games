@@ -272,7 +272,7 @@ export function createHatView({ stage, kit, effects }) {
     // name and score
     const p = stage.project({ x: v.x, y: y + 1.75 * k, z: v.z });
     const far = Math.hypot(v.x - eye.x, v.z - eye.z);
-    box.style.display = p && far < 70 && grow > .5 && v.mode !== 'arrive' && !v.nameless && !onOutline(p) ? 'block' : 'none'; // never over YOUR BODY
+    box.style.display = p && far < 70 && grow > .5 && v.mode !== 'arrive' && !v.nameless && !covered(p) ? 'block' : 'none'; // never over YOUR BODY or a panel
     if (p) {
       const size = clamp(p.per * .24, 12, 21);
       box.style.fontSize = `${size.toFixed(1)}px`;
@@ -283,12 +283,11 @@ export function createHatView({ stage, kit, effects }) {
     }
   }
 
-  // behind you, near the camera, its name would sit on the outline of you (game/hud/body.js): then it is not shown
-  function onOutline(p) {
-    const r = document.querySelector('.you-body')?.getBoundingClientRect();
-    if (!r?.width) return false;
+  // behind you, near the camera, its name would sit on the outline of you, or on another panel: then it is not shown.
+  // What is on the glass, the set of screens says (`cover`; game/isle.js keeps it on the stage)
+  function covered(p) {
     const wide = box.offsetWidth || 110, tall = box.offsetHeight || 40;
-    return p.x + wide / 2 > r.left && p.x - wide / 2 < r.right && p.y > r.top && p.y - tall < r.bottom;
+    return (stage.now?.cover ?? []).some(r => p.x + wide / 2 > r.left && p.x - wide / 2 < r.right && p.y > r.top && p.y - tall < r.bottom);
   }
 
   function dispose() {

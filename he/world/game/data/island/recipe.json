@@ -59,6 +59,7 @@
      "id": "back",
      "do": "go",
      "to": "zip",
+     "comes": {},
      "next": "תביא אותו לזיפ, בתחתית.",
      "english": {
       "next": "Bring it to Zip, in the Underside."

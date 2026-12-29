@@ -5,7 +5,7 @@
 import { state } from '../../../view/digital.js';
 import { heightAt } from '../../land.js';
 import * as it from '../../places/switchboard.js';
-import { bake, movers, pieces, pixels, plate, shapes, signs, strings } from '../toys.js';
+import { bake, handles, movers, pieces, pixels, plate, shapes, signs, strings } from '../toys.js';
 
 const LOOK = { rim: [.5, .9, .85, .3], self: .12 };
 const PALE = '#EAF6FF', SLATE = '#27305C', INK = '#1B1F3A', CORD = '#3B4A86', MINT = '#8FF5E1';
@@ -195,6 +195,7 @@ export function* build({ stage, kit }) {
 
   // ---- the strings that hum ----
   const cords = strings(stage, 'switchboard strings', it.TOYS);
+  const grips = handles(stage, kit, 'switchboard', it.LINES);
   const index = new Map(it.TOYS.map((t, k) => [t.id, k]));
   yield;
 
@@ -364,6 +365,7 @@ export function* build({ stage, kit }) {
         });
       }
       cords.update(time, hum, hum < 0 ? 0 : (you.cable - .8) * 5);
+      grips.update(time);
     },
     set() {},
     handle(e) { // you touched a string (move/toys.js)
@@ -372,6 +374,7 @@ export function* build({ stage, kit }) {
     dispose() {
       gone = true;
       for (const mesh of [...meshes, cords.mesh]) mesh?.dispose();
+      grips.dispose();
       words.dispose();
     },
   };

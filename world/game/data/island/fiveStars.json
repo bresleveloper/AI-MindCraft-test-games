@@ -15,7 +15,7 @@
         "tirza": "“She rang while she was ringing,” says Tirza. “I don’t know how she does that.”"
       },
       "steps": [
-        { "id": "way", "do": "go", "to": "sunny", "next": "Go to Sunny, at the Feed." },
+        { "id": "way", "do": "go", "to": "sunny", "comes": { "max": { "jobsDone": 0 } }, "next": "Go to Sunny, at the Feed." },
         { "id": "ask", "do": "card", "scene": "starsAsk" },
         {
           "id": "five",

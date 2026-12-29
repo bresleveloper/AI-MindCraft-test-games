@@ -95,15 +95,14 @@ export default {
   cues: ['wave', 'window', 'end'],
   enter(w, cue) {
     if (cue === 'wave') { // a moment later: the party has moved on
-      w.dom.dark(1, .01);
-      requestAnimationFrame(() => w.dom.dark(0, .9));
+      w.tell.dark('night', 1, .01);
+      requestAnimationFrame(() => w.tell.dark('night', 0, .9));
       w.memo.wave = null;
       return;
     }
     w.photo ??= stored();
     w.memo.lastShot = w.photo ? 'done' : 'wait'; // a reload on the way: the party is staged once more, and taken again
     w.memo.frames = 0;
-    if (cue === 'end') document.body.classList.add('out-ended');
   },
   frame(w, cue) {
     if (cue === 'wave') { wave(w); return; }
@@ -113,18 +112,15 @@ export default {
     // over the picture only while the story is at the Window: never a blind cover while it is elsewhere
     const atWindow = cue === 'end' || w.o.card?.id === 'outLittle' || w.o.card?.kind === 'result' || w.o.beat?.look === 'window';
     if (w.memo.lastShot === 'done' && atWindow) {
-      const view = w.dom.window(w.photo);
-      view.little.style.setProperty('--glow', GANG[gangOf(f => Boolean(w.o.climb?.[f] || w.o.flags[f]))]);
-      if (w.o.card?.id === 'outLittle' || cue === 'end') view.little.classList.add('near');
+      // your little one among them, in the colour of whom it works for; it comes to the glass for its own card
+      w.tell.window(w.photo, GANG[gangOf(f => Boolean(w.o.climb?.[f] || w.o.flags[f]))], w.o.card?.id === 'outLittle' || cue === 'end');
       // the photo has one of you, the picture of after nine has two: they take turns, each with its time. So does the
       // picture of the truce, at ten
-      if (two && w.memo.two && w.cardSince > 2.5 && w.dom.second(w.memo.two, ['20:14', '21:07'])) w.sound.play('shutter');
-      if (w.memo.truce && w.cardSince > 2.5 && w.dom.second(w.memo.truce, ['20:14', '22:00'])) w.sound.play('shutter');
-      if (w.o.flags.fishZero) w.dom.caption(W.emptyHands);
-      w.dom.dark(0, .8);
+      if (two && w.memo.two && w.cardSince > 2.5 && w.tell.second(w.memo.two, ['20:14', '21:07'])) w.sound.play('shutter');
+      if (w.memo.truce && w.cardSince > 2.5 && w.tell.second(w.memo.truce, ['20:14', '22:00'])) w.sound.play('shutter');
+      if (w.o.flags.fishZero) w.tell.caption(W.emptyHands);
+      w.tell.dark('night', 0, .8);
     }
-    // the way back to the Door is one of the end card's own buttons
-    if (cue === 'end') document.body.classList.add('out-ended');
   },
   after(w, cue) {
     if (cue === 'wave') return;
@@ -144,8 +140,5 @@ export default {
   },
   camera(w, cue) {
     return cue === 'wave' ? null : { ...LOOK, cut: true };
-  },
-  leave(w, next) {
-    if (next !== 'window' && next !== 'end') document.body.classList.remove('out-ended');
   },
 };

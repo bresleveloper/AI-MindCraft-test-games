@@ -289,7 +289,8 @@ export function create(step, ctx) {
     home: () => home,
     get rival() { return hat; },
     get bottle() { return bottleAt; },
-    get target() { const [x, z] = gates[state === 'wait' ? 0 : Math.min(next, gates.length - 1)]; return { x, z }; },
+    get target() { const [x, z] = gates[state === 'wait' ? 1 : Math.min(next, gates.length - 1)]; return { x, z }; }, // the sign over gate 1
+    get left() { return state === 'run' ? clamp(1 - time / limit, 0, 1) : null; }, // of the time, for the goal's ring
     update(you, dt) {
       me = walkerOf(ctx, you);
       if (state !== 'done') { me.belts = belts; me.bars = bars; me.pads = pads; }
@@ -305,9 +306,9 @@ export function create(step, ctx) {
       if (state === 'wait') {
         const out = Math.hypot(me.x - sx, me.z - sz) > C.start;
         if (!out) armed = true;
-        else if (armed) {
+        else if (armed) { // on whichever side you leave the ring (J2, F2-2)
           armed = false;
-          if ((me.x - sx) * ux + (me.z - sz) * uz > 0) off();
+          off();
         }
         // through the first gate from anywhere else: the try counts, with the time that stretch takes
         if (state === 'wait' && Math.hypot(me.x - gates[1][0], me.z - gates[1][1]) < C.gate + 0.5) { off(); time = first / 10; }

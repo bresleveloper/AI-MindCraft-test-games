@@ -32,7 +32,7 @@
           }
         },
         { "id": "call", "do": "card", "scene": "launchCall" },
-        { "id": "back", "do": "go", "to": "sunny", "next": "Go to Sunny, at the Feed." },
+        { "id": "back", "do": "go", "to": "sunny", "comes": {}, "next": "Go to Sunny, at the Feed." },
         { "id": "end", "do": "card", "scene": "launchEnd" }
       ],
       "did": "“That was a LAUNCH!” says Sunny. She sits down. You have never seen her sit.",

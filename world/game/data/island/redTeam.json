@@ -46,7 +46,7 @@
           ]
         },
         { "id": "inside", "do": "card", "scene": "vaultIn" },
-        { "id": "back", "do": "go", "to": "vera", "next": "Go back to Vera, and tell her what is wrong with her vault." },
+        { "id": "back", "do": "go", "to": "vera", "comes": {}, "next": "Go back to Vera, and tell her what is wrong with her vault." },
         { "id": "end", "do": "card", "scene": "redEnd" }
       ],
       "did": "“A hole that you know is half a wall,” says Vera. She has it on a cup. She has it on two cups.",

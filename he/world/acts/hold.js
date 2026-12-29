@@ -141,6 +141,7 @@ export function create(step, ctx) {
   return {
     stations,
     get state() { return { armed, time, now, hand }; },
+    get left() { return armed && !done ? clamp(1 - time / total, 0, 1) : null; }, // of the time, for the goal's ring
     home: () => { // where you stand to begin: a few paces from the first one, facing it
       const [x, z] = at[0], mid = at.reduce(([a, b], [c, d]) => [a + c / at.length, b + d / at.length], [0, 0]);
       const dx = mid[0] - x, dz = mid[1] - z, long = Math.hypot(dx, dz);
@@ -210,6 +211,7 @@ export function create(step, ctx) {
         title: (step.what ?? SAY.hold).toUpperCase(),
         text: !armed ? (alone ? SAY.holdOne : SAY.holdStart) : slipping ? (alone ? SAY.holdAway : SAY.holdSlip) : taken >= 0 ? SAY.holdFriend : alone ? SAY.holdStay : me.parts?.[helper(step)] ? SAY[helper(step) === 'arms' ? 'holdArms' : 'holdVoice'] : fill(SAY.holdKeep, { n: at.length }),
         time: clockText(total - time),
+        ...(armed && slipping ? { key: alone ? 'away' : 'slip' } : {}), // what must be heard now
       });
     },
     on(e) {

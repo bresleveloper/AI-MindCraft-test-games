@@ -1,5 +1,6 @@
 // The sounds of the world outside, made here: rain on the lane, one bird, the roller door, the bell of number 62, the
-// shout of the party, the click of the photo. OUT's file. Silent until a key or a click, as browsers ask; M mutes it.
+// shout of the party, the click of the photo. OUT's file. Silent until start(), which main-out.js calls at a key or a
+// click, as browsers ask; M mutes it.
 //   const sound = createSound(muted)    muted(): boolean, asked every frame by update
 //   sound.update(rain 0..1, bird 0..1)  sound.play('door' | 'bell' | 'cheer' | 'shutter' | 'pop' | 'step' | 'kiss' |
 //                                                  'zoom' | 'tune' | 'clap' | 'sign' | 'kevin' | 'hum' | 'stop' | 'wake')
@@ -31,7 +32,6 @@ export function createSound(muted = () => false) {
     rain.connect(band).connect(rainGain).connect(out);
     rain.start();
   }
-  if (typeof addEventListener === 'function') for (const type of ['keydown', 'pointerdown']) addEventListener(type, start);
   globalThis.document?.addEventListener?.('visibilitychange', () => { // a hidden tab is silent, as audio.js is
     if (ctx) (document.hidden ? ctx.suspend() : ctx.resume())?.catch?.(() => {});
   });

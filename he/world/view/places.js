@@ -89,7 +89,7 @@ export async function createPlaces(stage, kit, options = {}) {
   let sea = { name() {}, update() {} };
   if (harbour !== NONE) {
     try {
-      sea = (await import('../sea/view.js')).createSeaView(stage, kit, { calm: options.calm ?? stage.calm, harbour });
+      sea = (await import('../sea/view.js')).createSeaView(stage, kit, { calm: options.calm ?? stage.calm, harbour, begin: globalThis.__game?.begin });
     } catch (e) {
       console.error(`sea/view.js: ${e?.stack ?? e}`);
     }

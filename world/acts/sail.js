@@ -3,11 +3,12 @@
 // sea/played.js draw. Gates: go through each one, on the right of a chain. The eye: never in its light for long; wait in
 // the fog. The glass: no wind, let go and lean. A miss spins you round and puts you back at the last gate or bank of fog,
 // lying still until you touch a key. PLAY takes the light, and may offer to carry you: on({ type: 'carry' }).
+// The helm is out of the link (the arrows and Space, as the set sends them), and the bar is the set's: the state `boat`.
 import { BOAT_SAIL, sail } from '../move/boat.js';
 import {
   EYE, WATERS, courseOf, crossed, driftAt, inFog, litAt, restartOf, startOf, through, voyage, waterAt, windAt,
 } from '../sea/course.js';
-import { SAY, clamp, el, fill, keys, looks, walkerOf } from './shared.js';
+import { SAY, clamp, fill, intents, walkerOf } from './shared.js';
 
 export const FIELDS = { to: 'point', waters: 'strings' };
 // spin: s it goes round and round after a miss; still: s at most it lies there before it sails on by itself
@@ -20,8 +21,7 @@ function slowed(course) {
   for (const line of course.lines) line.period = (line.first ??= line.period) + SAILING.slower;
   return course;
 }
-const KEYS = { left: ['ArrowLeft', 'KeyA'], right: ['ArrowRight', 'KeyD'], lean: ['ArrowUp', 'KeyW'], letGo: ['ArrowDown', 'KeyS', 'Space'] };
-const EVERY = Object.values(KEYS).flat();
+const FAST = Math.round(BOAT_SAIL.fast * 1.94); // knots from which the set lights the number up
 
 // one water, sailed: the boat, the gates, the eye. Pure: create() draws it, simulate() sails it. t: s into the crossing
 export function createRun({ course, water, boat, to }) {
@@ -108,80 +108,45 @@ function boatFor(course, water, lies) {
   return { x: start.x, z: start.z, heading: start.heading ?? 0, speed, lean: 0, letGo: 0 };
 }
 
-// ---- the bar along the bottom: what to do, the keys, your speed ----
-const CSS = `
-.sailbar { position: absolute; z-index: 3; left: 50%; bottom: .9em; translate: -50% 0; display: flex; align-items: center; gap: 1.2em;
-  box-sizing: border-box; max-width: 96vw; padding: .4em 1.1em; border-radius: 1.4em; background: rgba(5, 12, 34, .82); white-space: nowrap;
-  box-shadow: 0 0 0 1px rgba(150, 185, 255, .24); color: #EAF4FF; user-select: none; pointer-events: none; }
-.sailbar .sb-say { font-weight: 600; min-width: 17em; text-align: center; }
-.sailbar .sb-say.sb-bad { color: #FF9A5C; }
-.sailbar .sb-key { font-size: var(--small, .86em); color: var(--dim, #BFD0EA); }
-.sailbar kbd { display: inline-block; min-width: 1.5em; margin-inline-end: .25em; padding: 0 .3em; border: .1em solid rgba(150, 185, 255, .55); border-radius: .35em; text-align: center; font: inherit; color: #EAF4FF; }
-.sailbar kbd.sb-on { background: #8FF5E1; border-color: #8FF5E1; color: #06122A; }
-.sailbar .sb-speed { min-width: 4.6em; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; color: #FFB84D; }
-.sailbar .sb-speed.sb-fast { color: #FFFFFF; text-shadow: 0 0 .5em #FFB84D; }
-.sailbar .sb-time { font-variant-numeric: tabular-nums; color: var(--dim, #BFD0EA); }
-#game.reading > .sailbar, #game.sheeted > .sailbar { display: none; }
-@media (max-width: 62em) { .sailbar .sb-key { display: none; } }
-@media (max-width: 40em) { .sailbar .sb-say { min-width: 0; font-size: var(--small, .86em); } }
-`;
-
-function barUI() {
-  if (typeof document === 'undefined') return null;
-  looks('sail-bar', CSS);
-  const say = el('span', 'sb-say'), speed = el('span', 'sb-speed'), time = el('span', 'sb-time');
-  const kbd = Object.fromEntries(Object.entries({ left: '← A', right: '→ D', lean: '↑ W', letGo: '↓ S' }).map(([name, caps]) => [name, el('kbd', '', caps)])); // both, as NEXT names them
-  const key = (word, ...caps) => el('span', 'sb-key', caps, el('span', '', word));
-  const box = el('div', 'sailbar', say, key(SAY.steer, kbd.left, kbd.right), key(SAY.lean, kbd.lean), key(SAY.letGo, kbd.letGo), speed, time);
-  (document.getElementById('game') ?? document.body).append(box);
-  let drawn = '';
-  return {
-    draw(m) {
-      const key = JSON.stringify(m);
-      if (key === drawn) return;
-      drawn = key;
-      say.textContent = m.say;
-      say.classList.toggle('sb-bad', Boolean(m.bad));
-      for (const [name, cap] of Object.entries(kbd)) cap.classList.toggle('sb-on', m.input[name]);
-      speed.textContent = fill(SAY.knots, { n: m.knots });
-      speed.classList.toggle('sb-fast', m.knots >= Math.round(BOAT_SAIL.fast * 1.94));
-      time.textContent = m.time;
-    },
-    off() { box.remove(); },
-  };
-}
 const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
-// what to tell you now
+// what to tell you now: the line, and its name (a set may say it shorter, or light the control that helps)
 function advice(run, course, input) {
-  const { boat, water } = run;
-  if (run.spinning) return { say: SAY.spin, bad: true };
-  if (run.still) return { say: SAY.still2 };
-  if (water === 'glass') return { say: SAY.glassRun };
+  const { boat, water } = run, line = (key, bad) => ({ key, say: SAY[key], ...(bad ? { bad: true } : {}) });
+  if (run.spinning) return line('spin', true);
+  if (run.still) return line('still2');
+  if (water === 'glass') return line('glassRun');
   if (water === 'eye') {
-    if (inFog(course, boat.x, boat.z)) return { say: input.letGo ? SAY.hidden : SAY.fogHold };
-    if (litAt(course, voyage.t, boat.x, boat.z)) return { say: SAY.seenYou, bad: true };
-    return { say: course.eye.asleep ? SAY.asleep : SAY.cross };
+    if (course.eye.asleep) return line('asleep'); // nothing to hide from: the fog says nothing (J2, F2-1)
+    if (inFog(course, boat.x, boat.z)) return line(input.letGo ? 'hidden' : 'fogHold');
+    if (litAt(course, voyage.t, boat.x, boat.z)) return line('seenYou', true);
+    return line('cross');
   }
   const gate = course.gates.find(g => g.z < boat.z - 0.5);
-  if (!gate) return { say: SAY.onward };
-  return { say: gate.kind === 'dark' ? SAY.chain : gate.kind === 'lit' ? SAY.lit : SAY.half };
+  if (!gate) return line('onward');
+  return line(gate.kind === 'dark' ? 'chain' : gate.kind === 'lit' ? 'lit' : 'half');
 }
 
 export function create(step, ctx) {
   const course = voyage.course ?? courseOf(null);
   const water = step.waters?.[0] ?? waterAt(voyage.boat?.z ?? 0);
   const run = createRun({ course, water, boat: boatFor(course, water, voyage.boat), to: step.to ?? [0, WATERS[water].to] });
-  const boat = run.boat, mine = keys(EVERY), bar = barUI(), told = new Set();
+  const boat = run.boat, link = ctx.link, mine = intents(link, ['move', 'jump']), told = new Set();
   let owed = 0, state = 'run', spoken = 0, carried = false;
   if (voyage.boat) voyage.boat = boat;
   voyage.t = Math.max(voyage.t, 0.001); // it no longer drifts by itself
 
+  // both hands at once: the arrows (or A, D, W, S) and Space
   const held = () => {
-    const out = {};
-    for (const [name, codes] of Object.entries(KEYS)) out[name] = codes.some(c => mine.held.has(c)) || Boolean(voyage.keys[name]);
-    return out;
+    const { left, right, up, down, jump } = mine.held;
+    return { left, right, lean: up, letGo: down || jump };
   };
+  // the bar of the set: the state `boat`, up from the moment the water is yours, and told in every frame
+  const tell = input => {
+    const knots = Math.round(boat.speed * 1.94);
+    link?.tell('boat', { ...advice(run, course, input), input, knots, fast: Math.min(1, knots / FAST), time: voyage.t });
+  };
+  tell(held());
 
   function hear(events) {
     for (const e of events) {
@@ -232,10 +197,7 @@ export function create(step, ctx) {
         spoken = 0.16;
         ctx.sound?.('tick'); // it has you: out of the light!
       }
-      bar?.draw({
-        ...advice(run, course, input), input,
-        knots: Math.round(boat.speed * 1.94), time: clock(voyage.t),
-      });
+      if (state === 'run') tell(input); // else it is won, and the next water, or the end of them, has the bar
     },
     on(e) {
       if (e?.type !== 'carry' || state !== 'run') return;
@@ -245,7 +207,7 @@ export function create(step, ctx) {
     end() {
       state = 'done';
       mine.off();
-      bar?.off();
+      link?.tell('boat', null);
     },
   };
 }

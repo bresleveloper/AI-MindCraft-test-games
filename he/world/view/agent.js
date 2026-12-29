@@ -24,7 +24,8 @@ const WIDE = 1.24, BIG = .28, FEW = 13, LEAST = 10, UNDER = .62; // the name: m 
 const HOP = .18, HOPS = 3;                   // a laugh: seconds for each squash, and how many
 // the other one of the race on the first day (createAgent's `other`): a light like yours, a little paler and a little
 // smaller. #DDE6FF, linear
-const OTHER = .92, PALE = [.72, .79, 1];
+const OTHER = .92, PALE = [.72, .79, 1], WHITE_RING = [1.3, 1.45, 1.7];
+const MEAL = .7; // s: a light it takes flies up and into it
 // what a mark waits for before it fills (the thing is still on its way to you), and how much your light jumps
 const WAIT = { mind: .5, bag: .4, tools: 0, rules: .5 }, FLARE = { mind: 1, bag: .45, tools: .55, rules: .45 };
 // where the marks sit, from the heart, in the plane that faces you: your first rule, four in your mind, two tools, the bag
@@ -331,9 +332,10 @@ export function createAgent(stage, kit, { calm = false, other = false } = {}) {
   const light = other ? null : new B.PointLight('wisp light', position.clone(), scene); // one more light would change every shader
   if (light) Object.assign(light, { diffuse: new B.Color3(1, .6, .27), specular: B.Color3.Black(), range: 9 });
 
-  const floor = createMark(stage);
-  const motes = createMotes(stage, other ? 'wisp motes, the other one' : 'wisp motes', 72);
+  const floor = createMark(stage, other ? { tint: WHITE_RING } : {}); // gold is only yours
+  const motes = createMotes(stage, other ? 'wisp motes, the other one' : 'wisp motes', 73); // the last: a light it takes
   const plate = other ? null : nameplate(stage);
+  let meal = null; // the light that is flying into it: { x, y, z, age }
   let lv = 0;
   stage.onLevel(n => { lv = n; });
 
@@ -371,6 +373,12 @@ export function createAgent(stage, kit, { calm = false, other = false } = {}) {
         motes.set(i, f.x, f.y, f.z, f.half * grow, f.kind, f.colour, f.alpha * Math.min(1, (1 - t) * 2.5) * Math.min(1, f.age * 14), f.turn);
       } else { f.life = 0; motes.off(i); }
       i++;
+    }
+    if (meal) { // up in an arc, and into its heart
+      meal.age += dt;
+      const u = Math.min(1, meal.age / MEAL), e = u * u;
+      motes.set(72, meal.x + (position.x - meal.x) * e, meal.y + (position.y - meal.y) * e + 2.4 * Math.sin(Math.PI * u), meal.z + (position.z - meal.z) * e, .34 * (1 - .4 * u), 3, [2.5, 1.2, .24], 1, 0);
+      if (u >= 1) { meal = null; motes.off(72); flare = 1; }
     }
     motes.done();
   }
@@ -521,6 +529,12 @@ export function createAgent(stage, kit, { calm = false, other = false } = {}) {
   return {
     position,
     update,
+    // a light of the grass, at [x, y, z], flies up and into it (the light lesson: it takes one first)
+    take([x, y, z]) {
+      if (calm) return;
+      meal = { x, y, z, age: 0 };
+      for (let k = 0; k < 12; k++) throwUp(0, x + some(-.3, .3), y + some(-.3, .3), z + some(-.3, .3), some(-.8, .8), some(1.5, 3.5), some(-.8, .8));
+    },
     // what you have now (hud.parts): things in your mind and your bag, tools, rules. New gold comes with a jump of light
     parts(now) {
       for (const key of Object.keys(asked)) {

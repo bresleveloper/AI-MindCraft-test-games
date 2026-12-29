@@ -38,7 +38,7 @@
           "speed": 8
         },
         { "id": "box", "do": "card", "scene": "lorryBox" },
-        { "id": "back", "do": "go", "to": "zip", "next": "Bring it back to Zip, in the Underside." },
+        { "id": "back", "do": "go", "to": "zip", "comes": {}, "next": "Bring it back to Zip, in the Underside." },
         { "id": "end", "do": "card", "scene": "lorryEnd" }
       ],
       "did": [
@@ -140,7 +140,7 @@
     "zipHome": {
       "who": "zip",
       "body": [
-        { "if": { "offered": "priceTags" }, "text": "“You found us!” says Zip. “Nobody finds us!” says Zip. “There are tags at the Feed,” they all say." },
+        { "if": { "offered": "priceTags" }, "text": "“You found us!” says Zip. “Nobody finds us!” says Zip. “There are tags on everything,” they all say." },
         {
           "if": { "offered": "lorry" },
           "text": "“You found us!” says Zip. “Nobody finds us!” says Zip. There is a big sign with an arrow. “The lorry?” they all say."

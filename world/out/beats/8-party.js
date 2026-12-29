@@ -6,7 +6,7 @@
 import { along, groundAt, heading, length, lerp, smooth } from '../actor.js';
 import { keep, stepBack, told } from '../party.js';
 import { LOOK as HAT_LOOK } from '../hat.js';
-import { CHAT, W } from '../words.js';
+import { CHAT } from '../words.js';
 import * as makers from '../makers.js';
 import { promisesAt } from '../props.js';
 
@@ -67,7 +67,7 @@ function bubbles(w, cue) {
   if (ready) shown.push(ready);
   // a spot that has not been heard says so from afar; walking up to it is all there is to do
   const spots = open ? w.echoes.filter(e => !e.heard && d(e) < 40).map(e => ({ key: `echo:${e.id}`, x: e.x, y: groundAt(e.x, e.z) + e.top + .2, z: e.z, echo: true })) : [];
-  w.dom.talk([...spots, ...shown].flatMap(p => { const at = w.stage.project({ x: p.x, y: p.y, z: p.z }); return at ? [{ key: p.key, x: at.x, y: at.y, ready: p === ready, echo: p.echo }] : []; }), W.talk, () => speak(w));
+  w.tell.talk([...spots, ...shown].map(p => ({ key: p.key, x: p.x, y: p.y, z: p.z, ready: p === ready, echo: p.echo })));
 }
 
 // Aunt Dina, when you never lie (her line at a party: the voice law): as you meet her she comes up to you, however much
@@ -155,12 +155,12 @@ export default {
   leave(w) {
     w.memo.ready = null;
     w.memo.act = null;
-    w.dom.talk();
+    w.tell.talk();
     for (const q of w.crowd) q.tilt = 0;
     if (w.memo.kiss) w.memo.kiss.on = false;
   },
   after: bubbles, // the camera has been aimed: the bubbles lie on what is seen
-  key(w, e) { return (e.code === 'Enter' || e.code === 'NumpadEnter') && !e.repeat && !w.o.card && speak(w); },
+  open(w) { return !w.o.card && speak(w); }, // Enter, or a click on a bubble (main-out.js takes `open` for it)
   frame(w, cue) {
     const you = w.you, far = keep(w.o.num.trust, w.o.flags.switchYou);
     // the guests: by trust they stand near or far, and nobody says a word about it

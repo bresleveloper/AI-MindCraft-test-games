@@ -2,10 +2,11 @@
 // leaning on his lamp, the question on its glass the wrong way round. Played (course.js: voyage.on), played.js draws the
 // boat you sail; else, as in M1, the boat sails by itself to the glass and the camera goes with it (course.js says
 // where), looks back once at all of the island, and behind its back the Window becomes the phone. HOME's file.
-//   createSeaView(stage, kit, { calm, harbour }) → { name(called), update(state, dt) }
-// It sails in the chapter 'sea' while nothing is over it: not the title, not the question of your name, not the menu and
-// not a card. With the card of the glass open (a saved game), it is there at once. stage.aim is wrapped for the way: the camera of main.js still runs,
-// and the shot lies over it.
+//   createSeaView(stage, kit, { calm, harbour, begin }) → { name(called), update(state, dt) }
+// It sails in the chapter 'sea' (begin.chapter: boot.js's) while nothing is over it: not the title, not the question of
+// your name, not the menu and not a card (game/crossing.js says, over course.js: voyage). With the card of the glass
+// open (a saved game), it is there at once. stage.aim is wrapped for the way: the camera of main.js still runs, and the
+// shot lies over it.
 import { SAIL, SWAP, shotAt, voyage } from './course.js';
 import { createPlayed } from './played.js';
 import { LOOK } from '../world/here.js';
@@ -116,21 +117,7 @@ function painter(sheet) {
   return called => { who = called; paint(); };
 }
 
-// the keys of the boat, held in voyage.keys: main.js hands none to the feet of somebody who stands in one
-const HELM = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'lean', KeyW: 'lean', ArrowDown: 'letGo', KeyS: 'letGo', Space: 'letGo' };
-function helm() {
-  const down = new Set();
-  const tell = () => { for (const key in voyage.keys) voyage.keys[key] = [...down].some(code => HELM[code] === key); };
-  addEventListener('keydown', e => {
-    if (!HELM[e.code] || e.ctrlKey || e.metaKey || e.altKey || e.target?.type === 'text') return;
-    down.add(e.code);
-    tell();
-  });
-  addEventListener('keyup', e => { if (down.delete(e.code)) tell(); });
-  addEventListener('blur', () => { down.clear(); tell(); });
-}
-
-export function createSeaView(stage, kit, { calm = false, harbour } = {}) {
+export function createSeaView(stage, kit, { calm = false, harbour, begin } = {}) {
   const sheet = sign(stage, W, H), named = painter(sheet);
   const phone = build(stage, kit, sheet);
   for (const mesh of phone) mesh.setEnabled(false); // each by itself: stage.warm() still compiles their shaders
@@ -148,25 +135,21 @@ export function createSeaView(stage, kit, { calm = false, harbour } = {}) {
     for (const name of HIDE) stage.scene.getMeshByName(name)?.setEnabled(false);
     for (const mesh of phone) mesh.setEnabled(true);
   };
+  const sailing = begin?.chapter === 'sea';
   let played = null; // the crossing sailed by you: made only in its chapter, before the shaders are compiled
-  if (globalThis.__game?.begin?.chapter === 'sea') {
-    helm();
+  if (sailing) {
     try {
       played = createPlayed(stage, kit, { calm, harbour, swap: () => { if (!swapped) swap(); } });
     } catch (e) {
       console.error(`sea/played.js: ${e?.stack ?? e}`);
     }
   }
-  const covered = () => {
-    const game = document.getElementById('game');
-    return Boolean(document.querySelector('.start.night:not(.leaving)')) || game?.classList.contains('asking') || game?.classList.contains('sheeted') ||
-      Boolean(globalThis.__game?.play?.card?.()); // the first card is read at the jetty, not on the way
-  };
+  const covered = () => voyage.covered() || Boolean(voyage.card()); // the first card is read at the jetty, not on the way
 
   return {
     name(called) { named(called); },
     update(state, dt) {
-      if (globalThis.__game?.begin?.chapter !== 'sea') return;
+      if (!sailing) return;
       if (voyage.on && played) {
         try {
           shot = played.update(dt);

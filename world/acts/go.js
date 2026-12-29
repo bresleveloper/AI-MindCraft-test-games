@@ -3,7 +3,7 @@
 import { fxOf, spotOf, walkerOf } from './shared.js';
 import { heightAt } from '../world/here.js';
 
-export const FIELDS = { to: 'spot' }; // what a step of this kind may say: the content test reads it
+export const FIELDS = { to: 'spot', comes: 'cond' }; // what a step of this kind may say: the content test reads it (comes: the rules skip the walk)
 
 export function create(step, ctx) {
   const fx = fxOf(ctx), at = spotOf(ctx, step.to), marks = [];

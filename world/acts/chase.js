@@ -4,12 +4,10 @@
 // As you think you have it, and every few seconds after, it says something, spurts off faster than you sprint and drops
 // crates behind it, which you jump or walk round. It is wide: it shoves (in front of it is not beside it), and you can cut
 // across the hill to meet it.
-// The art is assets/prop_lorry.glb and prop_battery.glb (art-src/world/prop_lorry.py); what stands on their blank labels
-// and on the board is written here. Anybody else (who: 'zip') runs on foot: acts/runner.js.
+// The lorry is drawn by acts/lorryview.js. Anybody else (who: 'zip') runs on foot: acts/runner.js.
 import { SAY, clamp, clockText, fxOf, panel, road, walkerOf } from './shared.js';
 import { createRunner } from './runner.js';
-import { bodyMaterial, instance, loadBox } from '../view/digital.js';
-import { sign, write } from '../view/text.js';
+import { createLorry } from './lorryview.js';
 import { heightAt } from '../world/here.js';
 
 export const FIELDS = { who: 'string', route: 'points', time: 'number', says: 'strings', speed: 'number' };
@@ -28,99 +26,9 @@ export const beside = (me, at) => {
   return Math.hypot(Math.max(0, Math.abs(along) - CHASE.length / 2), Math.max(0, Math.abs(across) - CHASE.width / 2));
 };
 
-// words on a blank of the art: a picture that hangs on its anchor → a function that takes it away
-function label(ctx, node, { width, height, lines, colour, turn = 0, back = false, off = 0 }) {
-  const B = globalThis.BABYLON, w = 512, h = Math.max(64, Math.round((w * height) / width)), paper = sign(ctx.stage, w, h);
-  paper.draw(g => {
-    const size = Math.min((h / lines.length) * 0.86, w / 7);
-    lines.forEach((text, i) => write(g, text, w / 2, (h * (i + 0.5)) / lines.length + size * 0.36, { size, weight: 700, colour, align: 'center', most: w * 0.95 }));
-  });
-  const X = width / 2, Y = height / 2, k = back ? -1 : 1;
-  const mesh = ctx.kit.picture('chase words', [{ p: [[-X * k, -Y, 0], [X * k, -Y, 0], [X * k, Y, 0], [-X * k, Y, 0]], n: [0, 0, k] }], paper.texture,
-    { glass: false, level: 1, blend: B.Constants.ALPHA_COMBINE, parent: node });
-  mesh.rotation.y = turn;
-  mesh.position.z = off;
-  return () => {
-    mesh.material.dispose();
-    paper.texture.dispose();
-    mesh.dispose();
-  };
-}
-
-// both clips of the model move all its bones: each keeps only its own, or the wheels' clip would hold the door shut
-const only = (group, keeps) => {
-  const list = group?.targetedAnimations ?? [];
-  for (let i = list.length - 1; i >= 0; i--) if (!keeps(list[i].target.name)) list.splice(i, 1);
-};
-
-// the lorry and the battery in it, as they are seen. They come a moment after the step begins; nothing waits for them
-function model(ctx) {
-  const stage = ctx.stage;
-  let lorry = null, battery = null, gone = false, opened = false, out = 0;
-  const words = [];
-  const dress = one => one.holder.getChildMeshes(false).forEach(mesh => {
-    if (!mesh.getTotalVertices()) return;
-    mesh.material = bodyMaterial(stage);
-    mesh.alwaysSelectAsActiveMesh = true; // longer than a body: its box would cut it off
-  });
-  function ready([big, small]) {
-    if (gone) return;
-    lorry = instance(stage, big, 'chase lorry');
-    battery = instance(stage, small, 'chase battery');
-    dress(lorry);
-    dress(battery);
-    battery.holder.parent = lorry.holder;
-    battery.holder.scaling.setAll(2);
-    battery.holder.rotation.y = Math.PI; // its label to the back, where you are
-    battery.holder.setEnabled(false);
-    const on = (name, options) => { const node = lorry.node(name); if (node && ctx.kit?.picture) words.push(label(ctx, node, options)); };
-    on('at_sign', { width: 1.65, height: 0.36, lines: [SAY.sign], colour: '#7A0642' });
-    on('at_sign', { width: 1.65, height: 0.36, lines: [SAY.sign], colour: '#7A0642', back: true, off: -0.13 });
-    on('at_label', { width: 0.6, height: 0.34, lines: SAY.levi, colour: '#2E1A2A', back: true, turn: -0.14, off: -0.02 });
-    on('at_old', { width: 0.5, height: 0.27, lines: SAY.lost, colour: '#3A3426', back: true, turn: 0.3, off: -0.02 });
-    const own = battery.node('at_label');
-    if (own && ctx.kit?.picture) words.push(label(ctx, own, { width: 0.32, height: 0.14, lines: [SAY.forLevi], colour: '#2E1A2A', off: 0.012 }));
-    only(lorry.groups.drive, bone => bone !== 'door');
-    only(lorry.groups.open, bone => bone === 'door');
-    lorry.groups.drive?.start(true);
-    if (opened) lorry.groups.open?.start(false);
-  }
-  if (stage?.scene && globalThis.BABYLON) {
-    Promise.all([loadBox(stage.scene, 'prop_lorry'), loadBox(stage.scene, 'prop_battery')]).then(ready)
-      .catch(e => console.warn(`chase: the lorry did not come (${e?.message ?? e})`));
-  }
-  return {
-    put(x, y, z, yaw, pitch, speed) {
-      if (!lorry) return;
-      lorry.holder.position.set(x, y, z);
-      lorry.holder.rotation.set(-pitch, yaw, 0);
-      const drive = lorry.groups.drive;
-      if (drive) drive.speedRatio = Math.max(0.001, speed / 5.8);
-    },
-    open() {
-      opened = true;
-      lorry?.groups.open?.start(false);
-    },
-    // the battery floats out of the back, turning: 0 to 1
-    show(k) {
-      if (!battery) return;
-      out = k;
-      battery.holder.setEnabled(k > 0);
-      battery.holder.position.set(0.28, 1.6 + 1.3 * k + 0.08 * Math.sin(k * 20), -2.5 - 2.4 * k);
-      battery.holder.rotation.y = Math.PI + Math.sin(out * 5) * 0.5;
-    },
-    dispose() {
-      gone = true;
-      words.forEach(off => off());
-      battery?.dispose();
-      lorry?.dispose();
-    },
-  };
-}
-
 export function create(step, ctx) {
   if (onFoot(step)) return createRunner(step, ctx);
-  const fx = fxOf(ctx), ring = road(step.route), shown = panel(ctx), art = model(ctx);
+  const fx = fxOf(ctx), ring = road(step.route), shown = panel(ctx), art = createLorry(ctx);
   const base = step.speed ?? CHASE.speed, limit = step.time ?? 60, says = step.says ?? [];
   const pos = {}, ahead = {}, bumper = { x: 0, z: 0, yaw: 0, length: CHASE.length, width: CHASE.width, top: 0, vx: 0, vz: 0 };
   const halo = fx.hoop(0, 0, 5.4, { colour: '#FF5FA8', thick: 0.14, dashes: 18, alpha: 0 });
@@ -197,6 +105,7 @@ export function create(step, ctx) {
       return { x, z, heading: Math.atan2(-(at.x - x), -(at.z - z)) };
     },
     get target() { return s === null ? null : { x: pos.x, z: pos.z }; },
+    get left() { return phase === 'chase' ? clamp(1 - time / limit, 0, 1) : null; }, // of the time, for the goal's ring
     get lorry() { return { x: pos.x, y: pos.y, z: pos.z, dx: pos.dx, dz: pos.dz, s, v, phase, gauge, time, crates: crates.map(c => c.bar) }; },
     update(you, dt) {
       me = walkerOf(ctx, you);

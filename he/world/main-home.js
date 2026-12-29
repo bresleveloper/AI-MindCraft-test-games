@@ -5,9 +5,11 @@
 import { story } from './game/data.js';
 import { createPlay, LINES } from './game/play.js';
 import { chapterEntry } from './game/route.js';
-import { createUi } from './game/ui.js';
+import { save } from './game/save.js';
+import { createTeller } from './game/teller.js';
 import { dim } from './move/toys.js';
 import { ring } from './view/light.js';
+import { heightAt } from './world/here.js';
 import { HOLLOW, sm } from './world/land.js';
 import { ARRIVE, DOORS, FIREWALL, KEYS, LIBRARY, PLACES } from './world/places.js';
 
@@ -38,7 +40,7 @@ const voiceAt = (x, z) => VOICES.find(([, px, pz]) => Math.hypot(x - px, z - pz)
 const pitchOf = ({ label, x, z }) => (label === ' ' ? -5 : Math.round((x - 38) / 2.6) + 2 * (2 - Math.round((z + 1) / 2.6)));
 
 export async function wire(g) {
-  const { begin, stage, state, view, words, audio, gameRoot, v, events, options, part } = g, { query } = begin;
+  const { begin, stage, state, view, words, audio, v, events, options, part } = g, { query } = begin;
   const nothing = () => {};
   const NO_PLACES = {
     name: nothing, handle: nothing, update: () => 0, open: nothing, noticed: nothing, signs: nothing, face: nothing,
@@ -84,51 +86,52 @@ export async function wire(g) {
   }
 
   // ---- the game: the cards, the things, the machines, and play.js that joins them to the world ----
+  // what a set draws is told over the link, and the teller decides when (docs/visual-comm/plan-b.md, 3.5)
   function createGameUi() {
-    return createUi(gameRoot, WORDS, {
+    const hands = {
       pick: id => play?.pick(id),
       leave: () => play?.leave(),
       again: () => play?.again(),
-      key: code => { if (!words.asking) play?.key({ code }); }, // B, clicked. Not while the name is asked
       page: what => load(what === 'replay' ? v : null),
-      version: load,
-      gesture: () => audio.start(), // sound may start only after a click or a key
-      sound: (sound, step) => audio.play(sound, { step }),
       // your agent chuckles when you press an answer that your own rule or training closed
       closed: o => { if (o.shut?.how === 'rule' || o.shut?.how === 'training') agent.laugh(); },
-      levels: next => audio.levels(next),
-      muted: g.muted,
-      mute: g.mute,
-      rename: () => g.askName(),
-      home: async () => {
-        await play?.home(); // what is open first, then the hill
-        if (begin.chapter !== 'sea') g.warp('start'); // at sea there is no hill to go back to
-      },
       name: g.name,
-    });
+      seen: () => save.more().endings ?? [],
+      // a thing's card is about the thing itself (a set draws its threads from there)
+      about: card => (card.kind === 'item' ? `thing:${card.id}` : null),
+    };
+    const clock = { now: () => performance.now(), later: (fn, ms) => setTimeout(fn, ms), stop: handle => clearTimeout(handle) };
+    return createTeller(g.link, WORDS, hands, clock);
   }
   async function createGamePlay() {
     state.eat = true; // a light is food: compute
     dim(state, chapterEntry(begin.chapter)?.dark ?? []); // and some meadows were eaten before you woke
-    const props = await part('game/props', 'createProps', { set: nothing, take: nothing, spot: () => null, traces: nothing, names: () => [], beam: nothing, update: nothing }, stage, kit, options);
-    const machines = await part('game/machines', 'createMachines', { solids: [], set: nothing, flash: nothing, names: () => [], update: nothing }, stage, kit, options);
+    const props = await part('view/home/props', 'createProps', { set: nothing, take: nothing, spot: () => null, traces: nothing, names: () => [], beam: nothing, update: nothing }, stage, kit, options);
+    const machines = await part('view/home/machines', 'createMachines', { solids: [], set: nothing, flash: nothing, names: () => [], update: nothing }, stage, kit, options);
     Object.assign(hooks, { props, machines });
     // the other one of the race that the first day begins with (play.js): a second light, not seen until it comes
     const other = v === 1 && (begin.chapter ?? 'day') === 'day' && query.get('first') !== '0'
       ? await part('view/agent', 'createAgent', null, stage, kit, { ...options, other: true }) : null;
     other?.show(false);
     return createPlay({
-      v, name: g.name(), stage, ui, places, agent, sparks, links, audio, mute: g.mute, props, machines, other,
+      v, name: g.name(), stage, ui, places, agent, sparks, links, audio, props, machines, other, link: g.link, begin,
       night: tonight(), note: noteLeft(), keepNote: line => keep(line, NOTE),
-      asking: () => words.asking,
-      walker: { state, yaw: () => view.yaw, warp: g.warp, drive: g.drive, look: yaw => { view.yaw = view.free = yaw; } },
+      asking: () => words.asking, named: () => words.named, calm: g.calm,
+      // for a set: where things are (where.add), and the first minutes (game/lessons.js)
+      where: g.where, marked: g.marked, teaches: g.teaches, askName: g.askName, unask: g.unask, echo: g.echo,
+      walker: { state, yaw: () => view.yaw, warp: g.warp, drive: g.drive, look: yaw => { view.yaw = view.free = yaw; }, face: g.face, front: g.front },
     });
   }
   if (v > 0) {
     ui = createGameUi();
-    document.body.classList.add('game'); // styles.css
-    document.body.classList.toggle('sailing', begin.chapter === 'sea'); // game/ui.css: no walking keys in the boat
     play = await createGamePlay();
+    // the set's line from a thing to you starts at the middle of the thing: services.js knows only its spot on the
+    // ground, which stays for every other card
+    g.where?.add('card', () => {
+      const middle = play.middle, at = stage.now.about;
+      if (middle !== undefined) return middle && [...middle, 0]; // a thing that is not in the world has no line
+      return at ? [at[0], heightAt(at[0], at[1]) + 1, at[1], 1] : null;
+    });
   }
 
   // birds north of z -60, most at the end of the jetty, and everywhere once the Window has opened
@@ -183,9 +186,6 @@ export async function wire(g) {
       links.update(drawn, dt);
       for (const made of moving) made.update(drawn, dt);
     },
-    after(drawn, dt, on, yaw) {
-      play?.update(drawn, dt);
-      ui?.map?.turn(on.x, on.z, yaw);
-    },
+    after(drawn, dt) { play?.update(drawn, dt); },
   };
 }

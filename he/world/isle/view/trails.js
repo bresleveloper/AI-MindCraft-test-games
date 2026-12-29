@@ -40,16 +40,23 @@ function sign(b, x, z) { // a NO ENTRY on a post
   b.here();
 }
 
-function scissors(b, x, z, turn) { // open, point up, stuck by their handles in the ground: nothing you should walk into
+// open, point up, stuck by their handles in the ground: nothing you should walk into. A red ring lies round them and
+// the blades snap shut again and again, so that they read as sharp and not as a thing to take (J2, F2-5)
+const PIVOT = 1.75, SNAP = 1.7; // m over the ground of the screw · s from one snap to the next
+function scissors(b, x, z, turn) { // what stands still: the screw, the ring on the ground
   b.at(x, shown(x, z), z, turn);
-  for (const s of [1, -1]) {
-    b.paint('#E6F0FF', '#8FD0FF', { glow: .4, power: 1.8 });
-    b.push([0, 1.75, s * .09], [0, 0, s * .36]).box(0, 1.15, 0, .34, 2.3, .1, { bevel: .03, taper: .16 }).pop();
-    b.paint('#FF5C7A', '#FFC2CE', { glow: .55, power: 1.2 }).tube([[0, 1.75, s * .09], [s * .34, .98, s * .09]], .13, 8);
-    ring(b, [s * .55, .5, s * .09], .45, .13, { seg: 20 });
-  }
-  b.paint('#C8D6FF', '#FFFFFF', { glow: .7 }).tube([[0, 1.75, -.22], [0, 1.75, .22]], .1, 10);
+  b.paint('#C8D6FF', '#FFFFFF', { glow: .7 }).tube([[0, PIVOT, -.22], [0, PIVOT, .22]], .1, 10);
+  b.paint('#D6264A', '#FF8FA0', { glow: .9, power: 1.4 });
+  ring(b, [0, .08, 0], 1.55, .13, { axis: 'y', seg: 40 });
   b.here();
+}
+function blade(kit, s) { // one blade with its handle, round the screw
+  const b = kit.build();
+  b.paint('#E6F0FF', '#8FD0FF', { glow: .4, power: 1.8 });
+  b.push([0, 0, s * .09], [0, 0, s * .36]).box(0, 1.15, 0, .34, 2.3, .1, { bevel: .03, taper: .16 }).pop();
+  b.paint('#FF5C7A', '#FFC2CE', { glow: .55, power: 1.2 }).tube([[0, 0, s * .09], [s * .34, -.77, s * .09]], .13, 8);
+  ring(b, [s * .55, .5 - PIVOT, s * .09], .45, .13, { seg: 20 });
+  return b.done('scissors blade', { cast: false });
 }
 
 function empty(b, x, z) { // one like you with nothing in it, sat on the ground, holding out a bowl
@@ -189,9 +196,16 @@ function tunnels(stage, kit) {
 export function createTrails(stage, kit) {
   const b = kit.build();
   for (const [x, z] of SIGNS) sign(b, x, z);
-  SHARPS.forEach(([x, z], i) => scissors(b, x, z, toBench(x, z) + (i % 2 ? .3 : -.3)));
+  const turned = ([x, z], i) => toBench(x, z) + (i % 2 ? .3 : -.3);
+  SHARPS.forEach((at, i) => scissors(b, ...at, turned(at, i)));
   for (const [x, z] of EMPTIES) empty(b, x, z);
   b.done('isle meetings', { cast: false });
+  const blades = SHARPS.flatMap(([x, z], i) => [1, -1].map(s => {
+    const mesh = blade(kit, s);
+    mesh.position.set(x, shown(x, z) + PIVOT, z);
+    mesh.rotation.y = turned([x, z], i);
+    return { mesh, s, from: i * .6 };
+  }));
   warmPlaces(stage, kit); // the places' signs, which are built later, are compiled now with the rest
   const socket = ports(stage, kit);
   const holes = tunnels(stage, kit);
@@ -205,6 +219,10 @@ export function createTrails(stage, kit) {
     set({ ports: list } = {}) { if (list) socket.set(list); },
     update(you, dt) {
       t += dt;
+      for (const { mesh, s, from } of blades) { // open, then shut with a snap
+        const u = (t + from) % SNAP, shut = u < .07 ? u / .07 : u < .22 ? 1 : u < .6 ? 1 - (u - .22) / .38 : 0;
+        mesh.rotation.z = -s * .33 * shut;
+      }
       const { dark, ping } = stage.now, lit = (x, z) => dark < .02 || Math.hypot(x - ping[0], z - ping[1]) < ping[2];
       socket.update(you, t, lit);
       holes.update(you, t);

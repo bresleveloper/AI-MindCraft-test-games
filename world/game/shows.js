@@ -212,7 +212,7 @@ export function createPlayer(host) {
 
 // the world outside (main-out.js loads this for the world 'out'): the party, on the hand that the big island uses too.
 // hand.js needs a page and a ground, so it is asked for only here
-export async function createShows(g) { // → { begin(), update(dt), busy, key(e), hooks }
+export async function createShows(g) { // → { begin(), update(dt), busy, hooks }
   const { createOutside } = await import('./hand.js');
   return createOutside(g);
 }

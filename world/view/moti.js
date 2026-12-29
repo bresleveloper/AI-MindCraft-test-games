@@ -378,7 +378,7 @@ function sandLight(stage, calm) {
     m.setFloat('uK', k);
   };
 }
-// a soft glow round her, set behind her display, so that what it says stays readable (game/tirza.js names the display;
+// a soft glow round her, set behind her display, so that what it says stays readable (view/home/tirza.js names the display;
 // without it, where the display would be)
 function herGlow(stage) {
   const B = globalThis.BABYLON, mesh = new B.Mesh('moti glow on her', stage.scene), data = new B.VertexData();

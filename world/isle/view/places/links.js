@@ -8,7 +8,7 @@ import { openUp } from '../../../world/here.js';
 import { lin } from '../../../view/shade.js';
 import { heightAt } from '../../land.js';
 import * as it from '../../places/links.js';
-import { bake, movers, pieces, plate, signs, strings } from '../toys.js';
+import { bake, handles, movers, pieces, plate, signs, strings } from '../toys.js';
 
 const PALE = '#EAF6FF', SLATE = '#27305C', INK = '#1B1F3A', MINT = '#8FF5E1';
 // all the words here are one table, for the Hebrew version
@@ -82,6 +82,7 @@ export function* build({ stage, kit }) {
   yield;
   const CABLES = it.TOYS.filter(t => t.kind === 'cable');
   const cords = strings(stage, 'links strings', CABLES, { radius: .06 });
+  const grips = handles(stage, kit, 'links', it.LINES);
   const index = new Map(CABLES.map((t, k) => [t.id, k]));
   yield;
   const words = signs(stage, kit, 'links words', plates.map(({ x, y, z, face }) => ({ x, y, z, face, w: 1.9, h: .72,
@@ -142,6 +143,7 @@ export function* build({ stage, kit }) {
         });
       }
       cords.update(time, hum, hum < 0 ? 0 : (you.cable - .8) * 5);
+      grips.update(time);
     },
     set() {},
     handle(e) { // you touched a string, or ride it (move/toys.js)
@@ -151,6 +153,7 @@ export function* build({ stage, kit }) {
       gone = true;
       mesh?.dispose();
       cords.mesh.dispose();
+      grips.dispose();
       words.dispose();
       said.dispose();
       for (const one of [holding, dashes, lamps.mesh, ...extra]) one.dispose();

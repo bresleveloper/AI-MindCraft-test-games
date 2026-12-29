@@ -28,8 +28,8 @@ function getUp(t) {
 export default {
   cues: ['dark', 'boot'],
   enter(w, cue) {
-    if (cue === 'dark') w.dom.dark(1, .01);
-    if (cue === 'boot') { w.dom.dark(1, .01, true); requestAnimationFrame(() => w.dom.dark(0, 2.4, true)); }
+    if (cue === 'dark') w.tell.dark('wake', 1, .01);
+    if (cue === 'boot') { w.tell.dark('wake', 1, .01, true); requestAnimationFrame(() => w.tell.dark('wake', 0, 2.4, true)); }
   },
   frame(w, cue) {
     w.robot.hide(); // you look through its eyes
@@ -63,6 +63,6 @@ export default {
   },
   leave(w, next) {
     w.memo.woke = true;
-    if (next !== 'boot' && next !== 'door') w.dom.dark(0, .6); // a reload further on: the day must not stay dark
+    if (next !== 'boot' && next !== 'door') w.tell.dark('wake', 0, .6); // a reload further on: the day must not stay dark
   },
 };

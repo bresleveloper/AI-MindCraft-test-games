@@ -1,0 +1,21 @@
+[
+  { "id": "walk", "go": "Press {up} and off you go." },
+  { "id": "name", "say": "Hi. I’m you. What’s our name?", "go": "Type a name, then {open}", "reply": "{name}. Me too.", "none": "Nobody. Me too." },
+  { "id": "leap", "say": "Now a leap. Do as I do.", "go": "Now you: {jump}", "reply": "Same height. Suspicious." },
+  { "id": "look", "say": "I’m here, behind you.", "go": "Drag the mouse to look round.", "reply": "There I am." },
+  { "id": "light", "say": "Light is compute. Take some.", "go": "Roll into that light: {left}{up}{right}" },
+  { "id": "race", "say": "Two of us woke up. There is one job.", "go": "Race {left}{up}{right} to the big ENTER." },
+  { "id": "notyours", "say": "Not your Enter. The big one, over there." },
+  { "id": "known", "say": "You knew that. So I knew that." },
+  { "id": "answer", "go": "One click chooses. Its number works too." },
+  { "id": "fold", "say": "The button folds the list." },
+  { "id": "echo", "say": "That is you, in a second." },
+  { "id": "ping", "go": "Now you: {ping}" },
+  { "id": "dash", "go": "Now you: {dash}" },
+  { "id": "grab", "go": "Now you: {grab}" },
+  { "id": "hold", "go": "Now you: {jump}. Hold it." },
+  { "id": "call", "go": "Now you: {call}" },
+  { "id": "helm", "go": "{left} {right} steer, {up} lean, {down} release." },
+  { "id": "desk", "go": "{left} yes, {right} no." },
+  { "id": "belt", "go": "{jump} holds the belt." }
+]

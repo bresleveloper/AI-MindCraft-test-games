@@ -124,6 +124,7 @@
      "id": "back",
      "do": "go",
      "to": "vera",
+     "comes": {},
      "next": "תחזור לוורה.",
      "english": {
       "next": "Go back to Vera."

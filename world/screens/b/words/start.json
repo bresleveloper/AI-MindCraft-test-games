@@ -1,0 +1,13 @@
+{
+ "name": "AI MINDCRAFT",
+ "lead1": "You are an AI. Far out,",
+ "lead2": "somebody has left a light on.",
+ "press": "Press {up} and off you go.",
+ "goOn": "Press {up} and go on.",
+ "played": "Played before?",
+ "from": "From the start:",
+ "endings": "Endings {n} of {of}",
+ "rename": "Type a name, then {open}",
+ "nobody": "Nobody",
+ "howOld": "How old are you?"
+}

@@ -47,7 +47,7 @@
           }
         },
         { "id": "small", "do": "card", "scene": "leakSmall" },
-        { "id": "back", "do": "go", "to": "vera", "next": "Go back to Vera." },
+        { "id": "back", "do": "go", "to": "vera", "comes": {}, "next": "Go back to Vera." },
         { "id": "end", "do": "card", "scene": "leakEnd" }
       ],
       "did": "“From now on nothing comes in here without a name on it,” says Vera. “Without a name on it.”",

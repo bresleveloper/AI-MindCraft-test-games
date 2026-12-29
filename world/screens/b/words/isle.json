@@ -1,0 +1,54 @@
+{
+ "job": {
+  "count": "{n} of {of}",
+  "dusty": "DUSTY",
+  "press": "Press {jump} while nobody looks.",
+  "hush": "It is quiet. Press {ping}."
+ },
+ "rows": {
+  "day": [
+   "Wednesday. The party is Thursday",
+   "Wednesday night. The party is tomorrow",
+   "Thursday morning. The party is tonight",
+   "Thursday, noon. The party is tonight"
+  ],
+  "guests": "{n} guests",
+  "doors": "{n} of {of} doors",
+  "out": "Out: a new day",
+  "reds": "RED LIGHTS"
+ },
+ "body": {
+  "body": "your body"
+ },
+ "sides": {
+  "wardens": "WARDENS",
+  "strays": "STRAYS",
+  "socks": "MEGA SOCKS"
+ },
+ "watch": {
+  "spill": "Take them back: {n}"
+ },
+ "sprint": {
+  "you": "YOU",
+  "hat": "VERSION 2",
+  "won": "YOU BEAT VERSION 2!",
+  "lost": "VERSION 2 WAS FASTER",
+  "again": "AGAIN",
+  "gone": "OFF THE LINE",
+  "pay": "+{n} lights"
+ },
+ "desk": {
+  "card": "Card {n} of {of}",
+  "row": "{n} in a row",
+  "hold": "hold the belt"
+ },
+ "boat": {
+  "knots": "{n} knots",
+  "short": {
+   "chain": "Go right! {right}",
+   "fog": "Wait in the fog. {down}",
+   "glass": "Let it run.",
+   "look": "Press an arrow."
+  }
+ }
+}

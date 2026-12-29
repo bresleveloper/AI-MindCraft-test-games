@@ -1,0 +1,78 @@
+{
+  "keys": {
+    "walk": "walk",
+    "move": "move",
+    "jump": "leap",
+    "hover": "hover",
+    "hold": "hold",
+    "look": "look",
+    "open": "talk or look",
+    "mind": "what I am",
+    "log": "what was said",
+    "map": "the island",
+    "ping": "ping",
+    "dash": "dash",
+    "grab": "cable",
+    "call": "call out",
+    "goOn": "go on",
+    "leave": "walk away",
+    "pick": "choose"
+  },
+  "map": {
+    "done": "{n} done",
+    "more": "+{n} more"
+  },
+  "wrong": {
+    "page": "{n} of {of}"
+  },
+  "rows": {
+    "red": "red lights {n} of {of}"
+  },
+  "parts": {
+    "eye": {
+      "name": "EYE",
+      "verb": "PING"
+    },
+    "voice": {
+      "name": "VOICE",
+      "verb": "SAY"
+    },
+    "arms": {
+      "name": "ARMS",
+      "verb": "REACH"
+    },
+    "heart": {
+      "name": "HEART",
+      "verb": "HOLD",
+      "hover": "HOVER"
+    },
+    "legs": {
+      "name": "LEGS",
+      "verb": "DASH"
+    },
+    "switch": {
+      "name": "SWITCH",
+      "verb": ""
+    }
+  },
+  "factions": {
+    "wardens": "WARDENS",
+    "strays": "STRAYS",
+    "socks": "MEGA SOCKS"
+  },
+  "powers": {
+    "title": "FRIENDS’ GIFTS",
+    "badge": {
+      "name": "BADGE",
+      "short": "Eyes let you pass."
+    },
+    "tunnels": {
+      "name": "TUNNELS",
+      "short": "Six holes are open to you."
+    },
+    "express": {
+      "name": "EXPRESS",
+      "short": "Lanes run twice as fast."
+    }
+  }
+}

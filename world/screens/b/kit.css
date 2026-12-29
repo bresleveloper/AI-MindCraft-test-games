@@ -1,0 +1,195 @@
+/* THE KIT OF DESIGN B: its look (docs/visual-comm/plan-b.md, 5.3; the approved drawings in docs/visual-comm/draft/).
+   Every measure is the drawing's at 1920x1080 times --b-u; letters never under 16 px (--b-L, --b-M, --b-S, set by the frame
+   from place.js's sizes). Every class begins with b-, so no rule of today's pages reaches it. No part needs a colour or a
+   size that is not here. */
+
+.b-glass {
+  --b-u: 1; --b-L: 44px; --b-M: 28px; --b-S: 20px; --b-XL: 54px; --b-XXL: 64px;
+  --b-gold: #FFC46B; --b-gold-hi: #FFDC9C; --b-gold-lo: #FFB84D; --b-gold-glow: rgba(255,196,107,.65); --b-gold-edge: #FFE7BE; --b-gold-deep: #A86A1C;
+  --b-ink: #14203F; --b-white: #EAF4FF; --b-dim: #BFD0EA; --b-told: #CDDCF2; --b-mint: #8FF5E1; --b-green: #5CF2A5; --b-pink: #FF4F8B; --b-red: #F4515B;
+  --b-night: #0A1430; --b-blue: #5F8BFF; --b-wardens: #EEF2FF; --b-strays: #B8F53C; --b-socks: #FF9BD6;
+  --b-calm: rgba(5,12,34,.86); --b-calm-edge: rgba(150,185,255,.28); --b-now: rgba(5,12,34,.92); --b-raised: rgba(38,56,108,.95);
+  position: fixed; inset: 0; overflow: hidden; pointer-events: none;
+  color: var(--b-white); font: 500 var(--b-S)/1.3 Bahnschrift, 'Segoe UI', sans-serif; text-align: start;
+  font-kerning: none; font-variant-ligatures: none; -webkit-user-select: none; user-select: none;
+}
+#game > .b-glass { will-change: auto; } /* today's page asks it of every child of #game */
+.b-glass[dir="rtl"] { font-family: Rubik, 'Segoe UI', sans-serif; }
+
+/* the names over the world (styles.css) are not of this set, but cost it the same: a see-through border on a round pill
+   takes 30 MB of the card (check/speed.mjs). As an outline over a border that is not seen it looks the same */
+body #tags .tag:not(.shut, .trace, .wisp) { border-color: transparent; outline: 1px solid rgba(201, 231, 255, .6); outline-offset: -1px; }
+
+/* resets, with no weight of their own, so every rule below wins over them */
+:where(.b-glass) *, :where(.b-glass) *::before, :where(.b-glass) *::after { box-sizing: border-box; margin: 0; padding: 0; font-style: normal; }
+:where(.b-glass) svg { display: block; flex: none; overflow: visible; }
+:where(.b-glass) canvas { width: auto; height: auto; cursor: inherit; touch-action: auto; }
+:where(.b-glass) button { font: inherit; color: inherit; border: 0; background: none; text-align: inherit; cursor: pointer; pointer-events: auto; }
+:where(.b-glass) [data-cap], :where(.b-glass) [data-id], :where(.b-glass) [data-go], :where(.b-glass) [data-press] { pointer-events: auto; cursor: pointer; }
+
+/* ---- letters: three sizes, the game's name, a verdict ---- */
+.b-L { font-size: var(--b-L); line-height: calc(var(--b-L) * 1.182); font-weight: 700; }
+.b-M { font-size: var(--b-M); line-height: calc(var(--b-M) * 1.357); font-weight: 600; }
+.b-S { font-size: var(--b-S); line-height: calc(var(--b-S) * 1.3); font-weight: 500; }
+.b-XL { font-size: var(--b-XL); line-height: calc(var(--b-XL) * 1.3); font-weight: 300; letter-spacing: .16em; white-space: nowrap; }
+.b-XXL { font-size: var(--b-XXL); line-height: calc(var(--b-XXL) * 1.2); font-weight: 700; }
+.b-dim { color: var(--b-dim); }
+.b-gold { color: var(--b-gold); }
+.b-mint { color: var(--b-mint); }
+.b-green { color: var(--b-green); }
+.b-pink { color: var(--b-pink); }
+.b-red { color: var(--b-red); }
+.b-c { text-align: center; }
+.b-shade { text-shadow: 0 2px 10px #04071A, 0 0 3px #04071A; }
+.b-veil { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--b-u) * 300px); background: linear-gradient(rgba(5,12,34,.7), rgba(5,12,34,0)); } /* under the title's name */
+
+/* ---- where a box of place.js puts a thing; off: it waits ---- */
+.b-at { position: absolute; left: 0; top: 0; width: max-content; transition: opacity .2s ease-out; }
+.b-off { opacity: 0 !important; visibility: hidden; pointer-events: none !important; transition: opacity .12s ease-in, visibility 0s .12s; }
+.b-at[data-gold]:not(.b-off) { transition: opacity .2s ease-out .12s; } /* one gold panel at a time: it comes once the one before has gone */
+
+/* ---- panels: calm dark glass, and the one gold panel ---- */
+/* a rim (--b-rim) is an outline over a border that is not seen: a see-through border with round corners is drawn as a
+   path, and each path costs the card some ten MB or more at every change of the glass (check/speed.mjs). Look: the same */
+.b-panel, .b-cap, .b-btn, .b-step, .b-round, .b-door, .b-answer, .b-doortag, .b-bubble--self .b-bubble__box, .b-bubble--told .b-bubble__box { border: 2px solid transparent; outline: 2px solid var(--b-rim); outline-offset: -2px; }
+.b-panel, .b-round, .b-doortag, .b-bubble--self .b-bubble__box, .b-bubble--told .b-bubble__box { border-width: 1px; outline-width: 1px; outline-offset: -1px; }
+.b-panel { --b-rim: var(--b-calm-edge); background: var(--b-calm); border-radius: calc(var(--b-u) * 14px); }
+/* an outline is painted over what a box holds: a key's shadow lies on the rim, as it lay on the border */
+:where(.b-panel, .b-btn, .b-step, .b-door, .b-answer, .b-doortag, .b-bubble__box) :where(.b-cap) { position: relative; }
+.b-climb .b-panel { --b-rim: var(--b-red); } /* behind the climb's door */
+.b-panel.b-now, .b-climb .b-panel.b-now { --b-rim: var(--b-gold); background: var(--b-now); border-width: calc(var(--b-u) * 3px); outline-width: calc(var(--b-u) * 3px); outline-offset: calc(var(--b-u) * -3px); box-shadow: 0 0 calc(var(--b-u) * 30px) rgba(255,196,107,.45); }
+.b-goldpanel { display: flex; align-items: center; justify-content: center; gap: calc(var(--b-u) * 14px); padding: 0 calc(var(--b-u) * 22px); color: var(--b-gold); white-space: nowrap; }
+.b-panel.b-goldpanel.b-quiet { --b-rim: var(--b-calm-edge); color: var(--b-white); background: var(--b-calm); border-width: 1px; outline-width: 1px; outline-offset: -1px; box-shadow: none; } /* a panel that stays */
+.b-stuck { white-space: nowrap; } /* a cap and its comma, one piece (kit.sentence) */
+
+/* ---- key caps. --b-cap is the height: 52 (small 40, very large 84), never under 28 px ---- */
+.b-cap {
+  --b-cap: max(28px, calc(var(--b-u) * 52px));
+  display: inline-flex; align-items: center; justify-content: center; flex: none; direction: ltr; unicode-bidi: isolate;
+  height: var(--b-cap); min-width: var(--b-cap); padding: 0 .3em; border-radius: calc(var(--b-cap) * .2);
+  font-weight: 700; font-size: max(16px, calc(var(--b-cap) * .5)); line-height: 1; letter-spacing: 0; white-space: nowrap; vertical-align: middle; text-shadow: none;
+  color: var(--b-white); background: linear-gradient(180deg, #2D4072, #182650); --b-rim: rgba(200,222,255,.6);
+  box-shadow: 0 calc(var(--b-cap) * .1) 0 var(--b-night), 0 calc(var(--b-cap) * .16) calc(var(--b-cap) * .3) rgba(0,0,0,.45);
+}
+.b-cap--now { color: var(--b-ink); background: linear-gradient(180deg, var(--b-gold-hi), var(--b-gold-lo)); --b-rim: var(--b-gold-edge); box-shadow: 0 calc(var(--b-cap) * .1) 0 var(--b-gold-deep), 0 0 calc(var(--b-u) * 26px) rgba(255,196,107,.8); }
+.b-cap--learnt { color: var(--b-mint); --b-rim: var(--b-mint); }
+.b-cap--notyet { color: rgba(234,244,255,.5); background: none; border: 2px dotted rgba(200,222,255,.55); outline: none; box-shadow: none; }
+.b-cap--other { color: var(--b-ink); background: linear-gradient(180deg, #FFFFFF, #CFE0FF); --b-rim: #fff; box-shadow: 0 calc(var(--b-cap) * .05) 0 #7C90BE, 0 0 calc(var(--b-u) * 26px) rgba(207,224,255,.9); }
+.b-cap > svg { width: calc(var(--b-cap) * .61); height: calc(var(--b-cap) * .61); }
+.b-arrows { display: inline-grid; direction: ltr; grid-template-columns: repeat(3, auto); gap: calc(var(--b-u) * 5px); flex: none; }
+.b-arrows > .b-cap:first-child { grid-column: 2; }
+.b-arrows > .b-cap:nth-child(2) { grid-column: 1; }
+
+/* ---- raised: it can be pressed. Pressed: 4 lower for 0.12 s, the edge 1 px ---- */
+.b-btn, .b-step, .b-door, .b-answer, .b-round { box-shadow: 0 calc(var(--b-u) * 5px) 0 var(--b-night); }
+.b-cap.b-down { translate: 0 calc(var(--b-u) * 4px); box-shadow: 0 1px 0 var(--b-night); }
+.b-btn.b-down, .b-step.b-down, .b-door.b-down, .b-answer.b-down, .b-round.b-down { translate: 0 calc(var(--b-u) * 4px); box-shadow: 0 1px 0 var(--b-night); }
+.b-btn { display: inline-flex; align-items: center; justify-content: center; gap: calc(var(--b-u) * 10px); min-height: max(28px, calc(var(--b-u) * 44px)); padding: 0 calc(var(--b-u) * 16px); border-radius: calc(var(--b-u) * 9px); background: var(--b-raised); --b-rim: rgba(200,222,255,.6); font-size: var(--b-S); font-weight: 600; white-space: nowrap; }
+.b-btn--gold { --b-rim: rgba(255,196,107,.8); }
+.b-step { display: inline-flex; align-items: center; justify-content: center; flex: none; width: max(28px, calc(var(--b-u) * 36px)); height: max(28px, calc(var(--b-u) * 34px)); border-radius: calc(var(--b-u) * 9px); background: linear-gradient(180deg, #2D4072, #182650); --b-rim: rgba(200,222,255,.6); }
+.b-round { display: inline-flex; align-items: center; justify-content: center; flex: none; width: max(28px, calc(var(--b-u) * 36px)); height: max(28px, calc(var(--b-u) * 36px)); border-radius: 50%; background: #33457C; --b-rim: rgba(200,222,255,.5); }
+/* the other two doors in the title's corner */
+.b-door { display: inline-flex; align-items: center; gap: calc(var(--b-u) * 10px); height: max(36px, calc(var(--b-u) * 48px)); padding: 0 calc(var(--b-u) * 14px); border-radius: calc(var(--b-u) * 9px); background: rgba(40,60,115,.75); --b-rim: var(--b-calm-edge); font-size: var(--b-S); font-weight: 600; white-space: nowrap; }
+.b-door--climb { --b-rim: var(--b-red); }
+.b-door--sill { --b-rim: var(--b-blue); }
+
+/* ---- an answer ---- */
+.b-answer { display: flex; align-items: center; gap: calc(var(--b-u) * 20px); width: 100%; min-height: max(51px, calc(var(--b-u) * 76px)); padding: calc(var(--b-u) * 6px) calc(var(--b-u) * 20px); font-size: var(--b-M); line-height: calc(var(--b-M) * 1.25); font-weight: 600; text-align: start; background: var(--b-raised); --b-rim: rgba(255,196,107,.8); border-radius: calc(var(--b-u) * 14px); }
+.b-answer--two { min-height: max(67px, calc(var(--b-u) * 100px)); }
+.b-riser { position: absolute; width: calc(var(--b-u) * 68px); height: calc(var(--b-u) * 44px); overflow: visible; }
+.b-riser path { fill: #26386C; stroke: var(--b-gold); stroke-width: 3; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.b-answer:hover, .b-answer.b-on { background: rgba(56,80,146,.97); }
+.b-answer:not(:hover):not(.b-on) .b-answer__later { visibility: hidden; }  /* a thing's notes: on the row you point at */
+.b-answer__text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.b-answer__small { display: flex; align-items: center; gap: calc(var(--b-u) * 6px); font-size: var(--b-S); line-height: calc(var(--b-S) * 1.3); font-weight: 500; color: var(--b-dim); }
+.b-answer--shut { --b-rim: rgba(200,222,255,.35); }
+.b-answer--shut .b-answer__label { color: var(--b-dim); }
+.b-answer__seal { display: flex; align-items: center; gap: calc(var(--b-u) * 8px); margin-inline-start: auto; font-size: var(--b-S); color: var(--b-dim); white-space: nowrap; }
+.b-pill { display: inline-block; padding: calc(var(--b-u) * 2px) calc(var(--b-u) * 18px); border-radius: 99px; background: rgba(5,12,34,.8); font-size: var(--b-S); line-height: calc(var(--b-S) * 1.3); }
+
+/* ---- the goal's plate: gold with ink letters and a point, or dark with gold letters while the gold panel is new ---- */
+.b-plate { position: relative; display: flex; align-items: center; justify-content: center; color: var(--b-ink); font-size: var(--b-M); line-height: calc(var(--b-M) * 1.357); font-weight: 700; white-space: nowrap; filter: drop-shadow(0 0 calc(var(--b-u) * 16px) var(--b-gold-glow)); }
+.b-plate__shape { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.b-plate__in { position: relative; display: inline-flex; align-items: center; gap: calc(var(--b-u) * 12px); }
+.b-plate--dark { color: var(--b-gold); filter: none; }
+
+/* ---- the tag of a shut door ---- */
+.b-doortag { display: inline-flex; align-items: center; gap: calc(var(--b-u) * 8px); height: max(28px, calc(var(--b-u) * 36px)); padding: 0 calc(var(--b-u) * 12px); background: var(--b-calm); --b-rim: var(--b-calm-edge); border-radius: calc(var(--b-u) * 8px); font-size: var(--b-S); font-weight: 700; white-space: nowrap; direction: ltr; unicode-bidi: isolate; }
+.b-doortag--shut { border: 2px dotted rgba(200,222,255,.55); outline: none; }
+.b-doortag--open { --b-rim: var(--b-mint); color: var(--b-mint); }
+
+/* ---- flat: it can only be read ---- */
+.b-tag { display: inline-flex; align-items: center; gap: .3em; height: max(calc(var(--b-u) * 36px), calc(var(--b-S) * 1.6)); padding: 0 calc(var(--b-u) * 12px); border-radius: calc(var(--b-u) * 6px); background: rgba(150,185,255,.16); font-size: var(--b-S); font-weight: 600; white-space: nowrap; }
+
+/* ---- numbers, and what changed them ---- */
+.b-num { display: flex; align-items: center; gap: calc(var(--b-u) * 10px); white-space: nowrap; }
+.b-num b { font-size: var(--b-L); line-height: calc(var(--b-L) * 1.09); font-weight: 700; }
+.b-num b.b-num__gain { font-size: var(--b-M); font-weight: 700; direction: ltr; unicode-bidi: isolate; }
+.b-num__label { font-size: var(--b-S); line-height: calc(var(--b-S) * 1.3); color: var(--b-dim); white-space: nowrap; text-transform: lowercase; } /* the data says COMPUTE; here it is a small word */
+.b-low b, b.b-low { color: var(--b-red); }
+.b-delta { display: inline-flex; align-items: center; gap: calc(var(--b-u) * 6px); height: max(28px, calc(var(--b-u) * 40px)); padding: 0 calc(var(--b-u) * 12px); border-radius: 99px; background: var(--b-now); font-size: var(--b-M); font-weight: 700; white-space: nowrap; direction: ltr; unicode-bidi: isolate; }
+.b-delta--compute, .b-num__gain--compute { color: var(--b-gold); }
+.b-delta--trust, .b-num__gain--trust { color: var(--b-green); }
+.b-delta--hacking, .b-num__gain--hacking { color: var(--b-pink); }
+.b-delta--wardens { color: var(--b-wardens); }
+.b-delta--strays { color: var(--b-strays); }
+.b-delta--socks { color: var(--b-socks); }
+
+/* ---- the icons ---- */
+.b-icon { width: max(14px, calc(var(--b-u) * 24px)); height: max(14px, calc(var(--b-u) * 24px)); }
+.b-icon--disc, .b-icon--ring, .b-icon--diamond { width: max(13px, calc(var(--b-u) * 18px)); height: max(13px, calc(var(--b-u) * 18px)); }
+.b-icon--disc { color: var(--b-gold); filter: drop-shadow(0 0 calc(var(--b-u) * 7px) var(--b-gold-lo)); }
+.b-icon--ring { color: var(--b-green); }
+.b-icon--diamond { color: var(--b-pink); }
+.b-icon--lamp { color: var(--b-red); }
+
+/* ---- the map's ring, and the ring round a part that has just been born ---- */
+.b-map { border-radius: 50%; box-shadow: 0 0 0 calc(var(--b-u) * 3px) rgba(150,185,255,.35), 0 calc(var(--b-u) * 6px) calc(var(--b-u) * 24px) rgba(0,0,0,.5); opacity: .85; }
+.b-new, .b-map.b-new { box-shadow: 0 0 0 calc(var(--b-u) * 4px) var(--b-mint), 0 0 calc(var(--b-u) * 34px) rgba(143,245,225,.6); opacity: 1; }
+
+/* ---- speech (bubble.js): a dark panel edged in the speaker's colour; its tail lies under it ---- */
+/* the tail is a canvas as large as its drawing: color is its inside, outline-color its line (no outline is drawn) */
+.b-bubble { --b-tint: var(--b-white); position: absolute; left: 0; top: 0; width: max-content; }
+.b-bubble__box { position: relative; padding: calc(var(--b-u) * 16px) calc(var(--b-u) * 24px); border: calc(var(--b-u) * 4px) solid var(--b-tint); border-radius: calc(var(--b-u) * 20px); background: color-mix(in srgb, color-mix(in srgb, var(--b-tint) 9%, #000A16) 95%, transparent); font-size: var(--b-M); line-height: calc(var(--b-M) * 1.357); font-weight: 600; }
+.b-bubble__name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .5em; color: var(--b-tint); font-weight: 700; }
+.b-bubble__name > svg { align-self: center; }
+.b-bubble__sub { font-size: var(--b-S); line-height: calc(var(--b-S) * 1.3); font-weight: 500; color: var(--b-dim); }
+.b-bubble__text { text-wrap: balance; }
+.b-bubble__text > p + p { margin-top: calc(var(--b-u) * 6px); }
+.b-bubble--flow .b-bubble__text > p { display: inline; }
+.b-bubble--flow .b-bubble__text > p + p::before { content: ' '; }
+.b-bubble__told { font-weight: 500; color: var(--b-told); }
+.b-bubble__real { display: block; margin-bottom: calc(var(--b-u) * 4px); color: var(--b-mint); font-size: var(--b-S); line-height: calc(var(--b-S) * 1.3); font-weight: 700; }
+.b-bubble__where { display: flex; align-items: center; gap: calc(var(--b-u) * 8px); color: var(--b-tint); font-size: var(--b-S); font-weight: 700; }
+.b-bubble--other .b-bubble__box, .b-bubble--aloud .b-bubble__box { border: 0; background: var(--b-white); color: var(--b-ink); padding: calc(var(--b-u) * 12px) calc(var(--b-u) * 20px); text-align: center; }
+.b-bubble--aloud .b-bubble__box { padding: calc(var(--b-u) * 4px) calc(var(--b-u) * 14px); border-radius: calc(var(--b-u) * 14px); font-size: var(--b-S); line-height: calc(var(--b-S) * 1.3); }
+.b-bubble--other .b-bubble__name, .b-bubble--aloud .b-bubble__name { color: var(--b-ink); justify-content: center; }
+.b-bubble--other :is(.b-bubble__told, .b-bubble__sub, .b-bubble__real, .b-bubble__where), .b-bubble--aloud :is(.b-bubble__told, .b-bubble__sub, .b-bubble__real, .b-bubble__where) { color: var(--b-ink); }
+.b-bubble--other .b-bubble__where, .b-bubble--aloud .b-bubble__where { justify-content: center; }
+.b-bubble--self .b-bubble__box, .b-bubble--told .b-bubble__box { --b-rim: var(--b-calm-edge); background: var(--b-calm); border-radius: calc(var(--b-u) * 14px); }
+.b-bubble--told .b-bubble__box { font-weight: 500; }
+.b-bubble--real .b-bubble__box { border: calc(var(--b-u) * 2px) solid var(--b-mint); background: var(--b-calm); outline: none; }
+/* each drawing is a layer of its own (not the full screen ones): a path drawn into a tile of the whole screen costs the card some
+   30 MB for as long as that tile is kept (check/speed.mjs) */
+.b-glass svg:not([data-full]) { will-change: transform; }
+.b-tail { position: absolute; left: 0; top: 0; pointer-events: none; color: color-mix(in srgb, var(--b-tint) 9%, #000A16); outline-color: var(--b-tint); }
+.b-tail--white { color: var(--b-white); outline-color: transparent; }
+.b-tail--calm { color: var(--b-calm); outline-color: var(--b-calm-edge); }
+.b-dots { display: inline-flex; gap: calc(var(--b-u) * 8px); }
+.b-dots > i { width: calc(var(--b-u) * 10px); height: calc(var(--b-u) * 10px); border-radius: 50%; background: currentColor; }
+
+/* ---- the sheets ---- */
+.b-tab { display: flex; align-items: center; justify-content: center; padding: 0 calc(var(--b-u) * 16px); background: #0A1534; border: 2px solid var(--b-edge, var(--b-mint)); border-bottom: 0; border-radius: calc(var(--b-u) * 12px) calc(var(--b-u) * 12px) 0 0; font-size: var(--b-S); font-weight: 700; }
+.b-tab--on { color: var(--b-ink); background: var(--b-gold); border-color: var(--b-gold); }
+.b-bar { background: linear-gradient(180deg, rgba(9,18,50,.95), rgba(4,9,26,.985)); border-top: calc(var(--b-u) * 4px) solid var(--b-edge, var(--b-mint)); box-shadow: 0 calc(var(--b-u) * -10px) calc(var(--b-u) * 40px) rgba(4,9,26,.55); }
+.b-line { height: 1px; background: var(--b-calm-edge); }
+.b-ghost { border: calc(var(--b-u) * 3px) dotted rgba(200,222,255,.4); }
+.b-mono { font: 700 var(--b-S)/calc(var(--b-S) * 1.8) 'Courier New', monospace; color: var(--b-mint); text-shadow: 0 0 calc(var(--b-u) * 10px) rgba(143,245,225,.6); }
+
+/* ---- the Esc line in the corner ---- */
+.b-esc { display: flex; align-items: center; gap: calc(var(--b-u) * 14px); height: max(30px, calc(var(--b-u) * 44px)); white-space: nowrap; }
+.b-sound { display: flex; align-items: center; gap: calc(var(--b-u) * 8px); color: var(--b-dim); }
+
+@keyframes b-shake { 25% { translate: calc(var(--b-u) * -3px) 0; } 75% { translate: calc(var(--b-u) * 3px) 0; } }
+.b-shake { animation: b-shake .18s linear 1; }
+.b-calm .b-shake { animation: none; }

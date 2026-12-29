@@ -21,7 +21,7 @@ const CHASE = {
 };
 const ARRIVE = { x: 0, y: 24, z: -1085, tx: 0, ty: 92, tz: -1295 }; // before the glass, to hold all of it
 const LOOKS = { lit: '#FFC46B', half: '#BFD4FF', dark: '#8FF5E1' };
-const FLASH = 'position:fixed;inset:0;pointer-events:none;z-index:1;opacity:0;background:radial-gradient(circle at 50% 55%,rgba(226,240,255,.96),rgba(120,150,210,.92))';
+const WHITE = { why: 'wake', white: true }; // of the state `dark`: you come to where the fog puts you
 
 export function createPlayed(stage, kit, { calm = false, harbour, swap }) {
   const air = createAir(stage, kit);
@@ -29,32 +29,22 @@ export function createPlayed(stage, kit, { calm = false, harbour, swap }) {
   let course = null, gates = null;
   let since = 0, intro = -1, gone = 0, shown = null, was = null, heading = 0, heel = 0, camYaw = 0, anchor = BOAT.x;
   let look = null, looked = false, arrived = 0, came = false, shake = 0, kick = 0, alarm = 0, seen = 0;
-  let typing = 2, keys = 0, cam = null, veil = null;
+  let typing = 2, keys = 0, cam = null, thinned = 0;
   const cfg = { ...CHASE.gates };
   const sound = (name, more) => soundNow()?.play(name, more);
 
   // the white of the fog that carries you back: at once, and then it thins
   function carried() {
-    if (!veil) {
-      veil = document.createElement('div');
-      veil.style.cssText = FLASH;
-      document.getElementById('game')?.before(veil) ?? document.body.append(veil);
-    }
-    veil.style.transition = 'none';
-    veil.style.opacity = calm ? '.5' : '.9';
-    requestAnimationFrame(() => requestAnimationFrame(() => { veil.style.transition = 'opacity .9s ease-out'; veil.style.opacity = '0'; }));
+    voyage.white({ ...WHITE, to: calm ? .5 : .9, secs: 0 });
+    requestAnimationFrame(() => requestAnimationFrame(() => voyage.white({ ...WHITE, to: 0, secs: .9 })));
+    clearTimeout(thinned);
+    thinned = setTimeout(() => voyage.white(null), 1100); // gone: the next one is told anew
     cam = null;
     was = null;
   }
 
-  // not under the title, the question of your name or the menu
-  const covered = () => {
-    const game = document.getElementById('game');
-    return Boolean(document.querySelector('.start.night:not(.leaving)')) || game?.classList.contains('asking') || game?.classList.contains('sheeted');
-  };
-
   function begin() {
-    const state = globalThis.__game?.play?.state;
+    const state = voyage.rules();
     if (!state) return false;
     course = voyage.course = courseOf(state);
     gates = createGates(stage, kit, course);
@@ -155,7 +145,7 @@ export function createPlayed(stage, kit, { calm = false, harbour, swap }) {
     update(dt) {
       if (!course && !begin()) return null;
       const card = stage.now.card, atGlass = card === 'glass' || card === 'glassHack';
-      const waiting = covered() || (voyage.t === 0 && Boolean(card) && !atGlass);
+      const waiting = voyage.covered() || (voyage.t === 0 && Boolean(card) && !atGlass); // not under the title, the name or the menu
       if (waiting && since === 0) return null;
       if (!waiting) since += dt;
 

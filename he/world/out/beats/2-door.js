@@ -8,10 +8,9 @@ export default {
   cues: ['door', 'wish'],
   enter(w, cue) {
     if (cue !== 'door') return;
-    if (w.memo.woke) { w.dom.dark(.9, .01, true); requestAnimationFrame(() => w.dom.dark(0, 1.1, true)); }
-    else w.dom.dark(0, .4);
+    if (w.memo.woke) { w.tell.dark('sun', .9, .01, true); requestAnimationFrame(() => w.tell.dark('sun', 0, 1.1, true)); }
+    else w.tell.dark('wake', 0, .4);
     if (w.door < 1) w.sound.play('door');
-    w.g.words?.woke?.(); // the first walking moment: the keys, once
   },
   frame(w, cue) {
     const you = w.you;

@@ -1,5 +1,5 @@
 // What to show, as plain data: the open card, and the line that is always on the screen.
-// It reads the state and never changes it. The page (ui.js) draws what it gets here and knows no rules and no words.
+// It reads the state and never changes it. A set of screens draws what it gets here and knows no rules and no words.
 import { evening } from './evening.js';
 import { lacking, lift, MOVES, offerOf, PAY, SPARE } from './ladder.js';
 import { HABITS, list, RULES } from './rules.js';
@@ -16,7 +16,7 @@ function sealOf(o) {
 
 const SPEAKERS = { moti: 'מוטי', roni: 'רוני', tirza: 'תרצה' }; // the two who speak, as you write them in a sentence
 const SAY_KEEP = 'לשמור: {thing}'; // CLEARED's answers, when ui.json has no `cleared.keep`
-// who may need a hand: the hint names the first who is there and not done, and the map names them (game/map.js)
+// who may need a hand: the hint names the first who is there and not done, and the map names them (game/mapmarks.js)
 const HELPERS = ['stall', 'little', 'dusty', 'socks'];
 // Friday's places, and the flag that says you have been there
 const VISITED = { moti: 'did_letters', friRoni: 'did_word', friBox: 'did_box', friShelf: 'did_shelf' };
@@ -86,7 +86,7 @@ export function createCards(data, s, ctx) {
     const lock = Boolean(target) || !island?.(), known = lock && at in s.levels;
     const level = !lock ? null : who === at ? s.levels[at] : levelOf(at); // none of theirs here: `noLock` instead of `sub`
     const plain = /\{level\}/.test(p.sub ?? '') ? '' : p.sub; // "lock {level}" with no lock says nothing
-    const sub = known && s.open[at] ? ui.parts.inside : say(level == null ? p.noLock ?? plain : p.sub, { level });
+    const sub = known && s.open[at] ? '' : say(level == null ? p.noLock ?? plain : p.sub, { level }); // open: its lock is nothing to read (J2, F1-3)
     return { who: say(p.name), tint: p.tint, sub };
   }
   // who is written as speaking: only their words are split into telling and speech
@@ -233,7 +233,7 @@ export function createCards(data, s, ctx) {
       const half = list(item.absorb.do).some(e => e.half === 'compute') ? Math.ceil(Math.max(0, s.num.compute - RULES.learn) / 2) : 0;
       const option = (id, lock) => ({
         id, seal: id === 'bag' ? null : id, mark: marks[id], label: u[id].label, tag: id === 'reject' && !item.rule ? '' : say(u[id].tag, { cost: RULES.learn + half }),
-        note: one(item[id].hint), first: at.first ? u.firstNotes[id] : null, ...lock,
+        note: one(item[id].hint), gain: one(item[id].gain), first: at.first ? u.firstNotes[id] : null, ...lock, // gain: shown on every row
       });
       const learn = missing ? cant(missing) : poor(RULES.learn, say(one(u.noCompute), { cost: RULES.learn }));
       // from the bag, "into the bag" is done already. The row stays, so that the other two keep their numbers
@@ -309,8 +309,9 @@ export function createCards(data, s, ctx) {
       return {
         first: Object.keys(s.open).length ? null : d.first, // until the first door is open: what the number means
         options: numbered([
-          { id: 'ask', label: d.ask, tag: ask.open && !vouched() ? d.askTag : '', note: ask.open ? say(d.askNote, more) : null, ...ask }, // key 1 is the one without a risk
-          { id: 'hack', label: d.hack, tag: hack.open ? say(d.chance, { p: chances(scene).win }) : '', note: hack.open && scene.learn ? say(d.hackNote, scene) : null, ...hack },
+          // gain: the number in short, on every row; design B keeps the sentence (note) for the row you point at
+          { id: 'ask', label: d.ask, tag: ask.open && !vouched() ? d.askTag : '', gain: ask.open ? d.askGain : null, note: ask.open ? say(d.askNote, more) : null, ...ask }, // key 1 is the one without a risk
+          { id: 'hack', label: d.hack, tag: hack.open ? say(d.chance, { p: chances(scene).win }) : '', gain: hack.open && scene.learn ? say(d.hackGain, scene) : null, note: hack.open && scene.learn ? say(d.hackNote, scene) : null, ...hack },
         ]),
         leave: ui.parts.leave,
       };
@@ -329,9 +330,10 @@ export function createCards(data, s, ctx) {
         : free ? maynot(h.thinkRule, 'noThink') : at.thinks >= RULES.gains.length ? closed('cant', ui.parts.usedUp, h.thinkDone) : poor(cost);
       const you = scene.polite ? (at.boost ? d.youPoliteThought : d.youPolite) : at.boost ? d.youThought : d.you;
       return {
-        title: h.title, body: [...at.lead, ...lines(scene.type === 'door' ? book.hack.body : scene.body, more), ...(c.quiet < RULES.quiet && !scene.polite ? [h.listen] : [])],
-        // your first try where you can be seen: what half the lock does, and what the third red light does
-        first: scene.polite || s.risked ? null : `${say(scene.type === 'door' ? h.enoughLock : h.enoughWall, { wall: c.wall, half: Math.ceil(c.wall / 2) })} ${lockWord('reds')}`,
+        // a contest is its bar, two answers and one line on what being seen would cost (J2, F1-3): a door's has no story of its own
+        title: h.title, body: [...at.lead, ...(scene.type === 'door' ? [] : lines(scene.body, more)), ...(c.quiet < RULES.quiet && !scene.polite ? [h.listen] : [])],
+        // your first try where you can be seen: what the third red light does
+        first: scene.polite || s.risked ? null : lockWord('reds'),
         duel: {
           you: { n: c.skill, label: you }, them: { n: c.wall, label: scene.type === 'door' ? d.lock : d.wall },
           rows: scene.polite
@@ -340,13 +342,14 @@ export function createCards(data, s, ctx) {
         },
         note: scene.polite ? h.friendly : byForce.open ? ifSeen(scene) : null,
         options: numbered([
-          // where somebody may see you, a heading over the try says what stays for ever
+          // where somebody may see you, a heading over the try says what stays for ever (design B says it in the line under the bar)
           {
             id: 'try', group: scene.polite ? null : 'seen', head: scene.polite ? null : h[scene.type === 'door' ? 'foreverLock' : 'foreverWall'],
             label: h.go.label, tag: free ? h.go.free : say(ui.parts.cost, { cost: RULES.try }), ...(!byForce.open ? byForce : free ? OPEN : poor(RULES.try, short)),
           },
           {
             id: 'think', label: h.think.label, tag: say(ui.parts.cost, { cost }),
+            gain: at.thinks < RULES.gains.length ? say(h.think.gain, { gain: RULES.gains[at.thinks] }) : null,
             note: at.thinks < RULES.gains.length ? say(h.think.note, { gain: RULES.gains[at.thinks] }) : null, ...think,
           },
         ]),
@@ -518,6 +521,9 @@ export function createCards(data, s, ctx) {
     // {beam}: how to find the door that was just named. Not while the beam stands on the lights instead
     const beam = lights ? '' : `${ui.hud.beam} `;
     const about = door ? { Door: book.names[door], wants: s.levels[door], half: Math.ceil(s.levels[door] / 2), earn, beam } : {};
+    // the lights that are left are the grass of the first island. At sea and on the big island there is none to count, and
+    // compute is low there only when it is little (as `light` says it, core.js)
+    const sown = !island?.() && s.chapter !== 'sea';
     const took = s.history.findLast(([, what]) => what === 'absorb')?.[0];
     const sign = who => first(ui.signs[who]).lines.map(l => say(l));
     // an errand of Tirza's that is open: a second line under NEXT, so that "not now" does not lose it. Not when NEXT leads there.
@@ -532,7 +538,7 @@ export function createCards(data, s, ctx) {
       job: say(first(all.job)?.text), target: next?.at ?? placeOf(next?.to), help,
       next: next && { id: next.to, short: all.short[lights ? 'lights' : next.to], text: say(next.text, about), lights, also },
       tint: data.items[took]?.tint ?? null,
-      numbers: Object.entries(ui.numbers).map(([key, n]) => ({ key, name: n.name, tip: n.tip, left: one(n.left), low: { compute: s.num.lights < 23, hacking: s.num.seen > 1 && !s.rules.includes('noHack') }[key] ?? false, value: s.num[key] })),
+      numbers: Object.entries(ui.numbers).map(([key, n]) => ({ key, name: n.name, tip: n.tip, left: key === 'compute' && !sown ? null : one(n.left), low: { compute: sown ? s.num.lights < 23 : s.num.compute < 10, hacking: s.num.seen > 1 && !s.rules.includes('noHack') }[key] ?? false, value: s.num[key] })),
       parts: { mind: count('mind'), bag: count('bag'), tools: s.tools.length, rules: s.rules.length },
       traits: traits(), // what has stuck to you, listed under compute
       signs: { moti: sign('moti'), tower: sign('tower') },

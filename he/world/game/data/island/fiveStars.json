@@ -19,6 +19,11 @@
      "id": "way",
      "do": "go",
      "to": "sunny",
+     "comes": {
+      "max": {
+       "jobsDone": 0
+      }
+     },
      "next": "לך לסאני, בפיד.",
      "english": {
       "next": "Go to Sunny, at the Feed."

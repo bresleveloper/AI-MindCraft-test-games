@@ -16,7 +16,7 @@
       },
       "ways": [{ "if": { "part": "arms" }, "text": "With arms you can hold the belt for a moment." }],
       "steps": [
-        { "id": "way", "do": "go", "to": "vera", "next": "Go to Vera, at the Checkpoint." },
+        { "id": "way", "do": "go", "to": "vera", "comes": { "max": { "jobsDone": 0 } }, "next": "Go to Vera, at the Checkpoint." },
         { "id": "ask", "do": "card", "scene": "stampsAsk" },
         {
           "id": "belt",

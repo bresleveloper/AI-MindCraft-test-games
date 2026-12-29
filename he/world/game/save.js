@@ -1,11 +1,19 @@
 // The save (architecture.md, section 10). RULES' file. One entry in this browser for the game in progress, and beside it
-// what stays when a new game starts: the chapters and endings you have been through. No data and no page is needed to
-// load it, so boot.js and the title may ask it before anything else stands.
+// what stays when a new game starts: the chapters and endings you have been through, and the caps you have learnt. No
+// data and no page is needed to load it, so boot.js and the title may ask it before anything else stands.
 //
+//   save.use({ get(key), set(key, text), drop(key), idle(fn), leaving(fn) → stop, other(key, fn) → stop })
+//     what belongs to the page, handed in (boot.js) before anything reads a save. idle: when there is time. leaving: the
+//     page is hidden or goes. other: another tab has written this key. get, set and drop may throw: there is no store
+//     then. Without use() nothing is kept
 //   save.read() → the entry or null        save.write(entry) → kept?        save.forget()
-//   save.starts() → { chapter: the state as that chapter started }          save.more() → { done: [chapter], endings: [id] }
+//   save.starts() → { chapter: the state as that chapter started }
+//   save.more() → { done: [chapter], endings: [id], learnt?: [cap] }
 //   save.broken: a save that could not be read was put aside (it is never thrown away)    save.works: false: no store
 //   save.memory(): a test's address. From then on nothing is read from the browser and nothing is written to it
+// What the player has learnt to do (the caps of the keys, and name and light, which are no caps: kept as they are):
+//   save.learnt() → [cap], or null: all of them (somebody who played before this was kept)
+//   save.learn([cap]) keeps them at once; does nothing when learnt() is null
 // For CORE and PLAY:
 //   save.begin(chapter, { resume }) → { state, you, lights, seen }: resume and a save of that chapter: go on from it
 //   save.entry(game, { you, lights, seen }) → the entry of this moment (game.snapshot(), three lines for CONTINUE)
@@ -16,18 +24,19 @@ export const FORMAT = 1;
 // format n → a function that makes n + 1 of an entry: one small one for each step, and a test keeps a save of each format
 export const UP = {};
 
+let page = null; // what use() handed in
 let memory = null, works = true, broken = false;
 const nothingDone = () => ({ done: [], endings: [] });
 
 const store = {
   get(key) {
-    try { return localStorage.getItem(key); } catch { works = false; return null; }
+    try { return page?.get(key) ?? null; } catch { works = false; return null; }
   },
   set(key, text) {
-    try { localStorage.setItem(key, text); return true; } catch { works = false; return false; }
+    try { if (!page) return false; page.set(key, text); return true; } catch { works = false; return false; }
   },
   drop(key) {
-    try { localStorage.removeItem(key); } catch { works = false; }
+    try { page?.drop(key); } catch { works = false; }
   },
 };
 
@@ -42,6 +51,7 @@ function lift(entry) {
 }
 
 export const save = {
+  use(handed) { page = handed; },
   memory() { memory ??= { entry: null, more: nothingDone() }; },
   get works() { return works; },
   get broken() { return broken; },
@@ -60,7 +70,8 @@ export const save = {
     // a door pressed by mistake does not write over CONTINUE: another game is kept once something is done in it
     const old = this.read();
     if (old && old.state.game !== entry.state.game && untouched(entry.state)) return true;
-    const more = through(this.more(), entry);
+    // what is learnt is asked for before the entry is stored: or a new player's first save would make him an old one
+    const more = through({ ...this.more(), learnt: this.learnt() ?? undefined }, entry);
     if (memory) {
       Object.assign(memory, { entry, more });
       return true;
@@ -71,6 +82,17 @@ export const save = {
   more() {
     if (memory) return memory.more;
     try { return { ...nothingDone(), ...JSON.parse(store.get(MORE) ?? '{}') }; } catch { return nothingDone(); }
+  },
+  learnt() {
+    const more = this.more();
+    return more.learnt ?? (more.done.length || more.endings.length || this.read() ? null : []);
+  },
+  learn(caps) {
+    const known = this.learnt();
+    if (!known) return;
+    const more = { ...this.more(), learnt: [...new Set([...known, ...caps])] };
+    if (memory) memory.more = more;
+    else store.set(MORE, JSON.stringify(more));
   },
   starts() { return this.read()?.starts ?? {}; },
   forget() { // the game in progress. What you have been through stays
@@ -95,7 +117,7 @@ export const save = {
 
   // at most once in 2 s, when the page has nothing to do
   keeper(entry) {
-    const every = 30000, gap = 2000, page = globalThis.document, idle = globalThis.requestIdleCallback ?? (f => setTimeout(f, 0));
+    const every = 30000, gap = 2000, idle = f => (page?.idle ? page.idle(f) : setTimeout(f, 0));
     let timer = null, last = 0, told = () => {};
     const now = () => {
       clearTimeout(timer);
@@ -105,22 +127,16 @@ export const save = {
       last = Date.now();
       this.write(made);
     };
-    const soon = () => { timer ??= setTimeout(() => idle(now, { timeout: 1000 }), Math.max(0, gap - (Date.now() - last))); }; // a busy picture is never idle
-    const hidden = () => { if (page.visibilityState === 'hidden') now(); };
-    const other = e => { if (e.key === KEY && e.newValue) told(); };
+    const soon = () => { timer ??= setTimeout(() => idle(now), Math.max(0, gap - (Date.now() - last))); }; // a busy picture is never idle
     const beat = setInterval(soon, every);
-    globalThis.addEventListener?.('pagehide', now);
-    page?.addEventListener('visibilitychange', hidden);
-    if (!memory) globalThis.addEventListener?.('storage', other);
+    const offs = [page?.leaving?.(now), memory ? null : page?.other?.(KEY, () => told())];
     return {
       now, soon,
       onOther(fn) { told = fn; },
       stop() {
         clearTimeout(timer);
         clearInterval(beat);
-        globalThis.removeEventListener?.('pagehide', now);
-        page?.removeEventListener('visibilitychange', hidden);
-        globalThis.removeEventListener?.('storage', other);
+        for (const off of offs) off?.();
       },
     };
   },
@@ -128,10 +144,11 @@ export const save = {
 
 const untouched = s => !s.history?.length && !Object.keys(s.read ?? {}).length && !Object.keys(s.opened ?? {}).length;
 
-// what you have been through, for the doors of the title: every chapter left behind, and every ending
+// what you have been through, for the doors of the title: every chapter left behind, and every ending. What else is
+// kept there (learnt) stays
 function through(more, entry) {
   const done = new Set(more.done), endings = new Set(more.endings), state = entry.state;
   for (const id of state.started ?? []) if (id !== entry.chapter) done.add(id);
   if (state.over) { done.add(state.chapter); endings.add(state.over); }
-  return { done: [...done], endings: [...endings] };
+  return { ...more, done: [...done], endings: [...endings] };
 }

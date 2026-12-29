@@ -6,7 +6,7 @@
 // A step whose NEXT says SWAP ends at the thing: press Space while nobody looks at it, and it takes a moment.
 // Caught: you are back where you began.
 import { CARRY, createEyes, gaze, inCone, layout } from './carry.js';
-import { SAY, clamp, fill, fxOf, keys, panel, spotOf, walkerOf } from './shared.js';
+import { SAY, clamp, fill, fxOf, intents, panel, spotOf, walkerOf } from './shared.js';
 import { heightAt } from '../world/here.js';
 
 export const FIELDS = { to: 'point|spot', eyes: 'string', time: 'number' };
@@ -156,7 +156,7 @@ export function create(step, ctx) {
         meter.set({ x: me.x, z: me.z, share: clamp(sure, 0, 1) });
         const there = far < SNEAK.reach;
         if (there && swaps) { // Space is ours while you stand at it
-          space ??= keys(['Space'], press);
+          space ??= intents(ctx.link, ['jump'], press);
           space.tick();
           if (!armed) { armed = true; ctx.sound?.('spark', { step: 5 }); }
         }
@@ -190,8 +190,8 @@ export function create(step, ctx) {
         body.mood(eye.now.state === 'warn' ? 'warn' : eye.now.sees ? 'act' : eye.body === 'npc_sock' ? 'sing' : 'closed');
       });
       if (state === 'sneak') {
-        const there = far < SNEAK.reach;
-        shown({ title: SAY.quietly, text: swaps && there ? (swap ? SAY.swapping : SAY.press) : SAY.still, time: there ? '' : fill(SAY.metres, { n: Math.round(far) }) });
+        const there = far < SNEAK.reach, at = swaps && there ? (swap ? 'swap' : 'press') : null; // what must be heard now
+        shown({ title: SAY.quietly, text: at ? (swap ? SAY.swapping : SAY.press) : SAY.still, time: there ? '' : fill(SAY.metres, { n: Math.round(far) }), ...(at ? { key: at } : {}) });
       }
     },
     on(e) { if (e.type === 'ping') watch?.ping(e); },

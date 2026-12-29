@@ -1,16 +1,19 @@
-// The game's page once it knows what to show: the engine's stage, the loop, the keys, the camera, your name and the hooks
-// for the checks. What a world builds, and what each thing that happens there looks and sounds like, is in its own module,
+// The game's page once it knows what to show: the engine's stage, the loop, the camera, your name and the hooks for the
+// checks. What a world builds, and what each thing that happens there looks and sounds like, is in its own module,
 // main-<world>.js (home, island, out). boot.js calls start() after it has laid the world's ground down (world/here.js).
 // The rules live in move/, world/ and game/; view and sound only react to them.
+// A set of screens draws all that stands over the world and reads the keys and the mouse, and talks with the game over
+// the link (api/link.js; docs/visual-comm/plan-b.md, 3).
 import { createAudio } from './audio.js';
-import { story } from './game/data.js';
-import { createInput } from './input.js';
+import { route } from './game/route.js';
+import { save } from './game/save.js';
 import * as follow from './move/follow.js';
 import { createClock, createState, place, step, wrap } from './move/walk.js';
 import { SLIDERS, TUNE } from './tune.js';
+import { createEcho } from './view/echo.js';
+import { createFloor } from './view/floor.js';
 import { ring, trail } from './view/light.js';
 import { createStage } from './view/stage.js';
-import { clean, createWords } from './view/words.js';
 import { coast, heightAt, LOOK, SPOTS, way } from './world/here.js';
 
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -18,10 +21,66 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const STORE = 'aimindcraft-name';
 const recall = (key = STORE) => { try { return localStorage.getItem(key); } catch { return null; } };
 const keep = (text, key = STORE) => { try { localStorage.setItem(key, text); } catch { /* storage can be switched off */ } };
+const clean = text => Array.from(String(text)).slice(0, 12).join(''); // a name: 1 to 12 characters, in any script
 
-// begin: the start (boot.js): { world, chapter, v, at, query, without, slow }. title: the title screen while it stands
-// over this world, or null. waits(begins): called instead of begins() while the title stands
-export async function start(begin, { title = null, waits = null } = {}) {
+// what the world says when it stops you. A set has its own words for these (screens/today/words.js): sent for one that has none
+const TOUCH = { deep: 'The sea can\u2019t carry you.', locked: 'Locked.', steep: 'Too steep.', boat: 'A boat. No sail.' };
+
+// the words over the world: your name as it is asked, the name of a place and what the world says when it stops you,
+// told over the link (link: link.game)
+function linkWords(link) {
+  let asking = null, typed = '', held = false, waiting = null, until = 0;
+  const said = new Set();
+  const words = {
+    ask(handlers) {
+      asking = handlers;
+      typed = '';
+      link.tell('ask', { why: handlers.keeps ? 'rename' : 'start', kept: handlers.keeps });
+    },
+    typing(text) { // as it is typed
+      if (!asking) return false;
+      typed = clean(text).trimStart();
+      asking.onType(typed);
+      return true;
+    },
+    finish(text = typed) {
+      if (!asking) return false;
+      const { onDone, keeps } = asking;
+      asking = null;
+      link.tell('ask', null);
+      onDone(clean(text).trim() || keeps || 'Nobody');
+      return true;
+    },
+    get asking() { return asking !== null; },
+    // the name of a place. It waits while a card or a question is open; `named` is true while it stands, and your agent
+    // says nothing by itself then
+    place(id, name) {
+      if (held) { waiting = [id, name]; return; }
+      until = performance.now() + 3000;
+      link.say('place', { id, name, sub: null });
+    },
+    get named() { return performance.now() < until; },
+    hold(on) {
+      if (on === held) return;
+      held = on;
+      if (!on && waiting) {
+        words.place(...waiting);
+        waiting = null;
+      }
+    },
+    touch(id) { // each is said once
+      if (said.has(id)) return;
+      said.add(id);
+      link.say('touch', { id, text: TOUCH[id] });
+    },
+  };
+  return words;
+}
+
+// begin: the start (boot.js): { world, chapter, v, at, query, without, slow }. title: { open } while the title stands over
+// this world. waits(begins): called instead of begins() while it does. shell: boot.js's screens: { link, hand, where,
+// frame(t, dt) }
+export async function start(begin, { title = null, waits = null, shell } = {}) {
   const { query } = begin, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const v = begin.v; // 1 or 3: a version of the game on the first island; 0: just walk
   // drawn without the graphics card (boot.js): the lightest picture from the start, smaller, with no trial of the others
@@ -70,7 +129,16 @@ export async function start(begin, { title = null, waits = null } = {}) {
     return { make, update: nothing, wear: nothing, hear: nothing, talk: nothing };
   }
 
-  const words = createWords(document.getElementById('words'), document.getElementById('name'));
+  const link = shell.link.game;
+  // a set that teaches (hello.teach, api/contract.js) gets the first minutes of game/lessons.js: the name is asked on the
+  // way, while you walk, and nothing waits for it. The set's hello comes with the first who listens for it: the teller
+  let teach = false;
+  link.take(['hello'], (_, hello) => { teach = Boolean(hello?.teach); return false; });
+  // what a set puts into the world: the slabs, the arrowheads, the ring and the beam, and your echo
+  let floor = null, echo = null, goalMarked = false, youAt = null;
+  // the address, for whoever in the game goes on to another page; tell: a set draws the picture in between (game/route.js)
+  route.use({ here: () => location.href, go: address => location.assign(address), replace: address => history.replaceState(null, '', address), tell: link.tell });
+  const words = linkWords(link);
   const gameRoot = document.getElementById('game'); // the cards and all that stands over the world
   const audio = createAudio({ spots: module.spots?.(begin) ?? [] });
   const state = createState(SPOTS.start);
@@ -78,16 +146,12 @@ export async function start(begin, { title = null, waits = null } = {}) {
   const clock = createClock(undefined, cap);
 
   const events = [];
-  let muted = false, driver = null, painted = [1e9, 1e9], input = null;
+  let muted = false, driver = null, painted = [1e9, 1e9];
   let world = null; // what main-<world>.js built
   const snapshot = () => ({ x: state.x, y: state.y, z: state.z, yaw: view.yaw, fx: view.x, fy: view.y, fz: view.z });
   let prev = snapshot();
   const titled = () => Boolean(title?.open);
 
-  const mute = () => {
-    audio.mute((muted = !muted));
-    world?.ui?.redrawMenu();
-  };
   // ---- your name ----
   function called(as) {
     name = as;
@@ -95,25 +159,14 @@ export async function start(begin, { title = null, waits = null } = {}) {
     world.places?.name?.(as);
   }
   function askName() {
-    const play = world.play, ui = world.ui;
-    let typed = 0;
-    const kept = play ? name : ''; // N in the game: Esc, or an empty box, keeps the name you had
-    if (play && ui?.hidden) { words.hide(); ui.toggle(); } // H hid the words, and the question is one of them
-    gameRoot.classList.add('asking'); // from the menu over a card: the card waits, or it would lie on the question
+    const play = world.play;
+    const kept = play ? name : ''; // asked again in the game: Esc, or an empty box, keeps the name you had
     world.agent.ask();
     world.places?.name?.('');
     words.ask({
-      hint: play ? (kept ? story.ui.hud.rename : story.ui.hud.name) : null,
       keeps: kept,
-      onKey: () => audio.start(),
-      onType: text => { // every letter lands inside the wisp with a note and a little more light
-        const n = Array.from(text).length;
-        if (n > typed) audio.play('line', { step: n - 1 });
-        typed = n;
-        world.agent.say(text);
-      },
+      onType: text => world.agent.say(text), // every letter lands inside the wisp with a little more light (the note: the set's)
       onDone: chosen => {
-        gameRoot.classList.remove('asking');
         keep(chosen);
         called(chosen);
         if (chosen === kept) world.agent.known(chosen); // nothing has changed: no bell
@@ -122,7 +175,7 @@ export async function start(begin, { title = null, waits = null } = {}) {
           ring(state.x, state.z, 20, state.time);
           audio.play('bell');
         }
-        if (!play?.begin) return words.woke(); // the line of help is for walking: the game has its cards
+        if (!play?.begin) return; // just walking: there is no game to begin
         play.rename(chosen);
         setTimeout(() => play.begin(), chosen === kept ? 0 : 1800);
       },
@@ -136,18 +189,32 @@ export async function start(begin, { title = null, waits = null } = {}) {
     stage.now.point = [(tx - x) / far, (tz - z) / far];
   }
 
-  // the open card as the view wants it (move/follow.js): what it is about, whether that is low, how wide the picture is
-  const looked = () => (stage.now.card ? { about: stage.now.about, low: Boolean(world.play?.low), aspect: innerWidth / innerHeight } : null);
+  // the open card as the view wants it (move/follow.js): what it is about, whether that is low, how wide the picture is.
+  // The game may also ask the view for a moment (the race begins, the other one runs on): it turns as to a speaker. While
+  // you drag, your hand wins, and the moment is counted from when you let go
+  let faced = null; // { at: [x, z], left: s }
+  const looked = () => {
+    const card = Boolean(stage.now.card);
+    if (!card && (!faced || view.dragging)) return null;
+    return { about: card ? stage.now.about : faced.at, low: card && Boolean(world.play?.low), aspect: innerWidth / innerHeight };
+  };
+  // the camera goes in front of something ({ from, to, fov }) until it is told null: your user's face (game/play.js)
+  function front(shot) {
+    if (shot) LOOK.shots = { ...LOOK.shots, front: shot };
+    follow.look(view, shot ? 'front' : null);
+  }
 
   // ---- one fixed step ----
   function tick(dt) {
     prev = snapshot();
-    const keys = input.read(), auto = driver?.(dt);
+    const keys = feet(), auto = driver?.(dt);
     if (auto) for (const k of ['up', 'down', 'left', 'right', 'jump', 'jumpHeld', 'ping', 'dash', 'grab', 'call']) keys[k] ||= auto[k];
     // in the boat you go where it goes: after a try without a sail it brings you back, and only then you walk
     if (world.rider?.()?.k > 0) for (const k of ['up', 'down', 'left', 'right', 'jump', 'jumpHeld', 'ping', 'dash', 'grab', 'call']) keys[k] = false;
     const now = { ...keys, yaw: view.yaw };
     const happened = step(state, now, dt);
+    if (faced && !view.dragging && (faced.left -= dt) <= 0) faced = null;
+    if (teach && (titled() || link.now('lesson'))) view.idle = 0; // no turning by itself under the title or a lesson
     follow.step(view, state, now, dt, calm, looked());
     for (const e of happened) handle(e);
     // your light stays on the land: not on what stands on it, and the sea takes none
@@ -161,6 +228,7 @@ export async function start(begin, { title = null, waits = null } = {}) {
 
   // what every world does with a step, a leap, a landing and a line run over. voice: the lines' instrument where you are
   function walked(e, agent, voice = 'harp') {
+    if (e.type === 'cannot') link.say('cannot', { what: e.verb, text: '' }); // a set says it over you: "not yet"
     if (e.type === 'step') ring(e.x, e.z, 1.6, state.time); // the heartbeat: a small ring, no sound
     else if (e.type === 'jump') agent.jump();
     else if (e.type === 'land') {
@@ -182,29 +250,36 @@ export async function start(begin, { title = null, waits = null } = {}) {
   }
 
   // ---- drawing ----
-  // B, what you are: the view comes to 4 m from the wisp along the line it is on, in .35 s, and the picture is moved so that
-  // the wisp stands at 36% of the width: the words have the rest. x, y: that move, in shares of the screen
-  const MIRROR = { far: 4, time: 0.35, x: 0.14, y: -0.01 };
-  let mirror = 0; // how far the view has gone there, 0 to 1
-  const BESIDE = 0.15; let beside = 0; // a card is open: the picture moves left by this share of the width
-  function aim(c, dt) {
-    // not under the menu, and not while the name is asked from it
-    const want = gameRoot.classList.contains('mirrored') && !gameRoot.classList.contains('sheeted') && !words.asking;
-    mirror = calm ? Number(want) : Math.max(0, Math.min(1, mirror + (want ? dt : -dt) / MIRROR.time));
-    const k = mirror * mirror * (3 - 2 * mirror);
-    let { x, y, z, tx, ty, tz, fov } = c;
-    if (k > 0) {
-      const h = world.agent.position, far = MIRROR.far / (Math.hypot(x - h.x, y - h.y, z - h.z) || 1);
-      [x, y, z] = [lerp(x, h.x + (x - h.x) * far, k), lerp(y, h.y + (y - h.y) * far, k), lerp(z, h.z + (z - h.z) * far, k)];
-      [tx, ty, tz] = [lerp(tx, h.x, k), lerp(ty, h.y, k), lerp(tz, h.z, k)];
-      fov = lerp(fov, TUNE.fovSlow, k);
-    }
-    const open = Boolean(world.play?.carded);
-    beside = calm ? Number(open) : Math.max(0, Math.min(1, beside + (open ? dt : -dt) / 0.45));
-    const b = beside * beside * (3 - 2 * beside), sx = MIRROR.x * k + BESIDE * b * (1 - k);
-    stage.hush = k;                   // in B the world steps back round the wisp
-    stage.soften = 1 - Math.max(k, b); // and nothing of a card or of you is blurred
-    stage.aim({ x, y, z, tx, ty, tz, fov, sx, sy: MIRROR.y * k });
+  // the camera k of the way to `metres` from the wisp along the line it is on, looking at it
+  function closer(c, k, metres) {
+    if (!(k > 0)) return c;
+    const h = world.agent.position, { x, y, z, tx, ty, tz, fov } = c, far = metres / (Math.hypot(x - h.x, y - h.y, z - h.z) || 1);
+    return {
+      x: lerp(x, h.x + (x - h.x) * far, k), y: lerp(y, h.y + (y - h.y) * far, k), z: lerp(z, h.z + (z - h.z) * far, k),
+      tx: lerp(tx, h.x, k), ty: lerp(ty, h.y, k), tz: lerp(tz, h.z, k), fov: lerp(fov, TUNE.fovSlow, k),
+    };
+  }
+  // the set says where on the glass you stand (intent `frame`). sx, sy: the picture moved aside, as stage.aim has them.
+  // far: times the usual distance. close: how far to the metres from the wisp. hush: the world steps back round the wisp.
+  // soft: the soft lower edge, only at rest
+  const REST = { sx: 0, sy: 0, far: 1, close: 0, hush: 0, soft: 1 };
+  let shot = REST, from = REST, to = REST, gone = 1, lasts = 0, metres = 4; // m from the wisp, until a frame says its own
+  function framed({ x, y, far, metres: near, secs, hush }) {
+    const rest = Math.abs(x - 0.5) < 1e-3 && Math.abs(y - 0.565) < 1e-3 && far === 1 && near === undefined;
+    [from, to, gone, lasts] = [shot, { sx: 0.5 - x, sy: 0.565 - y, far, close: Number(near !== undefined), hush: Number(Boolean(hush)), soft: Number(rest) }, 0, calm ? 0 : secs];
+    if (near !== undefined) metres = near;
+    return true;
+  }
+  function shoot(c, dt) {
+    gone = lasts > 0 ? Math.min(1, gone + dt / lasts) : 1;
+    const e = gone * gone * (3 - 2 * gone);
+    shot = Object.fromEntries(Object.keys(REST).map(key => [key, lerp(from[key], to[key], e)]));
+    // a shot that looks up is not drawn back: back would be down, under the ledge, and the face it shows gone (J2, F2-4)
+    const { tx, ty, tz } = c, far = c.ty > c.y ? Math.min(1, shot.far) : shot.far;
+    const at = closer({ ...c, x: tx + (c.x - tx) * far, y: ty + (c.y - ty) * far, z: tz + (c.z - tz) * far }, shot.close, metres);
+    stage.hush = shot.hush;
+    stage.soften = shot.soft;
+    stage.aim({ x: at.x, y: at.y, z: at.z, tx: at.tx, ty: at.ty, tz: at.tz, fov: at.fov, sx: shot.sx, sy: shot.sy });
   }
   function light(x, y, z) {
     const now = stage.now;
@@ -240,19 +315,22 @@ export async function start(begin, { title = null, waits = null } = {}) {
     stage.follow(x, y, z); // the box of the shadows, on a big land
     world.draw(drawn, dt);
     game.world.each?.(drawn, dt, stage);
+    youAt = { ...drawn, ...on };
     audio.wind(state.speed);
     audio.hum(state.speed, !state.ground, state.depth > 0.35);
     audio.surf((40 - coast(x, z)) / 40);
     audio.birds(world.birds?.(x, z) ?? 0);
-    audio.scene(words.asking || titled() ? 'title' : world.play?.mode ?? 'walk', x, z); // which music
+    audio.scene((words.asking && !teach) || titled() ? 'title' : world.play?.mode ?? 'walk', x, z); // which music
     words.hold(words.asking || Boolean(world.play?.busy)); // the name of a place waits until no card or question is open
     const yaw = prev.yaw + wrap(view.yaw - prev.yaw) * alpha;
-    aim(follow.pose(view, {
+    shoot(follow.pose(view, {
       x: lerp(prev.fx, view.x, alpha), y: lerp(prev.fy, view.y, alpha), z: lerp(prev.fz, view.z, alpha),
       yaw, head: y + 1.7,
     }, dt), dt);
     world.agent.face(stage); // before the play's update: its lines point at the marks as they face you now
     world.after?.(drawn, dt, on, yaw);
+    floor?.update(youAt, dt); // after the camera: the beam is as wide as it is seen to be
+    if (teach) echo?.update(youAt, dt, { idle: !titled() && !words.asking && !world.play?.busy });
   }
 
   // ---- frame times, and the level of the picture: how much of it this machine takes (plan section 5) ----
@@ -309,6 +387,8 @@ export async function start(begin, { title = null, waits = null } = {}) {
     last = now;
     const t0 = performance.now(), dt = world.play?.held ? 0 : Math.min(raw, cap); // held: you think, and the island stands still
     draw(clock.advance(dt, tick), dt);
+    tellSettings();
+    shell.frame(now / 1000, Math.min(raw, 0.1)); // the set's, with the camera placed: where() is exact for this picture
     const t1 = performance.now();
     stage.render();
     record(raw, t1 - t0, performance.now() - t1);
@@ -327,7 +407,7 @@ export async function start(begin, { title = null, waits = null } = {}) {
     prev = snapshot();
   }
 
-  // hold keys for a while, through the same input as the keyboard: press('up left', 2)
+  // hold keys for a while, as the feet are read: press('up left', 2)
   function press(keys, seconds) {
     words.finish();
     const set = new Set([keys].flat().join(' ').toLowerCase().split(/[\s+,]+/));
@@ -462,27 +542,117 @@ export async function start(begin, { title = null, waits = null } = {}) {
     document.body.append(panel);
   }
 
+  // is the title, the name, a card or a menu up? Then the keys are not for your feet
+  const asking = () => words.asking || titled() || Boolean(world.play ? world.play.busy : world.ui?.open);
+  const rKey = () => (world.home ? world.home() : warp('start')); // the big island: back to the ring of your job first
+  const drag = (dx, dy) => follow.drag(view, -dx * 0.0055, dy * 0.0045);
+
+  // ---- what you want: the set reads the keys and the mouse and sends it (plan-b.md, 3.4) ----
+  // the feet (3.2, rule 5): the stick and the leap as they stand, asked anew in every step; the leap and the four verbs
+  // once for each press
+  const ONCE = ['jump', 'ping', 'dash', 'grab', 'call'], once = new Set();
+  function feet() {
+    // a set that teaches asks the name on the way: the arrows still walk (the field keeps the letters)
+    const idle = teach && words.asking ? titled() || Boolean(world.play?.busy) : asking();
+    const { x, y } = (!idle && !link.taken('move') && link.last('move')) || { x: 0, y: 0 };
+    const keys = { up: y > 0.3, down: y < -0.3, left: x < -0.3, right: x > 0.3, jumpHeld: !idle && !link.taken('jump') && Boolean(link.last('jump')?.down) };
+    for (const key of ONCE) keys[key] = !idle && once.has(key);
+    once.clear();
+    return keys;
+  }
+  function listen() {
+    // a small film that you have seen before ends at any new press, and the press does its own work as well
+    const hurry = () => world.play?.hurry?.();
+    const press = key => {
+      hurry();
+      if (asking()) return false;
+      once.add(key);
+      return true;
+    };
+    link.on('jump', ({ down }) => (down ? press('jump') : true));
+    link.on('press', ({ what }) => press(what));
+    link.on('move', ({ x, y }) => { if (x || y) hurry(); });
+    link.on('look', ({ dx, dy, held }) => { view.dragging = held; if (dx || dy) drag(dx, dy); });
+    link.on('zoom', ({ by }) => { follow.zoom(view, by); });
+    link.on('frame', framed);
+    link.on('typing', ({ text }) => words.typing(text));
+    link.on('name', ({ text }) => words.finish(text));
+    link.on('rename', () => {
+      if (titled() || words.asking) return false;
+      askName();
+      return true;
+    });
+    link.on('levels', next => { audio.levels(next); });
+    link.on('mute', () => { audio.mute((muted = !muted)); });
+    // the way home: R, and the menu's row, which has just shut the menu. From the menu no second press is asked
+    // (home(sure): game/isle.js)
+    let shut = false;
+    link.take(['pause'], (intent, { on, why }) => {
+      if (!on && why === 'menu') {
+        shut = true;
+        setTimeout(() => { shut = false; });
+      }
+      return false; // the teller's
+    });
+    link.on('home', () => {
+      if (!shut) {
+        if (asking()) return false; // R under a card or a question does nothing
+        rKey();
+      } else if (world.home) world.home(true);
+      else Promise.resolve(world.play?.home?.()).then(() => { if (begin.chapter !== 'sea') warp('start'); }); // what is open first
+      return true;
+    });
+    for (const type of ['keydown', 'pointerdown']) addEventListener(type, () => audio.start(), true); // sound needs a gesture
+    if (link.last('frame')) framed(link.last('frame')); // said before there was anybody to hear it
+  }
+
+  // what stands whatever the chapter (state `settings`), told when it changes
+  let seasoned = Boolean(save.more().endings?.length); // an end card has been seen
+  function tellSettings() {
+    const { music, sounds } = audio.levels();
+    seasoned ||= Boolean(link.now('over'));
+    link.tell('settings', {
+      chapter: world.play?.hooks?.state?.chapter ?? begin.chapter ?? '',
+      world: begin.world === 'island' ? 'isle' : begin.world === 'out' ? 'out' : begin.chapter === 'sea' ? 'sea' : 'home',
+      name, muted, music, sounds, saves: save.works !== false, calm, seasoned,
+    });
+  }
+
   // ---- go ----
-  // what a world's module gets to build with
+  // what a world's module gets to build with. link: the link's game side. where: a world names its own places for the
+  // screens with where.add (services.js)
   const give = {
     begin, stage, state, view, words, audio, gameRoot, calm, v, events,
     options: { calm }, part, noKit, noAgent, noCast, missing, walked,
-    warp, drive: fn => { driver = fn; }, askName, mute, muted: () => muted, name: () => name,
+    warp, drive: fn => { driver = fn; }, askName, muted: () => muted, name: () => name,
+    link, where: shell.where,
+    // for the first minutes (game/lessons.js): is this a set that teaches · the name is taken as it stands · your echo
+    // does a move. marked: a set marks the goal in the world, so the game's own beam steps back
+    teaches: () => teach, unask: () => words.finish(), echo: what => echo?.act(what), marked: () => goalMarked,
+    face: (at, secs) => { faced = { at, left: secs }; }, front,
   };
   world = await module.wire(give);
-  input = createInput(stage.engine.getRenderingCanvas(), {
-    gesture: () => audio.start(),
-    // what is open on the screen takes its keys first
-    key: e => (titled() ? false : world.play?.key ? world.play.key(e) : world.ui?.key(e)),
-    asking: () => words.asking || titled() || Boolean(world.play ? world.play.busy : world.ui?.open),
-    rename: () => askName(),
-    mute,
-    hide: () => { words.hide(); world.ui?.toggle(); },
-    home: () => (world.home ? world.home() : warp('start')), // the big island: back to the ring of your job first
-    drag: on => { view.dragging = on; },
-    look: (dx, dy) => follow.drag(view, -dx * 0.0055, dy * 0.0045),
-    zoom: d => follow.zoom(view, d),
+  try {
+    floor = createFloor(stage, { calm });
+    shell.where.add('slab', id => floor.point(`slab:${id}`));
+    if (teach && world.kit) {
+      echo = createEcho(stage, world.kit, { calm });
+      shell.where.add('echo', () => { const p = echo.at(); return p ? [p.x, p.y, p.z, .6] : null; });
+    }
+  } catch (e) {
+    missing.push('view/floor');
+    console.error(`what a set puts into the world: ${e?.stack ?? e}`);
+  }
+  shell.hand({
+    begin, stage, state, view, audio, agent: () => world.agent, ground: heightAt,
+    goal: () => world.target?.() ?? null, known: (x, z) => world.hooks?.land?.knownAt?.(x, z) ?? 1,
+    you: () => youAt,
+    mark: (id, spec) => {
+      if (id === 'goal') goalMarked = Boolean(spec);
+      floor?.mark(id, spec);
+    },
   });
+  listen();
 
   Object.assign(game.world, { kit: world.kit, places: world.places ?? null, agent: world.agent, ...world.hooks });
   if (world.play?.hooks) game.play = world.play.hooks;
@@ -502,10 +672,11 @@ export async function start(begin, { title = null, waits = null } = {}) {
   stage.render();
   loading.done();
   const begins = () => {
-    if (!name && begin.world !== 'out') askName(); // door 3 too: the story calls you by it
-    else if (world.play?.begin) world.play.begin();
-    else words.woke();
+    // door 3 too: the story calls you by it. A lesson asks for it itself, a few steps in (play.asksName)
+    if (!name && begin.world !== 'out' && !world.play?.asksName) askName();
+    else world.play?.begin?.();
   };
+  tellSettings();
   if (titled()) waits?.(begins);
   else begins();
   if (query.has('tune')) tunePanel();

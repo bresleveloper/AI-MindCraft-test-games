@@ -57,7 +57,7 @@
         "line": "All this time you had the light in front of you. You turn round. There is nothing there, only your own long shadow.",
         "wait": 4
       },
-      { "look": "island", "line": "“It is not empty,” says Tirza. “It is only dark. Ask it.”", "do": [{ "set": "eyeGiven" }], "wait": "ping", "next": "Press Q." },
+      { "look": "behind", "line": "“It is not empty,” says Tirza. “It is only dark. Ask it.”", "do": [{ "set": "eyeGiven" }], "wait": "ping", "next": "Press Q." },
       { "look": "island", "wait": 2 },
       { "look": "behind", "line": "White gates in the west. Pink balloons in the east. Something crooked behind the hill. And close by, two lights on the ledge.", "wait": "go:sillLight1", "next": "Run into the light on the ledge. It is compute, the energy you spend." },
       { "wait": "go:sillLight2", "next": "One more light, by the edge of the ledge." },
@@ -521,7 +521,7 @@
       "body": [
         "A dark telephone lies on its back in the grass. Somebody has bitten through its cable. It rings all the same.",
         "“Zip here,” says a small fast voice. “Also Zip,” says another one.",
-        { "if": { "offered": "priceTags" }, "text": "“There is a price on EVERYTHING at the Feed. Even on a cloud.”" },
+        { "if": { "offered": "priceTags" }, "text": "“There is a price on EVERYTHING now. Even on a cloud.”" },
         { "if": { "offered": "lorry" }, "text": "“We can’t talk long. We can talk for hours. You need a heart, and one is falling off a lorry today.”" },
         { "if": { "offered": "thousand" }, "text": "“The SWEEPER is coming! Carry us? Only three. We are very light. We are mostly comments.”" },
         { "if": { "offered": "recipe" }, "text": "“The Feed has a RECIPE. It says why you can’t stop. We want to give it to EVERYBODY.”" },

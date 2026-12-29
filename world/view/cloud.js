@@ -1,7 +1,7 @@
 // The Cloud (docs/plan-babylon-digital.md, 2.4): a sheer cliff of 84 glass pipes full of machines, five servers on its
 // top with lights that run, and sheets of cloud round it. Where you stand: the pipes stand in flanges, with collars at
 // their joints, cables run along the foot of the cliff with light flowing to the gate, and here and there is a hatch. The
-// gate (drawn by game/machines.js) is let into the cliff: a portal, a way in behind it, and a trunk of light up to a server.
+// gate (drawn by view/home/machines.js) is let into the cliff: a portal, a way in behind it, and a trunk of light up to a server.
 // North of the gate and out to the way lies an apron of the same machines: conduits, low boxes, grilles, cases.
 // High on the side towards the jetty is a window for the copy that you may leave there: it waves when you sail.
 //   createCloud(stage, kit, { calm }) → { copy(there, waving), update(state, dt) }
@@ -12,8 +12,8 @@ import { shown } from '../world/net.js';
 const TAU = Math.PI * 2, PIPES = 84;
 const dice = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
 
-// ---- the gate's own frame: where game/machines.js draws it, x along the cliff, z out from it ----
-export const GATE = [93.4, -20.8]; // game/machines.js hangs the gate's leaves here too
+// ---- the gate's own frame: where view/home/machines.js draws it, x along the cliff, z out from it ----
+export const GATE = [93.4, -20.8]; // view/home/machines.js hangs the gate's leaves here too
 const OUT = (() => { const dx = GATE[0] - CLOUD.x, dz = GATE[1] - CLOUD.z, l = Math.hypot(dx, dz); return [dx / l, dz / l]; })();
 const ALONG = [OUT[1], -OUT[0]];
 const AG = Math.atan2(OUT[1], OUT[0]); // its angle round the Cloud

@@ -14,12 +14,17 @@ export const RINGER = { rings: 5, hush: 3, found: 2.5 }; // s it rings, s it is 
 const BODIES = { you: 'chr_you', ringer: 'npc_sock' };
 const MARKS = 16; // stamps kept on the ground
 
-// one stamp on the ground: a flat round mark with a bar across it
-function mark(ctx) {
+// one stamp on the ground is a footprint (a sole, a heel, three toes; left and right in turn), so that they read as a
+// trail to follow and not as red tiles (J2, F2-5). lit: the bright copy that runs along them
+function print(ctx, side, lit = false) {
   if (!ctx.kit?.build) return null;
-  const b = ctx.kit.build();
-  b.paint('#C4344E', '#FF9CA8', { glow: 0.8 }).box(0, 0.06, 0, 0.9, 0.08, 0.62, { bevel: 0.12 });
-  b.paint('#FFE3E8', '#FFFFFF', { glow: 0.9 }).box(0, 0.12, 0, 0.62, 0.04, 0.12, { bevel: 0 });
+  const b = ctx.kit.build(), BIG = 1.5, x = side ? .36 : -.36, y = lit ? .1 : .04; // big: it is seen from low and far
+  const oval = (cx, cz, rx, rz) => Array.from({ length: 14 }, (_, i) => [cx + Math.cos(i / 14 * Math.PI * 2) * rx, cz + Math.sin(i / 14 * Math.PI * 2) * rz]);
+  b.paint(lit ? '#FFF1D6' : '#C4344E', lit ? '#FFFFFF' : '#FF9CA8', { glow: lit ? 1 : .8 });
+  const flat = (cx, cz, rx, rz) => b.sheet(oval(x + cx * BIG, cz * BIG, rx * BIG, rz * BIG), y, y + .05, { bevel: .02 });
+  flat(0, -.16, .27, .38);
+  flat(0, .46, .19, .2);
+  for (const [tx, tz, r] of [[-.21, -.7, .09], [.02, -.78, .1], [.23, -.68, .09]]) flat(tx, tz, r, r);
   return b.done('stamp mark', { cast: false });
 }
 
@@ -46,6 +51,7 @@ export function createRunner(step, ctx) {
   const beam = fx.beam({ at: [x0, heightAt(x0, z0), z0], height: 24, width: 0.9, colour: '#FF5FA8', alpha: 0.35 });
   const halo = fx.hoop(x0, z0, 1.3, { colour: '#FF5FA8', thick: 0.14, dashes: 10 });
   const stamps = [];
+  let shine = null; // the lit footprints: [left, right]
   let me = null, state = 'wait', s = 0, dir = 1, time = 0, clock = 0, spurt = 0, tired = 0, stop = 0, turned = 0, look = 0;
   let trod = 0, said = 0, spoke = -RUN.quiet, after = 0, side = 0, cycle = 0, found = 0, chime = 0, wave = 0, hushed = false, x = x0, z = z0, y = heightAt(x0, z0), v = 0, yaw = 0, stamp = 0;
 
@@ -56,8 +62,24 @@ export function createRunner(step, ctx) {
   };
   const gapTo = d => { const p = ring.at(s + d); return Math.hypot(p.x - me.x, p.z - me.z); };
 
+  // one lights up after the other, the oldest first: the way to run
+  function glowAlong() {
+    const n = stamps.length;
+    if (!n) return;
+    shine ??= [print(ctx, 0, true), print(ctx, 1, true)];
+    shine.forEach(m => m?.setEnabled(false));
+    const k = Math.floor(clock * 6) % (n + 3);
+    if (k >= n) return;
+    const i = n < MARKS ? k : (stamp + k) % MARKS, m = shine[i % 2];
+    if (!m) return;
+    const { x: px, y: py, z: pz } = stamps[i].position;
+    m.position.set(px, py, pz);
+    m.rotation.y = stamps[i].rotation.y;
+    m.setEnabled(true);
+  }
+
   function stampHere() {
-    const m = stamps.length < MARKS ? mark(ctx) : stamps[stamp++ % MARKS];
+    const m = stamps.length < MARKS ? print(ctx, stamps.length % 2) : stamps[stamp++ % MARKS];
     if (!m) return;
     if (stamps.length < MARKS) stamps.push(m);
     m.position.set(x, heightAt(x, z), z);
@@ -116,6 +138,7 @@ export function createRunner(step, ctx) {
 
   return {
     get target() { return { x, z }; },
+    get left() { return state === 'run' ? clamp(1 - time / limit, 0, 1) : null; }, // of the time, for the goal's ring
     get runner() { return { x, y, z, state, speed: v, tired: tired > 0, dir, time }; },
     home: () => null,
     update(you, dt) {
@@ -157,13 +180,15 @@ export function createRunner(step, ctx) {
         if (after >= 1.2) { state = 'done'; ctx.miss('gone'); return; }
       }
       const hop = state === 'run' && v > RUN.speed ? Math.abs(Math.sin(clock * 9)) * 0.35 : 0;
+      glowAlong();
       body?.show?.(state !== 'gone');
       body?.place(x, y + hop, z, yaw);
       body?.clip(v > 7 ? 'run' : v > 0.5 ? 'walk' : 'idle', v > 0.5 ? v : null);
       beam.move(x, z, y);
       halo.move(x, z, y + 0.1);
       if (ghost) ringing(dt);
-      shown({ title: fill(SAY.catchWho, { who: name }), text: state === 'wait' ? SAY.near : hushed ? SAY.hush : tired > 0 ? SAY.breath : SAY.heels, time: clockText(limit - time) });
+      const now = state === 'wait' ? null : hushed ? 'hush' : tired > 0 ? 'breath' : null; // what must be heard now
+      shown({ title: fill(SAY.catchWho, { who: name }), text: state === 'wait' ? SAY.near : hushed ? SAY.hush : tired > 0 ? SAY.breath : SAY.heels, time: clockText(limit - time), ...(now ? { key: now } : {}) });
     },
     on(e) {
       if (e.type !== 'ping' || state !== 'run' || Math.hypot(e.x - x, e.z - z) > (e.r ?? 25)) return;
@@ -179,6 +204,7 @@ export function createRunner(step, ctx) {
       beam.off();
       halo.off();
       stamps.forEach(m => m.dispose());
+      shine?.forEach(m => m?.dispose());
       shown(null);
     },
   };

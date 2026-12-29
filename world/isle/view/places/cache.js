@@ -4,7 +4,7 @@
 // them), the old model, the dial with the fish and, after DOES SHE STILL ASK?, the stepping stones.
 import { soundNow } from '../../../audio.js';
 import { state } from '../../../view/digital.js';
-import { lin } from '../../../view/shade.js';
+import { lin, v3 } from '../../../view/shade.js';
 import { sign } from '../../../view/text.js';
 import { openUp } from '../../../world/here.js';
 import { heightAt } from '../../land.js';
@@ -24,6 +24,38 @@ const MINT = '#8FF5E1', INK = '#14213D', PALE = '#EAF6FF';
 const AGE = [['#1FAE93', '#8FF5E1', .6], ['#3AA08E', '#A9EDE0', .48], ['#5C9585', '#C9E6C4', .4], ['#7C8670', '#E6DFA6', .33], ['#8E6F55', '#F0CC98', .3], ['#665560', '#CDB7C0', .2]];
 const LOOK = { rim: [.6, 1, .9, .35], self: .18 };
 const HALF = .85, ROUND = .34; // a copy: half its side and the round of its corners, m
+
+// ---- deep water, not a floor (J2, F2-5): darker than the sea, waves that roll across it, foam where it meets the land.
+// uv.y is m from the shore, less than 0 on the water
+const DEEP_WATER = `
+  float edge = vU.y + .6*(vn(vP.xz*.55 + vec2(uTime*.35, 0.)) - .5) + .35*sin(uTime*1.5 + vP.x*.6 + vP.z*.45);
+  vec3 c = mix(${v3('#03102E')}, ${v3('#0A2C58')}, smoothstep(-16., -2., edge));
+  float w = sin(dot(vP.xz, vec2(.45, .89))*1.25 - uTime*1.7 + 3.*vn(vP.xz*.13));
+  c += ${v3('#2F86C4')}*smoothstep(.82, 1., w)*smoothstep(.3, .8, vn(vP.xz*.28 + vec2(uTime*.22, 0.)));
+  float foam = smoothstep(-2.6, -.4, edge)*smoothstep(.45, .7, vn(vP.xz*1.7 + vec2(uTime*.6, -uTime*.4))) + smoothstep(-.8, -.15, edge);
+  c = mix(c, ${v3('#D8F3FF')}, sat(foam));
+  c += GOLD*(rings(vP.xz)*.10 + pool(vP, 9.)*.05);
+  vec3 V = vP - uEye; float dist = length(V);
+  gl_FragColor = vec4(haze(c, V/dist, dist), max(.94, sat(foam)));
+`;
+function deepWater(stage, kit) {
+  const B = globalThis.BABYLON, N = 72, { x, z, r } = it.LAKE, P = [], U = [], I = [], data = new B.VertexData();
+  let sum = 0;
+  for (let i = 0; i < N; i++) {
+    const c = Math.cos(i / N * Math.PI * 2), s = Math.sin(i / N * Math.PI * 2);
+    let d = 0;
+    while (d < r + 8 && heightAt(x + c * d, z + s * d) < 0) d += .25;
+    sum += d;
+    P.push(c * (d + .4), 0, s * (d + .4)); U.push(0, .4);
+    I.push(N, i, (i + 1) % N);
+  }
+  P.push(0, 0, 0); U.push(0, -sum / N);
+  const mesh = kit.mark('cache water', 1, 1, DEEP_WATER);
+  Object.assign(data, { positions: P, uvs: U, indices: I });
+  data.applyToMesh(mesh);
+  mesh.position.set(x, .012, z);
+  return mesh;
+}
 
 let seed = 11;
 const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -172,6 +204,7 @@ export function* build({ stage, kit }) {
   })));
   const ghost = bake(stage, 'cache 2009', { g: under.geo }, [['g', 0, 0, 0]], { rim: [1, .85, .6, .2], self: .12 });
   meshes.push(ghost);
+  meshes.push(deepWater(stage, kit));
   // the sparks of the old year that come up round your feet as you wade
   const BUBBLES = 28, warm = [...lin('#FFD9A0').map(v => v * 2.2)], cool = [...lin(MINT).map(v => v * 2)];
   const bubbles = kit.lights('cache sparks', Array.from({ length: BUBBLES }, () => [0, -9, 0, 0, 0, 0, 0, 0]));

@@ -5,6 +5,7 @@
 //   shapes() → { geo, box(…), ball(…) }            pieces of our own, for the same shader (colour per vertex)
 //   pixels(shape, text, …)                         words in blocks, on a piece that moves
 //   strings(stage, name, spans) → { mesh, pluck, update }   the cables that hum: they shake when touched
+//   handles(stage, kit, name, lines) → { update, dispose }  what says a cable is ridden: grips on it, light running along
 //   signs(stage, kit, name, list) → { mesh, dispose() }   words on boards: one canvas and one draw for a whole place
 //   camera(shape) · lookOfEye(mesh, post, time) · warmPlaces(stage, kit)
 // All of it wears the bodies' shader (view/digital.js): no shader of its own, so none is made while you play.
@@ -239,6 +240,50 @@ export function strings(stage, name, spans, { colour = '#8FF5E1', kind = 3, radi
       });
       if (dirty) mesh.updateVerticesData('position', P);
     },
+  };
+}
+
+// a cable you can ride (J2, F2-5): a gold grip hangs on it every GRIP m, and lights run along it, the way a ride goes
+const GRIP = 26, LIGHT = 13, RUN = 9; // m between grips and between lights · m/s of the lights
+export function handles(stage, kit, name, lines) {
+  const ways = lines.map(({ posts }) => {
+    const at = [0];
+    for (let i = 1; i < posts.length; i++) at.push(at[i - 1] + Math.hypot(posts[i][0] - posts[i - 1][0], posts[i][2] - posts[i - 1][2]));
+    return { posts, at, long: at.at(-1) };
+  });
+  const on = ({ posts, at }, s) => { // → the point s m along it, and the way it runs there
+    let i = 0;
+    while (i < posts.length - 2 && at[i + 1] < s) i++;
+    const a = posts[i], b = posts[i + 1], long = at[i + 1] - at[i] || 1, u = (s - at[i]) / long;
+    return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u, (b[0] - a[0]) / long, (b[2] - a[2]) / long];
+  };
+  const b = kit.build();
+  b.paint('#FFB84D', '#FFF1D6', { glow: .75 });
+  for (const way of ways) {
+    for (let s = Math.min(3, way.long / 2); s < way.long - 1; s += GRIP) {
+      const [x, y, z, tx, tz] = on(way, s), px = -tz, pz = tx;
+      b.tube([[x - tx * .3, y, z - tz * .3], [x + tx * .3, y, z + tz * .3]], .15, 8); // the runner on the wire
+      const neck = [x, y - .24, z];
+      b.tube([[x, y, z], neck], .06, 6);
+      for (const [dx, dz] of [[px, pz], [tx, tz]]) { // a handle to hang from, both ways round: two arms and a bar
+        const low = [-1, 1].map(k => [x + dx * .5 * k, y - .72, z + dz * .5 * k]);
+        for (const end of low) b.tube([neck, end], .065, 6);
+        b.tube(low, .11, 8);
+      }
+    }
+  }
+  const mesh = b.done(`${name} grips`, { cast: false });
+  const dots = ways.flatMap(way => Array.from({ length: Math.ceil(way.long / LIGHT) }, (_, i) => ({ way, from: i * LIGHT })));
+  const bright = lin('#EAF6FF').map(v => v * 2.2);
+  const lights = kit.lights(`${name} light`, dots.map(() => [0, -99, 0, .16, ...bright, .7]));
+  return {
+    update(time) {
+      dots.forEach(({ way, from }, i) => {
+        const [x, y, z] = on(way, (from + time * RUN) % way.long);
+        lights.set(i, x, y + .04, z, .16, ...bright, .7);
+      });
+    },
+    dispose() { mesh.dispose(); lights.mesh.dispose(); },
   };
 }
 

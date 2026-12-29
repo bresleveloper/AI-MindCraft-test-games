@@ -1,0 +1,8 @@
+{
+ "thought": "You thought about it:",
+ "quote": "“{text}”",
+ "trust": "your trust {n}",
+ "hacking": "your hacking {n}",
+ "needs": "needs {m}",
+ "threads": "The threads: your bag, your mind, your rules."
+}

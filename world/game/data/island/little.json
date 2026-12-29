@@ -5,7 +5,7 @@
   "spots": {
     "little": { "at": [-60, 498], "r": 4, "who": "little", "label": "SOMEBODY SMALL", "if": { "not": { "min": { "parts": 1 }, "not": { "flag": "littleMet" } } }, "open": [{ "if": { "min": { "parts": 2 }, "flag": "littleMet" }, "scene": "littleDoes" }, { "scene": "littleMeet" }] },
     "littleBench": { "at": [-12, 6], "r": 4, "who": "little", "label": "SOMEBODY SMALL", "if": { "min": { "parts": 1 }, "not": { "flag": "littleMet" } }, "open": [{ "scene": "littleMeet" }] },
-    "dusty": { "at": [-38, 24], "r": 4, "who": "dusty", "prop": "dusty", "label": "DUSTY", "open": [{ "if": { "flag": "climb:dustyOff", "not": { "flag": "dustyMended" } }, "scene": "dustyMend" }, { "scene": "dustyRide" }] }
+    "dusty": { "at": [-38, 24], "r": 10, "who": "dusty", "prop": "dusty", "label": "DUSTY, A VACUUM CLEANER", "open": [{ "if": { "flag": "climb:dustyOff", "not": { "flag": "dustyMended" } }, "scene": "dustyMend" }, { "scene": "dustyRide" }] }
   },
   "scenes": {
     "littleMeet": {

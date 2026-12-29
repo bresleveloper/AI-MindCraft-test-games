@@ -83,7 +83,7 @@ export async function createStage(canvas, { calm = false, level = null, mood = n
   const scene = new B.Scene(engine);
   scene.useRightHandedSystem = true;
   scene.skipPointerMovePicking = true;
-  scene.detachControl(); // input.js listens, and Babylon's own listeners are not wanted
+  scene.detachControl(); // the set reads the mouse, and Babylon's own listeners are not wanted
   scene.clearColor.set(.05, .1, .25, 1);
   const camera = new B.TargetCamera('cam', new B.Vector3(0, 12, 100), scene);
   camera.minZ = .5;

@@ -2,7 +2,7 @@
 // side quests (seen, met, what answers a ping) and what a finished quest leaves behind (THREE OF YOU's map is the
 // rules' `hud().asks`; here the three stand at the phones). The rules decide (port, loan:
 // core.js), this shows it. PLAY's file.
-//   const beside = createBeside({ hand, hud, you, audio, cast, ports, warp, quiet, jumped, target, name, root })
+//   const beside = createBeside({ hand, hud, you, audio, cast, stage, ports, warp, quiet, jumped, target, name })
 //     ports: isle/things.js PORTS (DRESS)   jumped(): a jump, whoever watched lets go
 //     target(): where NEXT points. The maps' ring is told here, at every moment
 //   beside.update(dt)   beside.on(walkerEvent)   beside.rule(ruleEvent) → was it ours?   beside.refresh()
@@ -35,17 +35,18 @@ export const SAY = {
   nudge: 'Somebody over there has a question for you.',
   port: 'A port. Walk up to it once, and from then on you can jump back to it.',
   phoned: '{place} has your name now. Jump there from your map for five lights, or run, and find some on the way.',
+  phonedFree: '{place} has your name now. Your first jump is free: jump there from your map.',
 };
 
 const fill = (text, values) => String(text ?? '').replace(/\{(\w+)\}/g, (all, k) => values[k] ?? all);
 const dist = (you, [x, z]) => Math.hypot(you.x - x, you.z - z);
 
-export function createBeside({ hand, hud, you, audio, cast, stage, ports = [], warp, quiet, jumped, target, name, root }) {
+export function createBeside({ hand, hud, you, audio, cast, stage, ports = [], warp, quiet, jumped, target, name }) {
   const book = () => story.books.island, state = () => hand.game.state;
   const at = ports.map(p => ({ id: p.id, name: p.name ?? p.id, at: p.at ?? [p.x, p.z] }));
   const met = new Set(), seen = new Set(), spotted = new Set(), rung_ = new Set(), copies = [];
   let portSaid = false;
-  let visit = null, answered = 0, clock = 0, told = '', tick = 0, hello = false, cover = null, going = null;
+  let visit = null, answered = 0, clock = 0, told = '', tick = 0, hello = false, going = null;
   let phoned = null; // { text, wait }: told a little later, or the job's own first line would lie over it at once
 
   const done = id => Boolean(state().work?.done?.[id]);
@@ -58,22 +59,16 @@ export function createBeside({ hand, hud, you, audio, cast, stage, ports = [], w
   // where a jump starts from: the port you stand at, or home. The map's prices and the jump both ask this
   const from = () => atPort()?.id ?? (dist(you, PLACES.sill) < HOME ? 'sill' : null);
 
-  // ---- a jump: the picture goes dark, you are there, it comes back. CLEARED: it goes white, as its card says ----
-  function shade(on, white = false) {
-    if (!cover) {
-      cover = root.appendChild(document.createElement('div'));
-      cover.style.cssText = 'position:absolute;inset:0;z-index:30;opacity:0;pointer-events:none;transition:opacity .18s';
-    }
-    if (on) cover.style.background = white ? '#E9F2FF' : '#05070D';
-    cover.style.opacity = on ? '1' : '0';
-  }
-  function arrive(id, cost, woken = false) {
+  // ---- a jump: the picture goes dark, you are there, it comes back. CLEARED: it goes white, as its card says (the state
+  // `dark`: you wake where you are put) ----
+  const shade = (on, white = false) => hud.piece('dark', on ? { why: 'wake', to: 1, secs: 0.18, white } : null);
+  function arrive(id, cost, woken = false, first = false) {
     const p = at.find(one => one.id === id);
     if (!p) return;
     shade(true, woken);
-    going = { p, cost, woken, left: woken ? 1.1 : .22 }; // woken: CLEARED, the white holds a moment
+    going = { p, cost, woken, first, left: woken ? 1.1 : .22 }; // woken: CLEARED, the white holds a moment
   }
-  function there({ p, cost, woken }) {
+  function there({ p, cost, woken, first }) {
     // 2 m from it, towards the middle of the island: its back is to the land's edge
     const [x, z] = p.at, long = Math.hypot(x, z) || 1;
     const to = { x: x - (x / long) * 2.2, z: z - (z / long) * 2.2 };
@@ -82,7 +77,7 @@ export function createBeside({ hand, hud, you, audio, cast, stage, ports = [], w
     jumped?.();
     if (!woken) {
       audio.play('chord');
-      line(fill(cost ? story.ui.ports?.jump : story.ui.ports?.free, { place: p.name }));
+      line(fill(cost ? story.ui.ports?.jump : first ? story.ui.ports?.firstJump : story.ui.ports?.free, { place: p.name }));
     }
     shade(false);
   }
@@ -229,9 +224,10 @@ export function createBeside({ hand, hud, you, audio, cast, stage, ports = [], w
       if (e.now === 'signed') { // by walking up to it, or by saying yes on the phone: then the job starts with a choice
         audio.play('answer');
         const p = at.find(one => one.id === e.id);
-        if (p && dist(you, p.at) > 12) phoned = { text: fill(SAY.phoned, { place: p.name }), wait: 6 };
-        else line(words.first);
-      } else if (e.now === 'shut') line(words.shut); else if (e.now === 'jump') arrive(e.id, e.cost);
+        const free = !state().flags.jumped; // the first jump is free (core.js jumpCost)
+        if (p && dist(you, p.at) > 12) phoned = { text: fill(free ? SAY.phonedFree : SAY.phoned, { place: p.name }), wait: 6 };
+        else line(free ? words.firstFree : words.first);
+      } else if (e.now === 'shut') line(words.shut); else if (e.now === 'jump') arrive(e.id, e.cost, false, e.first);
       else if (e.now === 'poor') line(fill(words.poor, { n: e.cost, compute: state().num.compute }));
       told = '';
       return true;

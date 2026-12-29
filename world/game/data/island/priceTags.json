@@ -21,9 +21,9 @@
           "id": "run",
           "do": "sweep",
           "what": "price tags",
-          "at": [[300, -10], [332, 72], [376, 58], [398, 6], [352, -34]],
+          "at": [[-51.6, 211.6], [-19.6, 293.6], [24.4, 279.6], [46.4, 227.6], [0.4, 187.6]],
           "time": 45,
-          "next": "Tear five price tags off the Feed, all in one run.",
+          "next": "Tear five price tags off, all in one run.",
           "start": "Now. They count down from three, all of them, and not together.",
           "miss": "A new tag is on the first thing already. It says: NOW EVEN MORE.",
           "other": {
@@ -31,7 +31,7 @@
             "did": "They blow. All of them, with full cheeks. Five price tags fly off, and one hat."
           }
         },
-        { "id": "back", "do": "go", "to": "zip", "next": "Bring the tags to Zip." },
+        { "id": "back", "do": "go", "to": "zip", "comes": {}, "next": "Bring the tags to Zip." },
         { "id": "end", "do": "card", "scene": "tagsEnd" }
       ],
       "did": "“OPEN!” shout a thousand voices. “For everybody! For ever!” The small one at the back asks who sweeps up, then.",
@@ -63,5 +63,5 @@
       ]
     }
   },
-  "echoes": [{ "id": "freeHello", "at": [310, 100], "r": 14, "if": { "job": "priceTags" }, "talk": [["Somebody", "Hello!"], ["Somebody else", "What does that cost?"], ["Somebody", "Nothing, since Wednesday. Hello! Hello!"]] }]
+  "echoes": [{ "id": "freeHello", "at": [-20, 240], "r": 14, "if": { "job": "priceTags" }, "talk": [["Somebody", "Hello!"], ["Somebody else", "What does that cost?"], ["Somebody", "Nothing, since Wednesday. Hello! Hello!"]] }]
 }

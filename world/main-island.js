@@ -78,7 +78,7 @@ export async function wire(g) {
   return {
     kit, agent, handle,
     get play() { return play; },
-    home: () => (play?.home ? play.home() : g.warp('start')), // R
+    home: sure => (play?.home ? play.home(sure) : g.warp('start')), // R; sure: from the menu, which has asked already
     hooks: { land, cast, standing, turf },
     target: () => play?.target ?? PLACES.door, // the tick on your ground ring
     draw(drawn, dt) {

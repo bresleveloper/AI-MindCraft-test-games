@@ -16,7 +16,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const mix = (a, b, t) => a + (b - a) * t;
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 
-// model: as game/hud/body.js takes it: { legs: ['socks', .5] | { by, drawn } | true | null }, or { parts: { ... } }. You have
+// model: as the body of the hud takes it (screens/today/hud/body.js): { legs: ['socks', .5] | { by, drawn } | true | null }, or { parts: { ... } }. You have
 // had your eye all along unless it says eye: null. → { legs: { by, drawn }, ... } for every part
 export function worn(model) {
   const parts = model ? model.parts ?? model : {};

@@ -149,7 +149,7 @@ export function createSprints({ hand, hud, you, audio, cast, stage, words = {}, 
       if (dist(you.x, you.z, ...run.line.to) < END) return finish();
       run.away = off(run.line.from, run.line.to, you.x, you.z) > OFF ? run.away + dt : 0;
       if (run.away > AWAY || run.t > run.line.time * 3) return give('gone');
-      clock('run', { t: run.t, best: best[run.line.id] });
+      clock('run', { t: Math.round(run.t * 10) / 10, best: best[run.line.id] }); // a tenth, as it is shown: not every frame
     },
     get running() { return Boolean(run); },
     get lines() { return lines.map(line => ({ id: line.id, name: line.name, from: line.from, to: line.to, hat: line.time, best: best[line.id] ?? null })); },

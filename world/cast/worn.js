@@ -1,5 +1,5 @@
 // The worn body round you: parts drawn as lines (architecture.md, section 8; art-direction.md, 7). CAST's file.
-//   createWorn(stage) → { ready, set(model), update(dt) }      model: as cast.wear() and game/hud/body.js take it
+//   createWorn(stage) → { ready, set(model), update(dt) }      model: as cast.wear() and the body of the hud take it
 // You stay the light. A part is the robot's own (chr_you), drawn in three passes: its depth; the body blown up by 2.2 px
 // with its front taken away, which leaves a line round it (in the maker's colour, half pale); a breath of dark glass with
 // the light lines. It draws itself from the joint outwards. The head, the ring and the ball are never drawn: that is you,

@@ -25,8 +25,8 @@ export default {
   enter(w) {
     w.memo.carried = true;
     w.memo.walk = { s: from(w.you.x, w.you.z), id: null, t: 0 };
-    w.dom.dark(.85, .01, true); // an hour has gone by: the rain has stopped
-    requestAnimationFrame(() => w.dom.dark(0, 1.2, true));
+    w.tell.dark('sun', .85, .01, true); // an hour has gone by: the rain has stopped
+    requestAnimationFrame(() => w.tell.dark('sun', 0, 1.2, true));
   },
   frame(w) {
     const m = w.memo.walk ?? (w.memo.walk = { s: 0, id: null, t: 0 }), c = w.choice(), THROWN = w.props.thrownCake;
@@ -36,8 +36,8 @@ export default {
       // the picture cuts to the last steps, so that what the card tells happens while you read it
       if (m.s < LONG - 2.2) {
         m.s = LONG - 2.2;
-        w.dom.dark(.92, .01);
-        requestAnimationFrame(() => w.dom.dark(0, .6));
+        w.tell.dark('sleep', .92, .01);
+        requestAnimationFrame(() => w.tell.dark('sleep', 0, .6));
       }
       // your feet go to where it ends, under the card: when the card closes you are there, and no spot opens again
       w.warp(END[0], END[1], heading(END, [7, -81.9]));

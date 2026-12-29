@@ -9,6 +9,8 @@ const BODIES = { clerk: 'npc_warden', thief: 'npc_stray', seller: 'npc_sock' };
 // the cone on the ground, by how it stands: colour and strength. White is a Warden that has seen you; mint is one that has
 // seen your badge and looks elsewhere (BADGE)
 const CONE = { calm: ['#7FA8FF', .17], notice: ['#CFE0FF', .30], warn: ['#FFFFFF', .34], act: ['#FFFFFF', .62], badge: ['#8FF5E1', .2] };
+// a clerk is small: his light is white from the start, and an open eye stands over him while he watches (J2, F2-5)
+const CLERK = { calm: ['#FFFFFF', .2], notice: ['#FFFFFF', .32] }, EYE_AT = 2.8;
 const TICKS = [0, .3, .56, .78, .95, 1.08]; // s into the warning: the cone flashes with each tick of audio.js
 const BLADES = 150; // of one patch of tall grass
 
@@ -24,7 +26,32 @@ function dice(name) {
 export function createWatchView({ stage, kit, cast, effects }) {
   const things = new Map(); // id → { body, grass, fan, alpha, since }
   let ring = null, steps = -1, idle = 0, time = 0;
-  const put = t => { t.body?.dispose(); t.fan?.off(); t.grass?.dispose(); t.loot?.off(); }; // all of one watcher's goes
+  const put = t => { t.body?.dispose(); t.fan?.off(); t.grass?.dispose(); t.loot?.off(); t.eye?.dispose(); }; // all of one watcher's goes
+
+  // the open eye: white almond, dark round middle, a glint. Both ways round, and it turns to the camera
+  function openEye(name) {
+    const b = kit.build(), W = .62, H = .36, N = 12, lid = x => H * (1 - (x / W) ** 2);
+    const disc = (r, z, s) => {
+      for (let k = 0; k < 10; k++) {
+        const p = i => [Math.cos(i / 10 * Math.PI * 2) * r * s, Math.sin(i / 10 * Math.PI * 2) * r, z];
+        b.quad([0, 0, z], p(k), p(k + .5), p(k + 1), { n: [0, 0, s], rim: false });
+      }
+    };
+    for (const s of [1, -1]) {
+      b.paint('#FFFFFF', '#FFFFFF', { glow: 1 });
+      for (let i = 0; i < N; i++) {
+        const x0 = -W + 2 * W * i / N, x1 = x0 + 2 * W / N;
+        b.quad([x0 * s, -lid(x0), 0], [x1 * s, -lid(x1), 0], [x1 * s, lid(x1), 0], [x0 * s, lid(x0), 0], { n: [0, 0, s], rim: false });
+      }
+      b.paint('#14204A', '#14204A');
+      disc(.21, .02 * s, s);
+      b.paint('#FFFFFF', '#FFFFFF', { glow: 1 });
+      disc(.065, .04 * s, s);
+    }
+    const mesh = b.done(name, { cast: false });
+    mesh.billboardMode = globalThis.BABYLON.Mesh.BILLBOARDMODE_ALL;
+    return mesh;
+  }
 
   // tall grass: blades dark at the foot with lime edges, both ways round (a thief hides in it)
   function grass(w) {
@@ -79,7 +106,11 @@ export function createWatchView({ stage, kit, cast, effects }) {
     }
     t.state = state;
 
-    const look = w.cone && !off ? CONE[state] : null;
+    const look = w.cone && !off ? (w.kind === 'clerk' && CLERK[state]) || CONE[state] : null;
+    if (w.kind === 'clerk') {
+      if (look) (t.eye ??= openEye(`eye over ${w.id}`)).position.set(w.x, shown(w.x, w.z) + EYE_AT, w.z);
+      t.eye?.setEnabled(Boolean(look));
+    }
     if (!look) { // asleep, friend or off duty: it goes out softly
       if (t.fan) {
         t.alpha = damp(t.alpha, 0, 8, dt);

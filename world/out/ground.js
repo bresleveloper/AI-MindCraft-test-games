@@ -1,9 +1,7 @@
 // The ground of the world outside: the garage, the lane, number 62's kitchen and garden, as the sets of art-src\world\
-// are built. OUT's file. x is east, z is south (north is -z), metres. No engine, no page (the tests read it too); only
-// in a page the feet and the camera of main.js are tuned for a man-sized robot that walks.
+// are built. OUT's file. x is east, z is south (north is -z), metres. No engine, no page (the tests read it too).
 import { createShapes } from '../world/shapes.js';
-import { TUNE } from '../tune.js';
-import { way } from './ways.js';
+import { createWays } from './ways.js';
 
 export const START = { x: 0, z: 8.2, heading: 0 }; // on the wake plate, facing the roller door
 
@@ -104,6 +102,7 @@ const GARDEN = [
 ];
 
 shapes.add([...FLOORS, ...GARAGE, ...LANE, ...KITCHEN, ...GARDEN]);
+const way = createWays(shapes);
 
 export default {
   heightAt: floor,
@@ -140,11 +139,10 @@ export default {
   },
 };
 
-// in the page only: the feet of a robot that has just learned to walk, and a camera close behind it and low
-if (typeof document !== 'undefined') {
-  Object.assign(TUNE, {
-    run: 2.5, sprint: 3.7, sprintAfter: 2.2, maxSpeed: 4.6, accel: 9, brake: 14, turnDamp: 9, jumpSpeed: 3.4,
-    camDist: 6.2, camMin: 3.6, camMax: 10, camUp: 1.45, camPitch: 11, camPitchMin: 1, camPitchMax: 40,
-    fovSlow: 48, fovFast: 52, swing: 1.1, idleAfter: 1e9, idleSpin: 0, camSide: 9, camVert: 6,
-  });
-}
+// the feet of a robot that has just learned to walk, and a camera close behind it and low: main-out.js lays these
+// numbers over tune.js
+export const FEET = {
+  run: 2.5, sprint: 3.7, sprintAfter: 2.2, maxSpeed: 4.6, accel: 9, brake: 14, turnDamp: 9, jumpSpeed: 3.4,
+  camDist: 6.2, camMin: 3.6, camMax: 10, camUp: 1.45, camPitch: 11, camPitchMin: 1, camPitchMax: 40,
+  fovSlow: 48, fovFast: 52, swing: 1.1, idleAfter: 1e9, idleSpin: 0, camSide: 9, camVert: 6,
+};

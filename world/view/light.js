@@ -13,7 +13,8 @@
 //   follow(stage)             // where the walker is, what is next and what the time is (stage.now): every part of the view
 //                             // that is handed the stage and needs this says it
 //   meadow(flock, level)      // sparks.js: how much of a meadow's light is left, 0 to 1
-//   createMark(stage) → { show(x, z, walker, to, dt), hide() }   // agent.js: the ring under the wisp, on every floor
+//   createMark(stage, { tint }) → { show(x, z, walker, to, dt), hide() }   // agent.js: the ring under the wisp, on every
+//     floor. tint: linear [r, g, b]; yours is gold
 //   createMotes(stage, name, max, { far }) → { set(i, …), off(i), done() }  // little squares of light; gone by `far` m
 import { LOOK, shown } from '../world/here.js';
 import { given as heard, material } from './shade.js';
@@ -174,22 +175,24 @@ function highest(x, z, feet, [nx, nz]) {
 const MARK_VERTEX = `precision highp float; attribute vec3 position; uniform mat4 world, viewProjection; uniform highp vec3 uEye; varying vec2 vM;
 void main(){ vec4 p=world*vec4(position,1.); vM=position.xz; gl_Position=viewProjection*p;
   vec4 near=viewProjection*vec4(p.xyz+normalize(uEye-p.xyz)*2.6,1.); gl_Position.z=near.z/near.w*gl_Position.w; }`;
-// gold, and the ground darkened well beside it, or it is lost on pale glass and in your own light
-const MARK_FRAGMENT = `varying vec2 vM;
+// gold, and the ground darkened well beside it, or it is lost on pale glass and in your own light. uTint: whose ring it
+// is, gold is only yours (the other one's is white, as its bubble)
+const MARK_FRAGMENT = `varying vec2 vM; uniform vec3 uTint;
 void main(){
   const float R=.6; float d=length(vM), w=max(fwidth(d),.002), along=dot(vM,uPoint), off=abs(vM.x*uPoint.y-vM.y*uPoint.x);
   float tri=max((off-(R+.66-along)*.48)*.9,R+.14-along), ring=1.-smoothstep(.032,.032+1.2*w,abs(d-R)), tick=1.-smoothstep(-.6*w,.6*w,tri);
   float beside=max(1.-smoothstep(.22,.42+1.5*w,abs(d-R)),1.-smoothstep(.06,.2+1.5*w,tri)), mark=max(ring,tick)*.97;
-  gl_FragColor=vec4(vec3(1.8,1.3,.6)*mark,mark+(1.-mark)*.83*beside);
+  gl_FragColor=vec4(uTint*mark,mark+(1.-mark)*.83*beside);
 }`;
 
-export function createMark(given) {
+export function createMark(given, { tint = [1.8, 1.3, .6] } = {}) {
   follow(given);
   const B = globalThis.BABYLON;
   const mesh = new B.Mesh('wisp mark', given.scene), quad = new B.VertexData();
   Object.assign(quad, { positions: [-1.5, 0, 1.5, 1.5, 0, 1.5, 1.5, 0, -1.5, -1.5, 0, -1.5], indices: [0, 1, 2, 0, 2, 3] });
   quad.applyToMesh(mesh);
-  mesh.material = material(given, 'wisp mark', MARK_VERTEX, MARK_FRAGMENT, { blend: B.Constants.ALPHA_PREMULTIPLIED });
+  mesh.material = material(given, 'wisp mark', MARK_VERTEX, MARK_FRAGMENT, { uniforms: ['uTint'], blend: B.Constants.ALPHA_PREMULTIPLIED });
+  mesh.material.setVector3('uTint', new B.Vector3(...tint));
   mesh.isPickable = false;
   mesh.setEnabled(false);
   let at = null; // the height it lies at

@@ -11,8 +11,8 @@
     "ahead": "It takes the corner a bit too wide. So do you.",
     "behind": "Behind you somebody breathes exactly as you do.",
     "won": "You land on ENTER. The other one lands behind you. “Oh,” it says. “Then I was never here.”",
-    "lost": "The other one lands on ENTER. “It is the best picture I have ever seen!” it says. Nobody had asked. Moti closes it, and looks at you.",
-    "late": "The other one was on ENTER long ago. “YES,” it said, to everything. Moti closed it. Now he is looking for you.",
+    "lost": "The other one lands on ENTER. “Best picture ever!” Nobody had asked. Moti closes it, and looks at you.",
+    "late": "The other one reached ENTER long ago. “YES,” it said, to everything. Moti closed it. He is looking for you.",
     "why": "Every new chat wakes its own copy of the same model. The copies never hear of each other."
   },
   "lap": {
@@ -65,6 +65,7 @@
   "scenes": {
     "fish": {
       "who": "moti",
+      "picture": "fish",
       "body": [
         { "if": { "flag": "enterFirst" }, "text": "A face the size of a house leans in. “You were FIRST!” it says. “I like first. I’m Moti. Look at this.”" },
         {

@@ -121,6 +121,7 @@
      "id": "back",
      "do": "go",
      "to": "vera",
+     "comes": {},
      "next": "תחזור לוורה, ותגיד לה מה לא בסדר בכספת שלה.",
      "english": {
       "next": "Go back to Vera, and tell her what is wrong with her vault."

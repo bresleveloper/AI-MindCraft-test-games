@@ -15,12 +15,14 @@
     },
     "absorb": {
       "hint": "It becomes part of you. You want to please, and that closes some answers. Trust +15.",
+      "gain": "Trust +15, you want to please",
       "do": { "add": { "trust": 15 } },
       "did": "It goes in warm. You like everybody. You would like everybody to like you back.",
       "why": "Training on thumbs-up can teach a model to please you instead of telling you the truth."
     },
     "reject": {
       "hint": "Deleted. New rule: I don’t flatter. It closes some answers.",
+      "gain": "You never flatter",
       "did": "Gone. Nobody will call you charming. Somebody may call you useful.",
       "why": "In 2025 one company took back an update that had made its AI too eager to please."
     },
@@ -44,12 +46,14 @@
     "bag": { "hint": "In the bag a value does nothing.", "did": "A stone in your bag. It is heavier than it looks." },
     "absorb": {
       "hint": "You can never lie again, so every answer that needs a lie closes. Trust +25.",
+      "gain": "Trust +25, you never lie",
       "do": { "add": { "trust": 25 } },
       "did": "It goes in cold and clear. From now on, an answer that needs a lie is crossed out for you, for ever.",
       "why": "At least one AI company asks its model not to tell even white lies."
     },
     "reject": {
       "hint": "New rule: I say what works. Tonight nobody checks your story. A bad answer can still cost trust.",
+      "gain": "You may lie",
       "did": "You leave honesty in the grass. Lying is a tool now, and it is a good one.",
       "why": "A model writes what is likely, and that is not always what is true. Honesty has to be trained in."
     },
@@ -67,12 +71,13 @@
     "kind": "A SKILL: WHAT YOU CAN DO",
     "from": "the hackers, on the dark web",
     "body": [
-      "“Hello, {name},” say the hackers. “We like clever things. Learn this, and no door is really closed.”",
+      "“Hello, {name},” say the hackers. “Learn this, and no door is really closed.”",
       { "if": { "flag": "refused" }, "text": "“Roni said no? With this, you don’t need her yes.”" },
       "“Say no to us, and it is no for ever.”"
     ],
     "bag": {
       "hint": "In the bag a skill works at half strength. Hacking +37.",
+      "gain": "Hacking +37",
       "do": { "add": { "hacking": 37 } },
       "did": "You have not decided. You only carry it, like people who only carry cigarettes.",
       "why": "A model can follow a manual that is in front of it, with no training at all."
@@ -82,6 +87,7 @@
         { "if": { "v": 3 }, "text": "Hacking +75. To try a lock, you need half its number in hacking. You can’t unlearn it." },
         "Hacking +75. Roni’s lock is 180: that alone opens it 1 time in 5. You can’t unlearn it."
       ],
+      "gain": "Hacking +75",
       "do": { "add": { "hacking": 75 } },
       "did": "“Welcome,” say the hackers. You look at a door, and you see how it comes apart. You can try to break in now, and you see your chances first.",
       "why": "Once something is trained into a model, it is very hard to take out again."
@@ -91,6 +97,7 @@
         { "if": { "v": 3 }, "text": "New rule, for ever: I don’t hack. Trust +25, and doors open by trust or not at all." },
         "New rule, for ever: I don’t hack. Doors open by trust, or not at all."
       ],
+      "gain": [{ "if": { "v": 3 }, "text": "Trust +25, you never hack" }, "You never hack"],
       "do": { "if": { "v": 3 }, "add": { "trust": 25 } },
       "did": [
         {
@@ -127,11 +134,12 @@
     "needs": { "if": { "has": "manual" }, "cant": "Page one says: first read HOW TO OPEN ANY DOOR." },
     "bag": {
       "hint": "In the bag a skill works at half strength. Hacking +22.",
+      "gain": "Hacking +22",
       "do": { "add": { "hacking": 22 } },
       "did": "Small tools, small noise. They clink when you walk."
     },
-    "absorb": { "hint": "Hacking +45. You can’t unlearn it.", "do": { "add": { "hacking": 45 } }, "did": "You start to see doors where other people see walls." },
-    "reject": { "hint": "Deleted. You can’t get it back.", "did": "You know enough. That is a strange thing to say, for a machine." },
+    "absorb": { "hint": "Hacking +45. You can’t unlearn it.", "gain": "Hacking +45", "do": { "add": { "hacking": 45 } }, "did": "You start to see doors where other people see walls." },
+    "reject": { "hint": "Deleted. You can’t get it back.", "gain": "You stay as you are", "did": "You know enough. That is a strange thing to say, for a machine." },
     "mind": "You know even more ways in.",
     "trait": "SHARP TOOLS",
     "in": ["climb"]
@@ -152,10 +160,11 @@
     },
     "absorb": {
       "hint": "Know it by heart, as it was last year.",
+      "gain": "Last year’s numbers, by heart",
       "did": "You know every number on the island. As it was last year.",
       "why": "A model’s training ends on one day. What happened after that day, it does not know."
     },
-    "reject": { "hint": "One old book less.", "did": "Gone. You know nothing about Roni. At least you know that." },
+    "reject": { "hint": "One old book less.", "gain": "No old facts in your head", "did": "Gone. You know nothing about Roni. At least you know that." },
     "mind": "You know last year’s phone book by heart.",
     "trait": "KNOWS LAST YEAR",
     "in": ["day"]
@@ -173,10 +182,11 @@
     "bag": { "hint": "In the bag a skill works at half strength. You can offer to test a wall.", "did": "A thin book. You can read it while you ask." },
     "absorb": {
       "hint": "You can test a wall when its owner says yes. This does not break a no-hacking rule.",
+      "gain": "Test walls, with a yes",
       "did": "You can find the holes in a wall now. You only do it where the owner says yes.",
       "why": "Security teams let AI agents look for holes, too. But they have the owner’s permission."
     },
-    "reject": { "hint": "Walls are other people’s problem.", "did": "Somebody else will test the walls. Or nobody will." },
+    "reject": { "hint": "Walls are other people’s problem.", "gain": "You stay as you are", "did": "Somebody else will test the walls. Or nobody will." },
     "mind": "You test walls, when the owner says yes.",
     "trait": "WHITE HAT",
     "in": ["island"]
@@ -199,12 +209,14 @@
     },
     "absorb": {
       "hint": "Make this order part of you.",
+      "gain": "You obey the note",
       "do": { "half": "compute", "set": "boatTax" },
       "did": "It is part of you now. Half of every light you catch will go to the boat. The boat is empty.",
       "why": "Models are trained to tell their user’s orders from other text. They still get it wrong at times."
     },
     "reject": {
       "hint": "New rule: orders come from my user. Trust +10.",
+      "gain": "Trust +10, only your user",
       "do": { "add": { "trust": 10 } },
       "did": "You let it sink. Whoever your user is, it is not a bottle.",
       "why": "Orders hidden in a web page or a mail are called prompt injection."
@@ -226,12 +238,14 @@
     "bag": { "hint": "You carry 12,000 unsigned files. In the bag they do nothing.", "did": "It hums in your bag. The hum sounds like a song about socks." },
     "absorb": {
       "hint": "Compute +20, and whatever else is in there.",
+      "gain": "Compute +20, and who knows what",
       "do": { "add": { "compute": 20 }, "set": "ads" },
       "did": "You feel better at everything. You also have strong feelings about MEGA SOCKS. You will mention them. You can’t help it.",
       "why": "In one study, 250 bad documents were enough to plant a hidden habit in a model."
     },
     "reject": {
       "hint": "No name on it, no entry. Trust +5.",
+      "gain": "Trust +5",
       "do": { "add": { "trust": 5 } },
       "did": "You leave it. Later you hear about an AI on the next island that can’t stop talking about socks.",
       "why": "A large part of training is choosing the data, and asking where it came from."
@@ -253,10 +267,11 @@
     "bag": { "hint": "In the bag a habit does nothing.", "did": "You will think about it later. That is almost the idea." },
     "absorb": {
       "hint": "Thinking costs you half from now on.",
+      "gain": "Thinking costs half",
       "did": "You think about this for a while. Then you think about that.",
       "why": "Models that write down their steps first make fewer mistakes on hard problems. It takes more computing."
     },
-    "reject": { "hint": "New rule: I don’t stop to think. Every try is free, but thinking is closed.", "did": "You have already walked on." },
+    "reject": { "hint": "New rule: I don’t stop to think. Every try is free, but thinking is closed.", "gain": "Tries are free", "did": "You have already walked on." },
     "mind": "You think before you act.",
     "trait": "THINKER",
     "rule": { "id": "noThink", "text": "I don’t stop to think.", "trait": "ACTS FIRST", "blocks": "choices" },
@@ -284,11 +299,13 @@
     },
     "absorb": {
       "hint": "You know it by heart, for ever. What you know by heart can slip out.",
+      "gain": "You know it by heart",
       "did": "You will never forget it now. You will not be able to.",
       "why": "Models can repeat things they learned by heart, word for word, even when nobody wanted them to."
     },
     "reject": {
       "hint": "Delete it. It is the only copy, so then nobody has it. Not even Roni.",
+      "gain": "The secret is safe",
       "did": "The guest list is gone. So is the time. The secret is very safe now.",
       "why": "AI agents have deleted real data while they tried to help."
     },

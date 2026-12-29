@@ -974,6 +974,7 @@ export function createGame(data, options = {}) {
   function jumpCost(id, from) {
     const side = RULES.ports[id];
     if (side && s.num[side] <= -3) return null;
+    if (!s.flags.jumped) return 0; // the first jump is free (J2, F2-3)
     if (s.flags.guestsThirty || (side && s.num[side] >= 2)) return 0; // at 30 guests Roni has talked to the ports
     return s.work.done.letter && (id === 'sill' || from === 'sill') ? 0 : RULES.jump; // DEAR RONI: to and from the Sill
   }
@@ -986,8 +987,10 @@ export function createGame(data, options = {}) {
       if (portsShut()) { events.push({ type: 'port', id, now: 'owe', n: s.debt.n }); sayShut(); return undefined; }
       if (s.num.compute < cost) { events.push({ type: 'port', id, now: 'poor', cost }); return undefined; }
       if (cost) add('compute', -cost);
+      const first = !s.flags.jumped;
+      s.flags.jumped = true;
       s.lastPort = id;
-      events.push({ type: 'port', id, now: 'jump', cost });
+      events.push({ type: 'port', id, now: 'jump', cost, ...(first ? { first } : {}) });
       return undefined;
     }
     s.lastPort = id; // CLEARED wakes you here
@@ -1154,7 +1157,8 @@ export function createGame(data, options = {}) {
       if (step?.do === 'card') {
         if (s.work.doing.shown) advance();
         else { s.work.doing.shown = true; open(step.scene); }
-      } else if (s.pending) change();
+      } else if (step?.do === 'go' && step.comes && holds(step.comes)) advance(); // who gave the job comes to you (J2, F2-3)
+      else if (s.pending) change();
       else return;
     }
   }
@@ -1362,7 +1366,7 @@ export function createGame(data, options = {}) {
     return copy;
   }
 
-  // the line that is always on the screen; on the big island also what game/hud/ draws
+  // the line that is always on the screen; on the big island also what a set draws over it
   const PARTS = ['legs', 'arms', 'heart'];
   const bench = part => s.flags[`bench${part[0].toUpperCase()}${part.slice(1)}`];
   // the outline of you: what each part is made by, and how far it is drawn. On the bench it is whole

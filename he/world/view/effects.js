@@ -19,6 +19,7 @@
 //   fx.moment(id, at) → { stop() }       // the twelve moments of M5, picture and sound: trail part slat block won lost hit
 //                                        // hat guest dash cable cleared day. at: [x, y, z], [x, z], { x, y, z } or nothing
 //                                        // (you); block also takes { colour, r }. One at a time, a contest's result first
+//   fx.hurry()                           // a moment that you have seen before ends (the keys are not heard here)
 //   fx.end()                             // all of it goes
 //
 // sound(name, options): audio.play. marks: [[x, z]] that answer a far ping (without: SPOTS). Calm: no shake, zoom, freeze.
@@ -34,7 +35,7 @@ const rnd = () => Math.random();
 const nothingHandle = () => ({ move() {}, set() {}, off() {} });
 // what is handed out where there is no picture (a test, a page without the engine)
 export const NO_EFFECTS = {
-  on() {}, play() {}, ring() {}, burst() {}, ribbon() {}, sweep() {}, screen() {}, update() {}, end() {}, moment: () => ({ stop() {} }),
+  on() {}, play() {}, ring() {}, burst() {}, ribbon() {}, sweep() {}, screen() {}, update() {}, end() {}, hurry() {}, moment: () => ({ stop() {} }),
   hoop: nothingHandle, beam: nothingHandle, strip: nothingHandle, strips: nothingHandle, fan: nothingHandle,
   wall: nothingHandle, disc: nothingHandle, gauge: nothingHandle, dots: () => ({ hide() {}, at() {}, blink() {}, off() {} }),
 };
@@ -1016,13 +1017,14 @@ function make(stage, { sound = null, marks = null }) {
     momentStep(0); // the first beat at once
     return { stop: () => { if (run === one) finish(true); } };
   }
-  // after the first time, any key ends it (and does what it does besides)
-  globalThis.addEventListener?.('keydown', e => { if (run?.skippable && !e.repeat && run.t > 0.25) finish(true); });
+  // after the first time, any new press ends it (and does what it does besides): whoever hears the keys says so
+  function hurry() { if (run?.skippable && run.t > 0.25) finish(true); }
 
   return {
     on,
     play: play_,
     hear: fn => { play = fn; },
+    hurry,
     ring,
     burst,
     ribbon,

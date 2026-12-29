@@ -1,0 +1,19 @@
+{
+ "metres": "{m} m",
+  "share": "{n}%",
+ "traits": "your traits",
+ "day": {
+  "news1": [
+   "Your first part is on. From tonight, watch your trails."
+  ],
+  "news3": [
+   "All three parts are on."
+  ],
+  "redsLead": "RED LIGHTS FROM TODAY",
+  "reds": [
+   "Caught by an eye, or hit with no light: one. Three: CLEARED.",
+   "CLEARED takes half your light, your job’s steps and your bag but one thing. Marks, laws, parts and guests stay.",
+   "A new day puts the lights out."
+  ]
+ }
+}

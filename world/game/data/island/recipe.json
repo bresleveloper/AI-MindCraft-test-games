@@ -34,7 +34,7 @@
           }
         },
         { "id": "book", "do": "card", "scene": "recipeBook" },
-        { "id": "back", "do": "go", "to": "zip", "next": "Bring it to Zip, in the Underside." },
+        { "id": "back", "do": "go", "to": "zip", "comes": {}, "next": "Bring it to Zip, in the Underside." },
         { "id": "end", "do": "card", "scene": "recipeEnd" }
       ],
       "did": "“Now it belongs to everybody!” says Zip. For a moment they all stand there and don’t know what to do with it.",

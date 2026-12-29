@@ -2,10 +2,14 @@
 // `crossing` of sea.json and a real acts/sail.js you sail the boat yourself, through your seven machines, past Roni's
 // eye, to the glass; else the boat sails by itself (sea/view.js), as in M1. A miss costs light; after two on one water
 // the fog offers to carry you. PLAY's file; play.js hands over to it.
-//   createCrossing(args) → as createPlay's own: main-home.js's `play`
-import { voyage } from '../sea/course.js';
+//   createCrossing(args) → as createPlay's own: main-home.js's `play`. args.link: the game's side of api/link.js, what a
+// set of screens draws this chapter from; args.begin: boot.js's. args.where: the sign of a set asks where the goal is
+import { voyage, waterAt, WATERS } from '../sea/course.js';
+import { can } from './can.js';
 import { createGame } from './core.js';
 import { story } from './data.js';
+import words from './data/goals.json' with { type: 'json' };
+import { createGoals } from './goal.js';
 import { newState } from './memory.js';
 import { curtain, entryOf, showAddress, startState, turnOver } from './route.js';
 import { save } from './save.js';
@@ -13,8 +17,11 @@ import { createPlayer } from './shows.js';
 import { speech } from './speech.js';
 
 export const SAY = { fog: 'הערפל', carry: 'לתת לערפל לסחוב אותך', stay: 'להפליג בעצמך' };
+export const linked = true; // a set of screens draws this chapter (docs/visual-comm/plan-b.md, 3.8)
 const CURTAIN = 2.2;       // s: the picture before the Sill's page
 const MISS = 10, TRIES = 2; // light a miss takes, and the misses on one water after which the fog offers
+// the ground of the water, for the goal: flat, open, and a way on it is straight (game/goal.js)
+const OPEN = { heightAt: () => 0, clear: () => true, way: (a, b) => [b], TOUCH: {}, SPOTS: {}, LOOK: {} };
 
 // somebody who has not played Monday and Tuesday sails anyway: an average two days, as the Sill's door has them
 function average(name) {
@@ -36,8 +43,8 @@ function fogCard(text, cost) {
   };
 }
 
-export function createCrossing({ name, stage, ui, places, agent, audio, walker }) {
-  const begin = globalThis.__game?.begin ?? {}, entry = save.read(), me = walker.state;
+export function createCrossing({ name, stage, ui, places, agent, audio, walker, link = null, begin = {}, where = null }) {
+  const entry = save.read(), me = walker.state;
   const from = startState({ ...begin, chapter: 'sea' }, entry) ?? average(name);
   const game = createGame(story, { chapter: 'sea', name: name || undefined, state: from });
   const show = story.books.sea?.shows?.crossing ?? null; // STORY's: with it the boat is yours to sail
@@ -45,6 +52,16 @@ export function createCrossing({ name, stage, ui, places, agent, audio, walker }
   let begun = false, running = false, asked = false, leaving = null, card = null;
   let how = show ? null : 'adrift'; // 'sailed' or 'adrift'; null while acts/sail.js is on its way
   let sail = null, under = false, told = false, next = null, fog = null, player = null;
+
+  // what the view of the sea asks of us (sea/course.js): the rules, and whether something stands over the picture.
+  // Your menu and what was said stop the boat; the map does not
+  const menu = () => { const paused = link?.last('pause'); return Boolean(paused?.on) && paused.why !== 'map'; };
+  Object.assign(voyage, {
+    rules: () => game.state,
+    card: () => card,
+    covered: () => Boolean(link?.now('title') || link?.now('ask')) || menu(),
+    white: model => link?.tell('dark', model),
+  });
 
   if (show) {
     import('../acts/sail.js').then(m => {
@@ -56,6 +73,36 @@ export function createCrossing({ name, stage, ui, places, agent, audio, walker }
       voyage.onGate = gate => { const text = story.books.sea.scenes?.[gate.line]?.text; if (text) apply({ type: 'beat', beat: { line: text } }); };
     }).catch(e => { console.error(`acts/sail.js: ${e?.stack ?? e}`); how = 'adrift'; });
   }
+
+  // ---- what a set draws besides the cards: the one goal, and the keys that do something (api/contract.js) ----
+  const goalOf = createGoals(OPEN);
+  let aim = null;
+  // where you are to go on the water: the next gate, on the side that has no chain; past the eye the next bank of fog; else
+  // the end of this water (the show's own place)
+  function ahead(boat, course, goal) {
+    const water = waterAt(boat.z), place = (x, z, sign) => ({ ...goal, sign, at: [x, 0, z], path: [[boat.x, boat.z], [x, z]] });
+    if (water === 'gates') {
+      const i = course.gates.findIndex(g => g.z < boat.z - 0.5), gate = course.gates[i];
+      if (gate) return place(gate.chain ? gate.x + gate.half / 2 : gate.x, gate.z, words.signs.sail.replace('{n}', i + 1));
+    }
+    if (water === 'eye' && !course.eye.asleep) {
+      const bank = course.fog.find(f => f.z < boat.z - 8);
+      if (bank) return place(bank.x, bank.z, words.signs.fog);
+    }
+    // at the glass the man behind it is the goal: one line, and no sign over him (J2, F2-6)
+    return water === 'glass' ? { ...goal, at: null, path: [] } : place(0, WATERS.eye.to, words.shows['crossing:4'].sign);
+  }
+  function guide() {
+    if (!link) return;
+    const boat = voyage.boat, course = voyage.course;
+    let goal = next && !leaving ? goalOf(game.state, { text: next }, null, boat ?? { x: me.x, z: me.z }) : null;
+    if (goal && boat && course) goal = ahead(boat, course, goal);
+    aim = goal;
+    link.tell('goal', goal);
+    link.tell('can', fog ? ['menu', 'log', 'pick'] : can(game.state, { card, boat: link.now('boat'), still: true }).filter(c => c !== 'home'));
+  }
+  where?.add('goal', () => (aim?.at ? [aim.at[0], aim.at[1] + 3, aim.at[2], 3] : null));
+  where?.add('eye', () => { const e = voyage.course?.eye; return e && !e.asleep ? [e.x, e.y, e.z, 6] : null; }); // the one of the second water
 
   const keeper = save.keeper(() => (begun && !leaving ? { ...entryOf(game, { you: null }), show: player?.id ? { id: player.id, at: player.at } : null } : null));
 
@@ -106,7 +153,7 @@ export function createCrossing({ name, stage, ui, places, agent, audio, walker }
   function sailStep(step, done) {
     let act = null, misses = 0, over = false;
     const ctx = {
-      stage, walker: me, rnd: Math.random, holds: c => game.holds(c),
+      stage, link, walker: me, rnd: Math.random, holds: c => game.holds(c),
       sound: (sound, more) => audio.play(sound, more),
       line: text => ui.line(text),
       hud: () => {},
@@ -158,10 +205,18 @@ export function createCrossing({ name, stage, ui, places, agent, audio, walker }
     refresh();
   }
 
+  // the intent `mind`: B, or its word on the keys line. Over a card the set says what B does there (play.js: as here)
+  link?.on('mind', () => {
+    if (!begun || ui.open) return false;
+    send({ type: 'mind' });
+    return true;
+  });
+
   return {
     begin: start,
     update(drawn, dt) {
       if (!begun) return;
+      guide();
       if (leaving) {
         if (!leaving.shown && !ui.open) {
           leaving.shown = true;
@@ -191,11 +246,6 @@ export function createCrossing({ name, stage, ui, places, agent, audio, walker }
     rename(as) {
       game.state.name = as;
       if (begun) refresh();
-    },
-    key(e) {
-      if (!begun || e.ctrlKey || e.metaKey || e.altKey) return false;
-      if (e.code === 'KeyB' && !ui.open) { if (!e.repeat) send({ type: 'mind' }); return true; }
-      return ui.key(e) || player.key(e);
     },
     pick(id) {
       if (!fog) { send({ type: 'pick', id }); return; }

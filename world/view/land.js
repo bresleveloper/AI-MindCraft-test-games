@@ -7,7 +7,7 @@
 // pulses on the one that leads to what is next, and where a strand leaves a pad, the little sign of its place.
 //
 //   createLand(stage, kit, { calm }) → { update(drawn, dt) }   // update: the pulse that runs beside you on a way
-import { sign as mapSign } from '../game/map.js';
+import { sign as mapSign } from './home/chart.js';
 import { heightAt, HOLLOW, sm } from '../world/land.js';
 import { along, PADS, STEP, TINT, WAYS, wayAt } from '../world/net.js';
 import { f, lin, material, PLACE_IDS, v3 } from './shade.js';

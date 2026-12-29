@@ -68,6 +68,7 @@
      "id": "back",
      "do": "go",
      "to": "sunny",
+     "comes": {},
      "next": "לך לסאני, בפיד.",
      "english": {
       "next": "Go to Sunny, at the Feed."
